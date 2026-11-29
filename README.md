@@ -50,3 +50,11 @@ To create a standalone `.app` bundle that you can put in your Applications folde
 
 ## License
 MIT
+
+---
+
+## Basic Fantasy 8-Bit (Retro-JRPG)
+
+Dieses Repository enthält zusätzlich ein spielbares 8-Bit-Rollenspiel nach den Regeln von
+*Basic Fantasy RPG 3rd Edition* im Ordner [`bfrpg8bit/`](bfrpg8bit/README.md).
+Zum Spielen `bfrpg8bit/index.html` im Browser öffnen; Tests mit `node bfrpg8bit/tests/run_tests.js`.
