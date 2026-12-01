@@ -1,6 +1,7 @@
 import type { AppConfig } from '../core/config';
 import { Game } from '../game/game';
 import { GameView } from '../render/gameView';
+import { Ui } from '../ui/ui';
 import { SCENARIOS } from './scenarios';
 
 declare global {
@@ -24,19 +25,29 @@ export async function runShot(cfg: AppConfig, canvas: HTMLCanvasElement): Promis
   const g = new Game(cfg.seed ?? sc.seed ?? 1);
   g.startFloor(sc.floor ?? 1);
   view.attach(g);
-  const ctx = { g, view, ui: null as unknown };
-  if (sc.ui) ctx.ui = await sc.ui(ctx);
+  const ui = new Ui(document.getElementById('ui')!, view);
+  ui.attach(g);
+  const ctx = { g, view, ui };
   sc.setup?.(ctx);
   const dt = 1 / 60;
   const steps = sc.steps ?? 30;
-  for (let i = 0; i < steps; i++) {
+  let i = 0;
+  const run = () => {
     sc.tick?.(ctx, i);
     g.step(dt);
     view.frame(1, dt, false);
+    ui.update(dt);
+    i++;
+  };
+  while (i < steps) run();
+  if (sc.until) {
+    let extra = 0;
+    while (!sc.until(ctx) && extra++ < 400) run();
   }
   sc.before?.(ctx);
   view.frame(1, dt, false);
-  sc.ui && (await sc.after?.(ctx));
+  ui.update(dt);
+  await sc.after?.(ctx);
   view.frame(1, dt, true);
   window.__shotInfo = { ...view.info, enemies: g.enemies.filter((e) => e.alive).length, particles: view.particles.alive };
   window.__shotReady = true;

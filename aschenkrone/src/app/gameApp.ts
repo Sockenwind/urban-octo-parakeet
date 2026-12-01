@@ -3,6 +3,8 @@ import { Input } from '../core/input';
 import { FixedLoop } from '../core/loop';
 import { Game } from '../game/game';
 import { GameView } from '../render/gameView';
+import { Ui } from '../ui/ui';
+import { T } from '../i18n/de';
 import { Controller } from './controller';
 
 export class GameApp {
@@ -11,7 +13,9 @@ export class GameApp {
   readonly input: Input;
   readonly controller: Controller;
   readonly loop: FixedLoop;
+  readonly ui: Ui;
   paused = false;
+  started = false;
 
   constructor(
     readonly cfg: AppConfig,
@@ -19,6 +23,10 @@ export class GameApp {
   ) {
     this.input = new Input(canvas);
     this.view = new GameView(canvas, cfg.quality);
+    this.ui = new Ui(document.getElementById('ui')!, this.view, {
+      onRespawn: () => this.game.respawn(),
+      onNewRun: () => this.newRun(),
+    });
     const seed = cfg.seed ?? (Math.random() * 2 ** 32) >>> 0;
     this.game = this.createGame(seed, cfg.floor);
     this.controller = new Controller(this.input, () => this.game, this.view);
@@ -30,12 +38,31 @@ export class GameApp {
     const g = new Game(seed);
     g.startFloor(floor);
     this.view.attach(g);
+    this.ui.attach(g);
+    g.bus.on('exit', () => {
+      const next = g.floor + 1;
+      this.ui.screens.transition(T.descend, () => {
+        if (this.game === g) g.startFloor(next);
+      });
+    });
     return g;
+  }
+
+  newRun(): void {
+    const seed = (Math.random() * 2 ** 32) >>> 0;
+    this.game = this.createGame(seed, 1);
   }
 
   start(): void {
     this.loop.start();
+    this.ui.screens.title(() => {
+      this.started = true;
+      this.onStart?.();
+    });
   }
+
+  /** Hook for things that need a user gesture first (audio). */
+  onStart?: () => void;
 
   /** Render a frame and read back the centre pixel (used by the smoke test). */
   sampleCenter(): number[] {
@@ -48,14 +75,14 @@ export class GameApp {
   }
 
   private step(dt: number): void {
-    if (this.paused) return;
+    if (this.paused || !this.started) return;
     this.game.step(dt);
   }
 
   private render(alpha: number, dt: number): void {
     const inp = this.input;
     const g = this.game;
-    const hooks = { hoverDropLabel: 0, blocking: this.paused };
+    const hooks = { hoverDropLabel: this.ui.hoverDropLabel, blocking: this.paused || this.ui.blocking };
     this.controller.updateHover(hooks);
     this.controller.apply(hooks);
     if (inp.wheel) this.view.cam.zoom(inp.wheel);
@@ -68,6 +95,7 @@ export class GameApp {
       if (inp.wasPressed('Minus') || inp.wasPressed('NumpadSubtract')) g.hero.glut = Math.max(0, g.hero.glut - 10);
     }
     this.view.frame(this.paused ? 0 : alpha, this.paused ? 0 : dt);
+    this.ui.update(dt);
     inp.endFrame();
   }
 }

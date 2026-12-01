@@ -67,6 +67,7 @@ export class ActorViews {
     const u = rig.material.userData.u;
     u.uDissolve.value = 0;
     u.uDark.value = 0;
+    u.uFlash.value = 0;
     u.uAdd.value.setRGB(0, 0, 0);
     u.uGlow.value = 1;
     rig.root.visible = true;
@@ -183,10 +184,11 @@ export class ActorViews {
     const target = e.inLight || !e.alive ? 0 : 1;
     v.dark += (target - v.dark) * (1 - Math.exp(-6 * dt));
     u.uDark.value = e.def.behavior === 'shadow' ? 0.4 + v.dark * 0.5 : v.dark;
-    const flash = e.hitFlash > 0 ? 1.1 : 0;
+    const flash = e.hitFlash > 0 ? 0.6 + e.hitFlash * 5 : 0;
     const hv = hover && e.alive ? 0.22 : 0;
     const burn = e.status.burnT > 0 ? 0.18 + Math.sin(time * 20) * 0.06 : 0;
-    u.uAdd.value.setRGB(flash + hv + burn, flash + hv * 0.15 + burn * 0.35, flash + hv * 0.08);
+    u.uAdd.value.setRGB(hv + burn, hv * 0.15 + burn * 0.35, hv * 0.08);
+    u.uFlash.value = flash;
     u.uDissolve.value = !e.alive ? Math.max(0, Math.min(1, (e.deadT - 0.45) / 0.9)) : 0;
     if (e.boss) {
       const door = rig.joints.cageDoor;

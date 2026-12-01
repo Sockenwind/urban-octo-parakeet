@@ -24,10 +24,10 @@ const frag = /* glsl */ `
     } else if (uShape == 1) {
       float r = length(vP) / uSize;
       float a = abs(atan(vP.x, vP.y));
-      float half = uWidth * 0.5;
-      inside = step(r, 1.0) * step(a, half);
+      float halfW = uWidth * 0.5;
+      inside = step(r, 1.0) * step(a, halfW);
       prog = r;
-      edge = max(smoothstep(0.93, 1.0, r), smoothstep(half - 0.06, half, a)) * inside;
+      edge = max(smoothstep(0.93, 1.0, r), smoothstep(halfW - 0.06, halfW, a)) * inside;
     } else {
       float hw = uWidth * 0.5;
       inside = step(abs(vP.x), hw) * step(0.0, vP.y) * step(vP.y, uSize);

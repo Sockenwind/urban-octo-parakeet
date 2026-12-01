@@ -167,7 +167,7 @@ export class GameView {
       if (v.type !== 'kerzenmoench') continue;
       const e = g.enemyById(v.id);
       if (!e?.alive) continue;
-      for (const p of A.flameSockets(v)) glow.push(p.x, p.y, p.z, 0.45 + Math.sin(t * 17 + p.x) * 0.05, 1.8, 0.9, 0.35, 1);
+      for (const p of A.flameSockets(v)) glow.push(p.x, p.y, p.z, 0.3 + Math.sin(t * 17 + p.x) * 0.04, 1.1, 0.5, 0.18, 1);
     }
     for (const p of g.projectiles) {
       if (!p.alive) continue;

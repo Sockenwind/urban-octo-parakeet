@@ -1,10 +1,58 @@
+import type { EnemyTypeId } from '../data/enemies';
+import type { Enemy } from '../game/entities';
 import type { Game } from '../game/game';
 import type { GameView } from '../render/gameView';
+import type { Ui } from '../ui/ui';
 
 export interface ShotCtx {
   g: Game;
   view: GameView;
-  ui: unknown;
+  ui: Ui;
+}
+
+/** Spawn enemies in a ring around the hero, already hunting. */
+export function ring(g: Game, types: EnemyTypeId[], r: number, level = 1): Enemy[] {
+  const h = g.hero;
+  const out: Enemy[] = [];
+  types.forEach((t, i) => {
+    const a = (i / types.length) * Math.PI * 2 + 0.3;
+    const p = g.findSpawnPos(h.x + Math.sin(a) * r, h.y + Math.cos(a) * r, 0, 0.9, 0.4);
+    if (!p) return;
+    const e = g.spawnEnemy(t, p.x, p.y, level);
+    e.state = 'chase';
+    e.facing = Math.atan2(h.x - p.x, h.y - p.y);
+    out.push(e);
+  });
+  return out;
+}
+
+export function nearestEnemy(g: Game): Enemy | null {
+  let best: Enemy | null = null;
+  let bd = Infinity;
+  for (const e of g.enemies) {
+    if (!e.alive) continue;
+    const d = Math.hypot(e.x - g.hero.x, e.y - g.hero.y);
+    if (d < bd) {
+      bd = d;
+      best = e;
+    }
+  }
+  return best;
+}
+
+/** Hero in the middle of the start room, away from the brazier. */
+export function centreHero(g: Game): void {
+  const L = g.layout;
+  const r = L.rooms[L.startRoom];
+  const b = L.braziers[0];
+  let x = r.x + r.w / 2;
+  let y = r.y + r.h / 2;
+  if (Math.hypot(b.x - x, b.y - y) < 3) {
+    x += Math.sign(x - b.x || 1) * 1.5;
+    y += Math.sign(y - b.y || 1) * 1.5;
+  }
+  g.hero.x = g.hero.px = x;
+  g.hero.y = g.hero.py = y;
 }
 
 export interface Scenario {
@@ -14,11 +62,43 @@ export interface Scenario {
   setup?: (c: ShotCtx) => void;
   tick?: (c: ShotCtx, i: number) => void;
   before?: (c: ShotCtx) => void;
-  ui?: (c: ShotCtx) => Promise<unknown>;
   after?: (c: ShotCtx) => Promise<void>;
+  until?: (c: ShotCtx) => boolean;
 }
 
 export const SCENARIOS: Record<string, Scenario> = {
+  telegraph: {
+    seed: 2,
+    floor: 2,
+    steps: 10,
+    setup: ({ g }) => {
+      g.god = true;
+      centreHero(g);
+      g.enemies.forEach((e) => (e.alive = false));
+      ring(g, ['salzgraeber', 'salzgraeber'], 1.9, 4);
+      const far = ring(g, ['kerzenmoench', 'kerzenmoench', 'kerzenmoench'], 6.5, 4);
+      far.forEach((e) => (e.cooldown = 0.2));
+    },
+    until: ({ g }) => g.telegraphs.length > 0 && g.telegraphs[0].t > 0.4 && g.projectiles.some((p) => p.alive),
+  },
+  combat: {
+    seed: 2,
+    floor: 1,
+    steps: 75,
+    setup: ({ g }) => {
+      g.god = true;
+      centreHero(g);
+      ring(g, ['aschling', 'aschling', 'salzgraeber', 'aschling', 'aschling', 'salzgraeber', 'aschling', 'aschling', 'salzgraeber', 'aschling', 'aschling', 'aschling'], 2.6);
+    },
+    tick: ({ g }) => {
+      const e = nearestEnemy(g);
+      if (e && g.intent.kind !== 'attack') g.setIntent({ kind: 'attack', targetId: e.id, held: true });
+    },
+    until: ({ g }) => {
+      const a = g.hero.action;
+      return !!a && a.kind === 'attack' && a.t / a.dur > 0.5 && a.t / a.dur < 0.62;
+    },
+  },
   cutaway: {
     seed: 1,
     floor: 1,

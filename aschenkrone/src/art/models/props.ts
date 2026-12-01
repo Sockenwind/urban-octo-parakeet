@@ -163,8 +163,8 @@ export function crateGeometry(): THREE.BufferGeometry {
 export function railGeometry(): THREE.BufferGeometry {
   return cached('rail', () => {
     const b = new FigureBuilder();
-    b.add('root', box(0.08, 0.05, 1.0), PAL.steel, { pos: [-0.3, 0.06, 0] });
-    b.add('root', box(0.08, 0.05, 1.0), PAL.steel, { pos: [0.3, 0.06, 0] });
+    b.add('root', box(0.08, 0.05, 1.0), PAL.iron, { pos: [-0.3, 0.06, 0] });
+    b.add('root', box(0.08, 0.05, 1.0), PAL.iron, { pos: [0.3, 0.06, 0] });
     b.add('root', box(0.9, 0.05, 0.16), PAL.wood, { pos: [0, 0.025, -0.25] });
     b.add('root', box(0.9, 0.05, 0.16), PAL.wood, { pos: [0, 0.025, 0.25] });
     return b.buildStatic();

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 export interface FigureUniforms {
   uAdd: { value: THREE.Color };
+  uFlash: { value: number };
   uDark: { value: number };
   uDissolve: { value: number };
   uGlow: { value: number };
@@ -17,6 +18,7 @@ export type FigureMaterial = THREE.MeshStandardMaterial & { userData: { u: Figur
 export function makeFigureMaterial(opts: { roughness?: number; metalness?: number; transparent?: boolean; opacity?: number } = {}): FigureMaterial {
   const u: FigureUniforms = {
     uAdd: { value: new THREE.Color(0, 0, 0) },
+    uFlash: { value: 0 },
     uDark: { value: 0 },
     uDissolve: { value: 0 },
     uGlow: { value: 1 },
@@ -32,6 +34,7 @@ export function makeFigureMaterial(opts: { roughness?: number; metalness?: numbe
   m.userData.u = u;
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uAdd = u.uAdd;
+    shader.uniforms.uFlash = u.uFlash;
     shader.uniforms.uDark = u.uDark;
     shader.uniforms.uDissolve = u.uDissolve;
     shader.uniforms.uGlow = u.uGlow;
@@ -44,7 +47,7 @@ export function makeFigureMaterial(opts: { roughness?: number; metalness?: numbe
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform vec3 uAdd;\nuniform float uDark;\nuniform float uDissolve;\nuniform float uGlow;\nvarying float vGlow;\nvarying vec3 vObjPos;',
+        '#include <common>\nuniform vec3 uAdd;\nuniform float uFlash;\nuniform float uDark;\nuniform float uDissolve;\nuniform float uGlow;\nvarying float vGlow;\nvarying vec3 vObjPos;',
       )
       .replace(
         '#include <clipping_planes_fragment>',
@@ -60,6 +63,7 @@ export function makeFigureMaterial(opts: { roughness?: number; metalness?: numbe
         totalEmissiveRadiance += vColor.rgb * vGlow * uGlow * 2.2;
         #endif
         totalEmissiveRadiance += uAdd;
+        totalEmissiveRadiance += (diffuseColor.rgb * 1.6 + vec3(0.05, 0.035, 0.02)) * uFlash;
         if (uDissolve > 0.0 && dn < uDissolve + 0.07) totalEmissiveRadiance += vec3(2.4, 0.8, 0.15);`,
       );
   };
