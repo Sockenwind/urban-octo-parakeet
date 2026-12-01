@@ -41,6 +41,7 @@ export class GameView {
   level: LevelView | null = null;
   game: Game | null = null;
   hover: Hover = { enemy: 0, obj: 0, drop: 0 };
+  showFlow = false;
   private darkSmooth = 0;
   private time = 0;
   private lastHX = 0;
@@ -57,7 +58,7 @@ export class GameView {
     this.particles = new Particles(scene, 3000);
     this.shadows = new FlatBatch(256, blobTexture(), 'alpha', 3);
     this.decals = new FlatBatch(160, splatTexture(), 'alpha', 2);
-    this.ground = new FlatBatch(128, glowTexture(), 'add', 4);
+    this.ground = new FlatBatch(900, glowTexture(), 'add', 4);
     scene.add(this.shadows.mesh, this.decals.mesh, this.ground.mesh, this.telegraphs.group, this.loot.group, this.actors.group);
     this.fx = new Fx(this.particles, this.decals, this.cam);
   }
@@ -210,6 +211,16 @@ export class GameView {
       if (d.item.rarity === 'common') continue;
       tc.setHex(d.item.rarity === 'magic' ? 0x6a8cff : d.item.rarity === 'rare' ? 0xffd84a : 0xff7a1a);
       G.push(d.x, 0.03, d.y, 1.6, 1.6, 0, tc.r * 0.6, tc.g * 0.6, tc.b * 0.6, 1);
+    }
+    if (this.showFlow) {
+      const ff = g.flow;
+      for (let y = Math.floor(hy) - 12; y <= hy + 12; y++)
+        for (let x = Math.floor(hx) - 12; x <= hx + 12; x++) {
+          const d = ff.distAt(x + 0.5, y + 0.5);
+          if (!Number.isFinite(d)) continue;
+          const k = Math.min(1, d / 16);
+          G.push(x + 0.5, 0.04, y + 0.5, 0.55, 0.55, 0, 0.6 * (1 - k), 0.5 * k + 0.1, 0.8 * k, 1);
+        }
     }
     S.end();
     G.end();

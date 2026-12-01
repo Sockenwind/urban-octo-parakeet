@@ -103,10 +103,10 @@ export class Fx {
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2;
         const sp = e.radius * 2.4 * (0.8 + Math.random() * 0.4);
-        P.emit({ x: e.x, y: 0.5, z: e.y, vx: Math.sin(a) * sp, vz: Math.cos(a) * sp, up: 1.5, life: 0.55, size: 0.45, sizeEnd: 0.15, color: i % 3 ? PAL.ember : PAL.flame, intensity: 4, count: 1, drag: 2.5 });
+        P.emit({ x: e.x, y: 0.5, z: e.y, vx: Math.sin(a) * sp, vz: Math.cos(a) * sp, up: 1.5, life: 0.55, size: 0.4, sizeEnd: 0.12, color: i % 3 ? PAL.ember : PAL.emberLight, intensity: 2.2, count: 1, drag: 2.5 });
       }
-      P.emit({ x: e.x, y: 1, z: e.y, life: 0.25, size: e.radius * 2.2, sizeEnd: e.radius * 2.8, color: PAL.emberLight, intensity: 1.5 + e.power * 2, count: 1 });
-      this.addLight(e.x, 1.5, e.y, PAL.emberLight, 20 + e.power * 30, e.radius * 2.4, 0.7);
+      P.emit({ x: e.x, y: 0.6, z: e.y, life: 0.22, size: e.radius * 1.4, sizeEnd: e.radius * 2.6, color: PAL.ember, intensity: 0.35 + e.power * 0.45, count: 1 });
+      this.addLight(e.x, 2.2, e.y, PAL.ember, 10 + e.power * 14, e.radius * 2.2, 0.7);
       this.addDecal(e.x, e.y, e.radius * 1.8, 0x140d08, 0.8);
       this.cam.punch = 1;
     });

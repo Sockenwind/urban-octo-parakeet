@@ -66,7 +66,86 @@ export interface Scenario {
   until?: (c: ShotCtx) => boolean;
 }
 
+/** Put the hero in the middle of a room far from the start (and its brazier). */
+export function farRoom(g: Game, minDist = 18): void {
+  const L = g.layout;
+  const start = L.start;
+  const room = L.rooms
+    .filter((r) => !r.cave && r.id !== L.startRoom && Math.hypot(r.cx - start.x, r.cy - start.y) > minDist)
+    .filter((r) => !L.braziers.some((b) => Math.hypot(b.x - r.cx, b.y - r.cy) < 9))
+    .sort((a, b) => b.w * b.h - a.w * a.h)[0];
+  const x = (room ? room.cx : start.x) + 0.5;
+  const y = (room ? room.cy : start.y) + 0.5;
+  g.hero.x = g.hero.px = x;
+  g.hero.y = g.hero.py = y;
+  for (const e of g.enemies) if (Math.hypot(e.x - x, e.y - y) < 4.5) e.alive = false;
+}
+
 export const SCENARIOS: Record<string, Scenario> = {
+  dark: {
+    seed: 3,
+    floor: 1,
+    steps: 50,
+    setup: ({ g }) => {
+      g.god = true;
+      farRoom(g);
+      g.hero.glut = 10;
+      const h = g.hero;
+      const shadows = ring(g, ['schattenbrut', 'schattenbrut', 'schattenbrut'], 4.6, 1);
+      shadows.forEach((e) => (e.speed = 0.6));
+      // a pack lurking in the dark, only their eyes show
+      for (let i = 0; i < 5; i++) {
+        const a = -0.4 + i * 0.25;
+        const p = g.findSpawnPos(h.x + Math.sin(a) * 7.5, h.y - Math.cos(a) * 7.5, 0, 1.5, 0.35);
+        if (!p) continue;
+        const e = g.spawnEnemy(i === 2 ? 'salzgraeber' : 'aschling', p.x, p.y, 1);
+        e.facing = Math.atan2(h.x - p.x, h.y - p.y);
+        e.homeX = p.x;
+        e.homeY = p.y;
+      }
+      g.shadowT = 99;
+    },
+    tick: ({ g }) => {
+      g.hero.glut = 10;
+      for (const e of g.enemies) if (e.def.behavior !== 'shadow' && e.state !== 'idle') e.state = 'idle';
+    },
+  },
+  skills: {
+    seed: 2,
+    floor: 1,
+    steps: 20,
+    setup: ({ g }) => {
+      g.god = true;
+      centreHero(g);
+      g.hero.glut = 80;
+      ring(g, ['aschling', 'aschling', 'salzgraeber', 'aschling', 'aschling', 'aschling', 'salzgraeber', 'aschling', 'aschling', 'aschling'], 2.3);
+    },
+    tick: ({ g }, i) => {
+      if (i === 18) g.queueSkill('flammenwirbel', g.hero.x + 1, g.hero.y, 0);
+    },
+    until: ({ g }) => {
+      const a = g.hero.action;
+      return !!a && a.kind === 'whirl' && a.t / a.dur > 0.5;
+    },
+  },
+  nova: {
+    seed: 2,
+    floor: 1,
+    steps: 20,
+    setup: ({ g }) => {
+      g.god = true;
+      centreHero(g);
+      g.hero.glut = 100;
+      ring(g, ['aschling', 'salzgraeber', 'aschling', 'aschling', 'salzgraeber', 'aschling', 'aschling', 'salzgraeber', 'aschling', 'aschling', 'aschling', 'aschling'], 3.2);
+    },
+    tick: ({ g }, i) => {
+      if (i === 18) g.queueSkill('glutnova', g.hero.x + 1, g.hero.y, 0);
+    },
+    until: ({ g }) => {
+      const a = g.hero.action;
+      return !!a && a.kind === 'nova' && a.t / a.dur > 0.56;
+    },
+  },
   telegraph: {
     seed: 2,
     floor: 2,

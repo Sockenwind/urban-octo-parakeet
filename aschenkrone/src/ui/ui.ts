@@ -4,6 +4,8 @@ import { T } from '../i18n/de';
 import { DamageNumbers } from './damageNumbers';
 import { Messages } from './messages';
 import { Screens } from './screens';
+import { Hud } from './hud';
+import { DebugOverlay } from './debugOverlay';
 
 export interface UiCallbacks {
   onRespawn?: () => void;
@@ -16,6 +18,9 @@ export class Ui {
   readonly numbers = new DamageNumbers();
   readonly messages = new Messages();
   readonly screens = new Screens();
+  readonly hud = new Hud();
+  debug: DebugOverlay | null = null;
+  private time = 0;
   game: Game | null = null;
   hoverDropLabel = 0;
   private offs: (() => void)[] = [];
@@ -27,7 +32,7 @@ export class Ui {
   ) {
     this.root = root;
     root.innerHTML = '';
-    root.append(this.numbers.el, this.messages.el, this.screens.el);
+    root.append(this.hud.top, this.numbers.el, this.hud.el, this.messages.el, this.screens.el);
   }
 
   get blocking(): boolean {
@@ -65,8 +70,19 @@ export class Ui {
     );
   }
 
+  enableDebug(): void {
+    this.debug = new DebugOverlay();
+    this.root.appendChild(this.debug.el);
+  }
+
   update(dt: number): void {
     const v = this.view;
+    this.time += dt;
+    const g = this.game;
+    if (g) {
+      this.hud.update(g, v.hover.enemy, this.time);
+      this.debug?.update(dt, g, v);
+    }
     this.numbers.update(dt, v.cam, v.core.width, v.core.height);
     this.messages.update(dt);
   }

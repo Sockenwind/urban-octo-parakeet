@@ -1,0 +1,170 @@
+import { skillIcon } from '../art/icons';
+import { ELITE_COLORS } from '../data/enemies';
+import { HERO, xpToNext } from '../data/balance';
+import { SKILLS, SKILL_BAR, SKILL_PARAMS, type SkillId } from '../data/skills';
+import type { Game } from '../game/game';
+import { T } from '../i18n/de';
+import { hex } from '../art/palette';
+
+const VIAL = `
+<svg viewBox="0 0 100 120" class="vial-svg">
+  <defs>
+    <clipPath id="vialClip"><path d="M40 8 h20 v22 c22 8 34 26 34 46 c0 26 -20 40 -44 40 c-24 0 -44 -14 -44 -40 c0 -20 12 -38 34 -46 z"/></clipPath>
+    <linearGradient id="bloodG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8202a"/><stop offset="1" stop-color="#4a0808"/></linearGradient>
+    <radialGradient id="glassG" cx="0.35" cy="0.35" r="0.8"><stop offset="0" stop-color="rgba(255,255,255,0.10)"/><stop offset="1" stop-color="rgba(0,0,0,0.5)"/></radialGradient>
+  </defs>
+  <path d="M40 8 h20 v22 c22 8 34 26 34 46 c0 26 -20 40 -44 40 c-24 0 -44 -14 -44 -40 c0 -20 12 -38 34 -46 z" fill="#120a0a"/>
+  <g clip-path="url(#vialClip)">
+    <rect class="blood" x="0" y="40" width="100" height="90" fill="url(#bloodG)"/>
+    <path class="wave" d="M0 40 q12 -4 25 0 t25 0 t25 0 t25 0 v6 h-100 z" fill="#e0323a" opacity="0.6"/>
+  </g>
+  <path d="M40 8 h20 v22 c22 8 34 26 34 46 c0 26 -20 40 -44 40 c-24 0 -44 -14 -44 -40 c0 -20 12 -38 34 -46 z" fill="url(#glassG)" stroke="#b08d57" stroke-width="3"/>
+  <rect x="36" y="2" width="28" height="9" rx="2" fill="#5a4030" stroke="#b08d57" stroke-width="2"/>
+  <path d="M22 60 q-4 14 4 26" stroke="rgba(255,255,255,0.35)" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>`;
+
+const LANTERN = `
+<svg viewBox="0 0 100 130" class="lantern-svg">
+  <defs>
+    <radialGradient id="flameG" cx="0.5" cy="0.65" r="0.6"><stop offset="0" stop-color="#fff4d6"/><stop offset="0.35" stop-color="#ffc060"/><stop offset="0.75" stop-color="#ff7a1a"/><stop offset="1" stop-color="rgba(194,65,12,0)"/></radialGradient>
+    <radialGradient id="haloG" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="rgba(255,140,40,0.55)"/><stop offset="1" stop-color="rgba(255,100,20,0)"/></radialGradient>
+  </defs>
+  <path d="M50 4 a8 8 0 0 1 0 16" stroke="#b08d57" stroke-width="3" fill="none"/>
+  <path d="M30 22 h40 l8 12 h-56 z" fill="#3a2a1c" stroke="#b08d57" stroke-width="2.5"/>
+  <circle class="halo" cx="50" cy="74" r="40" fill="url(#haloG)"/>
+  <rect x="26" y="34" width="48" height="74" fill="rgba(30,18,10,0.55)" stroke="#b08d57" stroke-width="2.5"/>
+  <g class="flame-g" transform="translate(50 98)">
+    <path class="flame" d="M0 0 C-16 -8 -14 -30 0 -52 C14 -30 16 -8 0 0 Z" fill="url(#flameG)"/>
+  </g>
+  <path d="M38 34 v74 M50 34 v74 M62 34 v74" stroke="#7a5a34" stroke-width="2"/>
+  <path d="M22 108 h56 l-6 10 h-44 z" fill="#3a2a1c" stroke="#b08d57" stroke-width="2.5"/>
+</svg>`;
+
+interface Slot {
+  id: SkillId | 'potion';
+  el: HTMLDivElement;
+  cd: HTMLDivElement;
+  extra: HTMLDivElement;
+}
+
+export class Hud {
+  readonly el: HTMLDivElement;
+  readonly top: HTMLDivElement;
+  private blood!: SVGRectElement;
+  private wave!: SVGPathElement;
+  private flameG!: SVGGElement;
+  private halo!: SVGCircleElement;
+  private hpText!: HTMLDivElement;
+  private glutText!: HTMLDivElement;
+  private xpFill!: HTMLDivElement;
+  private xpText!: HTMLDivElement;
+  private slots: Slot[] = [];
+  private floorEl!: HTMLDivElement;
+  private enemyBar!: HTMLDivElement;
+  private last = '';
+
+  constructor() {
+    this.el = document.createElement('div');
+    this.el.className = 'hud';
+    this.el.innerHTML = `
+      <div class="orb life ui-block"><div class="orb-art">${VIAL}</div><div class="orb-text hp"></div><div class="orb-label">${T.hp}</div></div>
+      <div class="center">
+        <div class="skills"></div>
+        <div class="xp ui-block" title="${T.xp}"><div class="xp-fill"></div><div class="xp-text"></div></div>
+      </div>
+      <div class="orb lantern ui-block"><div class="orb-art">${LANTERN}</div><div class="orb-text glut"></div><div class="orb-label glut-state"></div></div>`;
+    this.blood = this.el.querySelector('.blood')!;
+    this.wave = this.el.querySelector('.wave')!;
+    this.flameG = this.el.querySelector('.flame-g')!;
+    this.halo = this.el.querySelector('.halo')!;
+    this.hpText = this.el.querySelector('.orb-text.hp')!;
+    this.glutText = this.el.querySelector('.orb-text.glut')!;
+    this.xpFill = this.el.querySelector('.xp-fill')!;
+    this.xpText = this.el.querySelector('.xp-text')!;
+    const bar = this.el.querySelector('.skills')!;
+    const ids: (SkillId | 'potion')[] = [...SKILL_BAR, 'potion'];
+    for (const id of ids) {
+      const info = T.skills[id];
+      const el = document.createElement('div');
+      el.className = 'slot ui-block';
+      const cost = id === 'potion' ? '' : id === 'glutnova' ? T.costAll : SKILLS[id].cost ? T.costGlut(SKILLS[id].cost) : '';
+      const cdTxt = id !== 'potion' && SKILLS[id].cooldown ? ' · ' + T.cooldown(SKILLS[id].cooldown) : '';
+      el.innerHTML = `<img src="${skillIcon(id)}" alt=""><div class="cd"></div><div class="key">${info.key}</div><div class="extra"></div>
+        <div class="tip"><b>${info.name}</b><span>${cost}${cdTxt}</span><p>${info.desc}</p></div>`;
+      bar.appendChild(el);
+      this.slots.push({ id, el, cd: el.querySelector('.cd')!, extra: el.querySelector('.extra')! });
+    }
+    this.top = document.createElement('div');
+    this.top.className = 'hud-top';
+    this.top.innerHTML = `<div class="floor-label"></div><div class="enemy-bar"><div class="name"></div><div class="bar"><div class="fill"></div><div class="marks"></div></div><div class="affixes"></div></div>`;
+    this.floorEl = this.top.querySelector('.floor-label')!;
+    this.enemyBar = this.top.querySelector('.enemy-bar')!;
+  }
+
+  update(g: Game, hoverEnemy: number, time: number): void {
+    const h = g.hero;
+    const s = h.stats;
+    const hpR = Math.max(0, Math.min(1, h.hp / s.maxHp));
+    const y = 116 - hpR * 100;
+    this.blood.setAttribute('y', y.toFixed(1));
+    this.wave.setAttribute('transform', `translate(${((time * 18) % 25) - 25} ${(y - 40).toFixed(1)})`);
+    this.hpText.textContent = `${Math.ceil(h.hp)} / ${s.maxHp}`;
+    const gr = Math.max(0, Math.min(1, h.glut / s.glutMax));
+    const flick = 1 + Math.sin(time * 11) * 0.04 + Math.sin(time * 23) * 0.03;
+    const sc = (0.18 + gr * 0.95) * flick;
+    this.flameG.setAttribute('transform', `translate(50 98) scale(${(sc * 0.9 + 0.1).toFixed(3)} ${sc.toFixed(3)})`);
+    this.halo.setAttribute('r', (12 + gr * 36).toFixed(1));
+    this.halo.setAttribute('opacity', (0.3 + gr * 0.7).toFixed(2));
+    this.glutText.textContent = `${Math.floor(h.glut)} / ${s.glutMax}`;
+    const st = g.glutState;
+    const label = T.state[st];
+    if (label !== this.last) {
+      this.last = label;
+      const lab = this.el.querySelector('.glut-state')! as HTMLElement;
+      lab.textContent = label;
+      lab.className = 'orb-label glut-state ' + st;
+      (this.el.querySelector('.lantern') as HTMLElement).title = T.stateHint[st];
+    }
+    // skill bar
+    for (const sl of this.slots) {
+      let cdFrac = 0;
+      let disabled = false;
+      if (sl.id === 'potion') {
+        cdFrac = h.potionCd / HERO.potionCooldown;
+        disabled = h.potions <= 0;
+        sl.extra.textContent = `×${h.potions}`;
+      } else {
+        const def = SKILLS[sl.id];
+        if (def.cooldown) cdFrac = h.cooldowns[sl.id] / def.cooldown;
+        const cost = sl.id === 'glutnova' ? SKILL_PARAMS.novaMin : Math.round(def.cost * s.glutCostMult);
+        disabled = h.glut < cost;
+        sl.extra.textContent = h.cooldowns[sl.id] > 0 ? Math.ceil(h.cooldowns[sl.id]).toString() : '';
+      }
+      sl.cd.style.background = cdFrac > 0 ? `conic-gradient(rgba(0,0,0,0.72) ${(cdFrac * 360).toFixed(1)}deg, transparent 0deg)` : 'none';
+      sl.el.classList.toggle('disabled', disabled);
+    }
+    // xp
+    const need = xpToNext(h.level);
+    const xr = h.level >= HERO.maxLevel ? 1 : h.xp / need;
+    this.xpFill.style.width = `${(xr * 100).toFixed(1)}%`;
+    this.xpText.textContent = `${T.level(h.level)}${h.level < HERO.maxLevel ? ` · ${Math.floor(h.xp)} / ${need}` : ''}`;
+    this.floorEl.textContent = g.layout.arena ? `${T.floor(g.floor)} · ${T.bossFloor}` : T.floor(g.floor);
+    // enemy bar: boss when awake, otherwise hovered enemy
+    const boss = g.bossId ? g.enemyById(g.bossId) : undefined;
+    const e = boss && boss.alive && boss.boss?.awake ? boss : hoverEnemy ? g.enemyById(hoverEnemy) : undefined;
+    if (!e || !e.alive) {
+      this.enemyBar.style.display = 'none';
+      return;
+    }
+    this.enemyBar.style.display = 'block';
+    this.enemyBar.classList.toggle('boss', !!e.boss);
+    this.enemyBar.classList.toggle('elite', !!e.elite);
+    const name = T.enemies[e.def.id] + (e.elite ? ` · ${T.elite}` : '');
+    (this.enemyBar.querySelector('.name') as HTMLElement).textContent = name;
+    (this.enemyBar.querySelector('.fill') as HTMLElement).style.width = `${((e.hp / e.maxHp) * 100).toFixed(1)}%`;
+    const marks = this.enemyBar.querySelector('.marks') as HTMLElement;
+    marks.innerHTML = e.boss ? '<i style="left:60%"></i><i style="left:30%"></i>' : '';
+    const aff = this.enemyBar.querySelector('.affixes') as HTMLElement;
+    aff.innerHTML = e.elite ? e.elite.map((a) => `<span style="color:${hex(ELITE_COLORS[a])}">${T.eliteAffix[a]}</span>`).join(' · ') : '';
+  }
+}

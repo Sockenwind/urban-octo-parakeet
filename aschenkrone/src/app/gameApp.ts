@@ -27,6 +27,7 @@ export class GameApp {
       onRespawn: () => this.game.respawn(),
       onNewRun: () => this.newRun(),
     });
+    if (cfg.debug) this.ui.enableDebug();
     const seed = cfg.seed ?? (Math.random() * 2 ** 32) >>> 0;
     this.game = this.createGame(seed, cfg.floor);
     this.controller = new Controller(this.input, () => this.game, this.view);
@@ -91,6 +92,7 @@ export class GameApp {
       if (inp.wasPressed('KeyK')) g.debugKillAll();
       if (inp.wasPressed('KeyL')) g.debugLoot();
       if (inp.wasPressed('KeyN') && g.floor < g.lastFloor) g.startFloor(g.floor + 1);
+      if (inp.wasPressed('KeyF')) this.view.showFlow = !this.view.showFlow;
       if (inp.wasPressed('Equal') || inp.wasPressed('NumpadAdd')) g.hero.glut = Math.min(g.hero.stats.glutMax, g.hero.glut + 10);
       if (inp.wasPressed('Minus') || inp.wasPressed('NumpadSubtract')) g.hero.glut = Math.max(0, g.hero.glut - 10);
     }
