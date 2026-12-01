@@ -22,6 +22,8 @@ npm install
 npm run dev          # Entwicklungsserver, Adresse wird angezeigt (meist http://localhost:5173)
 ```
 
+**Eine einzige Datei:** `npm run build:single` erzeugt `dist-single/aschenkrone.html` mit allem Code und CSS eingebettet. Die Datei lässt sich weitergeben, per Doppelklick öffnen oder auf itch.io hochladen.
+
 Statische Version: `npm run build` erzeugt `dist/` mit relativen Pfaden. Der Ordner läuft auf jedem Webserver, z. B. GitHub Pages oder itch.io. Mit `npm run preview` lässt er sich lokal ansehen.
 
 ## Steuerung

@@ -91,7 +91,9 @@ export class Controller {
     const gp = this.ground;
     const blocked = ui.blocking || inp.overUi;
     // left mouse: move / attack / pick up / interact
-    if (inp.left && !blocked) {
+    // (leftPressed also counts: a quick click may press and release within one frame)
+    const leftActive = inp.left || inp.leftPressed;
+    if (leftActive && !blocked) {
       const fresh = inp.leftPressed || !this.wasLeft;
       const it = g.intent;
       if (inp.shift) {
@@ -106,13 +108,13 @@ export class Controller {
       } else if (it.kind === 'none' && !v.hover.enemy) {
         g.setIntent({ kind: 'move', x: gp.x, y: gp.y });
       }
-    } else if (!inp.left && g.intent.kind === 'attack' && g.intent.held) {
+    } else if (!leftActive && g.intent.kind === 'attack' && g.intent.held) {
       g.setIntent({ kind: 'attack', targetId: g.intent.targetId, held: false });
     }
     this.wasLeft = inp.left;
     if (blocked) return;
     const target = v.hover.enemy;
-    if (inp.right) g.queueSkill('flammenwirbel', gp.x, gp.y, target);
+    if (inp.right || inp.rightPressed) g.queueSkill('flammenwirbel', gp.x, gp.y, target);
     if (inp.wasPressed('Digit1')) g.queueSkill('schildsturm', gp.x, gp.y, target);
     if (inp.wasPressed('Digit2')) g.queueSkill('aschenschrei', gp.x, gp.y, target);
     if (inp.wasPressed('Digit3')) g.queueSkill('glutnova', gp.x, gp.y, target);

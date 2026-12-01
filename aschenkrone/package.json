@@ -14,7 +14,8 @@
     "smoke": "vite build && node e2e/smoke.mjs",
     "check:assets": "node scripts/check-assets.mjs",
     "sim": "vite build --ssr tests/tools/balance.ts --outDir .sim --emptyOutDir --logLevel error && node .sim/balance.js",
-    "check": "npm run typecheck && npm test && npm run build && npm run check:assets"
+    "check": "npm run typecheck && npm test && npm run build && npm run check:assets",
+    "build:single": "node scripts/build-single.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"
