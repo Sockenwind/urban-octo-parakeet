@@ -1,0 +1,84 @@
+import { Game } from '../src/game/game';
+import type { Enemy } from '../src/game/entities';
+import { equipFromInventory } from '../src/items/inventory';
+import { itemScore } from '../src/items/itemGen';
+
+/** A simple bot: kill the nearest enemy, light braziers, pick up loot, equip upgrades, then take the lift. */
+export function botRun(seed: number, maxMinutes = 40) {
+  const g = new Game(seed);
+  g.startFloor(1);
+  let exits = 0;
+  g.bus.on('exit', () => exits++);
+  const dt = 1 / 60;
+  let steps = 0;
+  const floorTimes: number[] = [];
+  const levels: number[] = [];
+  let floorStart = 0;
+  let minHp = 1;
+  let potions = 0;
+  let dmgTaken = 0;
+  g.bus.on('potion', () => potions++);
+  g.bus.on('heroHurt', (e) => (dmgTaken += e.amount));
+  while (g.mode !== 'victory' && steps < maxMinutes * 3600) {
+    const h = g.hero;
+    if (g.mode === 'dead') {
+      g.respawn();
+      continue;
+    }
+    if (g.mode === 'exit') {
+      floorTimes.push((steps - floorStart) / 60);
+      levels.push(h.level);
+      floorStart = steps;
+      g.startFloor(g.floor + 1);
+      continue;
+    }
+    if (steps % 30 === 0) {
+      // equip better items
+      h.inventory.forEach((it, i) => {
+        if (!it) return;
+        const cur = h.equipment[it.slot];
+        if (!cur || itemScore(it) > itemScore(cur)) {
+          equipFromInventory(h, i);
+          g.recomputeStats();
+        }
+      });
+      if (h.hp < h.stats.maxHp * 0.45) g.drinkPotion();
+      const dist = (x: number, y: number) => {
+        const f = g.flow.distAt(x, y);
+        return Number.isFinite(f) ? f : 200 + Math.hypot(x - h.x, y - h.y);
+      };
+      let target: Enemy | null = null;
+      let bd = Infinity;
+      for (const e of g.enemies) {
+        if (!e.alive || (e.boss && !e.boss.awake && g.enemies.some((o) => o.alive && !o.boss))) continue;
+        const d = dist(e.x, e.y);
+        if (d < bd) {
+          bd = d;
+          target = e;
+        }
+      }
+      const drop = g.drops.find((d) => dist(d.x, d.y) < 12 && h.inventory.includes(null));
+      const brazier = g.objects.find((o) => o.kind === 'brazier' && !o.active && !o.arena && dist(o.x, o.y) < 14);
+      const chest = g.objects.find((o) => o.kind === 'chest' && !o.active && dist(o.x, o.y) < 14);
+      if (target && bd < 14) g.setIntent({ kind: 'attack', targetId: target.id, held: true });
+      else if (drop) g.setIntent({ kind: 'pickup', dropId: drop.id });
+      else if (brazier) g.setIntent({ kind: 'interact', objId: brazier.id });
+      else if (chest) g.setIntent({ kind: 'interact', objId: chest.id });
+      else if (target) g.setIntent({ kind: 'attack', targetId: target.id, held: true });
+      else {
+        const exit = g.objects.find((o) => o.kind === 'exit');
+        if (exit) g.setIntent({ kind: 'interact', objId: exit.id });
+      }
+      if (target && bd < 4) {
+        if (h.glut > 60) g.queueSkill('flammenwirbel', h.x, h.y, target.id);
+        if (h.glut > 85 && h.cooldowns.glutnova <= 0) g.queueSkill('glutnova', h.x, h.y, target.id);
+        if (h.cooldowns.aschenschrei <= 0 && h.glut > 30) g.queueSkill('aschenschrei', h.x, h.y, target.id);
+      }
+    }
+    g.step(dt);
+    steps++;
+    minHp = Math.min(minHp, g.hero.hp / g.hero.stats.maxHp);
+  }
+  return { g, minutes: steps / 3600, floorTimes, levels, exits, minHp, potions, dmgTaken };
+}
+

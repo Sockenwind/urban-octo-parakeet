@@ -91,6 +91,7 @@ export class GameApp {
     if (inp.wasPressed('KeyI')) this.ui.inventory.toggle();
     if (inp.wasPressed('KeyC')) this.ui.charSheet.toggle();
     if (inp.wasPressed('Escape')) this.ui.closePanels();
+    if (inp.wasPressed('Tab')) this.ui.minimap.setBig(!this.ui.minimap.big);
     if (this.cfg.debug) {
       if (inp.wasPressed('KeyG')) g.god = !g.god;
       if (inp.wasPressed('KeyK')) g.debugKillAll();

@@ -86,6 +86,34 @@ export function farRoom(g: Game, minDist = 18): void {
 }
 
 export const SCENARIOS: Record<string, Scenario> = {
+  boss: {
+    seed: 1,
+    floor: 3,
+    steps: 40,
+    setup: ({ g }) => {
+      g.god = true;
+      const a = g.layout.arena!;
+      for (const e of g.enemies) if (!e.boss) e.alive = false;
+      g.hero.x = g.hero.px = a.cx + 0.5;
+      g.hero.y = g.hero.py = a.y + a.h - 3.5;
+      g.hero.glut = 70;
+      const b = g.enemyById(g.bossId)!;
+      b.x = b.px = a.cx + 0.5;
+      b.y = b.py = a.y + a.h - 8;
+    },
+    tick: ({ g }, i) => {
+      const b = g.enemyById(g.bossId)!;
+      if (i === 12) b.hp = b.maxHp * 0.58;
+      if (i === 30) {
+        const arena = g.objects.filter((o) => o.arena);
+        arena[0].active = true;
+        arena[0].t = 1;
+      }
+      if (i > 30 && b.phase === 'none') b.cooldown = 0;
+      if (g.intent.kind !== 'attack' && i > 34) g.setIntent({ kind: 'attack', targetId: b.id, held: true });
+    },
+    until: ({ g }) => g.telegraphs.some((t) => t.ownerId === g.bossId && t.t / t.dur > 0.55),
+  },
   loot: {
     seed: 4,
     floor: 2,

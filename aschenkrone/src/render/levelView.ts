@@ -293,7 +293,8 @@ export class LevelView {
       u.uAdd.value.setRGB(hover ? 0.35 : 0, hover ? 0.26 : 0, hover ? 0.1 : 0);
       if (o.kind === 'brazier') {
         const flick = 0.85 + Math.sin(time * 9 + o.id) * 0.08 + Math.sin(time * 23 + o.id * 3) * 0.06;
-        u.uGlow.value = o.active ? flick * Math.min(1, o.t * 2) : 0.03;
+        u.uGlow.value = o.active ? flick * Math.min(1, o.t * 2) : 0;
+        u.uDark.value = o.active ? 0 : 0.88;
       } else if (o.kind === 'chest' && v.lid) {
         const target = o.active ? -1.9 : 0;
         v.lid.rotation.x += (target - v.lid.rotation.x) * (1 - Math.exp(-8 * dt));

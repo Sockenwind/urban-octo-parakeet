@@ -37,6 +37,18 @@ try {
     const app = window.__app;
     return { px: app.sampleCenter(), hp: app.game.hero.hp, x: app.game.hero.x, y: app.game.hero.y, mode: app.game.mode };
   });
+  // take the lift: stand next to it and use it, the next floor must load
+  const floorBefore = await page.evaluate(() => {
+    const g = window.__app.game;
+    const exit = g.objects.find((o) => o.kind === 'exit');
+    g.respawn();
+    g.hero.x = g.hero.px = exit.x + 1.2;
+    g.hero.y = g.hero.py = exit.y;
+    g.setIntent({ kind: 'interact', objId: exit.id });
+    return g.floor;
+  });
+  await page.waitForFunction((f) => window.__app.game.floor === f + 1 && window.__app.game.mode === 'play', floorBefore, { timeout: 15000 });
+  console.log(`lift used: floor ${floorBefore} → ${floorBefore + 1}`);
   const lum = state.px[0] + state.px[1] + state.px[2];
   console.log(`centre pixel ${state.px.join(',')} · hero hp ${Math.round(state.hp)} · pos ${state.x.toFixed(1)},${state.y.toFixed(1)} · mode ${state.mode}`);
   if (lum < 12) {

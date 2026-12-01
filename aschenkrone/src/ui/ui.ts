@@ -10,6 +10,7 @@ import { Tooltip } from './tooltip';
 import { InventoryPanel } from './inventory';
 import { CharSheet } from './charSheet';
 import { LootLabels } from './labels';
+import { Minimap } from './minimap';
 
 export interface UiCallbacks {
   onRespawn?: () => void;
@@ -30,6 +31,7 @@ export class Ui {
     if (this.game && this.game.mode === 'play') this.game.setIntent({ kind: 'pickup', dropId: id });
   });
   showAllLabels = false;
+  readonly minimap = new Minimap();
   debug: DebugOverlay | null = null;
   private time = 0;
   game: Game | null = null;
@@ -43,7 +45,7 @@ export class Ui {
   ) {
     this.root = root;
     root.innerHTML = '';
-    root.append(this.labels.el, this.hud.top, this.numbers.el, this.hud.el, this.inventory.el, this.charSheet.el, this.messages.el, this.screens.el, this.tooltip.el);
+    root.append(this.labels.el, this.minimap.el, this.hud.top, this.numbers.el, this.hud.el, this.inventory.el, this.charSheet.el, this.messages.el, this.screens.el, this.tooltip.el);
   }
 
   get blocking(): boolean {
@@ -105,6 +107,7 @@ export class Ui {
       this.hud.update(g, v.hover.enemy, this.time);
       this.inventory.update();
       this.charSheet.update(g);
+      this.minimap.update(g);
       this.debug?.update(dt, g, v);
     }
     this.numbers.update(dt, v.cam, v.core.width, v.core.height);
