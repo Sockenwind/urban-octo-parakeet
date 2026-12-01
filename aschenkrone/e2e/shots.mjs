@@ -6,6 +6,9 @@ import { startServer } from './server.mjs';
 
 const ALL = ['gallery', 'dungeon', 'combat', 'dark', 'skills', 'nova', 'loot', 'boss', 'bench'];
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith('-'));
+// --docs additionally writes compact JPEGs for the README into docs/bilder
+const docs = process.argv.includes('--docs');
+if (docs) mkdirSync('docs/bilder', { recursive: true });
 const names = wanted.length ? wanted : ALL;
 
 mkdirSync('shots', { recursive: true });
@@ -25,6 +28,7 @@ for (const name of names) {
     const err = await page.evaluate(() => window.__shotError);
     if (err) throw new Error(err);
     await page.screenshot({ path: `shots/${name}.png` });
+    if (docs) await page.screenshot({ path: `docs/bilder/${name}.jpg`, type: 'jpeg', quality: 82 });
     const info = await page.evaluate(() => window.__shotInfo ?? null);
     if (info) writeFileSync(`shots/${name}.json`, JSON.stringify(info, null, 2));
     console.log(`✓ ${name} (${((Date.now() - t0) / 1000).toFixed(1)} s)${info ? ' ' + JSON.stringify(info) : ''}`);

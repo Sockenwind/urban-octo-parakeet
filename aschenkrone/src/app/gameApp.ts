@@ -5,6 +5,10 @@ import { Game } from '../game/game';
 import { GameView } from '../render/gameView';
 import { Ui } from '../ui/ui';
 import { T } from '../i18n/de';
+import { AudioEngine } from '../audio/engine';
+import { GameAudio } from '../audio/gameAudio';
+import { buildPauseMenu } from '../ui/pauseMenu';
+import { mark, report } from '../core/perf';
 import { Controller } from './controller';
 
 export class GameApp {
@@ -14,6 +18,8 @@ export class GameApp {
   readonly controller: Controller;
   readonly loop: FixedLoop;
   readonly ui: Ui;
+  readonly audio = new AudioEngine();
+  readonly gameAudio = new GameAudio(this.audio);
   paused = false;
   started = false;
 
@@ -22,7 +28,16 @@ export class GameApp {
     canvas: HTMLCanvasElement,
   ) {
     this.input = new Input(canvas);
-    this.view = new GameView(canvas, cfg.quality);
+    let quality = cfg.quality;
+    try {
+      const q = localStorage.getItem('aschenkrone.quality');
+      if (q === 'low' || q === 'high') quality = new URLSearchParams(location.search).has('quality') ? cfg.quality : q;
+    } catch {
+      /* ignore */
+    }
+    mark('boot');
+    this.view = new GameView(canvas, quality);
+    mark('renderer');
     this.ui = new Ui(document.getElementById('ui')!, this.view, {
       onRespawn: () => this.game.respawn(),
       onNewRun: () => this.newRun(),
@@ -30,6 +45,7 @@ export class GameApp {
     if (cfg.debug) this.ui.enableDebug();
     const seed = cfg.seed ?? (Math.random() * 2 ** 32) >>> 0;
     this.game = this.createGame(seed, cfg.floor);
+    mark('world');
     this.controller = new Controller(this.input, () => this.game, this.view);
     window.addEventListener('resize', () => this.view.core.resize());
     this.loop = new FixedLoop(1 / 60, (dt) => this.step(dt), (a, fdt) => this.render(a, fdt));
@@ -40,6 +56,7 @@ export class GameApp {
     g.startFloor(floor);
     this.view.attach(g);
     this.ui.attach(g);
+    this.gameAudio.attach(g);
     g.bus.on('exit', () => {
       const next = g.floor + 1;
       this.ui.screens.transition(T.descend, () => {
@@ -55,15 +72,51 @@ export class GameApp {
   }
 
   start(): void {
+    this.view.frame(0, 0);
+    mark('first frame');
+    if (this.cfg.debug) console.info('[Aschenkrone] Start: ' + report());
+    (window as unknown as { __startup: string }).__startup = report() + ` · ready ${performance.now().toFixed(0)} ms after navigation`;
     this.loop.start();
     this.ui.screens.title(() => {
       this.started = true;
+      this.audio.start().catch(() => undefined);
       this.onStart?.();
     });
   }
 
   /** Hook for things that need a user gesture first (audio). */
   onStart?: () => void;
+
+  togglePause(): void {
+    if (this.paused) {
+      this.paused = false;
+      this.ui.screens.hide();
+      return;
+    }
+    if (this.ui.screens.kind !== 'none' || this.game.mode !== 'play') return;
+    this.paused = true;
+    this.ui.screens.pause(
+      buildPauseMenu({
+        volumes: this.audio.volumes,
+        quality: this.view.core.quality,
+        setVolume: (k, v) => this.audio.setVolumes({ [k]: v }),
+        setQuality: (q) => {
+          this.view.core.setQuality(q);
+          try {
+            localStorage.setItem('aschenkrone.quality', q);
+          } catch {
+            /* ignore */
+          }
+        },
+        resume: () => this.togglePause(),
+        restart: () => {
+          this.paused = false;
+          this.ui.screens.hide();
+          this.newRun();
+        },
+      }),
+    );
+  }
 
   /** Render a frame and read back the centre pixel (used by the smoke test). */
   sampleCenter(): number[] {
@@ -90,7 +143,7 @@ export class GameApp {
     this.ui.showAllLabels = inp.alt;
     if (inp.wasPressed('KeyI')) this.ui.inventory.toggle();
     if (inp.wasPressed('KeyC')) this.ui.charSheet.toggle();
-    if (inp.wasPressed('Escape')) this.ui.closePanels();
+    if (inp.wasPressed('Escape') && this.started && !this.ui.closePanels()) this.togglePause();
     if (inp.wasPressed('Tab')) this.ui.minimap.setBig(!this.ui.minimap.big);
     if (this.cfg.debug) {
       if (inp.wasPressed('KeyG')) g.god = !g.god;
@@ -103,6 +156,7 @@ export class GameApp {
     }
     this.view.frame(this.paused ? 0 : alpha, this.paused ? 0 : dt);
     this.ui.update(dt);
+    if (!this.paused) this.gameAudio.tick(g, dt);
     inp.endFrame();
   }
 }

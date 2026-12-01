@@ -1,0 +1,52 @@
+import type { Quality } from '../core/config';
+import { T } from '../i18n/de';
+import type { Volumes } from '../audio/engine';
+
+export interface PauseActions {
+  volumes: Volumes;
+  quality: Quality;
+  setVolume: (k: keyof Volumes, v: number) => void;
+  setQuality: (q: Quality) => void;
+  resume: () => void;
+  restart: () => void;
+}
+
+/** Content of the pause screen: volume sliders, quality, controls, buttons. */
+export function buildPauseMenu(a: PauseActions): HTMLElement {
+  const d = document.createElement('div');
+  d.className = 'pause-menu';
+  const slider = (k: keyof Volumes, label: string) => `
+    <label class="row"><span>${label}</span><input type="range" min="0" max="100" value="${Math.round(a.volumes[k] * 100)}" data-k="${k}"></label>`;
+  d.innerHTML = `
+    <div class="cols">
+      <div class="col">
+        ${slider('master', T.pause.master)}
+        ${slider('sfx', T.pause.sfx)}
+        ${slider('ambience', T.pause.ambience)}
+        <div class="row"><span>${T.pause.quality}</span>
+          <span class="seg">
+            <button data-q="low" class="${a.quality === 'low' ? 'on' : ''}">${T.pause.qualityLow}</button>
+            <button data-q="high" class="${a.quality === 'high' ? 'on' : ''}">${T.pause.qualityHigh}</button>
+          </span>
+        </div>
+      </div>
+      <div class="col">
+        <div class="ctl-title">${T.pause.controls}</div>
+        <table class="ctl">${T.controls.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>
+      </div>
+    </div>
+    <div class="buttons"><button class="btn resume">${T.pause.resume}</button><button class="btn restart">${T.pause.restart}</button></div>`;
+  d.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((inp) =>
+    inp.addEventListener('input', () => a.setVolume(inp.dataset.k as keyof Volumes, Number(inp.value) / 100)),
+  );
+  d.querySelectorAll<HTMLButtonElement>('button[data-q]').forEach((b) =>
+    b.addEventListener('click', () => {
+      d.querySelectorAll('button[data-q]').forEach((x) => x.classList.remove('on'));
+      b.classList.add('on');
+      a.setQuality(b.dataset.q as Quality);
+    }),
+  );
+  d.querySelector('.resume')!.addEventListener('click', () => a.resume());
+  d.querySelector('.restart')!.addEventListener('click', () => a.restart());
+  return d;
+}

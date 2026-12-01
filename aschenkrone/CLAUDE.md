@@ -1,0 +1,60 @@
+# CLAUDE.md – Aschenkrone
+
+Browser-Action-RPG (TypeScript, Vite, three.js). Referenzen: `docs/KONZEPT.md` (Design, Zahlen), `docs/PROTOTYP-PROMPT.md` (Auftrag), `docs/ENTSCHEIDUNGEN.md` (Abweichungen – neue Abweichungen dort mit Begründung eintragen).
+
+Alle Befehle im Ordner `aschenkrone/` ausführen. Der Rest des Repositorys gehört zu anderen Projekten.
+
+## Befehle
+
+```bash
+npm run dev            # Entwicklungsserver
+npm run check          # typecheck + test + build + check:assets  → vor jedem Commit grün
+npm run shots          # alle Screenshot-Szenen nach shots/ (oder: npm run shots -- combat boss)
+npm run smoke          # Headless-Smoke-Test (Start, Eingaben, Audio, Förderkorb)
+npm run sim            # Balancing-Bot über mehrere Seeds (-- --sloppy = schwacher Spieler)
+```
+
+Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos: Performance über `shots/bench.json` (`calls`, `cpuMsPerFrame`) beurteilen.
+
+## Harte Regeln
+
+1. **Keine Asset-Dateien:** keine Bilder, Klänge, Modelle, Schriften, CDNs oder Netzwerkzugriffe zur Laufzeit. Alles wird im Code erzeugt (`npm run check:assets` prüft das). Schriften: nur Systemschriften.
+2. **Eigenständige Welt:** keine Namen, Figuren, Grafiken oder Klänge aus bestehenden Spielen.
+3. **Laufzeit-Abhängigkeit nur `three`.** Kein UI-Framework: HUD und Menüs sind HTML/CSS (`src/ui/styles.css`).
+4. **`src/world`, `src/game`, `src/combat`, `src/items` importieren kein three.js.** Die Darstellung reagiert auf Ereignisse von `game.bus`.
+5. **Zufall, der die Welt oder Beute bestimmt, kommt aus `Rng`** (`game.rng.*`). `Math.random` nur für Kosmetik (Partikel, Tonhöhe).
+6. **Bezeichner und Kommentare auf Englisch, sichtbare Texte auf Deutsch** in `src/i18n/de.ts`.
+7. **Inhalte datengetrieben** in `src/data/`. Module unter ~400 Zeilen halten.
+8. **Keine Allokationen pro Frame in heißen Pfaden:** Pools nutzen (Partikel, Sprites, Decals, Schadenszahlen, Gegner-Rigs).
+9. **Lichtanzahl nie ändern:** Es gibt genau 8 PointLights im `LightPool`. Lichter anfordern, nicht erzeugen, sonst kompiliert three.js die Shader neu.
+10. **GLSL:** `half`, `input`, `output` usw. sind reservierte Wörter. Nach Shader-Änderungen immer `npm run shots` ausführen, denn Shaderfehler zeigen sich nur dort (als Konsolenfehler).
+
+## Art-Regeln (Kurzfassung von KONZEPT 12)
+
+- Stil „Gotisches Low-Poly mit Glut“: Grundkörper mit 5–8 Segmenten, Flat Shading, Farben nur aus `art/palette.ts`. Leuchtende Teile bekommen `glow` am Bauteil.
+- Figuren über `FigureBuilder` (`art/kit.ts`): Teile pro Gelenk, ≤ 6 Meshes pro Figur, Rig `{ root, joints, sockets }`, Animation prozedural in `render/anim.ts`.
+- Lesbarkeit: Held immer auffindbar. Gegner an der Silhouette erkennbar. Glut-Orange ist Akzent (≤ ~15 % sehr helle Fläche). Im erkundeten Bereich kein reines Schwarz. Gefahr = Rot (`PAL.danger`) mit Füllanimation.
+- Bloom-Fallen: Helle Materialien plus additive Effekte brennen aus. Treffer-Blitz ist relativ zur Materialfarbe (`uFlash`), Lichtsprites sparsam einsetzen.
+
+## Screenshot-Workflow (nach jeder sichtbaren Änderung)
+
+1. `npm run shots -- <betroffene Szenen>` (Szenen in `src/app/scenarios.ts`, Liste in `e2e/shots.mjs`).
+2. PNGs in `shots/` mit dem Read-Tool ansehen und gegen die Art-Review-Liste aus `docs/PROTOTYP-PROMPT.md` prüfen.
+3. Fehler beheben, neu aufnehmen. Neue Modelle zuerst in `?scene=gallery` prüfen (`src/app/gallery.ts`).
+4. README-Bilder aktualisieren: `npm run shots -- gallery combat dark skills loot boss -- --docs`.
+
+## Wo was liegt
+
+| Thema | Datei(en) |
+|---|---|
+| Spielablauf, Ebenenstart, Spawns, Debug-Befehle | `game/game.ts` |
+| Held: Bewegung/Absichten · Aktionen/Fertigkeiten | `game/heroSystem.ts` · `game/heroActions.ts` |
+| Gegner-KI · Boss | `game/enemySystem.ts` · `game/boss.ts` |
+| Glut, Licht, Schattenbrut | `game/glutSystem.ts` |
+| Beute, Funken, Tränke | `game/lootSystem.ts` |
+| Formeln & Startwerte | `data/balance.ts`, `combat/damage.ts` |
+| Level-Darstellung, Wand-Ausblendung | `render/levelView.ts` |
+| Effekte aus Ereignissen | `render/fx.ts` |
+| Frame-Orchestrierung, Lichter | `render/gameView.ts` |
+| Eingabe → Absichten | `app/controller.ts` |
+| Klänge | `audio/recipes.ts`, `audio/gameAudio.ts` |

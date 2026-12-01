@@ -1,0 +1,89 @@
+import type { GameEvents } from '../game/events';
+import type { Game } from '../game/game';
+import type { AudioEngine } from './engine';
+
+/** Maps game events to sounds, with distance attenuation and stereo panning. */
+export class GameAudio {
+  private offs: (() => void)[] = [];
+  private lastStride = 0;
+  private sparkT = 0;
+  private hitT = 0;
+
+  constructor(private readonly a: AudioEngine) {}
+
+  attach(g: Game): void {
+    for (const f of this.offs) f();
+    this.offs = [];
+    const on = <K extends keyof GameEvents>(k: K, f: (e: GameEvents[K]) => void) => this.offs.push(g.bus.on(k, f));
+    const at = (x: number, y: number) => {
+      const h = g.hero;
+      const dx = x - h.x;
+      const dy = y - h.y;
+      const d = Math.hypot(dx, dy);
+      // screen-right is world (1,-1)
+      return { gain: Math.max(0, 1 - d / 26), pan: ((dx - dy) / Math.SQRT2 / 14) * 0.8 };
+    };
+    const play = (name: string, x: number, y: number, extra: { gain?: number; pitch?: number } = {}) => {
+      const p = at(x, y);
+      if (p.gain <= 0.02) return;
+      this.a.play(name, { gain: p.gain * (extra.gain ?? 1), pan: p.pan, pitch: extra.pitch });
+    };
+    on('swing', (e) => {
+      if (e.kind === 'attack') play('swing', e.x, e.y);
+      else if (e.kind === 'charge') play('charge', e.x, e.y);
+      else if (e.kind === 'roll') play('roll', e.x, e.y);
+    });
+    on('hit', (e) => {
+      if (g.time - this.hitT < 0.03) return;
+      this.hitT = g.time;
+      const name = e.fx === 'blood' ? 'hitBone' : e.fx === 'ash' ? 'hitAsh' : e.fx === 'wax' ? 'hitFlesh' : e.fx === 'fire' ? 'hitAsh' : 'hitFlesh';
+      play(name, e.x, e.y, { gain: e.crit ? 1.2 : 0.8, pitch: e.crit ? 0.85 : 1 });
+      if (e.fx === 'sparks') play('hitBone', e.x, e.y, { pitch: 0.6 });
+    });
+    on('death', (e) => play('enemyDeath', e.x, e.y, { pitch: e.type === 'aschling' ? 1.2 : e.type === 'grubenvogt' ? 0.5 : 1 }));
+    on('whirl', (e) => play('whirl', e.x, e.y));
+    on('nova', (e) => play('nova', e.x, e.y, { gain: 0.6 + e.power * 0.5 }));
+    on('shout', (e) => play('shout', e.x, e.y));
+    on('chargeEnd', (e) => play('impact', e.x, e.y));
+    on('levelUp', (e) => play('levelUp', e.x, e.y));
+    on('lootDrop', (e) => {
+      const n = { common: 'lootCommon', magic: 'lootMagic', rare: 'lootRare', unique: 'lootUnique' }[e.rarity];
+      play(n, e.x, e.y);
+    });
+    on('pickup', () => this.a.play('pickup'));
+    on('spark', () => {
+      if (g.time - this.sparkT < 0.06) return;
+      this.sparkT = g.time;
+      this.a.play('spark', { pitch: 0.9 + Math.random() * 0.4 });
+    });
+    on('potion', () => this.a.play('potion'));
+    on('potionPickup', () => this.a.play('pickup', { pitch: 0.7 }));
+    on('brazierLit', (e) => play('brazier', e.x, e.y));
+    on('brazierOut', () => this.a.play('shadow', { gain: 0.8, pitch: 0.7 }));
+    on('chestOpen', (e) => play('chest', e.x, e.y));
+    on('exit', () => this.a.play('lift'));
+    on('bossWake', () => this.a.play('roar'));
+    on('bossPhase', () => this.a.play('roar', { pitch: 0.85 }));
+    on('bossStomp', (e) => play('stomp', e.x, e.y));
+    on('projectileFire', (e) => play('projectile', e.x, e.y));
+    on('projectileHit', (e) => play('splat', e.x, e.y));
+    on('heroHurt', () => this.a.play('hurt', { gain: 0.8 }));
+    on('heroDeath', () => this.a.play('roar', { pitch: 1.4, gain: 0.5 }));
+    on('shadowSpawn', (e) => play('shadow', e.x, e.y, { gain: 0.8 }));
+    on('enemyAttack', (e) => {
+      if (e.type === 'salzgraeber') play('charge', e.x, e.y, { gain: 0.4, pitch: 0.7 });
+    });
+    on('fail', () => this.a.play('fail'));
+    this.lastStride = g.hero.stride;
+  }
+
+  /** Footsteps and ambience, once per frame. */
+  tick(g: Game, dt: number): void {
+    const h = g.hero;
+    if (h.stride - this.lastStride > 1.45) {
+      this.lastStride = h.stride;
+      if (!h.action || h.action.kind === 'charge') this.a.play('step');
+    }
+    this.a.tick(dt, g.mode === 'play' && (g.glutState === 'daemmer' || g.glutState === 'finsternis'));
+  }
+}

@@ -158,6 +158,10 @@ export class ActorViews {
     const rig = v.rig;
     v.x = lerp(e.px, e.x, alpha);
     v.y = lerp(e.py, e.y, alpha);
+    // far away (outside the camera's view): skip posing entirely
+    const far = Math.abs(v.x - this.heroX) + Math.abs(v.y - this.heroY) > 40;
+    rig.root.visible = !far;
+    if (far) return;
     rig.root.position.x = v.x;
     rig.root.position.z = v.y;
     rig.root.rotation.y = e.facing;

@@ -86,6 +86,35 @@ export function farRoom(g: Game, minDist = 18): void {
 }
 
 export const SCENARIOS: Record<string, Scenario> = {
+  bench: {
+    seed: 5,
+    floor: 2,
+    steps: 30,
+    setup: ({ g }) => {
+      g.god = true;
+      centreHero(g);
+      g.hero.glut = 100;
+      const types = ['aschling', 'aschling', 'salzgraeber', 'kerzenmoench', 'aschling'] as const;
+      let n = g.enemies.filter((e) => e.alive).length;
+      for (let r = 2.4; r < 12 && n < 160; r += 1.1) {
+        const list = Array.from({ length: Math.round(r * 2.2) }, (_, i) => types[i % types.length]);
+        n += ring(g, [...list], r, 10).length;
+      }
+      // keep exactly 60 enemies within the hero's light
+      const near = g.enemies.filter((e) => e.alive).sort((a, b) => Math.hypot(a.x - g.hero.x, a.y - g.hero.y) - Math.hypot(b.x - g.hero.x, b.y - g.hero.y));
+      near.slice(60).forEach((e) => (e.alive = false));
+      g.debugLoot();
+      g.debugLoot();
+    },
+    tick: ({ g }, i) => {
+      if (i === 2) g.queueSkill('flammenwirbel', g.hero.x + 1, g.hero.y, 0);
+      if (i === 26) g.queueSkill('glutnova', g.hero.x + 1, g.hero.y, 0);
+    },
+    until: ({ g }) => {
+      const a = g.hero.action;
+      return !!a && a.kind === 'nova' && a.t / a.dur > 0.6;
+    },
+  },
   boss: {
     seed: 1,
     floor: 3,

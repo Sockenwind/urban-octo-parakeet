@@ -37,6 +37,12 @@ try {
     const app = window.__app;
     return { px: app.sampleCenter(), hp: app.game.hero.hp, x: app.game.hero.x, y: app.game.hero.y, mode: app.game.mode };
   });
+  await page.waitForFunction(() => window.__app.audio.ready === true, null, { timeout: 20000 });
+  const peaks = await page.evaluate(() => window.__app.audio.peaks());
+  const silent = Object.entries(peaks).filter(([, p]) => p < 0.01).map(([n]) => n);
+  const clipped = Object.entries(peaks).filter(([, p]) => p > 1.0).map(([n]) => n);
+  console.log(`audio: ${Object.keys(peaks).length} synthesized sounds, silent: ${silent.join(', ') || 'none'}, clipping: ${clipped.join(', ') || 'none'}`);
+  if (silent.length) ok = false;
   // take the lift: stand next to it and use it, the next floor must load
   const floorBefore = await page.evaluate(() => {
     const g = window.__app.game;

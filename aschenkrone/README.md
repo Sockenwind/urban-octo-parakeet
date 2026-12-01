@@ -1,0 +1,117 @@
+# Aschenkrone – Die Salzminen
+
+Spielbarer Prototyp eines düsteren Action-RPGs für den Browser. **Code, 3D-Modelle, Texturen, Icons und Sound entstehen vollständig zur Laufzeit im Code.** Es gibt keine einzige Bild-, Audio-, Modell- oder Schriftdatei.
+
+Ein Lauf dauert 12–20 Minuten: drei prozedural erzeugte Ebenen der Salzminen, dann der Bosskampf gegen den Grubenvogt. Die Kernmechanik heißt **Glut = Mana = Licht**: Jede Fertigkeit verbraucht Glut und lässt die Laterne dunkler brennen. Im Dunkeln sieht man von den Gegnern nur noch die Augen, und es kommt Schattenbrut.
+
+Konzept: [`docs/KONZEPT.md`](docs/KONZEPT.md) · Auftrag: [`docs/PROTOTYP-PROMPT.md`](docs/PROTOTYP-PROMPT.md) · Abweichungen: [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md)
+
+| Kampf | Dämmer | Flammenwirbel |
+|---|---|---|
+| ![Kampf](docs/bilder/combat.jpg) | ![Dämmer](docs/bilder/dark.jpg) | ![Flammenwirbel](docs/bilder/skills.jpg) |
+| **Beute & Inventar** | **Der Grubenvogt** | **Galerie aller Modelle** |
+| ![Beute](docs/bilder/loot.jpg) | ![Boss](docs/bilder/boss.jpg) | ![Galerie](docs/bilder/gallery.jpg) |
+
+## Starten
+
+Voraussetzungen: Node.js 20 oder neuer und ein aktueller Browser mit WebGL2 (Chrome, Edge, Firefox, Safari).
+
+```bash
+cd aschenkrone
+npm install
+npm run dev          # Entwicklungsserver, Adresse wird angezeigt (meist http://localhost:5173)
+```
+
+Statische Version: `npm run build` erzeugt `dist/` mit relativen Pfaden. Der Ordner läuft auf jedem Webserver, z. B. GitHub Pages oder itch.io. Mit `npm run preview` lässt er sich lokal ansehen.
+
+## Steuerung
+
+| Eingabe | Aktion |
+|---|---|
+| Linke Maustaste (halten) | Bewegen · Angreifen · Aufheben · Glutschale/Truhe/Förderkorb benutzen |
+| Shift + Linksklick | Im Stand angreifen |
+| Rechte Maustaste | Flammenwirbel (20 Glut) |
+| 1 · 2 · 3 | Schildsturm · Aschenschrei · Glutnova |
+| Leertaste | Ausweichrolle |
+| Q | Heiltrank |
+| Alt (halten) | Alle Beute-Labels zeigen |
+| I · C | Inventar · Charakter |
+| Tab | Große Karte |
+| Esc | Fenster schließen / Pausenmenü |
+| Mausrad | Zoom |
+
+**Tipps:** Mit Grundangriffen gewinnst du Glut zurück. Entzündete Glutschalen füllen Glut und Tränke auf und sind dein Wiedereinstiegspunkt. Die Glutnova verbraucht alles, danach stehst du im Dunkeln.
+
+## URL-Parameter
+
+| Parameter | Wirkung |
+|---|---|
+| `?seed=<n>` | reproduzierbare Welt (gleicher Seed = gleiche Ebenen, Gegner, Beute) |
+| `?floor=<1-3>` | direkt auf eine Ebene springen (3 = Bossebene) |
+| `?quality=low` | ohne Bloom, Pixelratio 1 |
+| `?debug=1` | Overlay mit FPS, Draw Calls, Glut, Seed. Tasten: **G** Gottmodus · **L** Beute aller Seltenheiten · **K** alle Gegner töten · **N** nächste Ebene · **F** Flussfeld anzeigen · **+/−** Glut ändern |
+| `?scene=gallery` | Galerie: alle Modelle und alle Item-Icons nebeneinander |
+| `?shot=<name>` | deterministische Screenshot-Szene: `dungeon`, `combat`, `dark`, `skills`, `nova`, `loot`, `boss`, `bench` (Entwicklung: `telegraph`, `cutaway`) |
+
+## Befehle
+
+| Befehl | Zweck |
+|---|---|
+| `npm run dev` | Entwicklungsserver |
+| `npm run build` | statischer Build nach `dist/` |
+| `npm run typecheck` | TypeScript-Prüfung (strict) |
+| `npm test` | Unit-Tests (Vitest), inkl. Bot, der einen kompletten Lauf spielt |
+| `npm run shots [-- name …]` | Screenshot-Szenen per Playwright nach `shots/` (`-- --docs` schreibt zusätzlich JPEGs nach `docs/bilder/`) |
+| `npm run smoke` | Smoke-Test im Headless-Browser: Start, 10 s Eingaben, Audio-Pegel, Förderkorb |
+| `npm run check:assets` | prüft: keine Asset-Dateien, keine externen URLs |
+| `npm run sim [-- --sloppy]` | Balancing-Simulation über mehrere Seeds |
+| `npm run check` | Typprüfung + Tests + Build + Asset-Prüfung |
+
+Für `shots` und `smoke` braucht Playwright einen Chromium (`npx playwright install chromium`, falls noch keiner installiert ist).
+
+## Architektur
+
+```
+src/
+├─ main.ts        Einstieg: Spiel, Galerie (?scene) oder Screenshot-Szene (?shot)
+├─ core/          fester Zeitschritt, Eingabe, seeded RNG (sfc32), Event-Bus, Heap, Mathe
+├─ world/         Dungeon-Generator (BSP-Räume, Gänge, Höhlen), Requisiten, A*, Flussfeld, Kollision, Fog of War
+├─ game/          Spielzustand: Held, Gegner-KI, Boss, Glut/Licht, Beute, Projektile – kein three.js
+├─ combat/        Schadensformeln
+├─ items/         Gegenstandsgenerator, Werte-Aggregation, Inventar
+├─ data/          Tabellen: Gegner, Fertigkeiten, Basisgegenstände, Affixe, Glutgeschmiedete, Ebenen, Balancing
+├─ render/        three.js: Kamera, Lichtpool, Level, Figuren + Animation, Partikel, Decals, Telegraphs, Post-Effekte
+├─ art/           Palette, Rauschen, Texturen, Modell-Baukasten, Modelle, Icons
+├─ audio/         Klangrezepte (WebAudio), Mixer, Atmosphäre, Ereignis-Bindung
+├─ ui/            HUD, Inventar, Tooltips, Charakter, Minikarte, Bildschirme, Schadenszahlen
+└─ i18n/de.ts     alle sichtbaren Texte
+```
+
+**Prinzipien**
+
+- **Simulation und Darstellung sind getrennt.** `game/`, `combat/`, `items/` und `world/` kennen kein three.js. Die Darstellung liest den Zustand und reagiert auf Ereignisse (`hit`, `death`, `nova` …). Deshalb laufen Tests und Bot-Simulationen ohne Browser.
+- **Fester Zeitschritt** (1/60 s), interpoliertes Rendern. Hitstop hält nur die Simulation an.
+- **Deterministisch:** Welt, Gegner, Beute und Kampf haben eigene seeded RNG-Ströme.
+- **Datengetrieben:** Neue Inhalte sind meist nur Tabelleneinträge.
+- **Grafik aus Code:** Modelle bestehen aus Grundkörpern. Pro Gelenk werden sie zu einer Geometrie mit Vertexfarben zusammengeführt (≤ 6 Draw Calls pro Figur). Ein gemeinsames Figurenmaterial liefert Flat Shading, Leuchten pro Vertex, Treffer-Blitz, Dunkelheit und Dissolve. Es gibt genau 8 Punktlichter, die verliehen statt erzeugt werden.
+
+## Inhalte hinzufügen
+
+**Gegner**
+1. `src/data/enemies.ts`: Eintrag in `ENEMIES` (Werte, Verhalten `melee`/`ranged`/`shadow`, Angriff mit optionalem Telegraph oder Projektil). Typ in `EnemyTypeId` ergänzen.
+2. `src/art/models/enemies.ts`: `buildXyz()` mit `FigureBuilder` (Gelenke `body`, `armL`, `armR`, optional `legL`/`legR`).
+3. `src/render/actorViews.ts`: Builder in `BUILDERS` eintragen. Optional eine Angriffspose in `render/anim.ts`.
+4. Name in `src/i18n/de.ts` (`T.enemies`). In Rudeln über `packMembers` in `data/enemies.ts` einsetzen.
+5. In der Galerie (`?scene=gallery`) prüfen.
+
+**Affix:** Eintrag in `src/data/affixes.ts` (Stat, Bereich, Slots) und Text in `T.affixes`. Neue Werte-Arten brauchen einen `StatKey` (`items/types.ts`) und eine Auswertung in `items/stats.ts`.
+
+**Basisgegenstand:** Eintrag in `src/data/bases.ts` (Slot, Werte, `icon`, `tint`) und Name in `T.bases`. Neue Icon-Arten zeichnet `art/itemIcons.ts`.
+
+**Glutgeschmiedeter Gegenstand:** Eintrag in `src/data/uniques.ts`, Name und Text in `T.uniques`. Den Effekt in der passenden Systemfunktion abfragen (`stats.uniques.has('…')`, z. B. in `game/heroActions.ts`).
+
+**Ebene:** `src/data/floors.ts` (Größe, Rudel-Dichte, Rudel-Mix, Elites, Glutschalen, Truhen, `boss`).
+
+## Stand
+
+Alle sechs Meilensteine des Prototyp-Auftrags sind umgesetzt. Den Stand der Abnahmekriterien und die bekannten Grenzen beschreibt [`docs/ABNAHME.md`](docs/ABNAHME.md), Abweichungen vom Konzept [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md). Nicht enthalten (laut Auftrag): Stadt, Händler, weitere Klassen, Talentbaum, Glutrunen, Musik, Gamepad, Speicherstände.

@@ -4,7 +4,9 @@ import { equipFromInventory } from '../src/items/inventory';
 import { itemScore } from '../src/items/itemGen';
 
 /** A simple bot: kill the nearest enemy, light braziers, pick up loot, equip upgrades, then take the lift. */
-export function botRun(seed: number, maxMinutes = 40) {
+export function botRun(seed: number, maxMinutes = 40, opts: { skills?: boolean; potionAt?: number } = {}) {
+  const skills = opts.skills ?? true;
+  const potionAt = opts.potionAt ?? 0.45;
   const g = new Game(seed);
   g.startFloor(1);
   let exits = 0;
@@ -42,7 +44,7 @@ export function botRun(seed: number, maxMinutes = 40) {
           g.recomputeStats();
         }
       });
-      if (h.hp < h.stats.maxHp * 0.45) g.drinkPotion();
+      if (h.hp < h.stats.maxHp * potionAt) g.drinkPotion();
       const dist = (x: number, y: number) => {
         const f = g.flow.distAt(x, y);
         return Number.isFinite(f) ? f : 200 + Math.hypot(x - h.x, y - h.y);
@@ -69,7 +71,7 @@ export function botRun(seed: number, maxMinutes = 40) {
         const exit = g.objects.find((o) => o.kind === 'exit');
         if (exit) g.setIntent({ kind: 'interact', objId: exit.id });
       }
-      if (target && bd < 4) {
+      if (skills && target && bd < 4) {
         if (h.glut > 60) g.queueSkill('flammenwirbel', h.x, h.y, target.id);
         if (h.glut > 85 && h.cooldowns.glutnova <= 0) g.queueSkill('glutnova', h.x, h.y, target.id);
         if (h.cooldowns.aschenschrei <= 0 && h.glut > 30) g.queueSkill('aschenschrei', h.x, h.y, target.id);

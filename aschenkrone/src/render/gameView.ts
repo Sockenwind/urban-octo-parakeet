@@ -15,6 +15,7 @@ import { LootView } from './lootView';
 import { Particles } from './particles';
 import { RenderCore } from './renderer';
 import { TelegraphView } from './telegraphView';
+import { mark } from '../core/perf';
 
 export interface Hover {
   enemy: number;
@@ -77,6 +78,7 @@ export class GameView {
       this.level.dispose();
     }
     this.level = new LevelView(g.layout, g.objects);
+    mark('level');
     this.core.scene.add(this.level.group);
     this.actors.clear();
     this.cam.snap(g.hero.x, g.hero.y);

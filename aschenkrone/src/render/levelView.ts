@@ -22,6 +22,7 @@ import {
 import type { FloorLayout } from '../world/dungeonGen';
 import { WALL, type TileMap } from '../world/tilemap';
 import type { WorldObject } from '../game/entities';
+import { mark } from '../core/perf';
 
 const WALL_H = 3.0;
 
@@ -75,6 +76,9 @@ export class LevelView {
     readonly layout: FloorLayout,
     objects: WorldObject[],
   ) {
+    floorTextures();
+    wallTextures();
+    mark('textures');
     this.buildFloor(layout.map);
     this.buildWalls(layout.map);
     this.buildDecor(layout);

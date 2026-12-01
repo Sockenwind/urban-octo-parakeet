@@ -32,11 +32,14 @@ export async function runShot(cfg: AppConfig, canvas: HTMLCanvasElement): Promis
   const dt = 1 / 60;
   const steps = sc.steps ?? 30;
   let i = 0;
+  let cpu = 0;
   const run = () => {
     sc.tick?.(ctx, i);
+    const t0 = performance.now();
     g.step(dt);
     view.frame(1, dt, false);
     ui.update(dt);
+    cpu += performance.now() - t0;
     i++;
   };
   while (i < steps) run();
@@ -49,6 +52,14 @@ export async function runShot(cfg: AppConfig, canvas: HTMLCanvasElement): Promis
   ui.update(dt);
   await sc.after?.(ctx);
   view.frame(1, dt, true);
-  window.__shotInfo = { ...view.info, enemies: g.enemies.filter((e) => e.alive).length, particles: view.particles.alive };
+  window.__shotInfo = {
+    ...view.info,
+    enemies: g.enemies.filter((e) => e.alive).length,
+    enemiesRendered: view.actors.enemies.size,
+    particles: view.particles.alive,
+    drops: g.drops.length,
+    lights: view.pool.lights.filter((l) => l.intensity > 0).length,
+    cpuMsPerFrame: Number((cpu / Math.max(1, i)).toFixed(2)),
+  };
   window.__shotReady = true;
 }
