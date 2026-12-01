@@ -1,0 +1,151 @@
+import type { Rng } from '../core/rng';
+import { AFFIXES, tierForLevel, tierRange } from '../data/affixes';
+import { armorScale, weaponScale } from '../data/balance';
+import { BASES, BASE_BY_ID } from '../data/bases';
+import { BOSS_ONLY, UNIQUES } from '../data/uniques';
+import { T } from '../i18n/de';
+import type { AffixDef, BaseDef, Gender, Item, ItemAffix, Rarity, Slot, UniqueEffect } from './types';
+import { RARITIES, SLOTS } from './types';
+
+let uidCounter = 1;
+export const nextUid = () => uidCounter++;
+
+const SLOT_WEIGHT: Record<Slot, number> = { weapon: 26, helm: 15, chest: 15, boots: 15, ring: 14, lantern: 15 };
+
+export const AFFIX_COUNT: Record<Rarity, [number, number]> = {
+  common: [0, 0],
+  magic: [1, 2],
+  rare: [3, 4],
+  unique: [3, 3],
+};
+
+export function rollRarity(rng: Rng, weights: Record<Rarity, number>, minRarity: Rarity = 'common'): Rarity {
+  const min = RARITIES.indexOf(minRarity);
+  return rng.weighted(
+    RARITIES.filter((_, i) => i >= min),
+    (r) => weights[r],
+  );
+}
+
+export interface GenOpts {
+  rarity?: Rarity;
+  slot?: Slot;
+  base?: string;
+  unique?: UniqueEffect;
+  allowBossUniques?: boolean;
+}
+
+function pickBase(rng: Rng, ilvl: number, slot?: Slot): BaseDef {
+  const s = slot ?? rng.weighted(SLOTS, (x) => SLOT_WEIGHT[x]);
+  const eligible = BASES.filter((b) => b.slot === s && b.minLevel <= ilvl);
+  return rng.pick(eligible.length ? eligible : BASES.filter((b) => b.slot === s));
+}
+
+function rollAffixes(rng: Rng, slot: Slot, ilvl: number, count: number, maxPerKind: number): ItemAffix[] {
+  const pool: AffixDef[] = rng.shuffle(AFFIXES.filter((a) => a.slots.includes(slot)));
+  const out: ItemAffix[] = [];
+  let pre = 0;
+  let suf = 0;
+  const tier = tierForLevel(ilvl);
+  for (const a of pool) {
+    if (out.length >= count) break;
+    if (a.kind === 'prefix' && pre >= maxPerKind) continue;
+    if (a.kind === 'suffix' && suf >= maxPerKind) continue;
+    const [lo, hi] = tierRange(a, tier);
+    out.push({ id: a.id, value: rng.int(lo, hi), tier });
+    if (a.kind === 'prefix') pre++;
+    else suf++;
+  }
+  // prefixes first, then suffixes, for a stable tooltip order
+  out.sort((x, y) => (AFFIXES.find((a) => a.id === x.id)!.kind === 'prefix' ? 0 : 1) - (AFFIXES.find((a) => a.id === y.id)!.kind === 'prefix' ? 0 : 1));
+  return out;
+}
+
+const ENDING: Record<Gender, string> = { m: 'er', f: 'e', n: 'es', pl: 'e' };
+
+export function magicName(base: BaseDef, affixes: ItemAffix[]): string {
+  const pre = affixes.find((a) => AFFIXES.find((d) => d.id === a.id)?.kind === 'prefix');
+  const suf = affixes.find((a) => AFFIXES.find((d) => d.id === a.id)?.kind === 'suffix');
+  const baseName = T.bases[base.id as keyof typeof T.bases];
+  const parts: string[] = [];
+  if (pre) parts.push(T.affixes[pre.id as keyof typeof T.affixes].stem + ENDING[base.gender]);
+  parts.push(baseName);
+  if (suf) parts.push(T.affixes[suf.id as keyof typeof T.affixes].stem);
+  return parts.join(' ');
+}
+
+export function rareName(rng: Rng): string {
+  return rng.pick(T.rareFirst) + rng.pick(T.rareSecond);
+}
+
+export function generateItem(rng: Rng, ilvl: number, opts: GenOpts = {}): Item {
+  ilvl = Math.max(1, Math.round(ilvl));
+  let rarity: Rarity = opts.rarity ?? 'common';
+  let base: BaseDef;
+  let unique: UniqueEffect | undefined = opts.unique;
+  if (rarity === 'unique' || unique) {
+    rarity = 'unique';
+    if (!unique) {
+      const pool = UNIQUES.filter((u) => (opts.allowBossUniques || !BOSS_ONLY.includes(u.id)) && (!opts.slot || u.slot === opts.slot));
+      unique = rng.pick(pool.length ? pool : UNIQUES.filter((u) => !BOSS_ONLY.includes(u.id))).id;
+    }
+    base = BASE_BY_ID[UNIQUES.find((u) => u.id === unique)!.base];
+  } else {
+    base = opts.base ? BASE_BY_ID[opts.base] : pickBase(rng, ilvl, opts.slot);
+  }
+  const [cmin, cmax] = AFFIX_COUNT[rarity];
+  const count = rng.int(cmin, cmax);
+  const affixes = count ? rollAffixes(rng, base.slot, ilvl, count, rarity === 'magic' ? 1 : 3) : [];
+  const item: Item = {
+    uid: nextUid(),
+    base: base.id,
+    slot: base.slot,
+    rarity,
+    ilvl,
+    name: '',
+    affixes,
+    seed: rng.nextU32(),
+  };
+  if (unique) item.unique = unique;
+  if (base.weapon) {
+    const sc = weaponScale(ilvl);
+    item.dmgMin = Math.max(1, Math.round(base.weapon.min * sc));
+    item.dmgMax = Math.max(item.dmgMin + 1, Math.round(base.weapon.max * sc));
+  }
+  if (base.armor) item.armor = Math.round(base.armor * armorScale(ilvl));
+  if (base.glutMax !== undefined) item.glutMax = base.glutMax;
+  item.name =
+    rarity === 'unique'
+      ? T.uniques[unique!].name
+      : rarity === 'rare'
+        ? rareName(rng)
+        : rarity === 'magic'
+          ? magicName(base, affixes)
+          : T.bases[base.id as keyof typeof T.bases];
+  return item;
+}
+
+export function startWeapon(): Item {
+  return {
+    uid: nextUid(),
+    base: 'kurzschwert',
+    slot: 'weapon',
+    rarity: 'common',
+    ilvl: 1,
+    name: T.startWeapon,
+    affixes: [],
+    dmgMin: 5,
+    dmgMax: 9,
+    seed: 17,
+  };
+}
+
+export function startLantern(): Item {
+  return { uid: nextUid(), base: 'grubenlampe', slot: 'lantern', rarity: 'common', ilvl: 1, name: T.startLantern, affixes: [], glutMax: 0, seed: 23 };
+}
+
+/** Rough score used for "best loot" in the victory statistics. */
+export function itemScore(it: Item): number {
+  const r = { common: 0, magic: 10, rare: 25, unique: 60 }[it.rarity];
+  return r + it.ilvl * 2 + it.affixes.reduce((s, a) => s + a.tier * 3, 0);
+}

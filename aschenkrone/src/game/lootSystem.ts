@@ -1,0 +1,131 @@
+import { dist } from '../core/math';
+import { GLUT, HERO, LOOT } from '../data/balance';
+import { generateItem, rollRarity } from '../items/itemGen';
+import { addToInventory } from '../items/inventory';
+import type { Item, Rarity } from '../items/types';
+import { circleFree } from '../world/collision';
+import type { Enemy, WorldObject } from './entities';
+import type { Game } from './game';
+
+export function dropItem(g: Game, item: Item, x: number, y: number): void {
+  let px = x;
+  let py = y;
+  const rng = g.rng.loot;
+  for (let i = 0; i < 16; i++) {
+    const a = rng.range(0, Math.PI * 2);
+    const r = rng.range(0.4, 1.4);
+    const cx = x + Math.sin(a) * r;
+    const cy = y + Math.cos(a) * r;
+    if (circleFree(g.map, cx, cy, 0.3) && !g.drops.some((d) => dist(d.x, d.y, cx, cy) < 0.6)) {
+      px = cx;
+      py = cy;
+      break;
+    }
+  }
+  const d = { id: g.newId(), item, x: px, y: py, t: 0 };
+  g.drops.push(d);
+  g.bus.emit('lootDrop', { dropId: d.id, rarity: item.rarity, x: px, y: py });
+}
+
+function spawnPickup(g: Game, kind: 'spark' | 'potion', x: number, y: number): void {
+  const rng = g.rng.loot;
+  const a = rng.range(0, Math.PI * 2);
+  const v = kind === 'spark' ? rng.range(1.5, 4) : rng.range(0.5, 1.5);
+  g.pickups.push({ id: g.newId(), kind, x, y, px: x, py: y, vx: Math.sin(a) * v, vy: Math.cos(a) * v, t: 0, homing: false, alive: true });
+}
+
+export function onEnemyKilled(g: Game, e: Enemy): void {
+  const rng = g.rng.loot;
+  const n = e.def.sparks * (e.elite ? 2 : 1);
+  for (let i = 0; i < n; i++) spawnPickup(g, 'spark', e.x, e.y);
+  if (e.def.behavior !== 'shadow' && rng.chance(LOOT.potionChance)) spawnPickup(g, 'potion', e.x, e.y);
+  const w = g.lootWeights();
+  const ilvl = e.level;
+  if (e.boss) {
+    dropItem(g, generateItem(rng, ilvl + 1, { unique: 'vogtslaterne' }), e.x, e.y);
+    dropItem(g, generateItem(rng, ilvl + 1, { rarity: rollRarity(rng, w, 'rare') }), e.x, e.y);
+    for (let i = 0; i < LOOT.bossItems - 2; i++) dropItem(g, generateItem(rng, ilvl + 1, { rarity: rollRarity(rng, w, 'magic') }), e.x, e.y);
+    return;
+  }
+  if (e.elite) {
+    for (let i = 0; i < LOOT.eliteItems; i++) dropItem(g, generateItem(rng, ilvl, { rarity: rollRarity(rng, w, 'magic') }), e.x, e.y);
+    return;
+  }
+  if (e.def.behavior === 'shadow') return;
+  if (rng.chance(LOOT.normalChance)) dropItem(g, generateItem(rng, ilvl, { rarity: rollRarity(rng, w) }), e.x, e.y);
+}
+
+export function openChest(g: Game, o: WorldObject): void {
+  o.active = true;
+  o.t = 0;
+  const rng = g.rng.loot;
+  const n = rng.int(LOOT.chestItems[0], LOOT.chestItems[1]);
+  const ilvl = 1 + 3 * (g.floor - 1);
+  for (let i = 0; i < n; i++) {
+    const r: Rarity = rollRarity(rng, g.lootWeights(), i === 0 ? 'magic' : 'common');
+    dropItem(g, generateItem(rng, ilvl, { rarity: r }), o.x, o.y);
+  }
+  if (rng.chance(0.5)) spawnPickup(g, 'potion', o.x, o.y);
+  g.bus.emit('chestOpen', { id: o.id, x: o.x, y: o.y });
+}
+
+export function pickupDrop(g: Game, dropId: number): void {
+  const i = g.drops.findIndex((d) => d.id === dropId);
+  if (i < 0) return;
+  const d = g.drops[i];
+  if (!addToInventory(g.hero, d.item)) {
+    g.bus.emit('fail', { reason: 'inventory' });
+    return;
+  }
+  g.drops.splice(i, 1);
+  g.noteItem(d.item);
+  g.bus.emit('pickup', { item: d.item });
+}
+
+export function updatePickups(g: Game, dt: number): void {
+  const h = g.hero;
+  for (const p of g.pickups) {
+    if (!p.alive) continue;
+    p.t += dt;
+    const d = dist(p.x, p.y, h.x, h.y);
+    if (p.kind === 'spark') {
+      if (!p.homing && p.t > 0.35 && d < GLUT.sparkRadius && !h.dead) p.homing = true;
+      if (p.homing) {
+        const sp = 6 + p.t * 10;
+        p.vx = ((h.x - p.x) / (d || 1)) * sp;
+        p.vy = ((h.y - p.y) / (d || 1)) * sp;
+        if (d < 0.35) {
+          p.alive = false;
+          h.glut = Math.min(h.stats.glutMax, h.glut + GLUT.sparkValue);
+          g.bus.emit('spark', { x: p.x, y: p.y });
+          continue;
+        }
+      } else {
+        const k = Math.exp(-4 * dt);
+        p.vx *= k;
+        p.vy *= k;
+      }
+      if (p.t > 25) p.alive = false;
+    } else {
+      const k = Math.exp(-5 * dt);
+      p.vx *= k;
+      p.vy *= k;
+      if (d < 1.0 && p.t > 0.4 && !h.dead && h.potions < HERO.potionsMax) {
+        p.alive = false;
+        h.potions++;
+        g.bus.emit('potionPickup', {});
+        continue;
+      }
+    }
+    const nx = p.x + p.vx * dt;
+    const ny = p.y + p.vy * dt;
+    if (p.homing || g.map.walkableAt(nx, ny)) {
+      p.x = nx;
+      p.y = ny;
+    } else {
+      p.vx = -p.vx * 0.3;
+      p.vy = -p.vy * 0.3;
+    }
+  }
+  if (g.pickups.length > 60) g.pickups = g.pickups.filter((p) => p.alive);
+}

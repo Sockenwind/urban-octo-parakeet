@@ -1,0 +1,198 @@
+import * as THREE from 'three';
+import { PAL } from '../art/palette';
+import type { FxKind, GameEvents } from '../game/events';
+import type { Game } from '../game/game';
+import type { CameraRig } from './cameraRig';
+import type { FlatBatch } from './flatBatch';
+import type { LightPool } from './lightPool';
+import type { Particles } from './particles';
+
+interface Decal {
+  x: number;
+  z: number;
+  s: number;
+  rot: number;
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+  v: number;
+  t: number;
+  life: number;
+}
+
+interface TempLight {
+  x: number;
+  y: number;
+  z: number;
+  color: number;
+  intensity: number;
+  dist: number;
+  t: number;
+  life: number;
+}
+
+const FX_COLORS: Record<FxKind, number> = {
+  ash: 0x6a5a50,
+  blood: PAL.blood,
+  wax: PAL.wax,
+  shadow: 0x2a1640,
+  sparks: PAL.emberLight,
+  fire: PAL.ember,
+};
+
+const tc = new THREE.Color();
+
+/** Turns game events into particles, decals, lights and camera shake. */
+export class Fx {
+  private decals: Decal[] = [];
+  private temps: TempLight[] = [];
+  private offs: (() => void)[] = [];
+
+  constructor(
+    private readonly particles: Particles,
+    private readonly decalBatch: FlatBatch,
+    private readonly cam: CameraRig,
+  ) {}
+
+  attach(g: Game): void {
+    this.detach();
+    this.decals = [];
+    this.temps = [];
+    const on = <K extends keyof GameEvents>(k: K, f: (e: GameEvents[K]) => void) => this.offs.push(g.bus.on(k, f));
+    const P = this.particles;
+    on('hit', (e) => {
+      const n = e.crit ? 14 : 7;
+      const col = FX_COLORS[e.fx];
+      const dx = e.dirX;
+      const dy = e.dirY;
+      const l = Math.hypot(dx, dy) || 1;
+      if (e.fx === 'blood' || e.fx === 'ash' || e.fx === 'wax' || e.fx === 'shadow') {
+        P.emit({ x: e.x, y: e.z, z: e.y, vx: (dx / l) * 2.5, vz: (dy / l) * 2.5, up: 2.5, spread: 2.2, grav: 9, life: 0.6, size: 0.12, sizeEnd: 0.08, color: col, add: false, alpha: 0.95, count: n, drag: 1 });
+      }
+      P.emit({ x: e.x, y: e.z, z: e.y, vx: (dx / l) * 3, vz: (dy / l) * 3, up: 3, spread: 4, grav: 8, life: 0.35, size: 0.09, color: e.fire ? PAL.ember : PAL.emberLight, intensity: 3, count: e.crit ? 10 : 5 });
+      if (e.crit) P.emit({ x: e.x, y: e.z, z: e.y, life: 0.12, size: 1.3, sizeEnd: 0.4, color: PAL.flame, intensity: 2.5, count: 1 });
+      if ((e.fx === 'blood' || e.fx === 'ash') && Math.random() < 0.35) this.addDecal(e.x + (dx / l) * 0.5, e.y + (dy / l) * 0.5, 0.6 + Math.random() * 0.5, col, 0.75);
+    });
+    on('death', (e) => {
+      const col = FX_COLORS[e.fx];
+      if (e.type === 'aschling') {
+        P.emit({ x: e.x, y: 0.5, z: e.y, up: 3, spread: 3, grav: 4, life: 0.9, size: 0.1, color: PAL.ember, intensity: 3.5, count: 22, jitter: 0.4 });
+        P.emit({ x: e.x, y: 0.4, z: e.y, up: 1.2, spread: 1.2, grav: -0.5, life: 1.4, size: 0.4, sizeEnd: 0.9, color: 0x2a2420, add: false, alpha: 0.6, count: 8, jitter: 0.5 });
+      } else if (e.type === 'schattenbrut') {
+        P.emit({ x: e.x, y: 0.6, z: e.y, up: 1.5, spread: 1.5, grav: -1, life: 1.0, size: 0.5, sizeEnd: 1.1, color: 0x1a0f26, add: false, alpha: 0.75, count: 14, jitter: 0.6 });
+        P.emit({ x: e.x, y: 0.6, z: e.y, up: 2, spread: 2, life: 0.6, size: 0.1, color: 0xb07cff, intensity: 3, count: 10 });
+      } else if (e.type === 'grubenvogt') {
+        P.emit({ x: e.x, y: 1.5, z: e.y, up: 6, spread: 6, grav: 5, life: 2.2, size: 0.18, color: PAL.ember, intensity: 4, count: 160, jitter: 1.5 });
+        this.addLight(e.x, 2, e.y, PAL.emberLight, 30, 14, 2.5);
+      } else {
+        P.emit({ x: e.x, y: 0.8, z: e.y, up: 2.5, spread: 2.5, grav: 8, life: 0.8, size: 0.13, color: col, add: false, alpha: 0.9, count: 14, jitter: 0.4 });
+      }
+      this.addDecal(e.x, e.y, e.type === 'grubenvogt' ? 4 : 1.1 + Math.random() * 0.5, e.type === 'aschling' ? 0x1a1512 : col, 0.85);
+    });
+    on('whirl', (e) => {
+      for (let i = 0; i < 28; i++) {
+        const a = (i / 28) * Math.PI * 2;
+        P.emit({ x: e.x + Math.sin(a) * e.radius * 0.8, y: 0.9, z: e.y + Math.cos(a) * e.radius * 0.8, vx: Math.cos(a) * 5, vz: -Math.sin(a) * 5, up: 1.5, life: 0.45, size: 0.35, sizeEnd: 0.1, color: PAL.ember, intensity: 3, count: 2, drag: 3 });
+      }
+      this.addLight(e.x, 1.2, e.y, PAL.ember, 10, 7, 0.4);
+      this.addDecal(e.x, e.y, e.radius * 1.6, 0x1a120c, 0.5);
+    });
+    on('nova', (e) => {
+      const n = Math.round(40 + e.power * 80);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const sp = e.radius * 2.4 * (0.8 + Math.random() * 0.4);
+        P.emit({ x: e.x, y: 0.5, z: e.y, vx: Math.sin(a) * sp, vz: Math.cos(a) * sp, up: 1.5, life: 0.55, size: 0.45, sizeEnd: 0.15, color: i % 3 ? PAL.ember : PAL.flame, intensity: 4, count: 1, drag: 2.5 });
+      }
+      P.emit({ x: e.x, y: 1, z: e.y, life: 0.25, size: e.radius * 2.2, sizeEnd: e.radius * 2.8, color: PAL.emberLight, intensity: 1.5 + e.power * 2, count: 1 });
+      this.addLight(e.x, 1.5, e.y, PAL.emberLight, 20 + e.power * 30, e.radius * 2.4, 0.7);
+      this.addDecal(e.x, e.y, e.radius * 1.8, 0x140d08, 0.8);
+      this.cam.punch = 1;
+    });
+    on('shout', (e) => {
+      for (let i = 0; i < 36; i++) {
+        const a = (i / 36) * Math.PI * 2;
+        P.emit({ x: e.x, y: 0.2, z: e.y, vx: Math.sin(a) * 12, vz: Math.cos(a) * 12, up: 0.5, life: 0.55, size: 0.5, sizeEnd: 1.0, color: 0x4a4038, add: false, alpha: 0.5, count: 1, drag: 3 });
+      }
+      P.emit({ x: e.x, y: 1.6, z: e.y, life: 0.3, size: 2.5, sizeEnd: 5, color: PAL.emberDeep, intensity: 1.2, count: 1 });
+    });
+    on('chargeEnd', (e) => {
+      P.emit({ x: e.x, y: 0.2, z: e.y, up: 1, spread: 4, life: 0.6, size: 0.5, sizeEnd: 1.0, color: 0x4a4038, add: false, alpha: 0.6, count: 14 });
+    });
+    on('bossStomp', (e) => {
+      for (let i = 0; i < 40; i++) {
+        const a = (i / 40) * Math.PI * 2;
+        P.emit({ x: e.x, y: 0.2, z: e.y, vx: Math.sin(a) * e.radius * 2.5, vz: Math.cos(a) * e.radius * 2.5, up: 1, life: 0.7, size: 0.6, sizeEnd: 1.3, color: 0x4d463e, add: false, alpha: 0.55, count: 1, drag: 3 });
+      }
+      this.addDecal(e.x, e.y, e.radius * 1.4, 0x0e0c0a, 0.7);
+    });
+    on('levelUp', (e) => {
+      for (let i = 0; i < 60; i++) P.emit({ x: e.x, y: Math.random() * 2.5, z: e.y, up: 4, spread: 1.2, grav: -2, life: 1.3, size: 0.12, color: PAL.flame, intensity: 4, count: 1, jitter: 1.2 });
+      this.addLight(e.x, 2.5, e.y, PAL.flame, 25, 10, 1.4);
+      this.cam.punch = 0.7;
+    });
+    on('brazierLit', (e) => {
+      P.emit({ x: e.x, y: 1.1, z: e.y, up: 5, spread: 2.5, grav: 3, life: 1.0, size: 0.12, color: PAL.ember, intensity: 4, count: 40 });
+      this.addLight(e.x, 1.5, e.y, PAL.emberLight, 18, 9, 0.8);
+    });
+    on('projectileHit', (e) => {
+      P.emit({ x: e.x, y: 1.1, z: e.y, up: 2, spread: 2.5, grav: 8, life: 0.4, size: 0.12, color: PAL.wax, add: false, alpha: 0.9, count: 8 });
+      P.emit({ x: e.x, y: 1.1, z: e.y, up: 2, spread: 3, grav: 6, life: 0.35, size: 0.1, color: PAL.ember, intensity: 3, count: 8 });
+    });
+    on('shadowSpawn', (e) => {
+      P.emit({ x: e.x, y: 0.2, z: e.y, up: 2, spread: 0.8, grav: -1, life: 1.0, size: 0.5, sizeEnd: 1.0, color: 0x150b20, add: false, alpha: 0.8, count: 12, jitter: 0.6 });
+    });
+    on('spark', (e) => {
+      P.emit({ x: e.x, y: 0.9, z: e.y, up: 1, spread: 1, life: 0.25, size: 0.25, sizeEnd: 0.05, color: PAL.emberLight, intensity: 4, count: 2 });
+    });
+    on('heroHurt', (e) => {
+      const h = g.hero;
+      P.emit({ x: h.x, y: 1.2, z: h.y, vx: (h.x - e.x) * 1.2, vz: (h.y - e.y) * 1.2, up: 2, spread: 2, grav: 9, life: 0.5, size: 0.1, color: PAL.blood, add: false, count: 6 });
+    });
+    on('chestOpen', (e) => {
+      P.emit({ x: e.x, y: 0.6, z: e.y, up: 3, spread: 1.5, grav: 2, life: 0.9, size: 0.1, color: PAL.flame, intensity: 3, count: 24 });
+    });
+    on('shake', (e) => this.cam.shake(e.amount));
+    on('floorStart', () => {
+      this.decals = [];
+      this.temps = [];
+    });
+  }
+
+  detach(): void {
+    for (const f of this.offs) f();
+    this.offs = [];
+  }
+
+  addLight(x: number, y: number, z: number, color: number, intensity: number, dist: number, life: number): void {
+    this.temps.push({ x, y, z, color, intensity, dist, t: 0, life });
+  }
+
+  addDecal(x: number, z: number, s: number, color: number, a: number): void {
+    tc.setHex(color);
+    this.decals.push({ x, z, s, rot: Math.random() * Math.PI * 2, r: tc.r, g: tc.g, b: tc.b, a, v: Math.floor(Math.random() * 4), t: 0, life: 22 });
+    if (this.decals.length > 140) this.decals.shift();
+  }
+
+  update(dt: number, pool: LightPool): void {
+    for (const l of this.temps) l.t += dt;
+    this.temps = this.temps.filter((l) => l.t < l.life);
+    for (const l of this.temps) {
+      const k = 1 - l.t / l.life;
+      pool.add({ x: l.x, y: l.y, z: l.z, color: l.color, intensity: l.intensity * k * k, distance: l.dist, priority: 4 });
+    }
+    const b = this.decalBatch;
+    b.begin();
+    for (const d of this.decals) {
+      d.t += dt;
+      const fade = d.t > d.life - 4 ? Math.max(0, (d.life - d.t) / 4) : 1;
+      const grow = Math.min(1, d.t * 8);
+      const u0 = (d.v % 2) * 0.5;
+      const v0 = Math.floor(d.v / 2) * 0.5;
+      b.push(d.x, 0.015, d.z, d.s * grow, d.s * grow, d.rot, d.r, d.g, d.b, d.a * fade, u0, v0, u0 + 0.5, v0 + 0.5);
+    }
+    this.decals = this.decals.filter((d) => d.t < d.life);
+    b.end();
+  }
+}

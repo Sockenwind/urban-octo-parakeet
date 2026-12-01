@@ -1,0 +1,225 @@
+import type { EliteAffixId, EnemyDef } from '../data/enemies';
+import type { SkillId } from '../data/skills';
+import type { Item, Slot } from '../items/types';
+import type { HeroStats } from '../items/stats';
+
+export interface Status {
+  burnDps: number;
+  burnT: number;
+  stunT: number;
+  vulnT: number;
+}
+
+export const newStatus = (): Status => ({ burnDps: 0, burnT: 0, stunT: 0, vulnT: 0 });
+
+export type HeroActionKind = 'attack' | 'whirl' | 'charge' | 'shout' | 'nova' | 'roll' | 'interact';
+
+export interface HeroAction {
+  kind: HeroActionKind;
+  t: number;
+  dur: number;
+  /** Normalised time at which the action takes effect (hit frame). */
+  fireAt: number;
+  fired: boolean;
+  /** After this normalised time a move command may cancel the action. */
+  cancelAt: number;
+  tx: number;
+  ty: number;
+  targetId: number;
+  data: number;
+}
+
+export type Intent =
+  | { kind: 'none' }
+  | { kind: 'move'; x: number; y: number }
+  | { kind: 'attack'; targetId: number; held: boolean }
+  | { kind: 'attackAt'; x: number; y: number }
+  | { kind: 'pickup'; dropId: number }
+  | { kind: 'interact'; objId: number };
+
+export interface QueuedSkill {
+  id: SkillId;
+  x: number;
+  y: number;
+  targetId: number;
+  t: number;
+}
+
+export class Hero {
+  x = 0;
+  y = 0;
+  px = 0;
+  py = 0;
+  facing = 0;
+  radius = 0.4;
+  level = 1;
+  xp = 0;
+  hp = 1;
+  glut = 60;
+  potions = 3;
+  potionCd = 0;
+  stats!: HeroStats;
+  inventory: (Item | null)[] = new Array(40).fill(null);
+  equipment: Record<Slot, Item | null> = { weapon: null, helm: null, chest: null, boots: null, ring: null, lantern: null };
+  action: HeroAction | null = null;
+  path: { x: number; y: number }[] = [];
+  pathGoal: { x: number; y: number } | null = null;
+  repathT = 0;
+  cooldowns: Record<SkillId, number> = { glutschlag: 0, flammenwirbel: 0, schildsturm: 0, aschenschrei: 0, glutnova: 0, rolle: 0 };
+  invulnT = 0;
+  shoutT = 0;
+  lastHurt = -99;
+  hurtFlash = 0;
+  wachtCd = 0;
+  splinterCount = 0;
+  moving = false;
+  dead = false;
+  deadT = 0;
+  /** Distance walked – drives the walk cycle. */
+  stride = 0;
+  checkpoint: { x: number; y: number } | null = null;
+}
+
+export type EnemyState = 'idle' | 'alert' | 'chase' | 'attack' | 'flee' | 'dead' | 'spawn';
+export type AttackPhase = 'none' | 'windup' | 'strike' | 'recover';
+export type BossMove = 'hammer' | 'stomp' | 'charge' | 'summon';
+
+export interface BossState {
+  phase: 1 | 2 | 3;
+  move: BossMove;
+  awake: boolean;
+  summonT: number;
+  summonsLeft: number;
+  chargeDirX: number;
+  chargeDirY: number;
+  chargeLeft: number;
+  caged: boolean;
+}
+
+export class Enemy {
+  id = 0;
+  def!: EnemyDef;
+  x = 0;
+  y = 0;
+  px = 0;
+  py = 0;
+  vx = 0;
+  vy = 0;
+  facing = 0;
+  hp = 1;
+  maxHp = 1;
+  level = 1;
+  dmg = 1;
+  speed = 1;
+  xp = 1;
+  elite: EliteAffixId[] | null = null;
+  alive = true;
+  deadT = 0;
+  state: EnemyState = 'idle';
+  phase: AttackPhase = 'none';
+  phaseT = 0;
+  cooldown = 0;
+  status = newStatus();
+  inLight = false;
+  /** 0 = lit, 1 = dark (smoothed for rendering). */
+  dark = 0;
+  hitFlash = 0;
+  hitT = 0;
+  packId = -1;
+  summonT = 0;
+  trailT = 0;
+  telegraphId = 0;
+  stride = 0;
+  moving = false;
+  wanderT = 0;
+  homeX = 0;
+  homeY = 0;
+  boss: BossState | null = null;
+  /** Shadow brood: seconds spent inside a brazier's light. */
+  burnLight = 0;
+  spawnT = 0;
+}
+
+export interface Projectile {
+  id: number;
+  x: number;
+  y: number;
+  px: number;
+  py: number;
+  vx: number;
+  vy: number;
+  dmg: number;
+  level: number;
+  ttl: number;
+  radius: number;
+  alive: boolean;
+}
+
+export type ObjectKind = 'brazier' | 'chest' | 'exit';
+
+export interface WorldObject {
+  id: number;
+  kind: ObjectKind;
+  x: number;
+  y: number;
+  radius: number;
+  /** brazier lit / chest opened */
+  active: boolean;
+  /** arena braziers belong to the boss fight */
+  arena: boolean;
+  t: number;
+}
+
+export interface Drop {
+  id: number;
+  item: Item;
+  x: number;
+  y: number;
+  t: number;
+}
+
+export type PickupKind = 'spark' | 'potion';
+
+export interface Pickup {
+  id: number;
+  kind: PickupKind;
+  x: number;
+  y: number;
+  px: number;
+  py: number;
+  vx: number;
+  vy: number;
+  t: number;
+  homing: boolean;
+  alive: boolean;
+}
+
+export interface Hazard {
+  id: number;
+  x: number;
+  y: number;
+  r: number;
+  dps: number;
+  ttl: number;
+  maxTtl: number;
+  faction: 'hero' | 'enemy';
+  tick: number;
+  level: number;
+}
+
+export type TelegraphShape = 'circle' | 'cone' | 'line';
+
+export interface Telegraph {
+  id: number;
+  shape: TelegraphShape;
+  x: number;
+  y: number;
+  angle: number;
+  /** radius (circle/cone) or length (line) */
+  size: number;
+  /** cone: full angle in radians; line: width in metres */
+  width: number;
+  t: number;
+  dur: number;
+  ownerId: number;
+}

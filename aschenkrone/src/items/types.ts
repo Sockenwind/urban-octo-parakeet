@@ -1,0 +1,99 @@
+export type Slot = 'weapon' | 'helm' | 'chest' | 'boots' | 'ring' | 'lantern';
+export const SLOTS: readonly Slot[] = ['weapon', 'helm', 'chest', 'boots', 'ring', 'lantern'];
+
+export type Rarity = 'common' | 'magic' | 'rare' | 'unique';
+export const RARITIES: readonly Rarity[] = ['common', 'magic', 'rare', 'unique'];
+
+export type StatKey =
+  | 'dmgPct'
+  | 'fireFlat'
+  | 'armorFlat'
+  | 'leech'
+  | 'atkSpeedPct'
+  | 'lightRadius'
+  | 'glutCostPct'
+  | 'burnDurPct'
+  | 'life'
+  | 'glutMax'
+  | 'glutPerHit'
+  | 'critChance'
+  | 'critDmg'
+  | 'moveSpeedPct'
+  | 'lifeRegen'
+  | 'dmgVsBlinded'
+  | 'dmgVsDark';
+
+export type WeaponKind = 'shortsword' | 'axe' | 'mace' | 'hammer';
+export type Gender = 'm' | 'f' | 'n' | 'pl';
+export type IconKind = WeaponKind | 'helm' | 'pothelm' | 'chest' | 'mail' | 'plate' | 'boots' | 'ironboots' | 'ring' | 'lantern' | 'potion';
+
+export interface WeaponStats {
+  kind: WeaponKind;
+  min: number;
+  max: number;
+  swing: number;
+  reach: number;
+  coneDeg: number;
+  knock: number;
+}
+
+export interface BaseDef {
+  id: string;
+  gender: Gender;
+  slot: Slot;
+  /** Minimum item level at which this base can drop. */
+  minLevel: number;
+  weapon?: WeaponStats;
+  armor?: number;
+  glutMax?: number;
+  icon: IconKind;
+  /** Main colour of the material (hex) – used for icons and the hero model. */
+  tint: number;
+}
+
+export type UniqueEffect =
+  | 'vogtslaterne'
+  | 'aschegang'
+  | 'kohlenzahn'
+  | 'stillerMond'
+  | 'grubenglocke'
+  | 'sonnensplitter'
+  | 'letzteWacht';
+
+export interface AffixDef {
+  id: string;
+  kind: 'prefix' | 'suffix';
+  stat: StatKey;
+  min: number;
+  max: number;
+  slots: readonly Slot[];
+}
+
+export interface UniqueDef {
+  id: UniqueEffect;
+  base: string;
+  slot: Slot;
+}
+
+export interface ItemAffix {
+  id: string;
+  value: number;
+  tier: number;
+}
+
+export interface Item {
+  uid: number;
+  base: string;
+  slot: Slot;
+  rarity: Rarity;
+  ilvl: number;
+  name: string;
+  affixes: ItemAffix[];
+  unique?: UniqueEffect;
+  dmgMin?: number;
+  dmgMax?: number;
+  armor?: number;
+  glutMax?: number;
+  /** Seed for the procedural icon. */
+  seed: number;
+}

@@ -1,0 +1,27 @@
+{
+  "name": "aschenkrone",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Aschenkrone – düsteres Action-RPG im Browser, Grafik und Sound vollständig aus Code",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "shots": "vite build && node e2e/shots.mjs",
+    "smoke": "vite build && node e2e/smoke.mjs",
+    "check:assets": "node scripts/check-assets.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "playwright": "1.63.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

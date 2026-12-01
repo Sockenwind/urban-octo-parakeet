@@ -1,0 +1,57 @@
+// Smoke test: the game loads, starts, survives 10 s of simulated input without console errors,
+// and the centre of the screen is not black.
+import { chromium } from 'playwright';
+import { startServer } from './server.mjs';
+
+const { url, close } = await startServer();
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const errors = [];
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+page.on('pageerror', (e) => errors.push(String(e)));
+let ok = true;
+try {
+  await page.goto(url + '?seed=5');
+  await page.waitForFunction(() => !!window.__app, null, { timeout: 60000 });
+  const title = await page.$('.title-screen');
+  if (title) await title.click();
+  await page.waitForTimeout(500);
+  const cx = 640;
+  const cy = 360;
+  const t0 = Date.now();
+  let i = 0;
+  while (Date.now() - t0 < 10000) {
+    const a = (i * 2.3) % (Math.PI * 2);
+    const r = 120 + (i % 5) * 40;
+    const x = cx + Math.cos(a) * r;
+    const y = cy + Math.sin(a) * r * 0.6;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.waitForTimeout(250);
+    await page.mouse.up();
+    if (i % 4 === 1) await page.mouse.click(x, y, { button: 'right' });
+    if (i % 6 === 2) await page.keyboard.press(['Digit1', 'Digit2', 'Digit3', 'Space', 'KeyQ'][i % 5]);
+    i++;
+  }
+  const state = await page.evaluate(() => {
+    const app = window.__app;
+    return { px: app.sampleCenter(), hp: app.game.hero.hp, x: app.game.hero.x, y: app.game.hero.y, mode: app.game.mode };
+  });
+  const lum = state.px[0] + state.px[1] + state.px[2];
+  console.log(`centre pixel ${state.px.join(',')} · hero hp ${Math.round(state.hp)} · pos ${state.x.toFixed(1)},${state.y.toFixed(1)} · mode ${state.mode}`);
+  if (lum < 12) {
+    console.log('✗ centre of the screen is black');
+    ok = false;
+  }
+} catch (e) {
+  console.log('✗ ' + e.message);
+  ok = false;
+}
+if (errors.length) {
+  console.log('✗ console errors:\n  ' + errors.slice(0, 10).join('\n  '));
+  ok = false;
+}
+await browser.close();
+await close();
+console.log(ok ? '✓ smoke test passed' : '✗ smoke test failed');
+process.exit(ok ? 0 : 1);

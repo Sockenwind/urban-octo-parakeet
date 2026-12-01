@@ -1,0 +1,239 @@
+import * as THREE from 'three';
+import type { Quality } from '../core/config';
+import { lerp } from '../core/math';
+import { ELITE_COLORS } from '../data/enemies';
+import { PAL } from '../art/palette';
+import { blobTexture, glowTexture, splatTexture } from '../art/textures';
+import type { Game } from '../game/game';
+import { ActorViews } from './actorViews';
+import { CameraRig } from './cameraRig';
+import { FlatBatch } from './flatBatch';
+import { Fx } from './fx';
+import { LevelView } from './levelView';
+import { LightPool } from './lightPool';
+import { LootView } from './lootView';
+import { Particles } from './particles';
+import { RenderCore } from './renderer';
+import { TelegraphView } from './telegraphView';
+
+export interface Hover {
+  enemy: number;
+  obj: number;
+  drop: number;
+}
+
+const tc = new THREE.Color();
+const tv = new THREE.Vector3();
+
+export class GameView {
+  readonly core: RenderCore;
+  readonly cam: CameraRig;
+  readonly pool: LightPool;
+  readonly actors = new ActorViews();
+  readonly particles: Particles;
+  readonly shadows: FlatBatch;
+  readonly decals: FlatBatch;
+  readonly ground: FlatBatch;
+  readonly telegraphs = new TelegraphView();
+  readonly loot = new LootView();
+  readonly fx: Fx;
+  readonly hemi: THREE.HemisphereLight;
+  level: LevelView | null = null;
+  game: Game | null = null;
+  hover: Hover = { enemy: 0, obj: 0, drop: 0 };
+  private darkSmooth = 0;
+  private time = 0;
+  private lastHX = 0;
+  private lastHY = 0;
+  private emitAcc = 0;
+
+  constructor(canvas: HTMLCanvasElement, quality: Quality, opts: { preserve?: boolean } = {}) {
+    this.core = new RenderCore(canvas, quality, opts);
+    const scene = this.core.scene;
+    this.cam = new CameraRig(this.core.camera);
+    this.pool = new LightPool(scene, 8);
+    this.hemi = new THREE.HemisphereLight(0x50467a, 0x0c0a0a, 5.5);
+    scene.add(this.hemi);
+    this.particles = new Particles(scene, 3000);
+    this.shadows = new FlatBatch(256, blobTexture(), 'alpha', 3);
+    this.decals = new FlatBatch(160, splatTexture(), 'alpha', 2);
+    this.ground = new FlatBatch(128, glowTexture(), 'add', 4);
+    scene.add(this.shadows.mesh, this.decals.mesh, this.ground.mesh, this.telegraphs.group, this.loot.group, this.actors.group);
+    this.fx = new Fx(this.particles, this.decals, this.cam);
+  }
+
+  attach(game: Game): void {
+    this.game = game;
+    this.fx.attach(game);
+    game.bus.on('floorStart', () => this.buildLevel());
+    if (game.layout) this.buildLevel();
+  }
+
+  buildLevel(): void {
+    const g = this.game!;
+    if (this.level) {
+      this.core.scene.remove(this.level.group);
+      this.level.dispose();
+    }
+    this.level = new LevelView(g.layout, g.objects);
+    this.core.scene.add(this.level.group);
+    this.actors.clear();
+    this.cam.snap(g.hero.x, g.hero.y);
+    this.lastHX = g.hero.x;
+    this.lastHY = g.hero.y;
+  }
+
+  /** Render one frame. `alpha` interpolates between the last two simulation steps. */
+  frame(alpha: number, dt: number, draw = true): void {
+    const g = this.game;
+    if (!g || !this.level) return;
+    this.time += dt;
+    const t = this.time;
+    const h = g.hero;
+    const A = this.actors;
+    A.syncHero(g, alpha, t);
+    A.syncEnemies(g, alpha, t, dt, this.hover.enemy);
+    const hx = A.heroX;
+    const hy = A.heroY;
+    this.level.update(dt, t, hx, hy, this.hover.obj);
+
+    // ---- lights
+    const P = this.particles;
+    const pool = this.pool;
+    pool.begin();
+    const lp = A.heroLanternPos(tv);
+    const ratio = Math.max(0, Math.min(1, h.glut / h.stats.glutMax));
+    const flick = 1 + Math.sin(t * 13.1) * 0.04 + Math.sin(t * 7.3) * 0.05 + (ratio < 0.25 ? Math.sin(t * 31) * 0.08 : 0);
+    tc.setHex(PAL.emberDeep).lerp(new THREE.Color(0xffc27a), Math.min(1, ratio * 1.3));
+    if (!h.dead) {
+      // the lantern hangs at the belt, but the light sits a bit above and towards the camera
+      // so the knight himself stays readable from the top-down view
+      pool.add({ x: lp.x + 0.6, y: 3.1, z: lp.z + 0.6, color: tc.getHex(), intensity: (14 + 24 * ratio) * flick, distance: g.lantern * 1.35 + 2, priority: 10, decay: 1 });
+    }
+    this.emitAcc += dt;
+    const emitTick = this.emitAcc > 1 / 30;
+    if (emitTick) this.emitAcc = 0;
+    for (const o of g.objects) {
+      if (o.kind === 'brazier' && o.active) {
+        const f = 0.9 + Math.sin(t * 11 + o.id) * 0.08 + Math.sin(t * 27 + o.id * 2) * 0.06;
+        pool.add({ x: o.x, y: 1.8, z: o.y, color: 0xff8a2a, intensity: 34 * f * Math.min(1, o.t * 1.5), distance: 9, priority: o.arena ? 6 : 5 });
+        if (emitTick) {
+          P.emit({ x: o.x, y: 1.05, z: o.y, up: 2.2, spread: 0.35, grav: -1, life: 0.75, size: 0.42, sizeEnd: 0.06, color: PAL.ember, intensity: 2.6, count: 2, jitter: 0.5, drag: 1 });
+          if (Math.random() < 0.3) P.emit({ x: o.x, y: 1.4, z: o.y, up: 3, spread: 0.8, grav: -0.5, life: 1.4, size: 0.05, color: PAL.emberLight, intensity: 4, count: 1, jitter: 0.4 });
+          if (Math.random() < 0.15) P.emit({ x: o.x, y: 1.8, z: o.y, up: 1, spread: 0.2, grav: -0.6, life: 2.2, size: 0.4, sizeEnd: 1.1, color: 0x1a1614, add: false, alpha: 0.35, count: 1 });
+        }
+      }
+    }
+    for (const p of g.projectiles) {
+      if (!p.alive) continue;
+      const x = lerp(p.px, p.x, alpha);
+      const y = lerp(p.py, p.y, alpha);
+      pool.add({ x, y: 1.2, z: y, color: 0xffa040, intensity: 8, distance: 4, priority: 3 });
+      if (emitTick) P.emit({ x, y: 1.1, z: y, spread: 0.4, life: 0.35, size: 0.22, sizeEnd: 0.04, color: PAL.ember, intensity: 2.5, count: 2 });
+    }
+    for (const v of A.enemies.values()) {
+      if (v.type === 'kerzenmoench') {
+        const e = g.enemyById(v.id);
+        if (!e?.alive) continue;
+        const fl = A.flameSockets(v);
+        if (fl[0]) pool.add({ x: fl[0].x, y: fl[0].y, z: fl[0].z, color: 0xffb060, intensity: 3.2, distance: 3.2, priority: 1 });
+      } else if (v.type === 'grubenvogt') {
+        const e = g.enemyById(v.id);
+        if (!e?.alive || !e.boss?.awake) continue;
+        const cp = A.socketPos(v.rig, 'core', new THREE.Vector3());
+        pool.add({ x: cp.x, y: cp.y, z: cp.z, color: 0xff7a2a, intensity: e.boss.caged ? 10 : 22, distance: 7, priority: 6 });
+      }
+    }
+    this.fx.update(dt, pool);
+    pool.end(hx, hy);
+
+    // ---- particles + glow sprites
+    for (const z of g.hazards) {
+      if (emitTick && Math.random() < 0.6) P.emit({ x: z.x, y: 0.1, z: z.y, up: 1.6, spread: 0.3, grav: -0.5, life: 0.6, size: 0.3, sizeEnd: 0.05, color: PAL.ember, intensity: 2.2, count: 1, jitter: z.r });
+    }
+    P.update(dt);
+    P.render();
+    const glow = P.add;
+    for (const o of g.objects) {
+      if (o.kind === 'brazier' && o.active) glow.push(o.x, 1.3, o.y, 1.7, 0.8, 0.32, 0.09, 1);
+      if (o.kind === 'exit') glow.push(o.x + 0.42, 1.75, o.y + 0.42, 0.9, 1.2, 0.5, 0.15, 1);
+    }
+    for (const f of this.level.flames) {
+      if (Math.abs(f.x - hx) > 22 || Math.abs(f.z - hy) > 22) continue;
+      const k = 0.85 + Math.sin(t * 15 + f.x * 3) * 0.15;
+      glow.push(f.x, f.y, f.z, f.s * k, 1.6, 0.8, 0.3, 1);
+    }
+    for (const v of A.enemies.values()) {
+      if (v.type !== 'kerzenmoench') continue;
+      const e = g.enemyById(v.id);
+      if (!e?.alive) continue;
+      for (const p of A.flameSockets(v)) glow.push(p.x, p.y, p.z, 0.45 + Math.sin(t * 17 + p.x) * 0.05, 1.8, 0.9, 0.35, 1);
+    }
+    for (const p of g.projectiles) {
+      if (!p.alive) continue;
+      glow.push(lerp(p.px, p.x, alpha), 1.2, lerp(p.py, p.y, alpha), 0.9, 2.5, 1.1, 0.35, 1);
+    }
+    for (const p of g.pickups) {
+      if (!p.alive) continue;
+      const x = lerp(p.px, p.x, alpha);
+      const y = lerp(p.py, p.y, alpha);
+      if (p.kind === 'spark') glow.push(x, 0.45 + Math.sin(t * 6 + p.id) * 0.1 + (p.homing ? 0.5 : 0), y, 0.32, 2.6, 1.0, 0.25, 1);
+      else {
+        glow.push(x, 0.35, y, 0.7, 1.6, 0.1, 0.12, 1);
+        glow.push(x, 0.35, y, 0.25, 2.5, 1.6, 1.6, 1);
+      }
+    }
+    P.end();
+
+    // ---- ground: shadows, auras
+    const S = this.shadows;
+    S.begin();
+    if (!h.dead) S.push(hx, 0.02, hy, 1.3, 1.3, 0, 1, 1, 1, 0.8);
+    const G = this.ground;
+    G.begin();
+    for (const v of A.enemies.values()) {
+      const e = g.enemyById(v.id);
+      if (!e) continue;
+      const s = e.def.radius * 3 * (e.elite ? 1.15 : 1);
+      S.push(v.x, 0.02, v.y, s, s, 0, 1, 1, 1, e.alive ? 0.75 : Math.max(0, 0.75 - e.deadT));
+      if (e.alive && e.elite) {
+        tc.setHex(ELITE_COLORS[e.elite[0]]);
+        const k = 0.5 + Math.sin(t * 4 + e.id) * 0.15;
+        G.push(v.x, 0.03, v.y, 2.4, 2.4, 0, tc.r * k, tc.g * k, tc.b * k, 1);
+      }
+    }
+    for (const z of g.hazards) {
+      const k = Math.min(1, z.ttl / 0.8) * 0.6;
+      G.push(z.x, 0.03, z.y, z.r * 2.6, z.r * 2.6, 0, 1.2 * k, 0.4 * k, 0.1 * k, 1);
+    }
+    for (const d of g.drops) {
+      if (d.item.rarity === 'common') continue;
+      tc.setHex(d.item.rarity === 'magic' ? 0x6a8cff : d.item.rarity === 'rare' ? 0xffd84a : 0xff7a1a);
+      G.push(d.x, 0.03, d.y, 1.6, 1.6, 0, tc.r * 0.6, tc.g * 0.6, tc.b * 0.6, 1);
+    }
+    S.end();
+    G.end();
+
+    this.telegraphs.update(g.telegraphs, t);
+    this.loot.update(g.drops, t, this.hover.drop);
+
+    // ---- camera & grade
+    const vx = (hx - this.lastHX) / Math.max(dt, 1e-3);
+    const vy = (hy - this.lastHY) / Math.max(dt, 1e-3);
+    this.lastHX = hx;
+    this.lastHY = hy;
+    this.cam.update(dt, hx, hy, Math.max(-8, Math.min(8, vx)), Math.max(-8, Math.min(8, vy)));
+    const darkTarget = g.glutState === 'finsternis' ? 1 : g.glutState === 'daemmer' ? 0.55 : 0;
+    this.darkSmooth += (darkTarget - this.darkSmooth) * (1 - Math.exp(-2 * dt));
+    const u = this.core.grade.uniforms;
+    const low = h.hp / h.stats.maxHp;
+    u.uHurt.value = h.hurtFlash * 3 + (low < 0.3 && !h.dead ? (0.3 - low) * 2 * (0.6 + Math.sin(t * 6) * 0.4) : 0);
+    u.uDark.value = this.darkSmooth;
+    if (draw) this.core.render(t);
+  }
+
+  get info(): { calls: number; triangles: number } {
+    const r = this.core.renderer.info.render;
+    return { calls: r.calls, triangles: r.triangles };
+  }
+}

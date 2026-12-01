@@ -1,0 +1,43 @@
+// Renders deterministic screenshot scenes into ./shots for visual review.
+// Usage: npm run shots [-- name1 name2 ...]
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { startServer } from './server.mjs';
+
+const ALL = ['gallery', 'dungeon', 'combat', 'dark', 'skills', 'nova', 'loot', 'boss', 'bench'];
+const wanted = process.argv.slice(2).filter((a) => !a.startsWith('-'));
+const names = wanted.length ? wanted : ALL;
+
+mkdirSync('shots', { recursive: true });
+const { url, close } = await startServer();
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+let failed = 0;
+for (const name of names) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  const errors = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const q = name === 'gallery' ? '?scene=gallery&still=1' : `?shot=${name}`;
+  const t0 = Date.now();
+  try {
+    await page.goto(url + q);
+    await page.waitForFunction(() => window.__shotReady === true, null, { timeout: 180000 });
+    const err = await page.evaluate(() => window.__shotError);
+    if (err) throw new Error(err);
+    await page.screenshot({ path: `shots/${name}.png` });
+    const info = await page.evaluate(() => window.__shotInfo ?? null);
+    if (info) writeFileSync(`shots/${name}.json`, JSON.stringify(info, null, 2));
+    console.log(`✓ ${name} (${((Date.now() - t0) / 1000).toFixed(1)} s)${info ? ' ' + JSON.stringify(info) : ''}`);
+  } catch (e) {
+    failed++;
+    console.log(`✗ ${name}: ${e.message}`);
+  }
+  if (errors.length) {
+    console.log(`  console errors in ${name}:\n   ` + errors.slice(0, 5).join('\n   '));
+    failed++;
+  }
+  await page.close();
+}
+await browser.close();
+await close();
+process.exit(failed ? 1 : 0);

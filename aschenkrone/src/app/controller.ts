@@ -1,0 +1,122 @@
+import type { Input } from '../core/input';
+import type { Game } from '../game/game';
+import type { GameView } from '../render/gameView';
+
+export interface UiHooks {
+  /** Drop id whose label is under the mouse (labels are DOM elements). */
+  hoverDropLabel: number;
+  /** Any panel blocks clicks into the world. */
+  blocking: boolean;
+}
+
+const pt = { x: 0, y: 0, vis: false };
+
+/** Translates raw input + hover into game intents and skill commands. */
+export class Controller {
+  ground = { x: 0, y: 0 };
+  private wasLeft = false;
+
+  constructor(
+    private readonly input: Input,
+    private readonly game: () => Game,
+    private readonly view: GameView,
+  ) {}
+
+  /** Compute what is under the cursor. */
+  updateHover(ui: UiHooks): void {
+    const g = this.game();
+    const v = this.view;
+    const inp = this.input;
+    const w = v.core.width;
+    const h = v.core.height;
+    const gp = v.cam.screenToGround(inp.mouseX, inp.mouseY, w, h);
+    if (gp) this.ground = gp;
+    v.hover.enemy = 0;
+    v.hover.obj = 0;
+    v.hover.drop = ui.hoverDropLabel;
+    if (inp.overUi || ui.blocking) return;
+    // enemies: screen distance to projected body centre
+    let best = 0;
+    let bd = Infinity;
+    for (const ev of v.actors.enemies.values()) {
+      const e = g.enemyById(ev.id);
+      if (!e || !e.alive || e.state === 'spawn') continue;
+      const hgt = e.def.height * (e.elite ? 1.15 : 1);
+      v.cam.project(ev.x, hgt * 0.5, ev.y, w, h, pt);
+      if (!pt.vis) continue;
+      const rad = 26 + e.def.radius * 38 + (e.boss ? 40 : 0);
+      const dx = (pt.x - inp.mouseX) / rad;
+      const dy = (pt.y - inp.mouseY) / (rad + hgt * 14);
+      const d = dx * dx + dy * dy;
+      if (d < 1 && d < bd) {
+        bd = d;
+        best = e.id;
+      }
+    }
+    v.hover.enemy = best;
+    if (best) return;
+    if (!v.hover.drop) {
+      let bdd = 26 * 26;
+      for (const d of g.drops) {
+        v.cam.project(d.x, 0.35, d.y, w, h, pt);
+        const dd = (pt.x - inp.mouseX) ** 2 + (pt.y - inp.mouseY) ** 2;
+        if (dd < bdd) {
+          bdd = dd;
+          v.hover.drop = d.id;
+        }
+      }
+    }
+    if (v.hover.drop) return;
+    let bo = 48 * 48;
+    for (const o of g.objects) {
+      if (o.kind !== 'exit' && o.active) continue;
+      v.cam.project(o.x, o.kind === 'exit' ? 1.2 : 0.7, o.y, w, h, pt);
+      const dd = (pt.x - inp.mouseX) ** 2 + (pt.y - inp.mouseY) ** 2;
+      if (dd < bo) {
+        bo = dd;
+        v.hover.obj = o.id;
+      }
+    }
+  }
+
+  /** Issue commands; called once per rendered frame. */
+  apply(ui: UiHooks): void {
+    const g = this.game();
+    const inp = this.input;
+    const v = this.view;
+    if (g.mode !== 'play' || g.hero.dead) {
+      this.wasLeft = inp.left;
+      return;
+    }
+    const gp = this.ground;
+    const blocked = ui.blocking || inp.overUi;
+    // left mouse: move / attack / pick up / interact
+    if (inp.left && !blocked) {
+      const fresh = inp.leftPressed || !this.wasLeft;
+      const it = g.intent;
+      if (inp.shift) {
+        g.setIntent({ kind: 'attackAt', x: gp.x, y: gp.y });
+      } else if (fresh) {
+        if (v.hover.enemy) g.setIntent({ kind: 'attack', targetId: v.hover.enemy, held: true });
+        else if (v.hover.drop) g.setIntent({ kind: 'pickup', dropId: v.hover.drop });
+        else if (v.hover.obj) g.setIntent({ kind: 'interact', objId: v.hover.obj });
+        else g.setIntent({ kind: 'move', x: gp.x, y: gp.y });
+      } else if (it.kind === 'move') {
+        g.setIntent({ kind: 'move', x: gp.x, y: gp.y });
+      } else if (it.kind === 'none' && !v.hover.enemy) {
+        g.setIntent({ kind: 'move', x: gp.x, y: gp.y });
+      }
+    } else if (!inp.left && g.intent.kind === 'attack' && g.intent.held) {
+      g.setIntent({ kind: 'attack', targetId: g.intent.targetId, held: false });
+    }
+    this.wasLeft = inp.left;
+    if (blocked) return;
+    const target = v.hover.enemy;
+    if (inp.right) g.queueSkill('flammenwirbel', gp.x, gp.y, target);
+    if (inp.wasPressed('Digit1')) g.queueSkill('schildsturm', gp.x, gp.y, target);
+    if (inp.wasPressed('Digit2')) g.queueSkill('aschenschrei', gp.x, gp.y, target);
+    if (inp.wasPressed('Digit3')) g.queueSkill('glutnova', gp.x, gp.y, target);
+    if (inp.wasPressed('Space')) g.queueSkill('rolle', gp.x, gp.y, 0);
+    if (inp.wasPressed('KeyQ')) g.drinkPotion();
+  }
+}

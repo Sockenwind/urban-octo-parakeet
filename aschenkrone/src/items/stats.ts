@@ -1,0 +1,97 @@
+import { HERO } from '../data/balance';
+import { AFFIX_BY_ID } from '../data/affixes';
+import { BASE_BY_ID } from '../data/bases';
+import type { Item, Slot, StatKey, UniqueEffect, WeaponKind } from './types';
+
+export interface HeroStats {
+  maxHp: number;
+  armor: number;
+  dmgMin: number;
+  dmgMax: number;
+  dmgPct: number;
+  atkTime: number;
+  reach: number;
+  coneDeg: number;
+  knock: number;
+  weaponKind: WeaponKind | null;
+  critChance: number;
+  critMult: number;
+  glutMax: number;
+  lightBonus: number;
+  glutCostMult: number;
+  moveSpeed: number;
+  lifeRegen: number;
+  leech: number;
+  fireFlat: number;
+  glutPerHit: number;
+  burnDurMult: number;
+  dmgVsBlinded: number;
+  dmgVsDark: number;
+  uniques: Set<UniqueEffect>;
+}
+
+export function sumAffixes(equipment: Record<Slot, Item | null>): Record<StatKey, number> {
+  const s = {} as Record<StatKey, number>;
+  for (const it of Object.values(equipment)) {
+    if (!it) continue;
+    for (const a of it.affixes) {
+      const def = AFFIX_BY_ID[a.id];
+      if (!def) continue;
+      s[def.stat] = (s[def.stat] ?? 0) + a.value;
+    }
+  }
+  return s;
+}
+
+export function computeStats(level: number, equipment: Record<Slot, Item | null>): HeroStats {
+  const a = sumAffixes(equipment);
+  const g = (k: StatKey) => a[k] ?? 0;
+  const uniques = new Set<UniqueEffect>();
+  let itemArmor = 0;
+  let baseGlut = 0;
+  for (const it of Object.values(equipment)) {
+    if (!it) continue;
+    if (it.unique) uniques.add(it.unique);
+    itemArmor += it.armor ?? 0;
+    baseGlut += it.glutMax ?? 0;
+  }
+  const w = equipment.weapon;
+  const wb = w ? BASE_BY_ID[w.base]?.weapon : undefined;
+  const swing = wb?.swing ?? 0.5;
+  let lightBonus = g('lightRadius');
+  if (uniques.has('vogtslaterne')) lightBonus += 2;
+  if (uniques.has('stillerMond')) lightBonus -= 2;
+  return {
+    maxHp: HERO.hp + HERO.hpPerLevel * (level - 1) + g('life'),
+    armor: HERO.armor + HERO.armorPerLevel * (level - 1) + itemArmor + g('armorFlat'),
+    dmgMin: w?.dmgMin ?? 2,
+    dmgMax: w?.dmgMax ?? 4,
+    dmgPct: g('dmgPct') / 100,
+    atkTime: swing / (1 + g('atkSpeedPct') / 100),
+    reach: wb?.reach ?? 1.6,
+    coneDeg: wb?.coneDeg ?? 110,
+    knock: wb?.knock ?? 0.25,
+    weaponKind: wb?.kind ?? null,
+    critChance: HERO.critChance + g('critChance') / 100,
+    critMult: HERO.critMult + g('critDmg') / 100,
+    glutMax: HERO.glutMax + baseGlut + g('glutMax'),
+    lightBonus,
+    glutCostMult: Math.max(0.4, 1 - g('glutCostPct') / 100),
+    moveSpeed: HERO.speed * (1 + g('moveSpeedPct') / 100),
+    lifeRegen: g('lifeRegen'),
+    leech: g('leech') / 100,
+    fireFlat: g('fireFlat'),
+    glutPerHit: g('glutPerHit'),
+    burnDurMult: 1 + g('burnDurPct') / 100,
+    dmgVsBlinded: g('dmgVsBlinded') / 100,
+    dmgVsDark: g('dmgVsDark') / 100,
+    uniques,
+  };
+}
+
+/** Average damage per second of the basic attack (for the character sheet). */
+export function estimateDps(s: HeroStats): number {
+  const avg = ((s.dmgMin + s.dmgMax) / 2) * (1 + s.dmgPct) + s.fireFlat;
+  const crit = 1 + s.critChance * (s.critMult - 1);
+  return (avg * crit) / s.atkTime;
+}

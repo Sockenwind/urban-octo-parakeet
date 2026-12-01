@@ -1,0 +1,182 @@
+import * as THREE from 'three';
+import type { AppConfig } from '../core/config';
+import type { Rig } from '../art/kit';
+import { buildHero } from '../art/models/hero';
+import { buildWeaponGeometry } from '../art/models/weapons';
+import {
+  barrelGeometry,
+  beamGeometry,
+  bonesGeometry,
+  buildBrazier,
+  buildChest,
+  buildLift,
+  candlesGeometry,
+  crateGeometry,
+  crystalGeometry,
+  railGeometry,
+  rubbleGeometry,
+  staticDecorMaterial,
+} from '../art/models/props';
+import { floorTextures } from '../art/textures';
+import { BASE_BY_ID } from '../data/bases';
+import type { WeaponKind } from '../items/types';
+import { buildEnemyRig } from '../render/actorViews';
+import { poseEnemy, poseHero } from '../render/anim';
+import { CameraRig } from '../render/cameraRig';
+import { RenderCore } from '../render/renderer';
+import { T } from '../i18n/de';
+import { buildIconSheet } from '../ui/iconSheet';
+
+interface Exhibit {
+  obj: THREE.Object3D;
+  label: string;
+  x: number;
+  z: number;
+  h: number;
+  rig?: Rig;
+  kind: 'hero' | 'enemy' | 'prop';
+  type?: string;
+}
+
+/** ?scene=gallery – every model side by side for art review. */
+export function runGallery(cfg: AppConfig, canvas: HTMLCanvasElement): void {
+  const shot = !!cfg.shot || new URLSearchParams(location.search).has('still');
+  const core = new RenderCore(canvas, 'high', { preserve: shot });
+  const scene = core.scene;
+  scene.fog = null;
+  const cam = new CameraRig(core.camera);
+  cam.distance = cam.desired = 17;
+  scene.add(new THREE.HemisphereLight(0x6a6090, 0x141010, 4));
+  const key = new THREE.DirectionalLight(0xffd8a8, 1.6);
+  key.position.set(8, 14, 10);
+  scene.add(key);
+  const ft = floorTextures();
+  const floorMat = new THREE.MeshStandardMaterial({ map: ft.map, normalMap: ft.normalMap, roughness: 0.92, color: 0xb0a898 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  ft.map.repeat.set(10, 10);
+  ft.normalMap.repeat.set(10, 10);
+  scene.add(floor);
+
+  const ex: Exhibit[] = [];
+  // rows run along the screen's horizontal axis (world x - z)
+  const place = (o: THREE.Object3D, col: number, row: number, label: string, h: number, kind: Exhibit['kind'], rig?: Rig, type?: string) => {
+    const spacing = row === 3 ? 1.55 : 2.7;
+    const along = (col - (row === 3 ? 3.5 : 1.5)) * spacing;
+    const depth = (row - 1.5) * 3.0;
+    const x = along * Math.SQRT1_2 + depth * Math.SQRT1_2;
+    const z = -along * Math.SQRT1_2 + depth * Math.SQRT1_2;
+    o.position.set(x, 0, z);
+    scene.add(o);
+    ex.push({ obj: o, label, x, z, h, rig, kind, type });
+  };
+
+  const weapons: [WeaponKind, string, 'common' | 'magic' | 'rare' | 'unique'][] = [
+    ['shortsword', 'kurzschwert', 'common'],
+    ['axe', 'axt', 'magic'],
+    ['mace', 'streitkolben', 'rare'],
+    ['hammer', 'zweihandhammer', 'unique'],
+  ];
+  weapons.forEach(([kind, base, rarity], i) => {
+    const rig = buildHero();
+    rig.root.rotation.order = 'YXZ';
+    const w = new THREE.Mesh(buildWeaponGeometry({ kind, tint: BASE_BY_ID[base].tint, rarity }), rig.material);
+    w.rotation.x = Math.PI / 2 - 0.75;
+    rig.sockets.hand.add(w);
+    place(rig.root, i, 0, `${T.bases[base as keyof typeof T.bases]}`, 2.1, 'hero', rig);
+  });
+  (['aschling', 'salzgraeber', 'kerzenmoench', 'schattenbrut'] as const).forEach((t, i) => {
+    const rig = buildEnemyRig(t);
+    rig.root.scale.setScalar(rig.root.userData.baseScale ?? 1);
+    place(rig.root, i, 1, T.enemies[t], rig.height + 0.2, 'enemy', rig, t);
+  });
+  {
+    const rig = buildEnemyRig('grubenvogt');
+    place(rig.root, -0.2, 2.1, T.enemies.grubenvogt, 3.7, 'enemy', rig, 'grubenvogt');
+    const br = buildBrazier();
+    br.material.userData.u.uGlow.value = 1;
+    place(br.root, 1.2, 2, 'Glutschale', 1.5, 'prop', br);
+    const ch = buildChest();
+    place(ch.root, 2.2, 2, 'Truhe', 1, 'prop', ch);
+    const lf = buildLift();
+    place(lf.root, 3.4, 2.1, 'Förderkorb', 3.5, 'prop', lf);
+  }
+  const decorMat = staticDecorMaterial();
+  const decor: [THREE.BufferGeometry, string][] = [
+    [beamGeometry(1), 'Stützbalken'],
+    [crystalGeometry(1), 'Salzkristalle'],
+    [barrelGeometry(), 'Fass'],
+    [crateGeometry(), 'Kiste'],
+    [railGeometry(), 'Schienen'],
+    [bonesGeometry(0), 'Knochen'],
+    [candlesGeometry(3), 'Kerzen'],
+    [rubbleGeometry(1), 'Geröll'],
+  ];
+  decor.forEach(([geo, label], i) => place(new THREE.Mesh(geo, decorMat), i, 3, label, i === 0 ? 3.3 : 1.1, 'prop'));
+
+  // warm point lights over the rows
+  for (let i = 0; i < 4; i++) {
+    const l = new THREE.PointLight(0xffb070, 22, 14, 1.2);
+    l.position.set(-4 + i * 2.8, 6, 4 - i * 2.8);
+    scene.add(l);
+  }
+
+  const ui = document.getElementById('ui')!;
+  ui.innerHTML = `<div class="gallery-title">${T.title} · Galerie</div>`;
+  const labels = ex.map((e) => {
+    const d = document.createElement('div');
+    d.className = 'gallery-label';
+    d.textContent = e.label;
+    ui.appendChild(d);
+    return d;
+  });
+  ui.appendChild(buildIconSheet());
+
+  cam.snap(0.6, 0.6);
+  core.resize();
+  const pt = { x: 0, y: 0, vis: false };
+  let t = 0;
+  const frame = (dt: number) => {
+    t += dt;
+    ex.forEach((e, i) => {
+      const rot = shot ? Math.PI / 4 - 0.5 : Math.PI / 4 + Math.sin(t * 0.4 + i) * 0.9;
+      e.obj.rotation.y = rot;
+      if (e.kind === 'hero' && e.rig) poseHero(e.rig, { action: null, p: 0, moving: false, stride: 0, time: t, hurt: 0, dead: false, deadT: 0 });
+      if (e.kind === 'enemy' && e.rig)
+        poseEnemy(e.rig, {
+          type: e.type as never,
+          state: 'chase',
+          phase: 'none',
+          phaseT: 0,
+          windup: 1,
+          moving: false,
+          stride: 0,
+          time: t,
+          hitT: 0,
+          dead: false,
+          deadT: 0,
+          stunned: false,
+          spawnT: 0,
+          seed: i,
+        });
+      cam.project(e.x, 0, e.z, core.width, core.height, pt);
+      labels[i].style.left = `${pt.x}px`;
+      labels[i].style.top = `${pt.y + 8}px`;
+    });
+    core.render(t);
+  };
+  if (shot) {
+    frame(0.016);
+    frame(0.016);
+    (window as unknown as { __shotReady: boolean }).__shotReady = true;
+    return;
+  }
+  let last = performance.now();
+  const loop = (now: number) => {
+    frame(Math.min(0.05, (now - last) / 1000));
+    last = now;
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  window.addEventListener('resize', () => core.resize());
+}
