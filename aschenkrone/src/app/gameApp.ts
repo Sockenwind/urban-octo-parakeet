@@ -87,6 +87,10 @@ export class GameApp {
     this.controller.updateHover(hooks);
     this.controller.apply(hooks);
     if (inp.wheel) this.view.cam.zoom(inp.wheel);
+    this.ui.showAllLabels = inp.alt;
+    if (inp.wasPressed('KeyI')) this.ui.inventory.toggle();
+    if (inp.wasPressed('KeyC')) this.ui.charSheet.toggle();
+    if (inp.wasPressed('Escape')) this.ui.closePanels();
     if (this.cfg.debug) {
       if (inp.wasPressed('KeyG')) g.god = !g.god;
       if (inp.wasPressed('KeyK')) g.debugKillAll();

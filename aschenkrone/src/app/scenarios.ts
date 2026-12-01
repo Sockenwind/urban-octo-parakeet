@@ -3,6 +3,10 @@ import type { Enemy } from '../game/entities';
 import type { Game } from '../game/game';
 import type { GameView } from '../render/gameView';
 import type { Ui } from '../ui/ui';
+import { generateItem } from '../items/itemGen';
+import { itemHtml } from '../ui/tooltip';
+import { Rng } from '../core/rng';
+import type { Rarity } from '../items/types';
 
 export interface ShotCtx {
   g: Game;
@@ -82,6 +86,41 @@ export function farRoom(g: Game, minDist = 18): void {
 }
 
 export const SCENARIOS: Record<string, Scenario> = {
+  loot: {
+    seed: 4,
+    floor: 2,
+    steps: 40,
+    setup: ({ g, ui }) => {
+      g.god = true;
+      centreHero(g);
+      const h = g.hero;
+      for (const e of g.enemies) if (Math.hypot(e.x - h.x, e.y - h.y) < 14) e.alive = false;
+      const rng = new Rng(9);
+      const rs: Rarity[] = ['magic', 'rare', 'common', 'magic', 'rare', 'unique', 'magic', 'common', 'rare', 'magic', 'common', 'magic', 'rare'];
+      rs.forEach((r, i) => (h.inventory[i] = generateItem(rng, 4 + (i % 3), { rarity: r })));
+      h.equipment.weapon = generateItem(rng, 4, { rarity: 'magic', base: 'axt' });
+      h.equipment.helm = generateItem(rng, 4, { rarity: 'common', base: 'grubenhelm' });
+      h.equipment.chest = generateItem(rng, 4, { rarity: 'rare', base: 'kettenhemd' });
+      h.equipment.ring = generateItem(rng, 4, { rarity: 'magic', base: 'eisenring' });
+      g.recomputeStats();
+      h.hp = h.stats.maxHp;
+      g.debugLoot();
+      const extra: Rarity[] = ['rare', 'magic', 'common'];
+      extra.forEach((r, i) => {
+        const a = 2.2 + i * 0.9;
+        g.drops.push({ id: g.newId(), item: generateItem(rng, 5, { rarity: r }), x: h.x + Math.sin(a) * 2.6, y: h.y + Math.cos(a) * 2.6, t: 0 });
+      });
+      ui.inventory.toggle(true);
+      ui.showAllLabels = true;
+    },
+    after: async ({ g, ui }) => {
+      ui.inventory.update();
+      const idx = g.hero.inventory.findIndex((it) => it?.rarity === 'rare');
+      const cell = ui.inventory.el.querySelectorAll('.grid .cell')[idx] as HTMLElement;
+      const r = cell.getBoundingClientRect();
+      ui.tooltip.show(itemHtml(g.hero.inventory[idx]!, g.hero), r.left + r.width / 2, r.top);
+    },
+  },
   dark: {
     seed: 3,
     floor: 1,
@@ -168,10 +207,18 @@ export const SCENARIOS: Record<string, Scenario> = {
       g.god = true;
       centreHero(g);
       ring(g, ['aschling', 'aschling', 'salzgraeber', 'aschling', 'aschling', 'salzgraeber', 'aschling', 'aschling', 'salzgraeber', 'aschling', 'aschling', 'aschling'], 2.6);
+      const h = g.hero;
+      const p = g.findSpawnPos(h.x - 3.2, h.y - 2.6, 0, 1, 0.5);
+      if (p) {
+        const elite = g.spawnEnemy('salzgraeber', p.x, p.y, 1, ['flink', 'brennend']);
+        elite.state = 'chase';
+        (g as unknown as { _elite: number })._elite = elite.id;
+      }
     },
-    tick: ({ g }) => {
+    tick: ({ g, view }) => {
       const e = nearestEnemy(g);
       if (e && g.intent.kind !== 'attack') g.setIntent({ kind: 'attack', targetId: e.id, held: true });
+      view.hover.enemy = (g as unknown as { _elite: number })._elite ?? 0;
     },
     until: ({ g }) => {
       const a = g.hero.action;

@@ -6,6 +6,10 @@ import { Messages } from './messages';
 import { Screens } from './screens';
 import { Hud } from './hud';
 import { DebugOverlay } from './debugOverlay';
+import { Tooltip } from './tooltip';
+import { InventoryPanel } from './inventory';
+import { CharSheet } from './charSheet';
+import { LootLabels } from './labels';
 
 export interface UiCallbacks {
   onRespawn?: () => void;
@@ -19,6 +23,13 @@ export class Ui {
   readonly messages = new Messages();
   readonly screens = new Screens();
   readonly hud = new Hud();
+  readonly tooltip = new Tooltip();
+  readonly inventory = new InventoryPanel(this.tooltip);
+  readonly charSheet = new CharSheet();
+  readonly labels = new LootLabels((id) => {
+    if (this.game && this.game.mode === 'play') this.game.setIntent({ kind: 'pickup', dropId: id });
+  });
+  showAllLabels = false;
   debug: DebugOverlay | null = null;
   private time = 0;
   game: Game | null = null;
@@ -32,7 +43,7 @@ export class Ui {
   ) {
     this.root = root;
     root.innerHTML = '';
-    root.append(this.hud.top, this.numbers.el, this.hud.el, this.messages.el, this.screens.el);
+    root.append(this.labels.el, this.hud.top, this.numbers.el, this.hud.el, this.inventory.el, this.charSheet.el, this.messages.el, this.screens.el, this.tooltip.el);
   }
 
   get blocking(): boolean {
@@ -43,6 +54,7 @@ export class Ui {
     for (const f of this.offs) f();
     this.offs = [];
     this.game = g;
+    this.inventory.game = g;
     this.numbers.clear();
     const on = g.bus.on.bind(g.bus);
     this.offs.push(
@@ -70,6 +82,14 @@ export class Ui {
     );
   }
 
+  /** Close panels; returns true if something was closed. */
+  closePanels(): boolean {
+    const any = this.inventory.open || this.charSheet.open;
+    this.inventory.toggle(false);
+    this.charSheet.toggle(false);
+    return any;
+  }
+
   enableDebug(): void {
     this.debug = new DebugOverlay();
     this.root.appendChild(this.debug.el);
@@ -80,7 +100,11 @@ export class Ui {
     this.time += dt;
     const g = this.game;
     if (g) {
+      this.labels.update(g, v.cam, v.core.width, v.core.height, this.showAllLabels, v.hover.drop);
+      this.hoverDropLabel = this.labels.hover;
       this.hud.update(g, v.hover.enemy, this.time);
+      this.inventory.update();
+      this.charSheet.update(g);
       this.debug?.update(dt, g, v);
     }
     this.numbers.update(dt, v.cam, v.core.width, v.core.height);

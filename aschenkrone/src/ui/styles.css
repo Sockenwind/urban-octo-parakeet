@@ -107,3 +107,69 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07060a; col
 .enemy-bar.boss .name { font-size: 22px; color: #ffb070; letter-spacing: 0.2em; text-transform: uppercase; }
 .enemy-bar.boss .bar { height: 16px; }
 .debug { position: absolute; left: 10px; top: 190px; font: 12px/1.5 monospace; color: #9f9; background: rgba(0,0,0,0.6); padding: 6px 9px; white-space: pre; pointer-events: none; }
+
+/* ---------- rarity colours */
+.r-common { color: #c8c8c8; }
+.r-magic { color: #7d9cff; }
+.r-rare { color: #ffd84a; }
+.r-unique { color: #ff8a2a; text-shadow: 0 0 8px rgba(255,122,26,0.6); }
+
+/* ---------- loot labels */
+.labels { position: absolute; inset: 0; overflow: hidden; }
+.loot-label { position: absolute; left: 0; top: 0; padding: 2px 8px; font-size: 13px; background: rgba(8,6,6,0.78); border: 1px solid rgba(176,141,87,0.35); white-space: nowrap; cursor: pointer; letter-spacing: 0.02em; }
+.loot-label.hover { background: rgba(40,28,16,0.95); border-color: #e2b878; }
+.loot-label.r-unique { border-color: rgba(255,122,26,0.8); box-shadow: 0 0 10px rgba(255,122,26,0.35); }
+
+/* ---------- panels */
+.panel { position: absolute; top: 60px; width: 372px; padding: 14px 16px 12px; background: linear-gradient(#1c1715, #100d0c); border: 1px solid var(--gold-dim); box-shadow: 0 0 0 3px #0a0807, 0 10px 40px rgba(0,0,0,0.85), inset 0 0 30px rgba(0,0,0,0.6); }
+.panel h3 { margin: 0 0 10px; text-align: center; font-weight: normal; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); font-size: 16px; border-bottom: 1px solid #3a3026; padding-bottom: 8px; }
+.inventory { right: 18px; }
+.charsheet { left: 18px; width: 330px; }
+.charsheet table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.charsheet td { padding: 3px 4px; border-bottom: 1px solid #2a221c; }
+.charsheet td:first-child { color: #a89a80; }
+.charsheet td:last-child { text-align: right; color: var(--parch); }
+.doll { position: relative; height: 196px; margin-bottom: 12px; background: radial-gradient(ellipse at center, rgba(176,141,87,0.08), transparent 70%); }
+.cell { position: relative; width: 40px; height: 40px; background: #0c0a09; border: 1px solid #3a3026; box-shadow: inset 0 0 6px rgba(0,0,0,0.9); }
+.cell img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.cell:hover { border-color: #e2b878; }
+.cell.r-magic { border-color: #4a64c0; }
+.cell.r-rare { border-color: #c0a030; }
+.cell.r-unique { border-color: #ff7a1a; box-shadow: inset 0 0 10px rgba(255,122,26,0.5); }
+.cell.eq { position: absolute; width: 56px; height: 56px; }
+.cell .slot-name { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #5a4c3c; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; }
+.eq-helm { left: 152px; top: 0; }
+.eq-chest { left: 152px; top: 66px; }
+.eq-boots { left: 152px; top: 132px; }
+.eq-weapon { left: 64px; top: 66px; }
+.eq-ring { left: 240px; top: 46px; }
+.eq-lantern { left: 240px; top: 112px; }
+.grid { display: grid; grid-template-columns: repeat(8, 40px); gap: 3px; justify-content: center; }
+.hint { margin-top: 8px; font-size: 11px; color: #7a6c58; text-align: center; }
+.drag-ghost { position: fixed; width: 52px; height: 52px; pointer-events: none; z-index: 50; opacity: 0.9; filter: drop-shadow(0 0 6px #000); }
+
+/* ---------- tooltip */
+.tooltip { position: fixed; z-index: 40; pointer-events: none; max-width: 300px; }
+.tt { background: linear-gradient(#1a1513, #0e0b0a); border: 1px solid var(--gold-dim); box-shadow: 0 0 0 2px #090706, 0 8px 28px rgba(0,0,0,0.9); padding: 10px 12px; font-size: 13px; line-height: 1.4; }
+.tt.r-magic-frame { border-color: #4a64c0; }
+.tt.r-rare-frame { border-color: #c0a030; }
+.tt.r-unique-frame { border-color: #ff7a1a; box-shadow: 0 0 0 2px #090706, 0 0 18px rgba(255,122,26,0.35), 0 8px 28px rgba(0,0,0,0.9); }
+.tt-name { font-size: 16px; }
+.tt-type { color: #8a7c68; font-size: 12px; margin-bottom: 6px; }
+.tt-type i { color: #b08d57; }
+.tt-base { color: #e8dcc0; }
+.tt-base.dim { color: #8a7c68; }
+.tt-sep { height: 1px; background: #3a3026; margin: 6px 0; }
+.tt-affix { color: #8fa8ff; }
+.tt-unique { color: #ff9a4a; margin-top: 6px; font-style: italic; }
+.tt-ilvl { color: #6a5c48; font-size: 11px; margin-top: 6px; }
+.tt-cmp-title { color: #a89a80; font-size: 12px; margin-bottom: 2px; }
+.tt-cmp.up { color: #6ad46a; }
+.tt-cmp.down { color: #e05a4a; }
+
+/* ---------- gallery icon sheet */
+.icon-sheet { position: absolute; right: 14px; top: 56px; display: grid; grid-template-columns: repeat(8, 30px); gap: 3px; padding: 6px; background: rgba(8,6,6,0.75); border: 1px solid var(--gold-dim); }
+.icon-sheet img { width: 30px; height: 30px; border: 1px solid #3a3026; }
+.icon-sheet img.r-magic { border-color: #4a64c0; }
+.icon-sheet img.r-rare { border-color: #c0a030; }
+.icon-sheet img.r-unique { border-color: #ff7a1a; }
