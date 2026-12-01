@@ -128,3 +128,35 @@ describe('combat simulation', () => {
     expect(g.hero.level).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe('potions', () => {
+  it('reports why a potion was not used', () => {
+    const g = new Game(31);
+    g.startFloor(1);
+    const reasons: string[] = [];
+    g.bus.on('fail', (e) => reasons.push(e.reason));
+    const h = g.hero;
+    h.hp = h.stats.maxHp;
+    g.drinkPotion();
+    expect(reasons).toContain('hpFull');
+    h.hp = 10;
+    g.drinkPotion();
+    g.drinkPotion();
+    expect(reasons).toContain('cooldown');
+    h.potions = 0;
+    h.potionCd = 0;
+    g.drinkPotion();
+    expect(reasons).toContain('potions');
+  });
+
+  it('potions on the ground fly to the hero when there is room', () => {
+    const g = new Game(32);
+    g.startFloor(1);
+    g.enemies = [];
+    const h = g.hero;
+    h.potions = 2;
+    g.pickups.push({ id: g.newId(), kind: 'potion', x: h.x + 1.8, y: h.y, px: h.x + 1.8, py: h.y, vx: 0, vy: 0, t: 0, homing: false, alive: true });
+    for (let i = 0; i < 90; i++) g.step(1 / 60);
+    expect(h.potions).toBe(3);
+  });
+});

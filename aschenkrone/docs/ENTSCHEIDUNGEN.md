@@ -17,3 +17,6 @@ Hier steht, wo der Prototyp bewusst vom [Konzept](KONZEPT.md) oder vom [Prototyp
 | 11 | Speichern | optional | nicht umgesetzt | Laut Auftrag optional. Ein Lauf dauert nur 12–20 Minuten. |
 | 12 | Kerzenmönch-Licht | „echte kleine Lichtquellen“ | ein Pool-Licht pro Mönch mit niedrigster Priorität, dazu Glow-Sprites an jeder Kerze | Der Lichtpool hat genau 8 Lichter. Mönche bekommen eines nur, wenn eines frei ist. |
 | 13 | Schadenszahlen | Krit größer und orange | dazu Brandschaden gelb, Schaden am Helden rot | bessere Lesbarkeit |
+| 14 | Heldenmodell | – | Das Modell wird an der x-Achse gespiegelt (`root.scale.x = -1`) | Es war mit dem Waffenarm bei +x gebaut, also auf der *linken* Seite des Ritters. Durch die Spiegelung hält er die Waffe rechts und den Schild links; die Animationen spiegeln sich mit. |
+| 15 | Waffenausrichtung | – | Schneiden und Schlagflächen zeigen im Waffenraum nach −y | So führt die Schneide beim Hieb von oben (Axt, Schwert, Hammer). Vorher standen Axtklinge und Hammerkopf quer zur Schlagrichtung. |
+| 16 | Tastenkürzel | – | Q, 1–3 und die Leertaste wirken unabhängig von der Mausposition, nur Vollbild-Overlays sperren sie | Vorher wurden Tasten verschluckt, sobald die Maus über HUD, Inventar oder einem Beute-Label lag. |

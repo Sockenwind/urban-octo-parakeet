@@ -62,5 +62,10 @@ export function buildHero(): Rig {
   b.add('armL', box(0.02, 0.4, 0.06), PAL.ember, { pos: [-0.168, -0.45, 0.06], glow: 0.5 });
   b.socket('hand', 'armR', [0, -0.66, 0.03]);
 
-  return b.build(makeFigureMaterial({ metalness: 0.35, roughness: 0.6 }), 1.95);
+  const rig = b.build(makeFigureMaterial({ metalness: 0.35, roughness: 0.6 }), 1.95);
+  // The model is authored facing +z with the weapon arm at +x – which is the knight's
+  // LEFT side. Mirroring puts the weapon in the right hand and the shield on the left arm;
+  // poses and the weapon socket are mirrored with it.
+  rig.root.scale.x = -1;
+  return rig;
 }

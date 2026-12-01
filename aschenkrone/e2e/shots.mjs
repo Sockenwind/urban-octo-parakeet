@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { startServer } from './server.mjs';
 
-const ALL = ['gallery', 'dungeon', 'combat', 'dark', 'skills', 'nova', 'loot', 'boss', 'bench'];
+const ALL = ['gallery', 'weapons', 'dungeon', 'combat', 'dark', 'skills', 'nova', 'loot', 'boss', 'bench'];
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 // --docs additionally writes compact JPEGs for the README into docs/bilder
 const docs = process.argv.includes('--docs');
@@ -20,7 +20,7 @@ for (const name of names) {
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(String(e)));
-  const q = name === 'gallery' ? '?scene=gallery&still=1' : `?shot=${name}`;
+  const q = name === 'gallery' ? '?scene=gallery&still=1' : name === 'weapons' ? '?scene=gallery&weapons=1' : `?shot=${name}`;
   const t0 = Date.now();
   try {
     await page.goto(url + q);

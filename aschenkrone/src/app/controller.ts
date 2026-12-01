@@ -112,9 +112,12 @@ export class Controller {
       g.setIntent({ kind: 'attack', targetId: g.intent.targetId, held: false });
     }
     this.wasLeft = inp.left;
-    if (blocked) return;
+    // full-screen overlays (pause, death …) block everything
+    if (ui.blocking) return;
     const target = v.hover.enemy;
-    if (inp.right || inp.rightPressed) g.queueSkill('flammenwirbel', gp.x, gp.y, target);
+    // the mouse button only counts outside of UI elements …
+    if ((inp.right || inp.rightPressed) && !inp.overUi) g.queueSkill('flammenwirbel', gp.x, gp.y, target);
+    // … but keyboard shortcuts must work wherever the mouse happens to be
     if (inp.wasPressed('Digit1')) g.queueSkill('schildsturm', gp.x, gp.y, target);
     if (inp.wasPressed('Digit2')) g.queueSkill('aschenschrei', gp.x, gp.y, target);
     if (inp.wasPressed('Digit3')) g.queueSkill('glutnova', gp.x, gp.y, target);

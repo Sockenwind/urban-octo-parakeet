@@ -40,7 +40,9 @@ interface Exhibit {
 
 /** ?scene=gallery – every model side by side for art review. */
 export function runGallery(cfg: AppConfig, canvas: HTMLCanvasElement): void {
-  const shot = !!cfg.shot || new URLSearchParams(location.search).has('still');
+  const params = new URLSearchParams(location.search);
+  if (params.has('weapons')) return runWeaponSheet(canvas);
+  const shot = !!cfg.shot || params.has('still');
   const core = new RenderCore(canvas, 'high', { preserve: shot });
   const scene = core.scene;
   scene.fog = null;
@@ -179,4 +181,85 @@ export function runGallery(cfg: AppConfig, canvas: HTMLCanvasElement): void {
   };
   requestAnimationFrame(loop);
   window.addEventListener('resize', () => core.resize());
+}
+
+/** ?scene=gallery&weapons=1 – every weapon in profile: idle, wind-up and hit frame. */
+function runWeaponSheet(canvas: HTMLCanvasElement): void {
+  const side = new URLSearchParams(location.search).has('side');
+  const core = new RenderCore(canvas, 'high', { preserve: true });
+  const scene = core.scene;
+  scene.fog = null;
+  const cam = new CameraRig(core.camera);
+  cam.distance = cam.desired = 15;
+  scene.add(new THREE.HemisphereLight(0x8a80b0, 0x201818, 3.5));
+  const key = new THREE.DirectionalLight(0xffe0c0, 2.4);
+  key.position.set(6, 10, 8);
+  scene.add(key);
+  const ft = floorTextures();
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: ft.map, roughness: 0.95, color: 0x8a8070 }));
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+  const kinds: [WeaponKind, string][] = [
+    ['shortsword', 'kurzschwert'],
+    ['axe', 'axt'],
+    ['mace', 'streitkolben'],
+    ['hammer', 'zweihandhammer'],
+  ];
+  const phases: [string, number][] = [
+    ['Stand', -1],
+    ['Ausholen', 0.3],
+    ['Treffer', 0.47],
+  ];
+  const ui = document.getElementById('ui')!;
+  ui.innerHTML = `<div class="gallery-title">${T.title} · Waffenhaltung</div>`;
+  const pt = { x: 0, y: 0, vis: false };
+  const items: { rig: Rig; p: number; label: HTMLDivElement; x: number; z: number }[] = [];
+  kinds.forEach(([kind, base], col) => {
+    phases.forEach(([name, p], row) => {
+      const rig = buildHero();
+      rig.root.rotation.order = 'YXZ';
+      const w = new THREE.Mesh(buildWeaponGeometry({ kind, tint: BASE_BY_ID[base].tint, rarity: 'rare' }), rig.material);
+      w.rotation.x = Math.PI / 2 - 0.75;
+      rig.sockets.hand.add(w);
+      const along = (col - 1.5) * 3.2;
+      const depth = (row - 1) * 3.4;
+      let x = along * Math.SQRT1_2 + depth * Math.SQRT1_2;
+      let z = -along * Math.SQRT1_2 + depth * Math.SQRT1_2;
+      if (side) {
+        // eye-level line-up along x
+        x = (col * 3 + row - 5.5) * 1.75;
+        z = 0;
+      }
+      rig.root.position.set(x, 0, z);
+      // profile view: the knight faces screen-right
+      rig.root.rotation.y = side ? Math.PI / 2 : (3 * Math.PI) / 4;
+      scene.add(rig.root);
+      poseHero(rig, { action: p < 0 ? null : 'attack', p: Math.max(0, p), moving: false, stride: 0, time: 0, hurt: 0, dead: false, deadT: 0 });
+      const label = document.createElement('div');
+      label.className = 'gallery-label';
+      label.textContent = `${T.bases[base as keyof typeof T.bases]} · ${name}`;
+      ui.appendChild(label);
+      items.push({ rig, p, label, x, z });
+    });
+  });
+  cam.snap(0, 0);
+  core.resize();
+  if (side) {
+    // ?col=0..3 zooms onto one weapon's three poses
+    const col = new URLSearchParams(location.search).get('col');
+    const fx = col === null ? 0 : (Number(col) * 3 + 1 - 5.5) * 1.75;
+    const d = col === null ? 17 : 6.2;
+    core.camera.position.set(fx, 1.5, d);
+    core.camera.lookAt(fx, 1.05, 0);
+    core.camera.updateMatrixWorld();
+  }
+  for (const it of items) {
+    cam.project(it.x, 0, it.z, core.width, core.height, pt);
+    if (side) it.label.style.fontSize = '10px';
+    it.label.style.left = `${pt.x}px`;
+    it.label.style.top = `${pt.y + 6}px`;
+  }
+  core.render(0);
+  core.render(0.016);
+  (window as unknown as { __shotReady: boolean }).__shotReady = true;
 }

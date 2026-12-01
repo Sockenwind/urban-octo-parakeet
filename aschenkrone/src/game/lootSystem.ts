@@ -82,6 +82,8 @@ export function pickupDrop(g: Game, dropId: number): void {
   g.bus.emit('pickup', { item: d.item });
 }
 
+let lastFullNote = -99;
+
 export function updatePickups(g: Game, dt: number): void {
   const h = g.hero;
   for (const p of g.pickups) {
@@ -107,14 +109,27 @@ export function updatePickups(g: Game, dt: number): void {
       }
       if (p.t > 25) p.alive = false;
     } else {
-      const k = Math.exp(-5 * dt);
-      p.vx *= k;
-      p.vy *= k;
-      if (d < 1.0 && p.t > 0.4 && !h.dead && h.potions < HERO.potionsMax) {
-        p.alive = false;
-        h.potions++;
-        g.bus.emit('potionPickup', {});
-        continue;
+      const want = h.potions < HERO.potionsMax && !h.dead;
+      if (!p.homing && want && p.t > 0.4 && d < GLUT.sparkRadius) p.homing = true;
+      if (p.homing && !want) p.homing = false;
+      if (p.homing) {
+        const sp = 5 + p.t * 6;
+        p.vx = ((h.x - p.x) / (d || 1)) * sp;
+        p.vy = ((h.y - p.y) / (d || 1)) * sp;
+        if (d < 0.45) {
+          p.alive = false;
+          h.potions++;
+          g.bus.emit('potionPickup', {});
+          continue;
+        }
+      } else {
+        const k = Math.exp(-5 * dt);
+        p.vx *= k;
+        p.vy *= k;
+        if (d < 0.8 && !want && !h.dead && p.t > 0.4 && g.time - lastFullNote > 3) {
+          lastFullNote = g.time;
+          g.bus.emit('fail', { reason: 'potionsFull' });
+        }
       }
     }
     const nx = p.x + p.vx * dt;

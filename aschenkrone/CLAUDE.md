@@ -26,13 +26,15 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 6. **Bezeichner und Kommentare auf Englisch, sichtbare Texte auf Deutsch** in `src/i18n/de.ts`.
 7. **Inhalte datengetrieben** in `src/data/`. Module unter ~400 Zeilen halten.
 8. **Keine Allokationen pro Frame in heißen Pfaden:** Pools nutzen (Partikel, Sprites, Decals, Schadenszahlen, Gegner-Rigs).
-9. **Lichtanzahl nie ändern:** Es gibt genau 8 PointLights im `LightPool`. Lichter anfordern, nicht erzeugen, sonst kompiliert three.js die Shader neu.
-10. **GLSL:** `half`, `input`, `output` usw. sind reservierte Wörter. Nach Shader-Änderungen immer `npm run shots` ausführen, denn Shaderfehler zeigen sich nur dort (als Konsolenfehler).
+9. **Tastenkürzel nie an die Mausposition koppeln:** `inp.overUi` sperrt nur Maustasten, `ui.blocking` (Vollbild-Overlays) sperrt alles.
+10. **Lichtanzahl nie ändern:** Es gibt genau 8 PointLights im `LightPool`. Lichter anfordern, nicht erzeugen, sonst kompiliert three.js die Shader neu.
+11. **GLSL:** `half`, `input`, `output` usw. sind reservierte Wörter. Nach Shader-Änderungen immer `npm run shots` ausführen, denn Shaderfehler zeigen sich nur dort (als Konsolenfehler).
 
 ## Art-Regeln (Kurzfassung von KONZEPT 12)
 
 - Stil „Gotisches Low-Poly mit Glut“: Grundkörper mit 5–8 Segmenten, Flat Shading, Farben nur aus `art/palette.ts`. Leuchtende Teile bekommen `glow` am Bauteil.
 - Figuren über `FigureBuilder` (`art/kit.ts`): Teile pro Gelenk, ≤ 6 Meshes pro Figur, Rig `{ root, joints, sockets }`, Animation prozedural in `render/anim.ts`.
+- Waffen (`art/models/weapons.ts`): Griff im Ursprung, Klinge/Schaft entlang +z, Schneide bzw. Schlagfläche nach −y. Prüfen mit `?scene=gallery&weapons=1&side=1&col=<0-3>`. Der Held ist gespiegelt (`scale.x = -1`), damit die Waffe in der rechten Hand liegt.
 - Lesbarkeit: Held immer auffindbar. Gegner an der Silhouette erkennbar. Glut-Orange ist Akzent (≤ ~15 % sehr helle Fläche). Im erkundeten Bereich kein reines Schwarz. Gefahr = Rot (`PAL.danger`) mit Füllanimation.
 - Bloom-Fallen: Helle Materialien plus additive Effekte brennen aus. Treffer-Blitz ist relativ zur Materialfarbe (`uFlash`), Lichtsprites sparsam einsetzen.
 

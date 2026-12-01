@@ -86,6 +86,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07060a; col
 .slot .extra { position: absolute; right: 3px; bottom: 1px; font-size: 13px; color: #fff; text-shadow: 0 0 3px #000, 0 0 4px #000; }
 .slot.disabled img { filter: grayscale(0.85) brightness(0.45); }
 .slot:nth-child(7) { margin-left: 14px; }
+.slot.clickable { cursor: pointer; }
+.slot.clickable:hover { border-color: #e2b878; }
 .slot .tip { display: none; position: absolute; bottom: 62px; left: 50%; transform: translateX(-50%); width: 230px; padding: 10px 12px; background: linear-gradient(#e6d8b8, #cdbb94); color: #2a1c10; border: 1px solid #6e5836; box-shadow: 0 4px 18px rgba(0,0,0,0.8); font-size: 13px; text-align: left; z-index: 5; }
 .slot .tip b { display: block; font-size: 15px; color: #5a1c0a; }
 .slot .tip span { display: block; font-size: 12px; color: #6a4a2a; margin: 2px 0 4px; }

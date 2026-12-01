@@ -1,7 +1,19 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import type { WeaponKind } from '../../items/types';
 import { FigureBuilder, box, cone, cyl, extrude, octa, sphere } from '../kit';
 import { PAL, RARITY_COLOR } from '../palette';
+
+/**
+ * Weapon space: grip at the origin, haft/blade along +z. The hand socket tilts the weapon
+ * so that during the overhead chop the leading side is weapon -y: edges and striking faces
+ * point there, the flat of a blade lies in the x plane.
+ */
+const toEdge = (() => {
+  // outline x → -y (edge), outline y → +z (along the haft), extrusion depth → -x (thickness)
+  const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0));
+  const e = new THREE.Euler().setFromRotationMatrix(m);
+  return [e.x, e.y, e.z] as [number, number, number];
+})();
 
 export type WeaponLook = { kind: WeaponKind; tint: number; rarity: keyof typeof RARITY_COLOR };
 
@@ -16,20 +28,19 @@ export function buildWeaponGeometry(look: WeaponLook): THREE.BufferGeometry {
     case 'shortsword': {
       b.add(R, cyl(0.028, 0.03, 0.2, 6), PAL.leather, { rot: [Math.PI / 2, 0, 0], pos: [0, 0, 0] });
       b.add(R, sphere(0.045, 5, 3), PAL.brass, { pos: [0, 0, -0.12] });
-      b.add(R, box(0.26, 0.04, 0.05), PAL.brass, { pos: [0, 0, 0.11] });
-      b.add(R, box(0.075, 0.018, 0.62), metal, { pos: [0, 0, 0.44] });
-      b.add(R, extrude([[-0.0375, 0], [0.0375, 0], [0, 0.12]], 0.018), metal, { pos: [0, 0, 0.75], rot: [Math.PI / 2, 0, 0] });
-      if (inlay) b.add(R, box(0.018, 0.022, 0.48), inlayColor, { pos: [0, 0, 0.42], glow: inlay });
+      b.add(R, box(0.05, 0.26, 0.04), PAL.brass, { pos: [0, 0, 0.11] });
+      b.add(R, box(0.018, 0.075, 0.62), metal, { pos: [0, 0, 0.44] });
+      b.add(R, cone(0.053, 0.13, 4), metal, { pos: [0, 0, 0.815], rot: [Math.PI / 2, 0, 0], scale: [0.34, 1, 1] });
+      if (inlay) b.add(R, box(0.022, 0.018, 0.48), inlayColor, { pos: [0, 0, 0.42], glow: inlay });
       break;
     }
     case 'axe': {
       b.add(R, cyl(0.03, 0.03, 0.95, 6), PAL.woodLight, { rot: [Math.PI / 2, 0, 0], pos: [0, 0, 0.28] });
-      b.add(R, extrude([[0, -0.05], [0.24, -0.15], [0.29, 0], [0.24, 0.15], [0, 0.07]], 0.04), metal, {
-        pos: [0.02, 0, 0.68],
-        rot: [Math.PI / 2, 0, 0],
-      });
-      b.add(R, box(0.08, 0.07, 0.12), PAL.iron, { pos: [0, 0, 0.68] });
-      if (inlay) b.add(R, box(0.03, 0.045, 0.26), inlayColor, { pos: [0.27, 0, 0.68], glow: inlay });
+      // blade points to -y (the chopping direction), a small spike to the back (+y)
+      b.add(R, extrude([[0, -0.05], [0.24, -0.15], [0.29, 0], [0.24, 0.15], [0, 0.07]], 0.04), metal, { pos: [0, -0.02, 0.68], rot: toEdge });
+      b.add(R, cone(0.035, 0.12, 4), PAL.iron, { pos: [0, 0.08, 0.68], rot: [0, 0, 0] });
+      b.add(R, box(0.07, 0.08, 0.12), PAL.iron, { pos: [0, 0, 0.68] });
+      if (inlay) b.add(R, box(0.045, 0.03, 0.26), inlayColor, { pos: [0, -0.27, 0.68], glow: inlay });
       break;
     }
     case 'mace': {
@@ -44,10 +55,12 @@ export function buildWeaponGeometry(look: WeaponLook): THREE.BufferGeometry {
     }
     case 'hammer': {
       b.add(R, cyl(0.035, 0.035, 1.35, 6), PAL.woodLight, { rot: [Math.PI / 2, 0, 0], pos: [0, 0, 0.42] });
-      b.add(R, box(0.42, 0.22, 0.24), metal, { pos: [0, 0, 1.08] });
-      b.add(R, box(0.46, 0.06, 0.28), PAL.iron, { pos: [0, 0, 1.08] });
-      b.add(R, cone(0.06, 0.16, 4), PAL.iron, { pos: [0, 0, 1.25], rot: [Math.PI / 2, 0, 0] });
-      if (inlay) b.add(R, box(0.44, 0.025, 0.1), inlayColor, { pos: [0, 0.12, 1.08], glow: inlay });
+      // head across the haft in the swing plane: striking face at -y, spike at +y
+      b.add(R, box(0.24, 0.42, 0.24), metal, { pos: [0, -0.04, 1.08] });
+      b.add(R, box(0.28, 0.06, 0.28), PAL.iron, { pos: [0, -0.04, 1.08] });
+      b.add(R, box(0.26, 0.04, 0.26), PAL.steelLight, { pos: [0, -0.26, 1.08] });
+      b.add(R, cone(0.07, 0.2, 4), PAL.iron, { pos: [0, 0.26, 1.08] });
+      if (inlay) b.add(R, box(0.02, 0.4, 0.1), inlayColor, { pos: [0.125, -0.04, 1.08], glow: inlay });
       break;
     }
   }

@@ -63,6 +63,9 @@ export class Hud {
   private enemyBar!: HTMLDivElement;
   private last = '';
 
+  /** Called when the potion slot is clicked. */
+  onPotion: (() => void) | null = null;
+
   constructor() {
     this.el = document.createElement('div');
     this.el.className = 'hud';
@@ -93,6 +96,12 @@ export class Hud {
         <div class="tip"><b>${info.name}</b><span>${cost}${cdTxt}</span><p>${info.desc}</p></div>`;
       bar.appendChild(el);
       this.slots.push({ id, el, cd: el.querySelector('.cd')!, extra: el.querySelector('.extra')! });
+      if (id === 'potion') {
+        el.classList.add('clickable');
+        el.addEventListener('mousedown', (e) => {
+          if (e.button === 0) this.onPotion?.();
+        });
+      }
     }
     this.top = document.createElement('div');
     this.top.className = 'hud-top';

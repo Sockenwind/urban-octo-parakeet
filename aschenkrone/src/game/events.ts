@@ -36,7 +36,7 @@ export interface GameEvents {
   glutState: { state: GlutState; prev: GlutState };
   enemyAttack: { enemyId: number; type: EnemyTypeId; x: number; y: number };
   footstep: { x: number; y: number };
-  fail: { reason: 'glut' | 'cooldown' | 'potions' | 'potionsFull' | 'inventory' };
+  fail: { reason: 'glut' | 'cooldown' | 'potions' | 'potionsFull' | 'hpFull' | 'inventory' };
   floorStart: { floor: number };
   equip: Record<string, never>;
 }

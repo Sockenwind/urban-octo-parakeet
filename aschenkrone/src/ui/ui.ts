@@ -57,6 +57,7 @@ export class Ui {
     this.offs = [];
     this.game = g;
     this.inventory.game = g;
+    this.hud.onPotion = () => g.drinkPotion();
     this.numbers.clear();
     const on = g.bus.on.bind(g.bus);
     this.offs.push(
@@ -78,7 +79,7 @@ export class Ui {
       on('brazierOut', () => this.messages.show(T.brazierOut, 'warn')),
       on('levelUp', (e) => this.messages.show(T.levelUp(e.level), 'big')),
       on('fail', (e) => {
-        const text = { glut: T.notEnoughGlut, cooldown: T.onCooldown, potions: T.noPotions, potionsFull: T.potionsFull, inventory: T.inventoryFull }[e.reason];
+        const text = { glut: T.notEnoughGlut, cooldown: T.onCooldown, potions: T.noPotions, potionsFull: T.potionsFull, hpFull: T.hpFull, inventory: T.inventoryFull }[e.reason];
         this.messages.show(text, 'warn');
       }),
     );

@@ -106,7 +106,14 @@ export function usePotion(g: Game): void {
     g.bus.emit('fail', { reason: 'potions' });
     return;
   }
-  if (h.potionCd > 0 || h.hp >= h.stats.maxHp) return;
+  if (h.hp >= h.stats.maxHp) {
+    g.bus.emit('fail', { reason: 'hpFull' });
+    return;
+  }
+  if (h.potionCd > 0) {
+    g.bus.emit('fail', { reason: 'cooldown' });
+    return;
+  }
   h.potions--;
   h.potionCd = HERO.potionCooldown;
   h.hp = Math.min(h.stats.maxHp, h.hp + h.stats.maxHp * HERO.potionHeal);

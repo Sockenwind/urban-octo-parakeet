@@ -16,6 +16,7 @@ export const T = {
   onCooldown: 'Noch nicht bereit.',
   noPotions: 'Keine Heiltränke mehr.',
   potionsFull: 'Mehr Heiltränke kannst du nicht tragen.',
+  hpFull: 'Dein Leben ist bereits voll.',
   brazierLit: 'Glutschale entzündet – hier kehrst du zurück, wenn du fällst.',
   brazierLitShort: 'Glutschale entzündet',
   brazierOut: 'Die Glutschalen erlöschen!',

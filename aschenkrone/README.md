@@ -53,6 +53,7 @@ Statische Version: `npm run build` erzeugt `dist/` mit relativen Pfaden. Der Ord
 | `?quality=low` | ohne Bloom, Pixelratio 1 |
 | `?debug=1` | Overlay mit FPS, Draw Calls, Glut, Seed. Tasten: **G** Gottmodus · **L** Beute aller Seltenheiten · **K** alle Gegner töten · **N** nächste Ebene · **F** Flussfeld anzeigen · **+/−** Glut ändern |
 | `?scene=gallery` | Galerie: alle Modelle und alle Item-Icons nebeneinander |
+| `?scene=gallery&weapons=1` | Waffenhaltung: jede Waffe im Stand, beim Ausholen und im Treffer (`&side=1` Seitenansicht, `&col=0…3` Nahaufnahme einer Waffe) |
 | `?shot=<name>` | deterministische Screenshot-Szene: `dungeon`, `combat`, `dark`, `skills`, `nova`, `loot`, `boss`, `bench` (Entwicklung: `telegraph`, `cutaway`) |
 
 ## Befehle
@@ -65,6 +66,7 @@ Statische Version: `npm run build` erzeugt `dist/` mit relativen Pfaden. Der Ord
 | `npm test` | Unit-Tests (Vitest), inkl. Bot, der einen kompletten Lauf spielt |
 | `npm run shots [-- name …]` | Screenshot-Szenen per Playwright nach `shots/` (`-- --docs` schreibt zusätzlich JPEGs nach `docs/bilder/`) |
 | `npm run smoke` | Smoke-Test im Headless-Browser: Start, 10 s Eingaben, Audio-Pegel, Förderkorb |
+| `node e2e/potion.mjs` | Regressionstest: Q trinkt einen Trank, egal wo die Maus steht (nach `npm run build`) |
 | `npm run check:assets` | prüft: keine Asset-Dateien, keine externen URLs |
 | `npm run sim [-- --sloppy]` | Balancing-Simulation über mehrere Seeds |
 | `npm run check` | Typprüfung + Tests + Build + Asset-Prüfung |
