@@ -1,0 +1,146 @@
+import { mixSeed, Rng } from '../core/rng';
+import { HERO, enemyLevelForFloor } from '../data/balance';
+import { ELITE_AFFIXES, ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
+import { floorDef } from '../data/floors';
+import { HUB } from '../data/hub';
+import { rollStock } from '../items/shop';
+import { generateFloor } from '../world/dungeonGen';
+import { Fog } from '../world/fog';
+import { generateHub, hubToWorld } from '../world/hubMap';
+import { FlowField, nearestWalkable } from '../world/pathfinding';
+import type { WorldObject } from './entities';
+import type { Game, HubArrival } from './game';
+
+// Setting up a place: a floor of the mine or the settlement "Letzte Flamme".
+
+/** Seed for the floors of the current trip down (trip 0 keeps the plain world seed). */
+export function floorSeed(g: Game, descent: number): number {
+  return descent === 0 ? g.seed : mixSeed(g.seed, 'descent', descent);
+}
+
+/**
+ * Enter floor `n`. With `portal` (index of a brazier) the hero comes back to that brazier,
+ * on the same floor layout they left.
+ */
+export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?: number } = {}): void {
+  g.floor = n;
+  const def = floorDef(n);
+  g.layout = generateFloor(floorSeed(g, opts.descent ?? g.progress.descent), def);
+  g.progress.maxFloor = Math.max(g.progress.maxFloor, n);
+  g.portal = null;
+  resetLevel(g);
+  const h = g.hero;
+  placeHero(g, g.layout.start.x, g.layout.start.y, Math.PI * 1.25);
+
+  g.layout.braziers.forEach((b, i) => addObject(g, 'brazier', b.x, b.y, 0.55, i === 0 || i === opts.portal, false));
+  g.layout.arenaBraziers.forEach((b) => addObject(g, 'brazier', b.x, b.y, 0.55, false, true));
+  g.layout.chests.forEach((c) => addObject(g, 'chest', c.x, c.y, 0.5, false, false));
+  if (g.layout.exit) addObject(g, 'exit', g.layout.exit.x, g.layout.exit.y, 0.7, false, false);
+
+  const lvl = enemyLevelForFloor(n);
+  const rng = g.rng.spawn;
+  g.layout.packs.forEach((p, pi) => {
+    const members: { type: EnemyTypeId; elite: boolean }[] = p.members.map((t) => ({ type: t, elite: false }));
+    if (p.elite) members.unshift({ type: p.elite, elite: true });
+    for (const m of members) {
+      const pos = g.findSpawnPos(p.x, p.y, 0.6, 2.6, ENEMIES[m.type].radius);
+      if (!pos) continue;
+      let affixes: EliteAffixId[] | undefined;
+      if (m.elite) {
+        const count = n === 1 ? 1 : rng.int(1, 2);
+        affixes = rng.shuffle([...ELITE_AFFIXES]).slice(0, count);
+      }
+      const e = g.spawnEnemy(m.type, pos.x, pos.y, lvl, affixes);
+      e.packId = pi;
+      e.facing = rng.range(0, Math.PI * 2);
+    }
+  });
+  if (g.layout.bossSpawn) {
+    const b = g.spawnEnemy('grubenvogt', g.layout.bossSpawn.x, g.layout.bossSpawn.y, lvl);
+    b.boss = {
+      phase: 1,
+      move: 'hammer',
+      awake: false,
+      summonT: 0,
+      summonsLeft: 0,
+      chargeDirX: 0,
+      chargeDirY: 0,
+      chargeLeft: 0,
+      caged: true,
+    };
+    b.facing = Math.PI;
+    g.bossId = b.id;
+  }
+  const back = opts.portal !== undefined ? g.layout.braziers[opts.portal] : undefined;
+  if (back) {
+    const t = nearestWalkable(g.map, Math.floor(back.x), Math.floor(back.y + 1.4));
+    const p = g.findSpawnPos(back.x, back.y + 1.4, 0, 1.2, h.radius) ?? (t && { x: t.x + 0.5, y: t.y + 0.5 });
+    if (p) placeHero(g, p.x, p.y, Math.PI);
+    g.fog.reveal(back.x, back.y, 8);
+  }
+  g.fog.reveal(h.x, h.y, 8);
+  g.bus.emit('floorStart', { floor: n });
+}
+
+/** Enter the settlement: no enemies, full health and light, fresh wares. */
+export function enterHub(g: Game, arrival: HubArrival = 'start'): void {
+  if (arrival !== 'start') g.progress.descent++;
+  g.progress.hubVisits++;
+  g.floor = 0;
+  g.layout = generateHub();
+  resetLevel(g);
+  const plan = g.layout.hub!;
+  const p = arrival === 'lift' ? hubToWorld(HUB.liftArrival.x, HUB.liftArrival.z) : g.layout.start;
+  placeHero(g, p.x, p.y, arrival === 'lift' ? Math.PI * 0.15 : Math.PI);
+  const lift = g.layout.exit!;
+  addObject(g, 'exit', lift.x, lift.y, 0.9, false, false);
+  for (const n of plan.npcs) {
+    const w = hubToWorld(n.x, n.z);
+    g.objects.push({ id: g.newId(), kind: 'npc', x: w.x, y: w.y, radius: 1.3, active: false, arena: false, t: 0, npc: n.id, rot: n.rot });
+  }
+  const h = g.hero;
+  h.hp = h.stats.maxHp;
+  h.glut = h.stats.glutMax;
+  h.potions = Math.max(h.potions, HERO.potionsBrazier);
+  const rng = new Rng(mixSeed(g.seed, 'shop', g.progress.hubVisits));
+  g.shop = { hedda: rollStock(rng, 'hedda', h.level), oswin: rollStock(rng, 'oswin', h.level) };
+  g.fog.explored.fill(1);
+  g.fog.version++;
+  g.bus.emit('floorStart', { floor: 0 });
+}
+
+function resetLevel(g: Game): void {
+  g.map = g.layout.map;
+  g.fog = new Fog(g.map);
+  g.flow = new FlowField(g.map);
+  g.flowTile = -1;
+  g.enemies = [];
+  g.projectiles = [];
+  g.objects = [];
+  g.drops = [];
+  g.pickups = [];
+  g.hazards = [];
+  g.telegraphs = [];
+  g.bossId = 0;
+  g.victoryT = -1;
+  g.mode = 'play';
+  g.intent = { kind: 'none' };
+  g.queued = null;
+}
+
+function placeHero(g: Game, x: number, y: number, facing: number): void {
+  const h = g.hero;
+  h.x = h.px = x;
+  h.y = h.py = y;
+  h.path = [];
+  h.pathGoal = null;
+  h.action = null;
+  h.dead = false;
+  h.deadT = 0;
+  h.facing = facing;
+  h.checkpoint = { x, y };
+}
+
+function addObject(g: Game, kind: WorldObject['kind'], x: number, y: number, radius: number, active: boolean, arena: boolean): void {
+  g.objects.push({ id: g.newId(), kind, x, y, radius, active, arena, t: 0 });
+}

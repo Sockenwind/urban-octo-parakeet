@@ -22,6 +22,7 @@ npm run dev            # Entwicklungsserver
 npm run check          # typecheck + test + build + check:assets  → vor jedem Commit grün
 npm run shots          # alle Screenshot-Szenen nach shots/ (oder: npm run shots -- combat boss)
 npm run smoke          # Headless-Smoke-Test (Start, Eingaben, Audio, Förderkorb)
+npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Trank)
 npm run sim            # Balancing-Bot über mehrere Seeds (-- --sloppy = schwacher Spieler)
 ```
 
@@ -54,19 +55,24 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 - Zeiten und Untertitel stehen in `cutscene/introScript.ts` (Texte in `i18n/de.ts` → `T.intro`). Der Soundtrack in `cutscene/introAudio.ts` liest dieselben Zeiten.
 - Nach Änderungen: `npm run build && node e2e/render-intro.mjs --stills 3,12.5,16,21,30,35,40.5,42,45,50.5` und die JPEGs in `shots/` ansehen. Danach `npm run render:intro` für das Video.
 - Tests und Screenshots laufen mit `?intro=0`, sonst blockiert das Intro beim ersten Start.
+- Das Dorf im Intro und die spielbare Siedlung teilen sich `villagePlan()` (`data/hub.ts`). Änderungen dort betreffen beide: Intro-Stills neu rendern.
 
 ## Screenshot-Workflow (nach jeder sichtbaren Änderung)
 
 1. `npm run shots -- <betroffene Szenen>` (Szenen in `src/app/scenarios.ts`, Liste in `e2e/shots.mjs`).
 2. PNGs in `shots/` mit dem Read-Tool ansehen und gegen die Art-Review-Liste aus `docs/PROTOTYP-PROMPT.md` prüfen.
 3. Fehler beheben, neu aufnehmen. Neue Modelle zuerst in `?scene=gallery` prüfen (`src/app/gallery.ts`).
-4. README-Bilder aktualisieren: `npm run shots -- gallery combat dark skills loot boss -- --docs`.
+4. README-Bilder aktualisieren: `npm run shots -- gallery combat dark skills loot boss hub hub-shop hub-talk -- --docs`.
 
 ## Wo was liegt
 
 | Thema | Datei(en) |
 |---|---|
-| Spielablauf, Ebenenstart, Spawns, Debug-Befehle | `game/game.ts` |
+| Spielablauf, Reisen, Spawns, Debug-Befehle · Ebenen-/Hubaufbau · Handel | `game/game.ts` · `game/places.ts` · `game/trading.ts` |
+| Siedlung: Plan (Häuser, Figuren, Requisiten) · Karte · Darstellung · Modelle | `data/hub.ts` · `world/hubMap.ts` · `render/hubView.ts` · `art/models/npcs.ts` |
+| Gespräche, Förderkorb- und Heimkehr-Auswahl, Reise-Überblendung | `app/hubFlow.ts`, `app/gameApp.ts` (`travel`) |
+| Händler: Preise, Sortiment · Fenster | `items/shop.ts`, `data/balance.ts` (`ECONOMY`) · `ui/shop.ts`, `ui/dialog.ts`, `ui/nameLabels.ts` |
+| Spielstand (Format, Migration) | `game/save.ts`, `app/saveSlot.ts` |
 | Held: Bewegung/Absichten · Aktionen/Fertigkeiten | `game/heroSystem.ts` · `game/heroActions.ts` |
 | Gegner-KI · Boss | `game/enemySystem.ts` · `game/boss.ts` |
 | Glut, Licht, Schattenbrut | `game/glutSystem.ts` |

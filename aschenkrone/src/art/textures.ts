@@ -125,6 +125,46 @@ export function floorTextures(): SurfaceTextures {
   return { map, normalMap, span: 4 };
 }
 
+/** Settlement ground: trampled ash and gravel with pebbles and salt crust. Covers 6×6 m. */
+export function groundTextures(): SurfaceTextures {
+  const key = 'ground';
+  if (cache.has(key)) return { map: cache.get(key)!, normalMap: cache.get(key + 'N')!, span: 6 };
+  const S = 512;
+  const [c, ctx] = makeCanvas(S, S);
+  const img = ctx.createImageData(S, S);
+  const hgt = new Float32Array(S * S);
+  const ash = rgb(0x2b2622);
+  const earth = rgb(0x3a2f26);
+  const pebble = rgb(0x4f4840);
+  const salt = rgb(PAL.salt);
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      const u = x / S;
+      const v = y / S;
+      const n = fbm(u, v, 6, 4, 71);
+      const fine = fbm(u, v, 48, 2, 72);
+      const [f1, f2, id] = worley(u, v, 26, 73);
+      const peb = sstep(0.05, 0.12, f2 - f1) * sstep(0.35, 0.36, id) * (1 - sstep(0.2, 0.32, f1));
+      const crust = sstep(0.68, 0.8, fbm(u, v, 12, 3, 74));
+      let col = mix3(ash, earth, sstep(0.35, 0.7, n));
+      col = mix3(col, pebble, peb * 0.85);
+      col = mix3(col, salt, crust * 0.3);
+      const shade = 0.8 + fine * 0.4;
+      const i = (y * S + x) * 4;
+      img.data[i] = Math.min(255, col[0] * shade);
+      img.data[i + 1] = Math.min(255, col[1] * shade);
+      img.data[i + 2] = Math.min(255, col[2] * shade);
+      img.data[i + 3] = 255;
+      hgt[y * S + x] = n * 0.4 + fine * 0.2 + peb * 0.5 + crust * 0.1;
+    }
+  ctx.putImageData(img, 0, 0);
+  const map = finishColor(c);
+  const normalMap = finishData(normalFromHeight(hgt, S, S, 2.4));
+  cache.set(key, map);
+  cache.set(key + 'N', normalMap);
+  return { map, normalMap, span: 6 };
+}
+
 /** Rock face with horizontal strata and salt veins. Covers 2×2 m. */
 export function wallTextures(): SurfaceTextures {
   const key = 'wall';

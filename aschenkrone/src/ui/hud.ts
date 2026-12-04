@@ -60,6 +60,8 @@ export class Hud {
   private xpText!: HTMLDivElement;
   private slots: Slot[] = [];
   private floorEl!: HTMLDivElement;
+  private shardEl!: HTMLDivElement;
+  private shardsShown = -1;
   private enemyBar!: HTMLDivElement;
   private last = '';
 
@@ -105,8 +107,9 @@ export class Hud {
     }
     this.top = document.createElement('div');
     this.top.className = 'hud-top';
-    this.top.innerHTML = `<div class="floor-label"></div><div class="enemy-bar"><div class="name"></div><div class="bar"><div class="fill"></div><div class="marks"></div></div><div class="affixes"></div></div>`;
+    this.top.innerHTML = `<div class="floor-label"></div><div class="shard-count"></div><div class="enemy-bar"><div class="name"></div><div class="bar"><div class="fill"></div><div class="marks"></div></div><div class="affixes"></div></div>`;
     this.floorEl = this.top.querySelector('.floor-label')!;
+    this.shardEl = this.top.querySelector('.shard-count')!;
     this.enemyBar = this.top.querySelector('.enemy-bar')!;
   }
 
@@ -157,7 +160,11 @@ export class Hud {
     const xr = h.level >= HERO.maxLevel ? 1 : h.xp / need;
     this.xpFill.style.width = `${(xr * 100).toFixed(1)}%`;
     this.xpText.textContent = `${T.level(h.level)}${h.level < HERO.maxLevel ? ` · ${Math.floor(h.xp)} / ${need}` : ''}`;
-    this.floorEl.textContent = g.layout.arena ? `${T.floor(g.floor)} · ${T.bossFloor}` : T.floor(g.floor);
+    this.floorEl.textContent = g.inHub ? T.hub.name : g.layout.arena ? `${T.floor(g.floor)} · ${T.bossFloor}` : T.floor(g.floor);
+    if (h.shards !== this.shardsShown) {
+      this.shardsShown = h.shards;
+      this.shardEl.innerHTML = `<span class="shard-icon"></span>${T.shardsAmount(h.shards)}`;
+    }
     // enemy bar: boss when awake, otherwise hovered enemy
     const boss = g.bossId ? g.enemyById(g.bossId) : undefined;
     const e = boss && boss.alive && boss.boss?.awake ? boss : hoverEnemy ? g.enemyById(hoverEnemy) : undefined;

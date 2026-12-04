@@ -21,8 +21,12 @@ import {
 } from '../art/models/props';
 import type { FloorLayout } from '../world/dungeonGen';
 import { WALL, type TileMap } from '../world/tilemap';
-import type { WorldObject } from '../game/entities';
+import { canInteract, type WorldObject } from '../game/entities';
 import { mark } from '../core/perf';
+import type { LightPool } from './lightPool';
+import type { Particles } from './particles';
+import type { SpriteBatch } from './spriteBatch';
+import type { FlatBatch } from './flatBatch';
 
 const WALL_H = 3.0;
 
@@ -54,6 +58,19 @@ function worldUvMaterial(params: THREE.MeshStandardMaterialParameters, span: num
   return m;
 }
 
+/** What the game view needs from a level (mine floor or settlement). */
+export interface LevelLike {
+  readonly group: THREE.Group;
+  readonly flames: { x: number; y: number; z: number; s: number }[];
+  update(dt: number, time: number, heroX: number, heroY: number, hoverObj: number): void;
+  dispose(): void;
+  addLights?(pool: LightPool, t: number): void;
+  particles?(P: Particles, emitTick: boolean): void;
+  glows?(glow: SpriteBatch, t: number): void;
+  shadows?(S: FlatBatch): void;
+  setHole?(x: number, y: number, r: number, depth: number): void;
+}
+
 export interface ObjectView {
   obj: WorldObject;
   rig: Rig;
@@ -61,7 +78,7 @@ export interface ObjectView {
   wheel?: THREE.Group;
 }
 
-export class LevelView {
+export class LevelView implements LevelLike {
   readonly group = new THREE.Group();
   readonly objectViews = new Map<number, ObjectView>();
   /** Positions of small static flames (candles, beam lamps) for glow sprites. */
@@ -293,7 +310,7 @@ export class LevelView {
     for (const v of this.objectViews.values()) {
       const o = v.obj;
       const u = v.rig.material.userData.u;
-      const hover = o.id === hoverObj && !(o.kind !== 'exit' && o.active);
+      const hover = o.id === hoverObj && canInteract(o);
       u.uAdd.value.setRGB(hover ? 0.35 : 0, hover ? 0.26 : 0, hover ? 0.1 : 0);
       if (o.kind === 'brazier') {
         const flick = 0.85 + Math.sin(time * 9 + o.id) * 0.08 + Math.sin(time * 23 + o.id * 3) * 0.06;

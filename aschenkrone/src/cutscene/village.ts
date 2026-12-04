@@ -3,7 +3,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeFigureMaterial } from '../art/figureMaterial';
 import { FigureBuilder, box, cone, cyl, extrude, placed, sphere, type Rig } from '../art/kit';
 import { buildBrazier, buildLift, railGeometry } from '../art/models/props';
-import { valueNoise, seededRandom } from '../art/noise';
+import { valueNoise } from '../art/noise';
+import { villagePlan, type HousePlan, type VillagePlan } from '../data/hub';
 import { PAL } from '../art/palette';
 import { makeTerrain } from './terrain';
 
@@ -19,7 +20,7 @@ export interface VillageSet {
 
 const SHINGLE = 0x2a1d18;
 
-function houseGeometry(v: number): THREE.BufferGeometry {
+export function houseGeometry(v: number): THREE.BufferGeometry {
   const b = new FigureBuilder();
   const R = 'root';
   const w = 3.2 + v * 0.4;
@@ -35,7 +36,7 @@ function houseGeometry(v: number): THREE.BufferGeometry {
   return b.buildStatic();
 }
 
-function folkGeometry(v: number, lantern: boolean): THREE.BufferGeometry {
+export function folkGeometry(v: number, lantern: boolean): THREE.BufferGeometry {
   const b = new FigureBuilder();
   const R = 'root';
   const robe = [0x3a2c2a, 0x2e2a33, 0x3d2a1e][v % 3];
@@ -50,14 +51,14 @@ function folkGeometry(v: number, lantern: boolean): THREE.BufferGeometry {
   return b.buildStatic();
 }
 
-function postGeometry(): THREE.BufferGeometry {
+export function postGeometry(): THREE.BufferGeometry {
   const b = new FigureBuilder();
   b.add('root', cyl(0.18, 0.22, 3.2, 6), PAL.wood, { pos: [0, 1.6, 0] });
   b.add('root', cone(0.2, 0.5, 6), PAL.wood, { pos: [0, 3.45, 0] });
   return b.buildStatic();
 }
 
-function entranceGeometry(): THREE.BufferGeometry {
+export function entranceGeometry(): THREE.BufferGeometry {
   const b = new FigureBuilder();
   const R = 'root';
   b.add(R, box(0.5, 4.6, 0.5), PAL.wood, { pos: [-2.4, 2.3, 0] });
@@ -73,12 +74,9 @@ function entranceGeometry(): THREE.BufferGeometry {
   return b.buildStatic();
 }
 
-/** "Letzte Flamme": houses around the great fire bowl, a cliff with the mine entrance and the lift. */
-export function buildVillage(): VillageSet {
-  const group = new THREE.Group();
-  const fire = new THREE.Vector3(0, 3.6, -3);
-  // ground with the cliff behind it (notch for the mine entrance at x≈0)
-  const ground = makeTerrain({
+/** Ground of the settlement with the cliff (mine entrance at x≈0) behind it. `flat` keeps the walkable area level. */
+export function villageGround(flat = false): THREE.Mesh {
+  return makeTerrain({
     x0: -110,
     x1: 110,
     z0: -60,
@@ -88,59 +86,51 @@ export function buildVillage(): VillageSet {
     scale: 18,
     height: (x, z, n) => {
       const r = Math.hypot(x, z - 5);
-      let h = n * 1.1 + Math.max(0, r - 30) * 0.18 * n;
+      let h = flat ? -0.04 - n * 0.12 + Math.max(0, r - 26) * 0.35 * n : n * 1.1;
+      h += Math.max(0, r - 30) * 0.18 * n;
       const cliff = Math.min(1, Math.max(0, (-z - 13.4) / 3));
       h += cliff * (7 + n * 9 + valueNoise(x / 9, z / 9, 100000, 5) * 5);
       return h;
     },
   });
-  group.add(ground);
+}
 
+/** Window and chimney positions of a house (world space of the village). */
+export function houseSpots(h: HousePlan): { window: THREE.Vector3; chimney: THREE.Vector3 } {
+  const c = Math.cos(h.rot);
+  const s = Math.sin(h.rot);
+  const k = h.s;
+  const toWorld = (lx: number, ly: number, lz: number) => new THREE.Vector3(h.x + (lx * c + lz * s) * k, ly * k, h.z + (-lx * s + lz * c) * k);
+  const w = 3.2 + h.v * 0.4;
+  return { window: toWorld(-0.8, 1.95, 1.56), chimney: toWorld(w / 2 - 0.6, 4.4, -0.5) };
+}
+
+/** Static geometry of the village plan: houses, palisade, villagers, mine entrance and rails. */
+export function villageGeometry(plan: VillagePlan): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
-  const windows: THREE.Vector3[] = [];
-  const chimneys: THREE.Vector3[] = [];
-  const rnd = seededRandom(17);
-  const houses = 10;
-  for (let i = 0; i < houses; i++) {
-    const a = -Math.PI * 0.82 + (i / (houses - 1)) * Math.PI * 1.64 + (rnd() - 0.5) * 0.12;
-    const r = 15 + rnd() * 6;
-    const x = Math.sin(a) * r;
-    const z = 4 + Math.cos(a) * r;
-    if (z < -9) continue;
-    // front (local +z) faces the fire
-    const rot = Math.atan2(fire.x - x, fire.z - z);
-    const v = i % 3;
-    parts.push(placed(houseGeometry(v), x, 0, z, rot, 1));
-    const w = 3.2 + v * 0.4;
-    const toWorld = (lx: number, ly: number, lz: number) =>
-      new THREE.Vector3(x + lx * Math.cos(rot) + lz * Math.sin(rot), ly, z - lx * Math.sin(rot) + lz * Math.cos(rot));
-    windows.push(toWorld(-0.8, 1.95, 1.56));
-    chimneys.push(toWorld(w / 2 - 0.6, 4.4, -0.5));
-  }
-  // palisade
+  for (const h of plan.houses) parts.push(placed(houseGeometry(h.v), h.x, 0, h.z, h.rot, h.s));
   const post = postGeometry();
-  for (let i = 0; i < 46; i++) {
-    const a = -Math.PI * 0.62 + (i / 45) * Math.PI * 1.24;
-    const r = 27 + Math.sin(i * 1.7) * 0.3;
-    const x = Math.sin(a) * r;
-    const z = 4 + Math.cos(a) * r;
-    parts.push(placed(post, x, 0, z, rnd() * 3, 0.9 + rnd() * 0.25));
-  }
-  // villagers around the fire, facing it
-  for (let i = 0; i < 9; i++) {
-    const a = 0.5 + (i / 9) * Math.PI * 1.6 + (rnd() - 0.5) * 0.3;
-    const r = 6.2 + rnd() * 2.5;
-    const x = fire.x + Math.sin(a) * r;
-    const z = fire.z + Math.cos(a) * r;
-    if (x > -1.5 && z > -1) continue; // keep the hero's spot and the camera path free
-    parts.push(placed(folkGeometry(i, i % 3 === 0), x, 0, z, Math.atan2(fire.x - x, fire.z - z), 0.95 + rnd() * 0.15));
-  }
-  parts.push(placed(entranceGeometry(), 0, 0, -13.2, 0, 1));
+  for (const p of plan.posts) parts.push(placed(post, p.x, 0, p.z, p.rot, p.s));
+  for (const f of plan.folk) parts.push(placed(folkGeometry(f.v, f.lantern), f.x, 0, f.z, f.rot, f.s));
+  parts.push(placed(entranceGeometry(), plan.entrance.x, 0, plan.entrance.z, 0, 1));
   const rail = railGeometry();
-  for (let z = -15; z < -5; z++) parts.push(placed(rail, 0, 0.02, z + 0.5, 0, 1));
+  for (let z = plan.rails.z0; z < plan.rails.z1; z++) parts.push(placed(rail, plan.rails.x, 0.02, z + 0.5, 0, 1));
   const merged = mergeGeometries(parts, false);
-  const mesh = new THREE.Mesh(merged, makeFigureMaterial({ roughness: 0.88, metalness: 0.05 }));
+  for (const p of parts) p.dispose();
+  return merged;
+}
+
+/** "Letzte Flamme": houses around the great fire bowl, a cliff with the mine entrance and the lift. */
+export function buildVillage(): VillageSet {
+  const group = new THREE.Group();
+  const plan = villagePlan();
+  const fire = new THREE.Vector3(plan.fire.x, 3.6, plan.fire.z);
+  group.add(villageGround());
+  const mesh = new THREE.Mesh(villageGeometry(plan), makeFigureMaterial({ roughness: 0.88, metalness: 0.05 }));
   group.add(mesh);
+  const spots = plan.houses.map(houseSpots);
+  const windows = spots.map((s) => s.window);
+  const chimneys = spots.map((s) => s.chimney);
 
   const brazier = buildBrazier();
   brazier.root.scale.setScalar(3.2);
@@ -148,10 +138,10 @@ export function buildVillage(): VillageSet {
   group.add(brazier.root);
 
   const lift = buildLift();
-  const liftPos = new THREE.Vector3(7, 0, -10.6);
+  const liftPos = new THREE.Vector3(plan.lift.x, 0, plan.lift.z);
   lift.root.position.copy(liftPos);
-  lift.root.rotation.y = -0.35;
-  lift.root.scale.setScalar(1.25);
+  lift.root.rotation.y = plan.lift.rot;
+  lift.root.scale.setScalar(plan.lift.s);
   group.add(lift.root);
 
   return {

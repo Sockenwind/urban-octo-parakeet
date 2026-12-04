@@ -1,4 +1,5 @@
 import type { EliteAffixId, EnemyDef } from '../data/enemies';
+import type { NpcId } from '../data/hub';
 import type { SkillId } from '../data/skills';
 import type { Item, Slot } from '../items/types';
 import type { HeroStats } from '../items/stats';
@@ -58,6 +59,8 @@ export class Hero {
   glut = 60;
   potions = 3;
   potionCd = 0;
+  /** currency "Splitter" */
+  shards = 0;
   stats!: HeroStats;
   inventory: (Item | null)[] = new Array(40).fill(null);
   equipment: Record<Slot, Item | null> = { weapon: null, helm: null, chest: null, boots: null, ring: null, lantern: null };
@@ -155,7 +158,7 @@ export interface Projectile {
   alive: boolean;
 }
 
-export type ObjectKind = 'brazier' | 'chest' | 'exit';
+export type ObjectKind = 'brazier' | 'chest' | 'exit' | 'npc';
 
 export interface WorldObject {
   id: number;
@@ -168,6 +171,17 @@ export interface WorldObject {
   /** arena braziers belong to the boss fight */
   arena: boolean;
   t: number;
+  /** figure in the settlement (kind 'npc') */
+  npc?: NpcId;
+  /** facing for figures and props */
+  rot?: number;
+}
+
+/** Can the hero use this object right now? (Lit braziers lead back to the settlement, except in the arena.) */
+export function canInteract(o: WorldObject): boolean {
+  if (o.kind === 'brazier') return !o.active || !o.arena;
+  if (o.kind === 'chest') return !o.active;
+  return true;
 }
 
 export interface Drop {
@@ -178,7 +192,7 @@ export interface Drop {
   t: number;
 }
 
-export type PickupKind = 'spark' | 'potion';
+export type PickupKind = 'spark' | 'potion' | 'shards';
 
 export interface Pickup {
   id: number;
@@ -192,6 +206,8 @@ export interface Pickup {
   t: number;
   homing: boolean;
   alive: boolean;
+  /** shards in this pile */
+  value: number;
 }
 
 export interface Hazard {

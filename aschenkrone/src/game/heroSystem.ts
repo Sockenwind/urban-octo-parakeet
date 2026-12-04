@@ -4,6 +4,7 @@ import type { SkillId } from '../data/skills';
 import { moveCircle } from '../world/collision';
 import { clearLine, findPath, nearestWalkable, smoothPath } from '../world/pathfinding';
 import type { Game } from './game';
+import { canInteract } from './entities';
 import { pickupDrop } from './lootSystem';
 import { progressAction, startAction, tryStartSkill } from './heroActions';
 
@@ -170,7 +171,7 @@ function handleIntent(g: Game, dt: number): void {
     }
     case 'interact': {
       const o = g.objectById(it.objId);
-      if (!o || (o.kind === 'brazier' && o.active) || (o.kind === 'chest' && o.active)) {
+      if (!o || !canInteract(o)) {
         g.intent = { kind: 'none' };
         return;
       }

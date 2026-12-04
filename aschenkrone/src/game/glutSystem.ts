@@ -11,7 +11,8 @@ export function updateGlut(g: Game, dt: number): void {
   if (!h.dead) g.lights.push({ x: h.x, y: h.y, r: g.lantern });
   for (const o of g.objects) if (o.kind === 'brazier' && o.active) g.lights.push({ x: o.x, y: o.y, r: GLUT.brazierRadius });
 
-  if (g.mode === 'play' && !h.dead) {
+  if (g.inHub) h.glut = s.glutMax;
+  else if (g.mode === 'play' && !h.dead) {
     const nearBrazier = g.inBrazierLight(h.x, h.y);
     if (nearBrazier) h.glut += GLUT.brazierRegen * dt;
     else if (!s.uniques.has('vogtslaterne')) h.glut -= GLUT.decay * dt;
@@ -34,7 +35,7 @@ export function updateGlut(g: Game, dt: number): void {
   g.fog.reveal(h.x, h.y, g.lantern + 1.5);
 
   // shadow brood creeps in when the light is low
-  const danger = (st === 'daemmer' || st === 'finsternis') && g.mode === 'play' && !h.dead && !g.inBrazierLight(h.x, h.y);
+  const danger = (st === 'daemmer' || st === 'finsternis') && g.mode === 'play' && !h.dead && !g.inHub && !g.inBrazierLight(h.x, h.y);
   if (!danger) {
     g.shadowT = Math.max(g.shadowT, 2.5);
     return;

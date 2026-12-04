@@ -76,6 +76,31 @@ export const LOOT = {
   rarityWeights: { common: 55, magic: 30, rare: 12, unique: 3 } as Record<Rarity, number>,
 } as const;
 
+/** Currency "Splitter": drops, chests and the traders in Letzte Flamme. */
+export const ECONOMY = {
+  /** chance that a normal enemy drops a pile of shards */
+  dropChance: 0.4,
+  /** shards per pile before level scaling */
+  pile: [1, 3] as const,
+  perLevel: 0.25,
+  elitePiles: 3,
+  bossPiles: 6,
+  chestPiles: 2,
+  /** what traders pay per item (before item level scaling) */
+  sell: { common: 4, magic: 12, rare: 30, unique: 80 } as Record<Rarity, number>,
+  sellPerIlvl: 0.15,
+  /** traders sell for this multiple of what they pay */
+  buyMult: 4,
+  potion: 25,
+  stock: { hedda: 8, oswin: 4 },
+  heddaWeights: { common: 40, magic: 45, rare: 15, unique: 0 } as Record<Rarity, number>,
+  oswinWeights: { common: 0, magic: 60, rare: 40, unique: 0 } as Record<Rarity, number>,
+} as const;
+
+export function shardPile(level: number, roll: number): number {
+  return Math.max(1, Math.round(roll * (1 + ECONOMY.perLevel * (level - 1))));
+}
+
 /** XP required to advance from `level` to `level + 1`. */
 export function xpToNext(level: number): number {
   return Math.round(50 * Math.pow(level, 1.5));

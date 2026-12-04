@@ -1,6 +1,9 @@
 import type { EnemyTypeId } from '../data/enemies';
 import type { GlutState } from '../data/balance';
 import type { Item, Rarity } from '../items/types';
+import type { NpcId } from '../data/hub';
+
+export type FailReason = 'glut' | 'cooldown' | 'potions' | 'potionsFull' | 'hpFull' | 'inventory' | 'shards';
 
 export type FxKind = 'ash' | 'blood' | 'wax' | 'shadow' | 'sparks' | 'fire';
 
@@ -23,7 +26,15 @@ export interface GameEvents {
   brazierLit: { id: number; x: number; y: number; arena: boolean };
   brazierOut: { id: number };
   chestOpen: { id: number; x: number; y: number };
-  exit: Record<string, never>;
+  /** the hero used a lift (in the mine: deeper or back up; in the settlement: waypoints) */
+  liftUse: { hub: boolean };
+  /** the hero used a lit brazier (way back to the settlement) */
+  brazierUse: { id: number };
+  npcTalk: { npc: NpcId };
+  /** the lift starts moving (sound) */
+  depart: Record<string, never>;
+  shards: { amount: number; x: number; y: number };
+  trade: { kind: 'buy' | 'sell' | 'potion'; amount: number };
   bossWake: Record<string, never>;
   bossPhase: { phase: number };
   bossStomp: { x: number; y: number; radius: number };
@@ -36,7 +47,7 @@ export interface GameEvents {
   glutState: { state: GlutState; prev: GlutState };
   enemyAttack: { enemyId: number; type: EnemyTypeId; x: number; y: number };
   footstep: { x: number; y: number };
-  fail: { reason: 'glut' | 'cooldown' | 'potions' | 'potionsFull' | 'hpFull' | 'inventory' };
+  fail: { reason: FailReason };
   floorStart: { floor: number };
   equip: Record<string, never>;
 }

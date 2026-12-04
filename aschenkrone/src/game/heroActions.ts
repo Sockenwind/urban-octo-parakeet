@@ -265,11 +265,14 @@ function fireAction(g: Game, a: HeroAction): void {
         h.potions = Math.max(h.potions, HERO.potionsBrazier);
         h.checkpoint = { x: h.x, y: h.y };
         g.bus.emit('brazierLit', { id: o.id, x: o.x, y: o.y, arena: o.arena });
+      } else if (o.kind === 'brazier' && !o.arena) {
+        g.bus.emit('brazierUse', { id: o.id });
       } else if (o.kind === 'chest' && !o.active) {
         openChest(g, o);
       } else if (o.kind === 'exit') {
-        g.mode = 'exit';
-        g.bus.emit('exit', {});
+        g.bus.emit('liftUse', { hub: g.inHub });
+      } else if (o.kind === 'npc' && o.npc) {
+        g.bus.emit('npcTalk', { npc: o.npc });
       }
       break;
     }

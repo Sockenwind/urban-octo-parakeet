@@ -18,6 +18,10 @@ function playedGame(): Game {
   g.recomputeStats();
   g.hero.potions = 4;
   g.stats.kills = 31;
+  g.hero.shards = 123;
+  g.progress.maxFloor = 2;
+  g.progress.bossKilled = true;
+  g.progress.descent = 4;
   g.floor = 2;
   return g;
 }
@@ -42,6 +46,38 @@ describe('save games', () => {
     expect(g2.hero.stats.maxHp).toBe(g.hero.stats.maxHp);
     expect(g2.hero.hp).toBe(g2.hero.stats.maxHp);
     expect(g2.stats.kills).toBe(31);
+    expect(g2.hero.shards).toBe(123);
+    expect(g2.progress).toMatchObject({ maxFloor: 2, bossKilled: true, descent: 4 });
+  });
+
+  it('migrates version 1 saves: no shards, the floor reached becomes the deepest waypoint', () => {
+    const v1 = JSON.parse(JSON.stringify(makeSave(playedGame())));
+    v1.version = 1;
+    delete v1.progress;
+    delete v1.portal;
+    delete v1.hero.shards;
+    v1.floor = 3;
+    const s = parseSave(v1)!;
+    expect(s.version).toBe(SAVE_VERSION);
+    expect(s.hero.shards).toBe(0);
+    expect(s.progress).toEqual({ maxFloor: 3, bossKilled: false, descent: 0, hubVisits: 0 });
+    expect(s.portal).toBeNull();
+    const g = new Game(s.seed);
+    applySave(g, s);
+    g.startHub();
+    expect(g.inHub).toBe(true);
+    expect(g.hero.inventory[7]?.unique).toBe('kohlenzahn');
+  });
+
+  it('keeps the way back to a brazier', () => {
+    const g = new Game(5);
+    g.startFloor(2);
+    const b = g.objects.find((o) => o.kind === 'brazier' && o.active)!;
+    g.returnToHub(b.id);
+    const s = parseSave(JSON.parse(JSON.stringify(makeSave(g))))!;
+    expect(s.floor).toBe(0);
+    expect(s.portal).toEqual({ floor: 2, brazier: 0, descent: 0 });
+    expect(parseSave({ ...JSON.parse(JSON.stringify(makeSave(g))), portal: { floor: 'x' } })!.portal).toBeNull();
   });
 
   it('never reuses item uids after loading', () => {

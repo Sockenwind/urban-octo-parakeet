@@ -9,7 +9,8 @@ import { ActorViews } from './actorViews';
 import { CameraRig } from './cameraRig';
 import { FlatBatch } from './flatBatch';
 import { Fx } from './fx';
-import { LevelView } from './levelView';
+import { LevelView, type LevelLike } from './levelView';
+import { HubView } from './hubView';
 import { LightPool } from './lightPool';
 import { LootView } from './lootView';
 import { Particles } from './particles';
@@ -25,6 +26,7 @@ export interface Hover {
 
 const tc = new THREE.Color();
 const tv = new THREE.Vector3();
+const tv2 = new THREE.Vector3();
 
 export class GameView {
   readonly core: RenderCore;
@@ -39,7 +41,7 @@ export class GameView {
   readonly loot = new LootView();
   readonly fx: Fx;
   readonly hemi: THREE.HemisphereLight;
-  level: LevelView | null = null;
+  level: LevelLike | null = null;
   game: Game | null = null;
   hover: Hover = { enemy: 0, obj: 0, drop: 0 };
   showFlow = false;
@@ -77,7 +79,11 @@ export class GameView {
       this.core.scene.remove(this.level.group);
       this.level.dispose();
     }
-    this.level = new LevelView(g.layout, g.objects);
+    this.level = g.layout.hub ? new HubView(g.layout, g.objects) : new LevelView(g.layout, g.objects);
+    // the settlement lies under the open twilight sky: cooler and brighter than the mine
+    this.hemi.intensity = g.layout.hub ? 9 : 5.5;
+    this.hemi.color.setHex(g.layout.hub ? 0x6670a8 : 0x50467a);
+    this.hemi.groundColor.setHex(g.layout.hub ? 0x16120f : 0x0c0a0a);
     mark('level');
     this.core.scene.add(this.level.group);
     this.actors.clear();
@@ -111,7 +117,8 @@ export class GameView {
     if (!h.dead) {
       // the lantern hangs at the belt, but the light sits a bit above and towards the camera
       // so the knight himself stays readable from the top-down view
-      pool.add({ x: lp.x + 0.6, y: 3.1, z: lp.z + 0.6, color: tc.getHex(), intensity: (14 + 24 * ratio) * flick, distance: g.lantern * 1.35 + 2, priority: 10, decay: 1 });
+      const lk = g.inHub ? 0.45 : 1;
+      pool.add({ x: lp.x + 0.6, y: 3.1, z: lp.z + 0.6, color: tc.getHex(), intensity: (14 + 24 * ratio) * flick * lk, distance: g.lantern * 1.35 + 2, priority: 10, decay: 1 });
     }
     this.emitAcc += dt;
     const emitTick = this.emitAcc > 1 / 30;
@@ -147,6 +154,7 @@ export class GameView {
         pool.add({ x: cp.x, y: cp.y, z: cp.z, color: 0xff7a2a, intensity: e.boss.caged ? 10 : 22, distance: 7, priority: 6 });
       }
     }
+    this.level.addLights?.(pool, t);
     this.fx.update(dt, pool);
     pool.end(hx, hy);
 
@@ -154,13 +162,15 @@ export class GameView {
     for (const z of g.hazards) {
       if (emitTick && Math.random() < 0.6) P.emit({ x: z.x, y: 0.1, z: z.y, up: 1.6, spread: 0.3, grav: -0.5, life: 0.6, size: 0.3, sizeEnd: 0.05, color: PAL.ember, intensity: 2.2, count: 1, jitter: z.r });
     }
+    this.level.particles?.(P, emitTick);
     P.update(dt);
     P.render();
     const glow = P.add;
     for (const o of g.objects) {
       if (o.kind === 'brazier' && o.active) glow.push(o.x, 1.3, o.y, 1.7, 0.8, 0.32, 0.09, 1);
-      if (o.kind === 'exit') glow.push(o.x + 0.42, 1.75, o.y + 0.42, 0.9, 1.2, 0.5, 0.15, 1);
+      if (o.kind === 'exit' && !g.inHub) glow.push(o.x + 0.42, 1.75, o.y + 0.42, 0.9, 1.2, 0.5, 0.15, 1);
     }
+    this.level.glows?.(glow, t);
     for (const f of this.level.flames) {
       if (Math.abs(f.x - hx) > 22 || Math.abs(f.z - hy) > 22) continue;
       const k = 0.85 + Math.sin(t * 15 + f.x * 3) * 0.15;
@@ -181,7 +191,11 @@ export class GameView {
       const x = lerp(p.px, p.x, alpha);
       const y = lerp(p.py, p.y, alpha);
       if (p.kind === 'spark') glow.push(x, 0.45 + Math.sin(t * 6 + p.id) * 0.1 + (p.homing ? 0.5 : 0), y, 0.32, 2.6, 1.0, 0.25, 1);
-      else {
+      else if (p.kind === 'shards') {
+        const yy = 0.4 + Math.sin(t * 4 + p.id) * 0.08 + (p.homing ? 0.5 : 0);
+        glow.push(x, yy, y, 0.75, 0.9, 0.75, 0.35, 1);
+        glow.push(x, yy, y, 0.22, 2.4, 2.2, 1.6, 1);
+      } else {
         glow.push(x, 0.35, y, 0.7, 1.6, 0.1, 0.12, 1);
         glow.push(x, 0.35, y, 0.25, 2.5, 1.6, 1.6, 1);
       }
@@ -192,6 +206,7 @@ export class GameView {
     const S = this.shadows;
     S.begin();
     if (!h.dead) S.push(hx, 0.02, hy, 1.3, 1.3, 0, 1, 1, 1, 0.8);
+    this.level.shadows?.(S);
     const G = this.ground;
     G.begin();
     for (const v of A.enemies.values()) {
@@ -236,6 +251,7 @@ export class GameView {
     this.lastHX = hx;
     this.lastHY = hy;
     this.cam.update(dt, hx, hy, Math.max(-8, Math.min(8, vx)), Math.max(-8, Math.min(8, vy)));
+    if (this.level.setHole) this.updateHole(hx, hy);
     const darkTarget = g.glutState === 'finsternis' ? 1 : g.glutState === 'daemmer' ? 0.55 : 0;
     this.darkSmooth += (darkTarget - this.darkSmooth) * (1 - Math.exp(-2 * dt));
     const u = this.core.grade.uniforms;
@@ -243,6 +259,22 @@ export class GameView {
     u.uHurt.value = h.hurtFlash * 3 + (low < 0.3 && !h.dead ? (0.3 - low) * 2 * (0.6 + Math.sin(t * 6) * 0.4) : 0);
     u.uDark.value = this.darkSmooth;
     if (draw) this.core.render(t);
+  }
+
+  /** Cut a see-through hole into buildings that stand between the camera and the hero. */
+  private updateHole(hx: number, hy: number): void {
+    const cam = this.core.camera;
+    const pr = this.core.renderer.getPixelRatio();
+    const W = this.core.width * pr;
+    const H = this.core.height * pr;
+    tv.set(hx, 1.0, hy).project(cam);
+    const x = (tv.x * 0.5 + 0.5) * W;
+    const y = (tv.y * 0.5 + 0.5) * H;
+    tv.set(hx, 2.4, hy).project(cam);
+    const r = Math.abs((tv.y * 0.5 + 0.5) * H - y) * 1.15;
+    tv2.set(hx, 1.0, hy);
+    tv.copy(cam.position).sub(tv2).normalize().multiplyScalar(1.4).add(tv2).project(cam);
+    this.level!.setHole!(x, y, r, tv.z * 0.5 + 0.5);
   }
 
   get info(): { calls: number; triangles: number } {

@@ -13,7 +13,8 @@ import { Intro } from '../cutscene/intro';
 import { scheduleIntroAudio } from '../cutscene/introAudio';
 import { Controller } from './controller';
 import { SaveSlot } from './saveSlot';
-import { applySave, type SaveData } from '../game/save';
+import { applyPortal, applySave, type SaveData } from '../game/save';
+import { HubFlow } from './hubFlow';
 import { KEYS, storage } from '../platform/storage';
 import { fmtTime } from '../ui/screens';
 
@@ -33,6 +34,9 @@ export class GameApp {
   readonly slot: SaveSlot;
   private loaded: SaveData | null = null;
   private brokenSave = false;
+  private readonly hubFlow: HubFlow;
+  /** A fade between places is running: no input, no simulation. */
+  private traveling = false;
 
   constructor(
     readonly cfg: AppConfig,
@@ -47,17 +51,19 @@ export class GameApp {
     mark('renderer');
     this.ui = new Ui(document.getElementById('ui')!, this.view, {
       onRespawn: () => this.game.respawn(),
-      onNewRun: () => this.newRun(),
+      onHome: () => this.travel(T.ascend, () => this.game.startHub('lift')),
     });
+    this.hubFlow = new HubFlow(this.ui, this);
     if (cfg.debug) this.ui.enableDebug();
     // debug/test starts (?seed, ?floor, ?debug) neither load nor overwrite the save game
-    this.slot = new SaveSlot(cfg.seed === null && cfg.floor === 1 && !cfg.debug);
+    this.slot = new SaveSlot(cfg.seed === null && cfg.floor === null && !cfg.debug);
     const loaded = this.slot.load();
     this.loaded = loaded.data;
     this.brokenSave = loaded.broken;
     if (loaded.broken) this.slot.clear();
     const seed = this.loaded?.seed ?? cfg.seed ?? (Math.random() * 2 ** 32) >>> 0;
-    this.game = this.createGame(seed, this.loaded?.floor ?? cfg.floor, this.loaded ?? undefined);
+    // a loaded game always continues in the settlement; the lift knows the way back down
+    this.game = this.createGame(seed, this.loaded ? null : cfg.floor, this.loaded ?? undefined);
     const flush = () => {
       if (this.started) this.slot.write(this.game);
     };
@@ -69,19 +75,17 @@ export class GameApp {
     this.loop = new FixedLoop(1 / 60, (dt) => this.step(dt), (a, fdt) => this.render(a, fdt));
   }
 
-  createGame(seed: number, floor: number, save?: SaveData): Game {
+  /** New game object; `floor` null or 0 starts in the settlement. */
+  createGame(seed: number, floor: number | null, save?: SaveData): Game {
     const g = new Game(seed);
     if (save) applySave(g, save);
-    g.startFloor(floor);
+    if (floor) g.startFloor(floor);
+    else g.startHub();
+    if (save) applyPortal(g, save);
     this.view.attach(g);
     this.ui.attach(g);
     this.gameAudio.attach(g);
-    g.bus.on('exit', () => {
-      const next = g.floor + 1;
-      this.ui.screens.transition(T.descend, () => {
-        if (this.game === g) g.startFloor(next);
-      });
-    });
+    this.hubFlow.bind(g);
     // autosave: right away at milestones, otherwise a few seconds after changes
     const now = () => this.started && this.game === g && this.slot.write(g);
     const later = () => this.game === g && this.slot.markDirty();
@@ -92,15 +96,30 @@ export class GameApp {
     g.bus.on('equip', later);
     g.bus.on('potionPickup', later);
     g.bus.on('potion', later);
-    g.bus.on('victory', () => this.game === g && this.slot.clear());
+    g.bus.on('shards', later);
+    g.bus.on('trade', later);
+    g.bus.on('victory', now);
     return g;
   }
 
   newRun(): void {
     this.slot.clear();
     const seed = (Math.random() * 2 ** 32) >>> 0;
-    this.game = this.createGame(seed, 1);
+    this.game = this.createGame(seed, null);
     if (this.started) this.slot.write(this.game);
+  }
+
+  /** Fade to black, change place, fade back in. */
+  travel(text: string, go: () => void): void {
+    if (this.traveling) return;
+    const g = this.game;
+    this.traveling = true;
+    g.bus.emit('depart', {});
+    void this.ui.screens
+      .transition(text, () => {
+        if (this.game === g) go();
+      })
+      .then(() => (this.traveling = false));
   }
 
   start(): void {
@@ -110,7 +129,7 @@ export class GameApp {
     (window as unknown as { __startup: string }).__startup = report() + ` · ready ${performance.now().toFixed(0)} ms after navigation`;
     this.loop.start();
     const s = this.loaded;
-    const summary = s ? T.titleMenu.summary(s.hero.level, s.floor, fmtTime(s.stats.time)) : undefined;
+    const summary = s ? T.titleMenu.summary(s.hero.level, T.titleMenu.depth(s.progress.maxFloor), fmtTime(s.stats.time)) : undefined;
     this.ui.screens.title({ summary }, async (choice) => {
       // audio needs the click as user gesture; wait briefly so the intro starts with sound
       await Promise.race([this.audio.start().catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]);
@@ -202,7 +221,7 @@ export class GameApp {
   }
 
   private step(dt: number): void {
-    if (this.paused || !this.started) return;
+    if (this.paused || !this.started || this.traveling || this.ui.dialog.open) return;
     this.game.step(dt);
   }
 
@@ -218,13 +237,21 @@ export class GameApp {
       return;
     }
     const g = this.game;
-    const hooks = { hoverDropLabel: this.ui.hoverDropLabel, blocking: this.paused || this.ui.blocking };
+    const hooks = { hoverDropLabel: this.ui.hoverDropLabel, blocking: this.paused || this.ui.blocking || this.traveling };
+    if (this.ui.dialog.open && !this.paused) {
+      for (let i = 1; i <= 9; i++) if (inp.wasPressed(`Digit${i}`) || inp.wasPressed(`Numpad${i}`)) this.ui.dialog.choose(i - 1);
+    }
     this.controller.updateHover(hooks);
     this.controller.apply(hooks);
     if (inp.wheel) this.view.cam.zoom(inp.wheel);
     this.ui.showAllLabels = inp.alt;
-    if (inp.wasPressed('KeyI')) this.ui.inventory.toggle();
-    if (inp.wasPressed('KeyC')) this.ui.charSheet.toggle();
+    if (!hooks.blocking) {
+      if (inp.wasPressed('KeyI')) {
+        if (this.ui.shop.open) this.ui.closeShop();
+        else this.ui.inventory.toggle();
+      }
+      if (inp.wasPressed('KeyC')) this.ui.charSheet.toggle();
+    }
     if (inp.wasPressed('Escape') && this.started && !this.ui.closePanels()) this.togglePause();
     if (inp.wasPressed('Tab')) this.ui.minimap.setBig(!this.ui.minimap.big);
     if (this.cfg.debug) {
@@ -232,6 +259,7 @@ export class GameApp {
       if (inp.wasPressed('KeyK')) g.debugKillAll();
       if (inp.wasPressed('KeyL')) g.debugLoot();
       if (inp.wasPressed('KeyN') && g.floor < g.lastFloor) g.startFloor(g.floor + 1);
+      if (inp.wasPressed('KeyH') && !g.inHub) g.startHub('lift');
       if (inp.wasPressed('KeyF')) this.view.showFlow = !this.view.showFlow;
       if (inp.wasPressed('Equal') || inp.wasPressed('NumpadAdd')) g.hero.glut = Math.min(g.hero.stats.glutMax, g.hero.glut + 10);
       if (inp.wasPressed('Minus') || inp.wasPressed('NumpadSubtract')) g.hero.glut = Math.max(0, g.hero.glut - 10);

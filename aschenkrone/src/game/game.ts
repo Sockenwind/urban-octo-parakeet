@@ -2,17 +2,20 @@ import { EventBus } from '../core/events';
 import { Rng } from '../core/rng';
 import { dist } from '../core/math';
 import { HERO, LOOT, SCALING, enemyLevelForFloor, type GlutState } from '../data/balance';
-import { ELITE_AFFIXES, ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
-import { floorDef, FLOORS } from '../data/floors';
+import { ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
+import { FLOORS } from '../data/floors';
 import type { SkillId } from '../data/skills';
 import { generateItem, itemScore, startLantern, startWeapon } from '../items/itemGen';
+import type { TradeResult, VendorId } from '../items/shop';
+import { enterFloor, enterHub } from './places';
+import { buyPotionFrom, buyWare, sellFromInventory } from './trading';
 import { computeStats } from '../items/stats';
 import type { Item, Rarity } from '../items/types';
 import { RARITIES } from '../items/types';
 import { circleFree } from '../world/collision';
-import { generateFloor, type FloorLayout } from '../world/dungeonGen';
-import { Fog } from '../world/fog';
-import { FlowField } from '../world/pathfinding';
+import type { FloorLayout } from '../world/dungeonGen';
+import type { Fog } from '../world/fog';
+import type { FlowField } from '../world/pathfinding';
 import type { TileMap } from '../world/tilemap';
 import {
   Enemy,
@@ -34,7 +37,26 @@ import { dropItem, updatePickups } from './lootSystem';
 import { updateProjectiles } from './projectiles';
 import { killEnemy } from './combat';
 
-export type GameMode = 'play' | 'dead' | 'exit' | 'victory';
+export type GameMode = 'play' | 'dead' | 'victory';
+
+/** How the hero arrives in the settlement. */
+export type HubArrival = 'start' | 'lift' | 'portal';
+
+export interface Progress {
+  /** deepest floor reached (waypoints) */
+  maxFloor: number;
+  bossKilled: boolean;
+  /** counts trips back to the settlement; every trip down gets freshly generated floors */
+  descent: number;
+  hubVisits: number;
+}
+
+/** A lit brazier the hero returned to the settlement from (the lift can bring them back there). */
+export interface Portal {
+  floor: number;
+  brazier: number;
+  descent: number;
+}
 
 export interface LightSource {
   x: number;
@@ -72,6 +94,10 @@ export class Game {
   bossId = 0;
   victoryT = -1;
   stats = { kills: 0, deaths: 0, time: 0, best: null as Item | null };
+  progress: Progress = { maxFloor: 1, bossKilled: false, descent: 0, hubVisits: 0 };
+  portal: Portal | null = null;
+  /** wares of the traders, rolled anew on every visit to the settlement */
+  shop: Record<VendorId, (Item | null)[]> = { hedda: [], oswin: [] };
   readonly rng: { ai: Rng; loot: Rng; combat: Rng; spawn: Rng };
   private ids = 1;
 
@@ -96,6 +122,11 @@ export class Game {
     return FLOORS.length;
   }
 
+  /** Floor 0 is the settlement "Letzte Flamme". */
+  get inHub(): boolean {
+    return this.floor === 0;
+  }
+
   recomputeStats(): void {
     const h = this.hero;
     const prevMax = h.stats?.maxHp ?? 0;
@@ -105,81 +136,44 @@ export class Game {
     h.glut = Math.min(h.glut, h.stats.glutMax);
   }
 
-  startFloor(n: number): void {
-    this.floor = n;
-    const def = floorDef(n);
-    this.layout = generateFloor(this.seed, def);
-    this.map = this.layout.map;
-    this.fog = new Fog(this.map);
-    this.flow = new FlowField(this.map);
-    this.flowTile = -1;
-    this.enemies = [];
-    this.projectiles = [];
-    this.objects = [];
-    this.drops = [];
-    this.pickups = [];
-    this.hazards = [];
-    this.telegraphs = [];
-    this.bossId = 0;
-    this.victoryT = -1;
-    this.mode = 'play';
-    this.intent = { kind: 'none' };
-    this.queued = null;
-    const h = this.hero;
-    h.x = h.px = this.layout.start.x;
-    h.y = h.py = this.layout.start.y;
-    h.path = [];
-    h.pathGoal = null;
-    h.action = null;
-    h.dead = false;
-    h.facing = Math.PI * 1.25;
-    h.checkpoint = { x: h.x, y: h.y };
-
-    this.layout.braziers.forEach((b, i) => this.addObject('brazier', b.x, b.y, 0.55, i === 0, false));
-    this.layout.arenaBraziers.forEach((b) => this.addObject('brazier', b.x, b.y, 0.55, false, true));
-    this.layout.chests.forEach((c) => this.addObject('chest', c.x, c.y, 0.5, false, false));
-    if (this.layout.exit) this.addObject('exit', this.layout.exit.x, this.layout.exit.y, 0.7, false, false);
-
-    const lvl = enemyLevelForFloor(n);
-    const rng = this.rng.spawn;
-    this.layout.packs.forEach((p, pi) => {
-      const members: { type: EnemyTypeId; elite: boolean }[] = p.members.map((t) => ({ type: t, elite: false }));
-      if (p.elite) members.unshift({ type: p.elite, elite: true });
-      for (const m of members) {
-        const pos = this.findSpawnPos(p.x, p.y, 0.6, 2.6, ENEMIES[m.type].radius);
-        if (!pos) continue;
-        let affixes: EliteAffixId[] | undefined;
-        if (m.elite) {
-          const count = n === 1 ? 1 : rng.int(1, 2);
-          affixes = rng.shuffle([...ELITE_AFFIXES]).slice(0, count);
-        }
-        const e = this.spawnEnemy(m.type, pos.x, pos.y, lvl, affixes);
-        e.packId = pi;
-        e.facing = rng.range(0, Math.PI * 2);
-      }
-    });
-    if (this.layout.bossSpawn) {
-      const b = this.spawnEnemy('grubenvogt', this.layout.bossSpawn.x, this.layout.bossSpawn.y, lvl);
-      b.boss = {
-        phase: 1,
-        move: 'hammer',
-        awake: false,
-        summonT: 0,
-        summonsLeft: 0,
-        chargeDirX: 0,
-        chargeDirY: 0,
-        chargeLeft: 0,
-        caged: true,
-      };
-      b.facing = Math.PI;
-      this.bossId = b.id;
-    }
-    this.fog.reveal(h.x, h.y, 8);
-    this.bus.emit('floorStart', { floor: n });
+  /**
+   * Enter floor `n`. With `portal` (index of a brazier) the hero comes back to that brazier,
+   * on the same floor layout they left.
+   */
+  startFloor(n: number, opts: { portal?: number; descent?: number } = {}): void {
+    enterFloor(this, n, opts);
   }
 
-  private addObject(kind: WorldObject['kind'], x: number, y: number, radius: number, active: boolean, arena: boolean): void {
-    this.objects.push({ id: this.newId(), kind, x, y, radius, active, arena, t: 0 });
+  /** Enter the settlement: no enemies, full health and light, fresh wares. */
+  startHub(arrival: HubArrival = 'start'): void {
+    enterHub(this, arrival);
+  }
+
+  /** Leave the floor through a lit brazier: remember it so the lift can bring the hero back. */
+  returnToHub(brazierId: number): void {
+    const i = this.objects.filter((o) => o.kind === 'brazier' && !o.arena).findIndex((o) => o.id === brazierId);
+    const portal = i >= 0 && !this.inHub ? { floor: this.floor, brazier: i, descent: this.progress.descent } : null;
+    this.startHub('portal');
+    this.portal = portal;
+  }
+
+  /** Take the lift from the settlement down to a reached floor, or back to the remembered brazier. */
+  useWaypoint(floor: number, viaPortal = false): void {
+    const p = this.portal;
+    if (viaPortal && p) this.startFloor(p.floor, { portal: p.brazier, descent: p.descent });
+    else this.startFloor(Math.max(1, Math.min(floor, this.progress.maxFloor)));
+  }
+
+  buy(vendor: VendorId, i: number): TradeResult {
+    return buyWare(this, vendor, i);
+  }
+
+  buyPotion(): TradeResult {
+    return buyPotionFrom(this);
+  }
+
+  sell(invIndex: number): number {
+    return sellFromInventory(this, invIndex);
   }
 
   findSpawnPos(cx: number, cy: number, rMin: number, rMax: number, radius: number, tries = 24): { x: number; y: number } | null {
@@ -254,6 +248,7 @@ export class Game {
   }
 
   queueSkill(id: SkillId, x: number, y: number, targetId = 0): void {
+    if (this.inHub && id !== 'rolle') return;
     this.queued = { id, x, y, targetId, t: this.time };
   }
 
@@ -321,6 +316,7 @@ export class Game {
       this.victoryT -= dt;
       if (this.victoryT <= 0) {
         this.mode = 'victory';
+        this.progress.bossKilled = true;
         this.bus.emit('victory', {});
       }
     }

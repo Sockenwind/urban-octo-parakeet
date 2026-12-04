@@ -29,7 +29,7 @@ Grundlage: [`KONZEPT.md`](KONZEPT.md), Abschnitt 16. Stand: Phase 0 (Prototyp) i
 | Meilenstein | Inhalt | Fertig, wenn … |
 |---|---|---|
 | ✅ **V1 Spielstände** | Speicher-Abstraktion (L1), Spielstand (Held, Inventar, Ausrüstung, Fortschritt), automatisches Speichern, Titelmenü mit „Fortsetzen“/„Neues Spiel“, Einstellungen über dieselbe Abstraktion | Neu laden setzt Stufe, Beute und Ebene korrekt fort; beschädigte Stände werden abgefangen; Tests grün |
-| **V2 Hub „Letzte Flamme“** | begehbare Siedlung (aus dem Intro-Set), vier Figuren mit Dialogen, Händlerin (Tränke, Ausrüstung, Verkauf), Währung „Splitter“, Förderkorb mit Wegpunkten | Man kann zwischen Läufen im Hub einkaufen und an erreichten Wegpunkten weitermachen |
+| ✅ **V2 Hub „Letzte Flamme“** | begehbare Siedlung (aus dem Intro-Set), vier Figuren mit Dialogen, Händlerin (Tränke, Ausrüstung, Verkauf), Währung „Splitter“, Förderkorb mit Wegpunkten | Man kann zwischen Läufen im Hub einkaufen und an erreichten Wegpunkten weitermachen |
 | **V3 Akt 1 vollständig** | 6 Ebenen statt 3, Wegpunkte alle 2 Ebenen, Tagebuchseiten, mehr Raum-/Deko-Vielfalt, Boss auf Ebene 6, einfache Aufträge der Chronistin | Akt 1 dauert ca. 1,5 h; Bot-Simulation trifft die Kurve |
 | **V4 Glutrunen & Talentbaum** | 3 Runen pro Fertigkeit, Talentbaum Aschenritter (3 Zweige à 8 Knoten), datengetrieben | Jede Rune verändert sichtbar das Spiel; Tests für Werte-Aggregation |
 | **V5 Schmiedin & Lampenmacher** | Zerlegen → Asche/Glutkerne, Affix umschmieden, Laternen-Upgrades | Crafting-Schleife funktioniert und ist balanciert |

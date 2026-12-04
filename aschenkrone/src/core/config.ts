@@ -2,7 +2,8 @@ export type Quality = 'low' | 'high';
 
 export interface AppConfig {
   seed: number | null;
-  floor: number;
+  /** null: normal start in the settlement (with save game); 0: settlement; 1–3: straight into the mine (tests). */
+  floor: number | null;
   debug: boolean;
   scene: 'game' | 'gallery' | 'intro';
   shot: string | null;
@@ -15,7 +16,8 @@ export function readConfig(search: string = typeof location !== 'undefined' ? lo
   const p = new URLSearchParams(search);
   const seedRaw = p.get('seed');
   const seed = seedRaw !== null && seedRaw !== '' && Number.isFinite(Number(seedRaw)) ? Number(seedRaw) >>> 0 : null;
-  const floor = Math.min(3, Math.max(1, Number(p.get('floor') ?? 1) || 1));
+  const floorRaw = p.get('floor');
+  const floor = floorRaw === null || floorRaw === '' ? null : Math.min(3, Math.max(0, Math.floor(Number(floorRaw)) || 0));
   const q = p.get('quality');
   return {
     seed,

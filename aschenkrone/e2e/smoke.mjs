@@ -11,7 +11,7 @@ page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('pageerror', (e) => errors.push(String(e)));
 let ok = true;
 try {
-  await page.goto(url + '?seed=5&intro=0');
+  await page.goto(url + '?seed=5&floor=1&intro=0');
   await page.waitForFunction(() => !!window.__app, null, { timeout: 60000 });
   const title = await page.$('.title-screen');
   if (title) await title.click();
@@ -43,7 +43,7 @@ try {
   const clipped = Object.entries(peaks).filter(([, p]) => p > 1.0).map(([n]) => n);
   console.log(`audio: ${Object.keys(peaks).length} synthesized sounds, silent: ${silent.join(', ') || 'none'}, clipping: ${clipped.join(', ') || 'none'}`);
   if (silent.length) ok = false;
-  // take the lift: stand next to it and use it, the next floor must load
+  // take the lift: stand next to it, use it and choose "deeper" – the next floor must load
   const floorBefore = await page.evaluate(() => {
     const g = window.__app.game;
     const exit = g.objects.find((o) => o.kind === 'exit');
@@ -53,6 +53,8 @@ try {
     g.setIntent({ kind: 'interact', objId: exit.id });
     return g.floor;
   });
+  await page.waitForSelector('.dialog .dlg-opt', { state: 'visible', timeout: 15000 });
+  await page.keyboard.press('Digit1');
   await page.waitForFunction((f) => window.__app.game.floor === f + 1 && window.__app.game.mode === 'play', floorBefore, { timeout: 15000 });
   console.log(`lift used: floor ${floorBefore} → ${floorBefore + 1}`);
   const lum = state.px[0] + state.px[1] + state.px[2];

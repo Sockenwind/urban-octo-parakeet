@@ -10,7 +10,11 @@ export function botRun(seed: number, maxMinutes = 40, opts: { skills?: boolean; 
   const g = new Game(seed);
   g.startFloor(1);
   let exits = 0;
-  g.bus.on('exit', () => exits++);
+  let deeper = false;
+  g.bus.on('liftUse', () => {
+    exits++;
+    deeper = true;
+  });
   const dt = 1 / 60;
   let steps = 0;
   const floorTimes: number[] = [];
@@ -27,7 +31,8 @@ export function botRun(seed: number, maxMinutes = 40, opts: { skills?: boolean; 
       g.respawn();
       continue;
     }
-    if (g.mode === 'exit') {
+    if (deeper) {
+      deeper = false;
       floorTimes.push((steps - floorStart) / 60);
       levels.push(h.level);
       floorStart = steps;

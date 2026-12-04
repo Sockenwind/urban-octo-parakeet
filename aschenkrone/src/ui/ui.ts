@@ -11,10 +11,15 @@ import { InventoryPanel } from './inventory';
 import { CharSheet } from './charSheet';
 import { LootLabels } from './labels';
 import { Minimap } from './minimap';
+import { DialogPanel } from './dialog';
+import { ShopPanel } from './shop';
+import { NameLabels } from './nameLabels';
+import type { VendorId } from '../items/shop';
 
 export interface UiCallbacks {
   onRespawn?: () => void;
-  onNewRun?: () => void;
+  /** Victory screen: back to the settlement. */
+  onHome?: () => void;
 }
 
 /** Root of the HTML/CSS user interface on top of the canvas. */
@@ -32,6 +37,13 @@ export class Ui {
   });
   showAllLabels = false;
   readonly minimap = new Minimap();
+  readonly dialog = new DialogPanel();
+  readonly shop = new ShopPanel(this.tooltip);
+  readonly names = new NameLabels((id) => {
+    if (this.game && this.game.mode === 'play' && !this.dialog.open) this.game.setIntent({ kind: 'interact', objId: id });
+  });
+  /** World position of the trader whose shop is open (closes when the hero walks away). */
+  private shopAt: { x: number; y: number } | null = null;
   debug: DebugOverlay | null = null;
   private time = 0;
   game: Game | null = null;
@@ -45,11 +57,30 @@ export class Ui {
   ) {
     this.root = root;
     root.innerHTML = '';
-    root.append(this.labels.el, this.minimap.el, this.hud.top, this.numbers.el, this.hud.el, this.inventory.el, this.charSheet.el, this.messages.el, this.screens.el, this.tooltip.el);
+    this.shop.notify = this.inventory.notify = (t) => this.messages.show(t);
+    root.append(this.labels.el, this.names.el, this.minimap.el, this.hud.top, this.numbers.el, this.hud.el, this.inventory.el, this.charSheet.el, this.shop.el, this.dialog.el, this.messages.el, this.screens.el, this.tooltip.el);
   }
 
+  /** Overlays that take all input (keys too). The conversation box counts: its answers use the number keys. */
   get blocking(): boolean {
-    return this.screens.blocking;
+    return this.screens.blocking || this.dialog.open;
+  }
+
+  /** Open a trader: wares on the left, own inventory on the right (right-click sells). */
+  openShop(vendor: VendorId, at: { x: number; y: number }): void {
+    this.charSheet.toggle(false);
+    this.shopAt = at;
+    this.shop.show(vendor);
+    this.inventory.sellMode = true;
+    this.inventory.toggle(true);
+  }
+
+  closeShop(): void {
+    if (!this.shop.open) return;
+    this.shop.hide();
+    this.shopAt = null;
+    this.inventory.sellMode = false;
+    this.inventory.toggle(false);
   }
 
   attach(g: Game): void {
@@ -57,6 +88,9 @@ export class Ui {
     this.offs = [];
     this.game = g;
     this.inventory.game = g;
+    this.shop.game = g;
+    this.dialog.hide();
+    this.closeShop();
     this.hud.onPotion = () => g.drinkPotion();
     this.numbers.clear();
     const on = g.bus.on.bind(g.bus);
@@ -72,14 +106,20 @@ export class Ui {
           if (g.mode === 'dead') this.screens.death(() => this.cb.onRespawn?.());
         }, 1400);
       }),
-      on('victory', () => this.screens.victory(g, () => this.cb.onNewRun?.())),
+      on('victory', () => this.screens.victory(g, () => this.cb.onHome?.())),
+      on('shards', (e) => this.numbers.spawn(e.x, e.y, 1.4, T.shardsGain(e.amount), 'shards')),
+      on('floorStart', (e) => {
+        this.dialog.hide();
+        this.closeShop();
+        if (e.floor === 0) this.messages.show(T.hub.arrive, 'big');
+      }),
       on('brazierLit', (e) => {
         if (!e.arena) this.messages.show(T.brazierLit);
       }),
       on('brazierOut', () => this.messages.show(T.brazierOut, 'warn')),
       on('levelUp', (e) => this.messages.show(T.levelUp(e.level), 'big')),
       on('fail', (e) => {
-        const text = { glut: T.notEnoughGlut, cooldown: T.onCooldown, potions: T.noPotions, potionsFull: T.potionsFull, hpFull: T.hpFull, inventory: T.inventoryFull }[e.reason];
+        const text = { glut: T.notEnoughGlut, cooldown: T.onCooldown, potions: T.noPotions, potionsFull: T.potionsFull, hpFull: T.hpFull, inventory: T.inventoryFull, shards: T.notEnoughShards }[e.reason];
         this.messages.show(text, 'warn');
       }),
     );
@@ -87,7 +127,12 @@ export class Ui {
 
   /** Close panels; returns true if something was closed. */
   closePanels(): boolean {
-    const any = this.inventory.open || this.charSheet.open;
+    if (this.dialog.open) {
+      this.dialog.hide();
+      return true;
+    }
+    const any = this.inventory.open || this.charSheet.open || this.shop.open;
+    this.closeShop();
     this.inventory.toggle(false);
     this.charSheet.toggle(false);
     return any;
@@ -106,7 +151,10 @@ export class Ui {
       this.labels.update(g, v.cam, v.core.width, v.core.height, this.showAllLabels, v.hover.drop);
       this.hoverDropLabel = this.labels.hover;
       this.hud.update(g, v.hover.enemy, this.time);
+      if (this.shop.open && (!this.inventory.open || !this.shopAt || Math.hypot(g.hero.x - this.shopAt.x, g.hero.y - this.shopAt.y) > 4.5)) this.closeShop();
+      this.names.update(g, v.cam, v.core.width, v.core.height, v.hover.obj);
       this.inventory.update();
+      this.shop.update();
       this.charSheet.update(g);
       this.minimap.update(g);
       this.debug?.update(dt, g, v);

@@ -1,10 +1,10 @@
 import { dist } from '../core/math';
-import { GLUT, HERO, LOOT } from '../data/balance';
+import { ECONOMY, GLUT, HERO, LOOT, shardPile } from '../data/balance';
 import { generateItem, rollRarity } from '../items/itemGen';
 import { addToInventory } from '../items/inventory';
 import type { Item, Rarity } from '../items/types';
 import { circleFree } from '../world/collision';
-import type { Enemy, WorldObject } from './entities';
+import type { Enemy, PickupKind, WorldObject } from './entities';
 import type { Game } from './game';
 
 export function dropItem(g: Game, item: Item, x: number, y: number): void {
@@ -27,11 +27,17 @@ export function dropItem(g: Game, item: Item, x: number, y: number): void {
   g.bus.emit('lootDrop', { dropId: d.id, rarity: item.rarity, x: px, y: py });
 }
 
-function spawnPickup(g: Game, kind: 'spark' | 'potion', x: number, y: number): void {
+function spawnPickup(g: Game, kind: PickupKind, x: number, y: number, value = 0): void {
   const rng = g.rng.loot;
   const a = rng.range(0, Math.PI * 2);
-  const v = kind === 'spark' ? rng.range(1.5, 4) : rng.range(0.5, 1.5);
-  g.pickups.push({ id: g.newId(), kind, x, y, px: x, py: y, vx: Math.sin(a) * v, vy: Math.cos(a) * v, t: 0, homing: false, alive: true });
+  const v = kind === 'spark' ? rng.range(1.5, 4) : kind === 'shards' ? rng.range(1, 2.5) : rng.range(0.5, 1.5);
+  g.pickups.push({ id: g.newId(), kind, x, y, px: x, py: y, vx: Math.sin(a) * v, vy: Math.cos(a) * v, t: 0, homing: false, alive: true, value });
+}
+
+/** Piles of shards ("Splitter"), scaled with the level of whatever dropped them. */
+function dropShards(g: Game, piles: number, level: number, x: number, y: number, mult = 1): void {
+  const rng = g.rng.loot;
+  for (let i = 0; i < piles; i++) spawnPickup(g, 'shards', x, y, shardPile(level, rng.range(ECONOMY.pile[0], ECONOMY.pile[1]) * mult));
 }
 
 export function onEnemyKilled(g: Game, e: Enemy): void {
@@ -41,6 +47,9 @@ export function onEnemyKilled(g: Game, e: Enemy): void {
   if (e.def.behavior !== 'shadow' && rng.chance(LOOT.potionChance)) spawnPickup(g, 'potion', e.x, e.y);
   const w = g.lootWeights();
   const ilvl = e.level;
+  if (e.boss) dropShards(g, ECONOMY.bossPiles, ilvl, e.x, e.y, 2);
+  else if (e.elite) dropShards(g, ECONOMY.elitePiles, ilvl, e.x, e.y);
+  else if (e.def.behavior !== 'shadow' && rng.chance(ECONOMY.dropChance)) dropShards(g, 1, ilvl, e.x, e.y);
   if (e.boss) {
     dropItem(g, generateItem(rng, ilvl + 1, { unique: 'vogtslaterne' }), e.x, e.y);
     dropItem(g, generateItem(rng, ilvl + 1, { rarity: rollRarity(rng, w, 'rare') }), e.x, e.y);
@@ -66,6 +75,7 @@ export function openChest(g: Game, o: WorldObject): void {
     dropItem(g, generateItem(rng, ilvl, { rarity: r }), o.x, o.y);
   }
   if (rng.chance(0.5)) spawnPickup(g, 'potion', o.x, o.y);
+  dropShards(g, ECONOMY.chestPiles, ilvl, o.x, o.y, 1.5);
   g.bus.emit('chestOpen', { id: o.id, x: o.x, y: o.y });
 }
 
@@ -90,16 +100,22 @@ export function updatePickups(g: Game, dt: number): void {
     if (!p.alive) continue;
     p.t += dt;
     const d = dist(p.x, p.y, h.x, h.y);
-    if (p.kind === 'spark') {
-      if (!p.homing && p.t > 0.35 && d < GLUT.sparkRadius && !h.dead) p.homing = true;
+    if (p.kind === 'spark' || p.kind === 'shards') {
+      const shards = p.kind === 'shards';
+      if (!p.homing && p.t > (shards ? 0.5 : 0.35) && d < GLUT.sparkRadius && !h.dead) p.homing = true;
       if (p.homing) {
         const sp = 6 + p.t * 10;
         p.vx = ((h.x - p.x) / (d || 1)) * sp;
         p.vy = ((h.y - p.y) / (d || 1)) * sp;
         if (d < 0.35) {
           p.alive = false;
-          h.glut = Math.min(h.stats.glutMax, h.glut + GLUT.sparkValue);
-          g.bus.emit('spark', { x: p.x, y: p.y });
+          if (shards) {
+            h.shards += p.value;
+            g.bus.emit('shards', { amount: p.value, x: p.x, y: p.y });
+          } else {
+            h.glut = Math.min(h.stats.glutMax, h.glut + GLUT.sparkValue);
+            g.bus.emit('spark', { x: p.x, y: p.y });
+          }
           continue;
         }
       } else {
@@ -107,7 +123,7 @@ export function updatePickups(g: Game, dt: number): void {
         p.vx *= k;
         p.vy *= k;
       }
-      if (p.t > 25) p.alive = false;
+      if (p.t > (shards ? 90 : 25)) p.alive = false;
     } else {
       const want = h.potions < HERO.potionsMax && !h.dead;
       if (!p.homing && want && p.t > 0.4 && d < GLUT.sparkRadius) p.homing = true;

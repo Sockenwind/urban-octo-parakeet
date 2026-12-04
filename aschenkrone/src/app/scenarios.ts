@@ -7,6 +7,8 @@ import { generateItem } from '../items/itemGen';
 import { itemHtml } from '../ui/tooltip';
 import { Rng } from '../core/rng';
 import type { Rarity } from '../items/types';
+import { hubToWorld } from '../world/hubMap';
+import { T } from '../i18n/de';
 
 export interface ShotCtx {
   g: Game;
@@ -85,7 +87,79 @@ export function farRoom(g: Game, minDist = 18): void {
   for (const e of g.enemies) if (Math.hypot(e.x - x, e.y - y) < 4.5) e.alive = false;
 }
 
+/** Put the hero at a spot of the settlement (village-local metres) facing `facing`. */
+function hubSpot(g: Game, x: number, z: number, facing: number): void {
+  const p = hubToWorld(x, z);
+  g.hero.x = g.hero.px = p.x;
+  g.hero.y = g.hero.py = p.y;
+  g.hero.facing = facing;
+}
+
 export const SCENARIOS: Record<string, Scenario> = {
+  hub: {
+    seed: 3,
+    floor: 0,
+    steps: 120,
+    setup: ({ g }) => hubSpot(g, -1.5, 2.5, Math.PI * 1.1),
+  },
+  'hub-forge': {
+    seed: 3,
+    floor: 0,
+    steps: 140,
+    setup: ({ g }) => hubSpot(g, 6.2, 3.2, Math.PI * 0.4),
+  },
+  'hub-hedda': {
+    seed: 3,
+    floor: 0,
+    steps: 60,
+    setup: ({ g, view }) => {
+      hubSpot(g, -6.0, 3.2, Math.PI * 1.4);
+      view.cam.desired = view.cam.distance = 15;
+    },
+  },
+  'hub-chronistin': {
+    seed: 3,
+    floor: 0,
+    steps: 60,
+    setup: ({ g, view }) => {
+      hubSpot(g, -3.2, -5.6, Math.PI * 1.2);
+      view.cam.desired = view.cam.distance = 15;
+    },
+  },
+  'hub-shop': {
+    seed: 3,
+    floor: 0,
+    steps: 40,
+    setup: ({ g }) => {
+      hubSpot(g, -7.6, 2.6, Math.PI * 1.4);
+      g.hero.shards = 164;
+      const rng = new Rng(11);
+      for (let i = 0; i < 5; i++) g.hero.inventory[i] = generateItem(rng, 3, { rarity: (['common', 'magic', 'rare', 'magic', 'common'] as Rarity[])[i] });
+    },
+    before: ({ g, ui }) => {
+      const hedda = g.objects.find((o) => o.npc === 'hedda')!;
+      ui.openShop('hedda', hedda);
+    },
+  },
+  'hub-talk': {
+    seed: 3,
+    floor: 0,
+    steps: 60,
+    setup: ({ g, view }) => {
+      hubSpot(g, -4.4, -6.4, Math.PI * 1.2);
+      view.cam.desired = view.cam.distance = 15;
+    },
+    before: ({ ui }) => {
+      const n = T.npcs.chronistin;
+      ui.dialog.show({ name: n.name, title: n.title, text: n.byDepth[1], options: [{ label: n.ask, action: () => {} }, { label: T.farewell, action: () => {} }] });
+    },
+  },
+  'hub-lift': {
+    seed: 3,
+    floor: 0,
+    steps: 120,
+    setup: ({ g }) => hubSpot(g, 3.5, -5.5, Math.PI * 0.9),
+  },
   bench: {
     seed: 5,
     floor: 2,

@@ -5,6 +5,7 @@ import type { FloorDef } from '../data/floors';
 import { BLOCK, FLOOR, TileMap, WALL, bfsDistances } from './tilemap';
 import { carveCave, carveCorridor, carveRect, clear3x3, orthWalls, splitBsp, wall8, type CorridorLeg } from './carve';
 import { placeDecor } from './decor';
+import type { HubPlan } from '../data/hub';
 
 export interface Rect {
   x: number;
@@ -57,6 +58,8 @@ export interface FloorLayout {
   bossSpawn: Vec2 | null;
   /** BFS step distance from the start tile (before props were placed). */
   dist: Int32Array;
+  /** Set for the settlement "Letzte Flamme" (floor 0). */
+  hub?: HubPlan;
 }
 
 export function generateFloor(seed: number, def: FloorDef): FloorLayout {

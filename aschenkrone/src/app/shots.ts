@@ -23,7 +23,8 @@ export async function runShot(cfg: AppConfig, canvas: HTMLCanvasElement): Promis
   }
   const view = new GameView(canvas, cfg.quality, { preserve: true });
   const g = new Game(cfg.seed ?? sc.seed ?? 1);
-  g.startFloor(sc.floor ?? 1);
+  if (sc.floor === 0) g.startHub();
+  else g.startFloor(sc.floor ?? 1);
   view.attach(g);
   const ui = new Ui(document.getElementById('ui')!, view);
   ui.attach(g);

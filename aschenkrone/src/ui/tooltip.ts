@@ -34,7 +34,7 @@ function statDiffs(a: HeroStats, b: HeroStats): Diff[] {
   return out.filter((d) => Math.abs(d.v) >= (d.digits ? 0.05 : 0.5));
 }
 
-export function itemHtml(item: Item, hero: Hero | null, equipped = false): string {
+export function itemHtml(item: Item, hero: Hero | null, equipped = false, extra = ''): string {
   const base = BASE_BY_ID[item.base];
   const lines: string[] = [];
   lines.push(`<div class="tt-name r-${item.rarity}">${item.name}</div>`);
@@ -69,6 +69,7 @@ export function itemHtml(item: Item, hero: Hero | null, equipped = false): strin
       }
     }
   }
+  if (extra) lines.push(`<div class="tt-sep"></div><div class="tt-price">${extra}</div>`);
   return `<div class="tt r-${item.rarity}-frame">${lines.join('')}</div>`;
 }
 

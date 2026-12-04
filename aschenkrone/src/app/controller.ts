@@ -1,5 +1,6 @@
 import type { Input } from '../core/input';
 import type { Game } from '../game/game';
+import { canInteract } from '../game/entities';
 import type { GameView } from '../render/gameView';
 
 export interface UiHooks {
@@ -69,8 +70,8 @@ export class Controller {
     if (v.hover.drop) return;
     let bo = 48 * 48;
     for (const o of g.objects) {
-      if (o.kind !== 'exit' && o.active) continue;
-      v.cam.project(o.x, o.kind === 'exit' ? 1.2 : 0.7, o.y, w, h, pt);
+      if (!canInteract(o)) continue;
+      v.cam.project(o.x, o.kind === 'exit' ? 1.2 : o.kind === 'npc' ? 1.1 : 0.7, o.y, w, h, pt);
       const dd = (pt.x - inp.mouseX) ** 2 + (pt.y - inp.mouseY) ** 2;
       if (dd < bo) {
         bo = dd;

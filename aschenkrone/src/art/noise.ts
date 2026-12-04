@@ -97,12 +97,4 @@ export function worley(u: number, v: number, cells: number, seed: number): [numb
   return [f1, f2, id];
 }
 
-export function seededRandom(seed: number): () => number {
-  let s = seed >>> 0 || 1;
-  return () => {
-    s ^= s << 13;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    return (s >>> 0) / 4294967296;
-  };
-}
+export { seededRandom } from '../core/rng';

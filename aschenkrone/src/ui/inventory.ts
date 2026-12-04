@@ -4,6 +4,7 @@ import { T } from '../i18n/de';
 import { equipFromInventory, moveInInventory, unequip } from '../items/inventory';
 import type { Item, Slot } from '../items/types';
 import { SLOTS } from '../items/types';
+import { sellPrice } from '../items/shop';
 import { itemHtml, type Tooltip } from './tooltip';
 
 type DragSrc = { kind: 'inv'; i: number } | { kind: 'eq'; slot: Slot };
@@ -17,12 +18,18 @@ export class InventoryPanel {
   private sig = '';
   private drag: { src: DragSrc; ghost: HTMLImageElement } | null = null;
   game: Game | null = null;
+  /** While a trader is open, right-click sells instead of equipping. */
+  sellMode = false;
+  /** Shows a short confirmation (set by Ui). */
+  notify: (text: string) => void = () => {};
+  private hintEl!: HTMLDivElement;
 
   constructor(private readonly tip: Tooltip) {
     this.el = document.createElement('div');
     this.el.className = 'panel inventory ui-block';
     this.el.style.display = 'none';
     this.el.innerHTML = `<h3>${T.inventory}</h3><div class="doll"></div><div class="grid"></div><div class="hint">${T.equipHint}</div>`;
+    this.hintEl = this.el.querySelector('.hint')!;
     const doll = this.el.querySelector('.doll')!;
     for (const s of SLOTS) {
       const d = document.createElement('div');
@@ -75,6 +82,13 @@ export class InventoryPanel {
       e.preventDefault();
       const g = this.game;
       if (!g) return;
+      if (this.sellMode && src.kind === 'inv') {
+        const it = g.hero.inventory[src.i];
+        this.tip.hide();
+        const n = it ? g.sell(src.i) : 0;
+        if (it && n > 0) this.notify(T.shop.sold(it.name, n));
+        return;
+      }
       if (src.kind === 'inv') equipFromInventory(g.hero, src.i);
       else unequip(g.hero, src.slot);
       this.changed();
@@ -82,14 +96,19 @@ export class InventoryPanel {
     d.addEventListener('pointerenter', (e) => {
       if (this.drag) return;
       const it = this.itemAt(src);
-      if (it) this.tip.show(itemHtml(it, this.game!.hero, src.kind === 'eq'), e.clientX, e.clientY);
+      if (it) this.tip.show(this.tipHtml(it, src), e.clientX, e.clientY);
     });
     d.addEventListener('pointermove', (e) => {
       if (this.drag) return;
       const it = this.itemAt(src);
-      if (it) this.tip.show(itemHtml(it, this.game!.hero, src.kind === 'eq'), e.clientX, e.clientY);
+      if (it) this.tip.show(this.tipHtml(it, src), e.clientX, e.clientY);
     });
     d.addEventListener('pointerleave', () => this.tip.hide());
+  }
+
+  private tipHtml(it: Item, src: DragSrc): string {
+    const price = this.sellMode && src.kind === 'inv' ? T.shop.sellsFor(sellPrice(it)) : '';
+    return itemHtml(it, this.game!.hero, src.kind === 'eq', price);
   }
 
   private endDrag(e: PointerEvent): void {
@@ -129,6 +148,7 @@ export class InventoryPanel {
 
   toggle(force?: boolean): void {
     this.open = force ?? !this.open;
+    this.hintEl.innerHTML = this.sellMode ? `${T.shop.sellHere} · <span class="shard-icon"></span>${T.shardsAmount(this.game?.hero.shards ?? 0)}` : T.equipHint;
     this.el.style.display = this.open ? 'block' : 'none';
     if (!this.open) this.tip.hide();
     this.sig = '';
@@ -138,9 +158,10 @@ export class InventoryPanel {
     const g = this.game;
     if (!this.open || !g) return;
     const h = g.hero;
-    const sig = h.inventory.map((i) => i?.uid ?? 0).join(',') + '|' + SLOTS.map((s) => h.equipment[s]?.uid ?? 0).join(',');
+    const sig = h.inventory.map((i) => i?.uid ?? 0).join(',') + '|' + SLOTS.map((s) => h.equipment[s]?.uid ?? 0).join(',') + '|' + h.shards + (this.sellMode ? 's' : '');
     if (sig === this.sig) return;
     this.sig = sig;
+    this.hintEl.innerHTML = this.sellMode ? `${T.shop.sellHere} · <span class="shard-icon"></span>${T.shardsAmount(h.shards)}` : T.equipHint;
     h.inventory.forEach((it, i) => this.fill(this.cells[i], it));
     for (const s of SLOTS) this.fill(this.eq.get(s)!, h.equipment[s], T.slots[s]);
   }

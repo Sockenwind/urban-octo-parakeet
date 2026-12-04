@@ -214,3 +214,33 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07060a; col
 .title-menu .continue-btn { font-size: 19px; }
 .title-menu .btn.warn { color: #ffb08a; border-color: #c4502a; }
 .save-summary { font-size: 14px; color: #a89a80; letter-spacing: 0.05em; }
+
+/* ---------- settlement: shards, names, conversations, trader */
+.shard-icon { display: inline-block; width: 9px; height: 9px; margin: 0 6px 1px 0; background: linear-gradient(135deg, #fff1c8, #e0b860 55%, #8a6428); transform: rotate(45deg); box-shadow: 0 0 6px rgba(255,214,140,0.6); }
+.shard-count { position: absolute; right: 22px; top: 40px; font-size: 14px; color: #e8d6a8; text-shadow: 0 0 4px #000, 0 0 10px #000; letter-spacing: 0.04em; }
+.dmg.shards { color: #f3dd9a; font-size: 15px; }
+.name-label { position: absolute; left: 0; top: 0; padding: 2px 10px 3px; text-align: center; background: rgba(8,6,6,0.6); border: 1px solid rgba(176,141,87,0.3); white-space: nowrap; cursor: pointer; line-height: 1.15; }
+.name-label span { display: block; font-size: 14px; color: #f0dcb4; letter-spacing: 0.04em; }
+.name-label small { display: block; font-size: 11px; color: #a08a68; letter-spacing: 0.08em; text-transform: uppercase; }
+.name-label.hover { background: rgba(40,28,16,0.92); border-color: #e2b878; }
+.dialog { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); width: min(640px, calc(100vw - 40px)); padding: 14px 20px 14px; background: linear-gradient(rgba(28,23,21,0.97), rgba(16,13,12,0.97)); border: 1px solid var(--gold-dim); box-shadow: 0 0 0 3px #0a0807, 0 10px 40px rgba(0,0,0,0.85); }
+.dlg-head { display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid #3a3026; padding-bottom: 6px; }
+.dlg-name { font-size: 19px; color: var(--gold); letter-spacing: 0.08em; }
+.dlg-title { font-size: 12px; color: #8a7c68; text-transform: uppercase; letter-spacing: 0.12em; }
+.dlg-text { margin: 10px 0 12px; font-size: 16px; line-height: 1.5; color: var(--parch); font-style: italic; }
+.dlg-opts { display: flex; flex-direction: column; gap: 4px; }
+.dlg-opt { text-align: left; font-family: var(--serif); font-size: 15px; color: #d8cdb5; background: rgba(12,10,9,0.7); border: 1px solid #2e261f; padding: 6px 12px; cursor: pointer; }
+.dlg-opt b { display: inline-block; width: 22px; color: var(--gold); font-weight: normal; }
+.dlg-opt:hover, .dlg-opt:focus-visible { color: #fff; border-color: #e2b878; background: rgba(40,28,16,0.9); outline: none; }
+.shop { left: 18px; width: 340px; }
+.shop-shards { text-align: center; font-size: 14px; color: #e8d6a8; margin-bottom: 10px; }
+.shop-grid { display: grid; grid-template-columns: repeat(4, 64px); gap: 10px 14px; justify-content: center; }
+.shop-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+.shop-item .cell { width: 56px; height: 56px; }
+.shop-item.empty { cursor: default; opacity: 0.45; }
+.shop-item .price { font-size: 12px; color: #e8d6a8; white-space: nowrap; }
+.shop-item .price.short { color: #b85a4a; }
+.shop-potion { display: block; margin: 14px auto 0; font-size: 14px; padding: 7px 16px; }
+.shop-potion .price { color: #e8d6a8; margin-left: 6px; font-size: 12px; }
+.shop-potion:disabled { opacity: 0.45; cursor: default; }
+.tt-price { color: #e8d6a8; }

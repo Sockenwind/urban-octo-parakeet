@@ -61,7 +61,9 @@ export class GameAudio {
     on('brazierLit', (e) => play('brazier', e.x, e.y));
     on('brazierOut', () => this.a.play('shadow', { gain: 0.8, pitch: 0.7 }));
     on('chestOpen', (e) => play('chest', e.x, e.y));
-    on('exit', () => this.a.play('lift'));
+    on('depart', () => this.a.play('lift'));
+    on('shards', () => this.a.play('spark', { pitch: 0.55 + Math.random() * 0.15, gain: 0.8 }));
+    on('trade', (e) => this.a.play('pickup', { pitch: e.kind === 'sell' ? 1.35 : 1.15 }));
     on('bossWake', () => this.a.play('roar'));
     on('bossPhase', () => this.a.play('roar', { pitch: 0.85 }));
     on('bossStomp', (e) => play('stomp', e.x, e.y));

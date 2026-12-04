@@ -27,6 +27,14 @@ export const PAL = {
   charcoal: 0x1c1816,
   wax: 0xe8dcc0,
   robe: 0x3a2c2a,
+  // people of the settlement
+  skin: 0x8c6a55,
+  hair: 0x2a201a,
+  linen: 0x8f8470,
+  moss: 0x3a4636,
+  wine: 0x5c2630,
+  slate: 0x3c4450,
+  potion: 0xc0262a,
 } as const;
 
 export const RARITY_COLOR = {

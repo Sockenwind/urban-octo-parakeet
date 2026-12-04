@@ -155,7 +155,7 @@ describe('potions', () => {
     g.enemies = [];
     const h = g.hero;
     h.potions = 2;
-    g.pickups.push({ id: g.newId(), kind: 'potion', x: h.x + 1.8, y: h.y, px: h.x + 1.8, py: h.y, vx: 0, vy: 0, t: 0, homing: false, alive: true });
+    g.pickups.push({ id: g.newId(), kind: 'potion', x: h.x + 1.8, y: h.y, px: h.x + 1.8, py: h.y, vx: 0, vy: 0, t: 0, homing: false, alive: true, value: 0 });
     for (let i = 0; i < 90; i++) g.step(1 / 60);
     expect(h.potions).toBe(3);
   });

@@ -6,24 +6,28 @@ import { UNIQUES } from '../data/uniques';
 import { reserveUids } from '../items/itemGen';
 import type { Item, ItemAffix, Rarity, Slot } from '../items/types';
 import { RARITIES, SLOTS } from '../items/types';
-import type { Game } from './game';
+import type { Game, Portal, Progress } from './game';
 
 /** Bump when the format changes and add a migration in `parseSave`. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface SaveData {
   version: number;
   savedAt: number;
   seed: number;
+  /** where the hero was when the game was saved (0 = settlement); loading always starts in the settlement */
   floor: number;
   hero: {
     level: number;
     xp: number;
     glut: number;
     potions: number;
+    shards: number;
     inventory: (Item | null)[];
     equipment: Record<Slot, Item | null>;
   };
+  progress: Progress;
+  portal: Portal | null;
   stats: { kills: number; deaths: number; time: number; best: Item | null };
 }
 
@@ -39,9 +43,12 @@ export function makeSave(g: Game): SaveData {
       xp: Math.floor(h.xp),
       glut: Math.round(h.glut),
       potions: h.potions,
+      shards: h.shards,
       inventory: h.inventory.map((i) => (i ? { ...i } : null)),
       equipment: { ...h.equipment },
     },
+    progress: { ...g.progress },
+    portal: g.portal ? { ...g.portal } : null,
     stats: { kills: g.stats.kills, deaths: g.stats.deaths, time: Math.round(g.stats.time), best: g.stats.best },
   };
 }
@@ -89,9 +96,10 @@ export function validateItem(x: unknown): Item | null {
 export function parseSave(x: unknown): SaveData | null {
   if (!x || typeof x !== 'object') return null;
   const o = x as Record<string, unknown>;
-  if (o.version !== SAVE_VERSION) return null;
+  // version 1 (V1): no shards, no progress – the floor reached becomes the deepest waypoint
+  if (o.version !== 1 && o.version !== SAVE_VERSION) return null;
   const seed = num(o.seed, 0, 2 ** 32);
-  const floor = num(o.floor, 1, 99);
+  const floor = num(o.floor, 0, 99);
   const h = o.hero as Record<string, unknown> | undefined;
   if (seed === null || floor === null || !h || typeof h !== 'object') return null;
   const level = num(h.level, 1, HERO.maxLevel);
@@ -105,19 +113,34 @@ export function parseSave(x: unknown): SaveData | null {
     equipment[s] = it && it.slot === s ? it : null;
   }
   const st = (o.stats ?? {}) as Record<string, unknown>;
+  const pr = (o.progress ?? {}) as Record<string, unknown>;
+  const place = floor === 0 ? 0 : floorDef(floor).index;
+  const maxFloor = floorDef(Math.max(1, num(pr.maxFloor, 1, 99) ?? place)).index;
+  const po = o.portal as Record<string, unknown> | null | undefined;
+  const pf = po ? num(po.floor, 1, 99) : null;
+  const pb = po ? num(po.brazier, 0, 99) : null;
+  const pd = po ? num(po.descent, 0, 1e9) : null;
   return {
     version: SAVE_VERSION,
     savedAt: num(o.savedAt, 0, 1e15) ?? 0,
     seed,
-    floor: floorDef(floor).index,
+    floor: place,
     hero: {
       level: Math.floor(level),
       xp: num(h.xp, 0, 1e9) ?? 0,
       glut: num(h.glut, 0, 1000) ?? HERO.glutStart,
       potions: Math.floor(num(h.potions, 0, HERO.potionsMax) ?? HERO.potionsStart),
+      shards: Math.floor(num(h.shards, 0, 1e9) ?? 0),
       inventory,
       equipment,
     },
+    progress: {
+      maxFloor: Math.max(maxFloor, place),
+      bossKilled: pr.bossKilled === true,
+      descent: Math.floor(num(pr.descent, 0, 1e9) ?? 0),
+      hubVisits: Math.floor(num(pr.hubVisits, 0, 1e9) ?? 0),
+    },
+    portal: pf !== null && pb !== null && pd !== null && pf <= maxFloor ? { floor: floorDef(pf).index, brazier: Math.floor(pb), descent: Math.floor(pd) } : null,
     stats: {
       kills: num(st.kills, 0, 1e9) ?? 0,
       deaths: num(st.deaths, 0, 1e9) ?? 0,
@@ -127,9 +150,11 @@ export function parseSave(x: unknown): SaveData | null {
   };
 }
 
-/** Put a loaded save into a fresh game (before `startFloor`). */
+/** Put a loaded save into a fresh game (before `startHub`). */
 export function applySave(g: Game, s: SaveData): void {
   const h = g.hero;
+  h.shards = s.hero.shards;
+  g.progress = { ...s.progress };
   h.level = s.hero.level;
   h.xp = s.hero.xp;
   h.inventory = s.hero.inventory.slice();
@@ -142,4 +167,9 @@ export function applySave(g: Game, s: SaveData): void {
   g.recomputeStats();
   h.hp = h.stats.maxHp;
   h.glut = Math.min(h.stats.glutMax, Math.max(s.hero.glut, HERO.respawnGlut));
+}
+
+/** Restore the remembered brazier (after `startHub`, which clears it). */
+export function applyPortal(g: Game, s: SaveData): void {
+  g.portal = s.portal ? { ...s.portal } : null;
 }
