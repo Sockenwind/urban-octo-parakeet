@@ -9,6 +9,7 @@ import { Rng } from '../core/rng';
 import type { Rarity } from '../items/types';
 import { hubToWorld } from '../world/hubMap';
 import { T } from '../i18n/de';
+import { ROOM_SCENARIOS } from './roomScenarios';
 
 export interface ShotCtx {
   g: Game;
@@ -96,6 +97,7 @@ function hubSpot(g: Game, x: number, z: number, facing: number): void {
 }
 
 export const SCENARIOS: Record<string, Scenario> = {
+  ...ROOM_SCENARIOS,
   hub: {
     seed: 3,
     floor: 0,
@@ -151,7 +153,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     },
     before: ({ ui }) => {
       const n = T.npcs.chronistin;
-      ui.dialog.show({ name: n.name, title: n.title, text: n.byDepth[1], options: [{ label: n.ask, action: () => {} }, { label: T.farewell, action: () => {} }] });
+      ui.dialog.show({ name: n.name, title: n.title, text: n.byZone.kavernen, options: [{ label: n.ask, action: () => {} }, { label: T.farewell, action: () => {} }] });
     },
   },
   'hub-lift': {
@@ -191,7 +193,7 @@ export const SCENARIOS: Record<string, Scenario> = {
   },
   boss: {
     seed: 1,
-    floor: 3,
+    floor: 6,
     steps: 40,
     setup: ({ g }) => {
       g.god = true;

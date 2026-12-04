@@ -49,6 +49,8 @@ export function buildMine(): MineSet {
     packs: [],
     chests: [],
     decor,
+    themes: [],
+    pillars: [],
     arena: null,
     arenaBraziers: [],
     bossSpawn: null,

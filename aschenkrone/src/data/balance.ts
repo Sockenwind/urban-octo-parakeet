@@ -18,7 +18,7 @@ export const HERO = {
   potionHeal: 0.4,
   potionCooldown: 1,
   radius: 0.4,
-  maxLevel: 10,
+  maxLevel: 50,
   respawnGlut: 50,
 } as const;
 
@@ -121,7 +121,7 @@ export function armorScale(ilvl: number): number {
 }
 
 export function enemyLevelForFloor(floor: number): number {
-  return 1 + 3 * (floor - 1);
+  return 1 + 2 * (floor - 1);
 }
 
 export function lightRadius(glut: number, glutMax: number, bonus = 0): number {

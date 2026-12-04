@@ -15,6 +15,7 @@ import { DialogPanel } from './dialog';
 import { ShopPanel } from './shop';
 import { NameLabels } from './nameLabels';
 import type { VendorId } from '../items/shop';
+import { floorDef } from '../data/floors';
 
 export interface UiCallbacks {
   onRespawn?: () => void;
@@ -112,6 +113,7 @@ export class Ui {
         this.dialog.hide();
         this.closeShop();
         if (e.floor === 0) this.messages.show(T.hub.arrive, 'big');
+        else this.messages.show(g.layout.arena ? T.bossFloor : T.floorTitle(T.zones[floorDef(e.floor).zone], e.floor), 'big');
       }),
       on('brazierLit', (e) => {
         if (!e.arena) this.messages.show(T.brazierLit);

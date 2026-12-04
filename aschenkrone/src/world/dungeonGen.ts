@@ -1,10 +1,11 @@
 import { Rng, mixSeed } from '../core/rng';
 import type { Vec2 } from '../core/math';
 import { packLeader, packMembers, type EnemyTypeId, type PackTemplateId } from '../data/enemies';
-import type { FloorDef } from '../data/floors';
+import { ZONES, type FloorDef, type RoomTheme } from '../data/floors';
 import { BLOCK, FLOOR, TileMap, WALL, bfsDistances } from './tilemap';
 import { carveCave, carveCorridor, carveRect, clear3x3, orthWalls, splitBsp, wall8, type CorridorLeg } from './carve';
 import { placeDecor } from './decor';
+import { assignThemes, placePillars, themeCentrepieces } from './rooms';
 import type { HubPlan } from '../data/hub';
 
 export interface Rect {
@@ -21,7 +22,29 @@ export interface Room extends Rect {
   cave: boolean;
 }
 
-export type DecorKind = 'beam' | 'crystal' | 'barrel' | 'crate' | 'rail' | 'bones' | 'candles' | 'rubble';
+export type DecorKind =
+  | 'beam'
+  | 'crystal'
+  | 'barrel'
+  | 'crate'
+  | 'rail'
+  | 'bones'
+  | 'candles'
+  | 'rubble'
+  // room themes (V3)
+  | 'stack'
+  | 'altar'
+  | 'firepit'
+  | 'bedroll'
+  | 'lamp'
+  | 'cart'
+  | 'ore'
+  | 'skulls'
+  | 'crystalBig'
+  | 'boulder'
+  | 'beamFallen'
+  | 'chalk'
+  | 'vein';
 
 export interface Decor {
   kind: DecorKind;
@@ -53,6 +76,10 @@ export interface FloorLayout {
   packs: PackSpawn[];
   chests: Vec2[];
   decor: Decor[];
+  /** Furnishing theme per room (index = room id). */
+  themes: RoomTheme[];
+  /** Stone pillars of pillar halls (BLOCK tiles, drawn like walls). */
+  pillars: Vec2[];
   arena: Room | null;
   arenaBraziers: Vec2[];
   bossSpawn: Vec2 | null;
@@ -86,7 +113,7 @@ export function generateFloor(seed: number, def: FloorDef): FloorLayout {
   const rooms: Room[] = [];
   for (const leaf of leaves) {
     const id = rooms.length;
-    if (leaf.w >= 12 && leaf.h >= 12 && rng.chance(0.24)) {
+    if (leaf.w >= 12 && leaf.h >= 12 && rng.chance(ZONES[def.zone].caves)) {
       const cave = carveCave(rng, map, leaf, roomMask, id);
       if (cave) {
         rooms.push(cave);
@@ -206,6 +233,11 @@ export function generateFloor(seed: number, def: FloorDef): FloorLayout {
     map.set(bx, by, BLOCK);
     exit = { x: bx + 0.5, y: by + 0.5 };
   }
+
+  // ---- room themes (own random stream, so furnishing never shifts the layout rules above)
+  const trng = new Rng(mixSeed(seed, 'rooms', def.index));
+  const themes = assignThemes(trng, def, rooms, startRoom.id);
+  const pillars = placePillars(map, rooms, themes, roomMask, exit ? [start, exit] : [start]);
 
   // ---- braziers
   const braziers: Vec2[] = [];
@@ -331,7 +363,9 @@ export function generateFloor(seed: number, def: FloorDef): FloorLayout {
     }
   }
 
-  const decor = placeDecor(rng, map, roomMask, corridorMask, legs, startTile);
+  const decor: Decor[] = [];
+  themeCentrepieces(trng, map, rooms, themes, roomMask, decor);
+  decor.push(...placeDecor(trng, map, roomMask, corridorMask, legs, startTile, themes, def.zone, decor));
 
   return {
     seed,
@@ -345,6 +379,8 @@ export function generateFloor(seed: number, def: FloorDef): FloorLayout {
     packs,
     chests,
     decor,
+    themes,
+    pillars,
     arena,
     arenaBraziers,
     bossSpawn,

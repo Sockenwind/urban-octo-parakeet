@@ -27,7 +27,12 @@ export const T = {
   loading: 'Die Glut wird entfacht …',
   noWebgl: 'Dein Browser unterstützt kein WebGL2. Aschenkrone benötigt einen aktuellen Chrome, Edge, Firefox oder Safari mit aktivierter Hardwarebeschleunigung.',
   floor: (n: number) => `Ebene ${n}`,
-  floorTitle: (n: number) => `Die Salzminen – Ebene ${n}`,
+  floorTitle: (zone: string, n: number) => `${zone} – Ebene ${n}`,
+  zones: {
+    stollen: 'Die oberen Stollen',
+    kavernen: 'Die Salzkavernen',
+    sohle: 'Die tiefe Sohle',
+  },
   bossFloor: 'Die Halle des Grubenvogts',
   level: (n: number) => `Stufe ${n}`,
   levelUp: (n: number) => `Stufe ${n} erreicht`,
@@ -59,7 +64,7 @@ export const T = {
     name: 'Förderkorb',
     hubText: 'Wohin soll der Korb fahren?',
     mineText: 'Der Korb wartet. Das Seil knarrt.',
-    floor: (n: number) => `Hinab zu Ebene ${n}`,
+    floor: (n: number, zone: string) => `Hinab zu Ebene ${n} · ${zone}`,
     deeper: (n: number) => `Tiefer: Ebene ${n}`,
     portal: (n: number) => `Zurück zur Glutschale (Ebene ${n})`,
     up: 'Hinauf nach Letzte Flamme',
@@ -106,11 +111,11 @@ export const T = {
     chronistin: {
       name: 'Die Chronistin',
       title: 'Chronistin',
-      byDepth: [
-        'Jeder, der hinabsteigt, bekommt einen Stein. Ich trage den Namen ein, wenn er nicht zurückkehrt. Deiner ist noch leer.',
-        'In der zweiten Ebene beten die Kerzenmönche noch immer. Zu wem, weiß keiner mehr.',
-        'Ganz unten wacht der Grubenvogt über seine Halle. Er hat die Schicht nie beendet.',
-      ],
+      byZone: {
+        stollen: 'Jeder, der hinabsteigt, bekommt einen Stein. Ich trage den Namen ein, wenn er nicht zurückkehrt. Deiner ist noch leer.',
+        kavernen: 'In den Salzkavernen beten die Kerzenmönche noch immer. Zu wem, weiß keiner mehr.',
+        sohle: 'Ganz unten, in der tiefen Sohle, wacht der Grubenvogt über seine Halle. Er hat die Schicht nie beendet.',
+      },
       boss: 'Der Grubenvogt ist gefallen. Ich schreibe es auf. Aber die Glut fließt weiter nach unten – etwas zieht sie.',
       ask: 'Erzähl mir von der Mine',
       lore: [

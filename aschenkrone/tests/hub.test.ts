@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { waypointsUpTo } from '../src/data/floors';
 import { Game } from '../src/game/game';
 import { HUB, NPC_IDS, hubPlan, villagePlan } from '../src/data/hub';
 import { generateHub, hubToWorld } from '../src/world/hubMap';
@@ -97,9 +98,13 @@ describe('settlement "Letzte Flamme"', () => {
     g.startHub('lift');
     expect(g.progress.descent).toBe(1);
     g.useWaypoint(2);
-    expect(g.floor).toBe(2);
-    g.useWaypoint(1);
+    expect(g.floor).toBe(1); // floor 2 has no waypoint: the lift stops at floor 1
     expect(Array.from(g.map.t).join('')).not.toBe(first);
+    g.startFloor(3);
+    g.startHub('lift');
+    g.useWaypoint(3);
+    expect(g.floor).toBe(3);
+    expect(waypointsUpTo(6)).toEqual([1, 3, 5]);
   });
 
   it('a lit brazier leads back to the settlement and the lift back to it', () => {

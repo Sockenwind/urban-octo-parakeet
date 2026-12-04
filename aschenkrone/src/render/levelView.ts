@@ -1,25 +1,14 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { placed, type Rig } from '../art/kit';
+import type { Rig } from '../art/kit';
 import { valueNoise } from '../art/noise';
 import { PAL } from '../art/palette';
 import { floorTextures, wallTextures } from '../art/textures';
-import {
-  barrelGeometry,
-  beamGeometry,
-  bonesGeometry,
-  buildBrazier,
-  buildChest,
-  buildLift,
-  candleLayout,
-  candlesGeometry,
-  crateGeometry,
-  crystalGeometry,
-  railGeometry,
-  rubbleGeometry,
-  staticDecorMaterial,
-} from '../art/models/props';
+import { buildBrazier, buildChest, buildLift } from '../art/models/props';
+import { buildDecorMesh } from './decorMesh';
+import { floorDef } from '../data/floors';
 import type { FloorLayout } from '../world/dungeonGen';
+import { ZONE_LOOK, type ZoneLook } from './zoneLook';
+import type { LightRequest } from './lightPool';
 import { WALL, type TileMap } from '../world/tilemap';
 import { canInteract, type WorldObject } from '../game/entities';
 import { mark } from '../core/perf';
@@ -85,9 +74,14 @@ export class LevelView implements LevelLike {
   readonly flames: { x: number; y: number; z: number; s: number }[] = [];
   private walls!: THREE.InstancedMesh;
   private wallIndex!: Int32Array;
-  private wallPos: { x: number; y: number; h: number; cur: number; target: number }[] = [];
+  private wallPos: { x: number; y: number; h: number; s: number; cur: number; target: number }[] = [];
   private lowered = new Set<number>();
   private tmpM = new THREE.Matrix4();
+  private readonly look: ZoneLook;
+  /** Small static lights of the room furnishings (altars, fire pits, lamps, big crystals). */
+  private roomLights: LightRequest[] = [];
+  private hx = 0;
+  private hy = 0;
 
   constructor(
     readonly layout: FloorLayout,
@@ -96,9 +90,13 @@ export class LevelView implements LevelLike {
     floorTextures();
     wallTextures();
     mark('textures');
+    this.look = ZONE_LOOK[floorDef(Math.max(1, layout.index)).zone];
     this.buildFloor(layout.map);
     this.buildWalls(layout.map);
-    this.buildDecor(layout);
+    const decor = buildDecorMesh(layout);
+    if (decor.mesh) this.group.add(decor.mesh);
+    this.flames.push(...decor.flames);
+    this.roomLights = decor.lights;
     for (const o of objects) this.addObject(o);
   }
 
@@ -139,7 +137,8 @@ export class LevelView implements LevelLike {
           pos.push(cx, 0, cy);
           uv.push(cx / span, cy / span);
           const a = ao[cy * (N + 1) + cx];
-          col.push(a, a * 0.97, a * 0.95);
+          const f = this.look.floor;
+          col.push(a * f[0], a * f[1], a * f[2]);
           nrm.push(0, 1, 0);
         }
       }
@@ -163,8 +162,15 @@ export class LevelView implements LevelLike {
         if (!map.isVisibleWall(x, y)) continue;
         const h = WALL_H + (valueNoise(x / 2.3, y / 2.3, 9999, 77) - 0.5) * 0.7;
         this.wallIndex[y * N + x] = this.wallPos.length;
-        this.wallPos.push({ x, y, h, cur: 1, target: 1 });
+        this.wallPos.push({ x, y, h, s: 1, cur: 1, target: 1 });
       }
+    // pillars of pillar halls: slimmer wall blocks, so they fade out like walls in front of the hero
+    for (const p of this.layout.pillars) {
+      const x = Math.floor(p.x);
+      const y = Math.floor(p.y);
+      this.wallIndex[y * N + x] = this.wallPos.length;
+      this.wallPos.push({ x, y, h: WALL_H + 0.2, s: 0.6, cur: 1, target: 1 });
+    }
     const box = new THREE.BoxGeometry(1, 1, 1);
     box.translate(0, 0.5, 0);
     const n = box.getAttribute('normal');
@@ -174,9 +180,10 @@ export class LevelView implements LevelLike {
       let c: number;
       if (n.getY(i) > 0.5) c = 0.07;
       else c = 0.5 + 0.5 * p.getY(i);
-      col[i * 3] = c;
-      col[i * 3 + 1] = c * 0.97;
-      col[i * 3 + 2] = c * 0.94;
+      const f = this.look.wall;
+      col[i * 3] = c * f[0];
+      col[i * 3 + 1] = c * f[1];
+      col[i * 3 + 2] = c * f[2];
     }
     box.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const t = wallTextures();
@@ -191,58 +198,18 @@ export class LevelView implements LevelLike {
 
   private writeWall(i: number, h: number): void {
     const w = this.wallPos[i];
-    this.tmpM.makeScale(1, h, 1);
+    this.tmpM.makeScale(w.s, h, w.s);
     this.tmpM.setPosition(w.x + 0.5, 0, w.y + 0.5);
     this.walls.setMatrixAt(i, this.tmpM);
   }
 
-  private buildDecor(L: FloorLayout): void {
-    const parts: THREE.BufferGeometry[] = [];
-    const rotPt = (lx: number, lz: number, rot: number, s: number) => ({ x: (lx * Math.cos(rot) + lz * Math.sin(rot)) * s, z: (-lx * Math.sin(rot) + lz * Math.cos(rot)) * s });
-    for (const d of L.decor) {
-      let g: THREE.BufferGeometry;
-      switch (d.kind) {
-        case 'beam':
-          g = beamGeometry(d.v);
-          if (d.v === 1) {
-            const p = rotPt(0.45, 0.27, d.rot, d.s);
-            this.flames.push({ x: d.x + p.x, y: 1.85, z: d.y + p.z, s: 0.7 });
-          }
-          break;
-        case 'crystal':
-          g = crystalGeometry(d.v);
-          break;
-        case 'barrel':
-          g = barrelGeometry();
-          break;
-        case 'crate':
-          g = crateGeometry();
-          break;
-        case 'rail':
-          g = railGeometry();
-          break;
-        case 'bones':
-          g = bonesGeometry(d.v);
-          break;
-        case 'candles':
-          g = candlesGeometry(d.v);
-          for (const c of candleLayout(d.v)) {
-            const p = rotPt(c.x, c.z, d.rot, d.s);
-            this.flames.push({ x: d.x + p.x, y: c.h + 0.05, z: d.y + p.z, s: 0.35 });
-          }
-          break;
-        case 'rubble':
-          g = rubbleGeometry(d.v);
-          break;
-      }
-      parts.push(placed(g, d.x, 0, d.y, d.rot, d.s));
+  /** Room lights near the hero compete for the light pool with the lowest priority. */
+  addLights(pool: LightPool, t: number): void {
+    for (const l of this.roomLights) {
+      if (Math.abs(l.x - this.hx) > 14 || Math.abs(l.z - this.hy) > 14) continue;
+      l.intensity = (l.color === 0xd8cce6 ? 3 : 4.4) * (0.9 + Math.sin(t * 7 + l.x * 3) * 0.06 + Math.sin(t * 17 + l.z) * 0.04);
+      pool.add(l);
     }
-    if (!parts.length) return;
-    const merged = mergeGeometries(parts, false);
-    for (const p of parts) p.dispose();
-    const mesh = new THREE.Mesh(merged, staticDecorMaterial());
-    mesh.name = 'decor';
-    this.group.add(mesh);
   }
 
   addObject(o: WorldObject): void {
@@ -273,6 +240,8 @@ export class LevelView implements LevelLike {
   }
 
   update(dt: number, time: number, heroX: number, heroY: number, hoverObj: number): void {
+    this.hx = heroX;
+    this.hy = heroY;
     // wall cutaway
     const map = this.layout.map;
     const N = map.w;

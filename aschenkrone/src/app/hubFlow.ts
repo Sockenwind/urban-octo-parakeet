@@ -1,3 +1,4 @@
+import { floorDef, waypointsUpTo } from '../data/floors';
 import type { NpcId } from '../data/hub';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
@@ -30,7 +31,7 @@ export class HubFlow {
     const opts: DialogOption[] = [];
     const p = g.portal;
     if (p) opts.push({ label: T.lift.portal(p.floor), action: () => this.host.travel(T.descend, () => g.useWaypoint(p.floor, true)) });
-    for (let n = g.progress.maxFloor; n >= 1; n--) opts.push({ label: T.lift.floor(n), action: () => this.host.travel(T.descend, () => g.useWaypoint(n)) });
+    for (const n of waypointsUpTo(g.progress.maxFloor).reverse()) opts.push({ label: T.lift.floor(n, T.zones[floorDef(n).zone]), action: () => this.host.travel(T.descend, () => g.useWaypoint(n)) });
     opts.push(this.stay());
     this.ui.dialog.show({ name: T.lift.name, text: T.lift.hubText, options: opts });
   }
@@ -74,7 +75,7 @@ export class HubFlow {
       }
       case 'chronistin': {
         const n = T.npcs.chronistin;
-        const text = boss ? n.boss : n.byDepth[Math.min(g.progress.maxFloor, n.byDepth.length) - 1];
+        const text = boss ? n.boss : n.byZone[floorDef(g.progress.maxFloor).zone];
         const ask: DialogOption = { label: n.ask, keep: true, action: () => this.ui.dialog.say(n.lore[this.lore++ % n.lore.length]) };
         this.ui.dialog.show({ name: n.name, title: n.title, text, options: [ask, bye] });
         break;

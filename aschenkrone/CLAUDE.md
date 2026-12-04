@@ -78,7 +78,11 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Glut, Licht, Schattenbrut | `game/glutSystem.ts` |
 | Beute, Funken, Tränke | `game/lootSystem.ts` |
 | Formeln & Startwerte | `data/balance.ts`, `combat/damage.ts` |
-| Level-Darstellung, Wand-Ausblendung | `render/levelView.ts` |
+| Ebenen: Zonen, Größen, Wegpunkte, Raum-Themen-Gewichte | `data/floors.ts` |
+| Dungeon-Erzeugung · Raum-Themen (Säulen, Mittelstücke) · Kleindeko | `world/dungeonGen.ts` · `world/rooms.ts` · `world/decor.ts` |
+| Level-Darstellung, Wand-Ausblendung · Deko-Mesh und Raumlichter · Zonen-Farben | `render/levelView.ts` · `render/decorMesh.ts` · `render/zoneLook.ts` |
+| Deko-Modelle (Stollen) · (Raum-Themen) | `art/models/props.ts` · `art/models/roomProps.ts` |
+| Screenshot-Szenen (Räume: `room-*`) | `app/scenarios.ts`, `app/roomScenarios.ts` |
 | Effekte aus Ereignissen | `render/fx.ts` |
 | Frame-Orchestrierung, Lichter | `render/gameView.ts` |
 | Eingabe → Absichten | `app/controller.ts` |

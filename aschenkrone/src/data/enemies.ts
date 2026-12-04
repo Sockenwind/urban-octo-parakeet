@@ -26,6 +26,8 @@ export interface AttackDef {
 export interface EnemyDef {
   id: EnemyTypeId;
   hp: number;
+  /** Level at which `hp` applies (default 1); life scales with SCALING.hp from there. */
+  hpLevel?: number;
   dmg: number;
   speed: number;
   radius: number;
@@ -111,6 +113,7 @@ export const ENEMIES: Record<EnemyTypeId, EnemyDef> = {
   grubenvogt: {
     id: 'grubenvogt',
     hp: 1400,
+    hpLevel: 7,
     dmg: 22,
     speed: 2.4,
     radius: 1.1,

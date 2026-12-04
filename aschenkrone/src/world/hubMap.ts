@@ -58,6 +58,8 @@ export function generateHub(): FloorLayout {
     packs: [],
     chests: [],
     decor: [],
+    themes: [],
+    pillars: [],
     arena: null,
     arenaBraziers: [],
     bossSpawn: null,

@@ -93,7 +93,7 @@ export function buildChest(): Rig {
 
 const staticCache = new Map<string, THREE.BufferGeometry>();
 
-function cached(key: string, mk: () => THREE.BufferGeometry): THREE.BufferGeometry {
+export function cached(key: string, mk: () => THREE.BufferGeometry): THREE.BufferGeometry {
   let g = staticCache.get(key);
   if (!g) {
     g = mk();

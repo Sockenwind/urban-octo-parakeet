@@ -12,6 +12,8 @@ import { Fx } from './fx';
 import { LevelView, type LevelLike } from './levelView';
 import { HubView } from './hubView';
 import { LightPool } from './lightPool';
+import { ZONE_LOOK } from './zoneLook';
+import { floorDef } from '../data/floors';
 import { LootView } from './lootView';
 import { Particles } from './particles';
 import { RenderCore } from './renderer';
@@ -81,9 +83,10 @@ export class GameView {
     }
     this.level = g.layout.hub ? new HubView(g.layout, g.objects) : new LevelView(g.layout, g.objects);
     // the settlement lies under the open twilight sky: cooler and brighter than the mine
-    this.hemi.intensity = g.layout.hub ? 9 : 5.5;
-    this.hemi.color.setHex(g.layout.hub ? 0x6670a8 : 0x50467a);
-    this.hemi.groundColor.setHex(g.layout.hub ? 0x16120f : 0x0c0a0a);
+    const look = ZONE_LOOK[floorDef(Math.max(1, g.floor)).zone];
+    this.hemi.intensity = g.layout.hub ? 9 : look.hemiIntensity;
+    this.hemi.color.setHex(g.layout.hub ? 0x6670a8 : look.hemi);
+    this.hemi.groundColor.setHex(g.layout.hub ? 0x16120f : look.ground);
     mark('level');
     this.core.scene.add(this.level.group);
     this.actors.clear();

@@ -3,7 +3,7 @@ import { Rng } from '../core/rng';
 import { dist } from '../core/math';
 import { HERO, LOOT, SCALING, enemyLevelForFloor, type GlutState } from '../data/balance';
 import { ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
-import { FLOORS } from '../data/floors';
+import { FLOORS, waypointsUpTo } from '../data/floors';
 import type { SkillId } from '../data/skills';
 import { generateItem, itemScore, startLantern, startWeapon } from '../items/itemGen';
 import type { TradeResult, VendorId } from '../items/shop';
@@ -161,7 +161,7 @@ export class Game {
   useWaypoint(floor: number, viaPortal = false): void {
     const p = this.portal;
     if (viaPortal && p) this.startFloor(p.floor, { portal: p.brazier, descent: p.descent });
-    else this.startFloor(Math.max(1, Math.min(floor, this.progress.maxFloor)));
+    else this.startFloor(waypointsUpTo(this.progress.maxFloor).filter((w) => w <= floor).pop() ?? 1);
   }
 
   buy(vendor: VendorId, i: number): TradeResult {
@@ -198,8 +198,7 @@ export class Game {
     e.x = e.px = e.homeX = x;
     e.y = e.py = e.homeY = y;
     e.level = level;
-    const boss = def.behavior === 'boss';
-    e.maxHp = Math.round(boss ? def.hp : def.hp * Math.pow(SCALING.hp, level - 1));
+    e.maxHp = Math.round(def.hp * Math.pow(SCALING.hp, level - (def.hpLevel ?? 1)));
     e.dmg = def.dmg * Math.pow(SCALING.dmg, level - 1);
     e.xp = def.xp * Math.pow(SCALING.xp, level - 1);
     e.speed = def.speed;

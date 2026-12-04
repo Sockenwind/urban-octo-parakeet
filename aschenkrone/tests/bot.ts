@@ -1,13 +1,20 @@
 import { Game } from '../src/game/game';
 import type { Enemy } from '../src/game/entities';
 import { equipFromInventory } from '../src/items/inventory';
-import { itemScore } from '../src/items/itemGen';
+import type { Item } from '../src/items/types';
+
+/** How the bot rates gear: like a player, item level beats a flashy name after a few floors. */
+function botScore(it: Item): number {
+  const r = { common: 0, magic: 6, rare: 14, unique: 20 }[it.rarity];
+  return r + it.ilvl * 5 + it.affixes.reduce((s, a) => s + a.tier * 2, 0);
+}
 
 /** A simple bot: kill the nearest enemy, light braziers, pick up loot, equip upgrades, then take the lift. */
-export function botRun(seed: number, maxMinutes = 40, opts: { skills?: boolean; potionAt?: number } = {}) {
+export function botRun(seed: number, maxMinutes = 40, opts: { skills?: boolean; potionAt?: number; onGame?: (g: Game) => void } = {}) {
   const skills = opts.skills ?? true;
   const potionAt = opts.potionAt ?? 0.45;
   const g = new Game(seed);
+  opts.onGame?.(g);
   g.startFloor(1);
   let exits = 0;
   let deeper = false;
@@ -44,7 +51,7 @@ export function botRun(seed: number, maxMinutes = 40, opts: { skills?: boolean; 
       h.inventory.forEach((it, i) => {
         if (!it) return;
         const cur = h.equipment[it.slot];
-        if (!cur || itemScore(it) > itemScore(cur)) {
+        if (!cur || botScore(it) > botScore(cur)) {
           equipFromInventory(h, i);
           g.recomputeStats();
         }
