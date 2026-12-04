@@ -1,0 +1,58 @@
+# Fahrplan: vom Prototyp zum fertigen Spiel
+
+**Entscheidung (Dezember 2026):** Zuerst wird das Spiel fertig gebaut, mit Steam als Ziel im Hinterkopf. Die Steam-Umstellung selbst (Desktop-Build, Steamworks, Shopseite) folgt in Phase 4. Jede Entscheidung bis dahin soll diesen Schritt billig halten; dafür gelten die **Steam-Leitplanken** unten.
+
+Grundlage: [`KONZEPT.md`](KONZEPT.md), Abschnitt 16. Stand: Phase 0 (Prototyp) ist abgeschlossen, siehe [`ABNAHME.md`](ABNAHME.md).
+
+## Steam-Leitplanken (gelten ab sofort für jede Änderung)
+
+| # | Leitplanke | Warum | Wie |
+|---|---|---|---|
+| L1 | **Plattformneutral speichern** | Steam Cloud synchronisiert Dateien, keine Browser-Speicher. | Alles Persistente läuft über `src/platform/storage.ts`. Nie direkt `localStorage` benutzen. Spielstände als *eine* kleine, versionierte JSON-Datei. |
+| L2 | **Eingaben als Aktionen** | Für das Steam Deck braucht es Gamepad-Steuerung. | Neue Bedienung nicht an rohe Tasten oder Hover koppeln. Tooltips und Menüs müssen später auch per Fokus bzw. Auswahl erreichbar sein. |
+| L3 | **UI für 1280×800 bis 4K** | Das Steam Deck hat 1280×800 (16:10). | Layouts mit relativen Größen, Text bei 1280×800 nicht unter 12 px. Shots zusätzlich in 1280×800 prüfen. |
+| L4 | **Alle Texte in `i18n/de.ts`** | Englisch ist für Steam Pflicht-Reichweite. | Keine Texte in Bildern, Icons oder Shadern. Satzbau nicht in Code zusammenstückeln, außer über Funktionen in `T`. |
+| L5 | **Erfolge als Daten** | Steam-Errungenschaften brauchen später nur ein Mapping. | Erfolge in `data/achievements.ts`, ausgelöst über `game.bus`-Ereignisse. Vorerst lokal gespeichert. |
+| L6 | **Keine Web-only-Abhängigkeiten** | Electron bzw. der Desktop-Build soll ohne Umbau laufen. | Keine externen URLs, keine Service Worker, kein `window.open`. Vollbild, Beenden und Fenster laufen über ein späteres `platform`-Modul. |
+| L7 | **Leistungsbudget Steam Deck** | Das Deck hat eine schwache GPU. | Bench-Szene: ≤ 400 Draw Calls, ≤ 5 ms CPU pro Frame. Qualitätsstufe „Niedrig“ muss flüssig sein. |
+| L8 | **Herkunft dokumentieren** | Steam-Fragebogen zu KI-Inhalten, Rechteprüfung. | Neue Inhalte (Texte, Grafik, Klang) entstehen im Code durch Claude; Fremdmaterial gibt es nicht. In `ENTSCHEIDUNGEN.md` festhalten, falls sich das ändert. |
+| L9 | **Shop-Material aus dem Code** | Kapselbilder, Screenshots und Trailer müssen konsistent sein. | Render-Pipeline (`e2e/shots.mjs`, `e2e/render-intro.mjs`) pflegen statt Einzelbilder von Hand zu bauen. |
+
+## Offene Punkte (später)
+
+| Punkt | Gemeldet | Hinweise |
+|---|---|---|
+| **Intro: Schrift abgeschnitten** | Dezember 2026, beim Ansehen des Intros | Prüfen: Titel „ASCHENKRONE“ mit großem Buchstabenabstand in schmalen Fenstern; Untertitel und Überspringen-Hinweis bei niedriger Fensterhöhe (Letterbox 11vh); Steam-Deck-Format 1280×800 (L3). Stills in mehreren Größen rendern: `node e2e/render-intro.mjs --width 900 --height 600 --stills 5,20,50.5`. |
+
+## Phase 1 – Vertical Slice „Akt 1“ (Ziel: Demo-tauglich)
+
+| Meilenstein | Inhalt | Fertig, wenn … |
+|---|---|---|
+| ✅ **V1 Spielstände** | Speicher-Abstraktion (L1), Spielstand (Held, Inventar, Ausrüstung, Fortschritt), automatisches Speichern, Titelmenü mit „Fortsetzen“/„Neues Spiel“, Einstellungen über dieselbe Abstraktion | Neu laden setzt Stufe, Beute und Ebene korrekt fort; beschädigte Stände werden abgefangen; Tests grün |
+| **V2 Hub „Letzte Flamme“** | begehbare Siedlung (aus dem Intro-Set), vier Figuren mit Dialogen, Händlerin (Tränke, Ausrüstung, Verkauf), Währung „Splitter“, Förderkorb mit Wegpunkten | Man kann zwischen Läufen im Hub einkaufen und an erreichten Wegpunkten weitermachen |
+| **V3 Akt 1 vollständig** | 6 Ebenen statt 3, Wegpunkte alle 2 Ebenen, Tagebuchseiten, mehr Raum-/Deko-Vielfalt, Boss auf Ebene 6, einfache Aufträge der Chronistin | Akt 1 dauert ca. 1,5 h; Bot-Simulation trifft die Kurve |
+| **V4 Glutrunen & Talentbaum** | 3 Runen pro Fertigkeit, Talentbaum Aschenritter (3 Zweige à 8 Knoten), datengetrieben | Jede Rune verändert sichtbar das Spiel; Tests für Werte-Aggregation |
+| **V5 Schmiedin & Lampenmacher** | Zerlegen → Asche/Glutkerne, Affix umschmieden, Laternen-Upgrades | Crafting-Schleife funktioniert und ist balanciert |
+| **V6 Musik & Atmosphäre** | generative Musik (phrygisch d, Kampfschicht), Hub-Atmosphäre | Musik reagiert auf Kampf/Ruhe; Lautstärkeregler |
+| **V7 Erfolge, Balancing, Feinschliff** | lokale Erfolge (L5), Balancing per Bot, Spieltests, Bugfixes | Akt 1 ist als **Steam-Demo** vorzeigbar |
+
+## Phase 2 – Breite
+
+Zweite Klasse **Lichtweberin**, **Akt 2** (Versunkene Sonnenkathedrale, Boss Wachsheilige), alle Elite-Affixe, 20 glutgeschmiedete Gegenstände.
+
+## Phase 3 – Tiefe
+
+Dritte Klasse **Schattenläufer**, **Akt 3** (Der Kern, Boss Der Erloschene), Finale mit Wendung, **Glutschächte** (Endgame), Neues Spiel+.
+
+## Phase 4 – Steam
+
+| Schritt | Inhalt |
+|---|---|
+| Desktop-Build | Electron (gleiches Chromium auf allen Systemen), Fenster/Vollbild, Beenden, Spielstände als Datei im Nutzerordner |
+| Steamworks | `steamworks.js`: Erfolge (Mapping aus L5), Steam Cloud (Spielstand-Datei), Overlay testen |
+| Steam Deck | Gamepad-Steuerung (L2), 1280×800-Layout (L3), Leistung (L7) |
+| Englisch | `i18n/en.ts`, Sprachwahl |
+| Shop | Kapselbilder, Screenshots, Trailer aus der Render-Pipeline (L9); KI-Offenlegung im Inhalts-Fragebogen (L8) |
+| Veröffentlichung | „Demnächst“-Seite mit Demo → Wunschlisten (z. B. Steam Next Fest) → Early Access oder Vollversion |
+
+**Was nur der Inhaber erledigen kann:** Steamworks-Konto, Steam-Direct-Gebühr (100 US-Dollar pro Spiel), Steuer-/Bankdaten, App-ID, Altersfreigabe, Preis, Markenprüfung „Aschenkrone“. Fristen (Wartezeit nach Gebührenzahlung, Mindestlaufzeit der „Demnächst“-Seite) vor der Planung im Steamworks-Partnerbereich prüfen.

@@ -4,6 +4,17 @@ Browser-Action-RPG (TypeScript, Vite, three.js). Referenzen: `docs/KONZEPT.md` (
 
 Alle Befehle im Ordner `aschenkrone/` ausführen. Der Rest des Repositorys gehört zu anderen Projekten.
 
+## Ziel: Steam
+
+Das Spiel wird erst fertig gebaut und soll danach auf Steam erscheinen. Für **jede** Änderung gelten die Steam-Leitplanken L1–L9 in `docs/FAHRPLAN.md`. Die wichtigsten davon:
+- Persistentes nur über `src/platform/storage.ts`, nie direkt über `localStorage`.
+- Eingaben als Aktionen; nichts darf nur per Hover erreichbar sein (Gamepad kommt später).
+- UI muss bei 1280×800 (Steam Deck) lesbar sein.
+- Alle Texte in `i18n/de.ts`.
+- Erfolge als Daten, ausgelöst über Ereignisse.
+
+Der nächste offene Meilenstein steht in `docs/FAHRPLAN.md`.
+
 ## Befehle
 
 ```bash

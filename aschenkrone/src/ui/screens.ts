@@ -45,29 +45,53 @@ export class Screens {
     this.kind = 'none';
   }
 
-  /** onStart(wantsIntro): true when the "watch intro" button was used. */
-  title(onStart: (wantsIntro: boolean) => void): void {
+  /**
+   * Title screen. Without a save a click anywhere starts; with a save there are
+   * "continue" (also a click anywhere) and "new game" (asks once for confirmation).
+   */
+  title(opts: { summary?: string }, onStart: (choice: 'start' | 'continue' | 'new' | 'intro') => void): void {
+    const hasSave = !!opts.summary;
     const d = this.show(
       'title',
       `<div class="title-crown"></div>
        <h1>${T.title}</h1>
        <h2>${T.subtitle}</h2>
-       <p class="pulse">${T.clickToStart}</p>
+       ${
+         hasSave
+           ? `<div class="title-menu">
+                <button class="btn continue-btn">${T.titleMenu.continue}</button>
+                <div class="save-summary">${opts.summary}</div>
+                <button class="btn new-btn">${T.titleMenu.newGame}</button>
+              </div>`
+           : `<p class="pulse">${T.clickToStart}</p>`
+       }
        <div class="controls-mini">${T.controls.slice(0, 6).map(([k, v]) => `<span><b>${k}</b> ${v}</span>`).join('')}</div>
        <button class="btn intro-btn">${T.intro.replay}</button>`,
     );
     let done = false;
-    const go = (intro: boolean) => {
+    const go = (choice: 'start' | 'continue' | 'new' | 'intro') => {
       if (done) return;
       done = true;
       this.hide();
-      onStart(intro);
+      onStart(choice);
     };
-    d.querySelector('.intro-btn')!.addEventListener('click', (e) => {
-      e.stopPropagation();
-      go(true);
+    const btn = (sel: string, f: (b: HTMLButtonElement) => void) => {
+      const b = d.querySelector<HTMLButtonElement>(sel);
+      b?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        f(b);
+      });
+    };
+    btn('.intro-btn', () => go('intro'));
+    btn('.continue-btn', () => go('continue'));
+    let confirm = false;
+    btn('.new-btn', (b) => {
+      if (confirm) return go('new');
+      confirm = true;
+      b.textContent = T.titleMenu.confirmNew;
+      b.classList.add('warn');
     });
-    d.addEventListener('click', () => go(false));
+    d.addEventListener('click', () => go(hasSave ? 'continue' : 'start'));
   }
 
   death(onRespawn: () => void): void {

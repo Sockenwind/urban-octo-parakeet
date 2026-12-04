@@ -26,6 +26,12 @@ npm run dev          # Entwicklungsserver, Adresse wird angezeigt (meist http://
 
 Statische Version: `npm run build` erzeugt `dist/` mit relativen Pfaden. Der Ordner läuft auf jedem Webserver, z. B. GitHub Pages oder itch.io. Mit `npm run preview` lässt er sich lokal ansehen.
 
+## Spielstände
+
+Das Spiel speichert automatisch: beim Betreten einer Ebene, beim Entzünden einer Glutschale, bei jedem Stufenaufstieg, einige Sekunden nach Änderungen an Beute oder Ausrüstung und beim Verlassen der Seite. Auf dem Titelbildschirm stehen dann „Fortsetzen“ und „Neues Spiel“ (mit Rückfrage). Gespeichert werden Held, Inventar, Ausrüstung, Ebene und Statistik. Die Ebene selbst wird aus dem Seed neu aufgebaut, und der Held beginnt am Anfang der Ebene. Nach dem Sieg über den Grubenvogt wird der Spielstand gelöscht.
+
+Technisch läuft alles über `src/platform/storage.ts` (im Browser `localStorage`, später im Desktop-Build eine Datei für Steam Cloud). Testläufe mit `?seed`, `?floor` oder `?debug` laden und überschreiben den Spielstand nicht.
+
 ## Intro
 
 Beim ersten Start läuft nach dem Titelbildschirm ein etwa 54 Sekunden langes Intro: der Sturz der Sonne, die Siedlung Letzte Flamme, die Aschlinge in der Tiefe und der Laternenträger, dessen Laterne am großen Feuer entflammt. Es ist in Echtzeit mit den Modellen, Lichtern und Partikeln des Spiels inszeniert, der Soundtrack wird per WebAudio synthetisiert. Klick, Esc, Leertaste oder Enter überspringen es. Auf dem Titelbildschirm lässt es sich mit „Intro ansehen“ erneut abspielen.
@@ -79,6 +85,7 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `npm run sim [-- --sloppy]` | Balancing-Simulation über mehrere Seeds |
 | `npm run render:intro` | Intro als MP4 rendern (`media/aschenkrone-intro.mp4`) |
 | `node e2e/intro.mjs` | Test: Intro erscheint beim ersten Start, lässt sich überspringen, wird gemerkt |
+| `node e2e/save.mjs` | Test: Speichern, Neuladen, Fortsetzen, Neues Spiel mit Rückfrage |
 | `npm run check` | Typprüfung + Tests + Build + Asset-Prüfung |
 
 Für `shots` und `smoke` braucht Playwright einen Chromium (`npx playwright install chromium`, falls noch keiner installiert ist).

@@ -3,6 +3,13 @@ export const T = {
   title: 'Aschenkrone',
   subtitle: 'Die Salzminen',
   clickToStart: 'Klicke, um zu beginnen',
+  titleMenu: {
+    continue: 'Fortsetzen',
+    newGame: 'Neues Spiel',
+    confirmNew: 'Wirklich? Der Spielstand wird überschrieben.',
+    summary: (level: number, floor: number, time: string) => `Stufe ${level} · Ebene ${floor} · ${time} gespielt`,
+    broken: 'Der Spielstand war beschädigt und wurde verworfen.',
+  },
   intro: {
     skip: 'Klicken oder Esc: überspringen',
     replay: 'Intro ansehen',

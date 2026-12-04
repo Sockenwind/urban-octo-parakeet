@@ -12,6 +12,10 @@ import { mark, report } from '../core/perf';
 import { Intro } from '../cutscene/intro';
 import { scheduleIntroAudio } from '../cutscene/introAudio';
 import { Controller } from './controller';
+import { SaveSlot } from './saveSlot';
+import { applySave, type SaveData } from '../game/save';
+import { KEYS, storage } from '../platform/storage';
+import { fmtTime } from '../ui/screens';
 
 export class GameApp {
   game: Game;
@@ -26,6 +30,9 @@ export class GameApp {
   started = false;
   intro: Intro | null = null;
   private skipIntro: (() => void) | null = null;
+  readonly slot: SaveSlot;
+  private loaded: SaveData | null = null;
+  private brokenSave = false;
 
   constructor(
     readonly cfg: AppConfig,
@@ -33,12 +40,8 @@ export class GameApp {
   ) {
     this.input = new Input(canvas);
     let quality = cfg.quality;
-    try {
-      const q = localStorage.getItem('aschenkrone.quality');
-      if (q === 'low' || q === 'high') quality = new URLSearchParams(location.search).has('quality') ? cfg.quality : q;
-    } catch {
-      /* ignore */
-    }
+    const q = storage().get(KEYS.quality);
+    if ((q === 'low' || q === 'high') && !new URLSearchParams(location.search).has('quality')) quality = q;
     mark('boot');
     this.view = new GameView(canvas, quality);
     mark('renderer');
@@ -47,16 +50,28 @@ export class GameApp {
       onNewRun: () => this.newRun(),
     });
     if (cfg.debug) this.ui.enableDebug();
-    const seed = cfg.seed ?? (Math.random() * 2 ** 32) >>> 0;
-    this.game = this.createGame(seed, cfg.floor);
+    // debug/test starts (?seed, ?floor, ?debug) neither load nor overwrite the save game
+    this.slot = new SaveSlot(cfg.seed === null && cfg.floor === 1 && !cfg.debug);
+    const loaded = this.slot.load();
+    this.loaded = loaded.data;
+    this.brokenSave = loaded.broken;
+    if (loaded.broken) this.slot.clear();
+    const seed = this.loaded?.seed ?? cfg.seed ?? (Math.random() * 2 ** 32) >>> 0;
+    this.game = this.createGame(seed, this.loaded?.floor ?? cfg.floor, this.loaded ?? undefined);
+    const flush = () => {
+      if (this.started) this.slot.write(this.game);
+    };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
     mark('world');
     this.controller = new Controller(this.input, () => this.game, this.view);
     window.addEventListener('resize', () => this.view.core.resize());
     this.loop = new FixedLoop(1 / 60, (dt) => this.step(dt), (a, fdt) => this.render(a, fdt));
   }
 
-  createGame(seed: number, floor: number): Game {
+  createGame(seed: number, floor: number, save?: SaveData): Game {
     const g = new Game(seed);
+    if (save) applySave(g, save);
     g.startFloor(floor);
     this.view.attach(g);
     this.ui.attach(g);
@@ -67,12 +82,25 @@ export class GameApp {
         if (this.game === g) g.startFloor(next);
       });
     });
+    // autosave: right away at milestones, otherwise a few seconds after changes
+    const now = () => this.started && this.game === g && this.slot.write(g);
+    const later = () => this.game === g && this.slot.markDirty();
+    g.bus.on('floorStart', now);
+    g.bus.on('brazierLit', now);
+    g.bus.on('levelUp', now);
+    g.bus.on('pickup', later);
+    g.bus.on('equip', later);
+    g.bus.on('potionPickup', later);
+    g.bus.on('potion', later);
+    g.bus.on('victory', () => this.game === g && this.slot.clear());
     return g;
   }
 
   newRun(): void {
+    this.slot.clear();
     const seed = (Math.random() * 2 ** 32) >>> 0;
     this.game = this.createGame(seed, 1);
+    if (this.started) this.slot.write(this.game);
   }
 
   start(): void {
@@ -81,26 +109,31 @@ export class GameApp {
     if (this.cfg.debug) console.info('[Aschenkrone] Start: ' + report());
     (window as unknown as { __startup: string }).__startup = report() + ` · ready ${performance.now().toFixed(0)} ms after navigation`;
     this.loop.start();
-    this.ui.screens.title(async (wantsIntro) => {
+    const s = this.loaded;
+    const summary = s ? T.titleMenu.summary(s.hero.level, s.floor, fmtTime(s.stats.time)) : undefined;
+    this.ui.screens.title({ summary }, async (choice) => {
       // audio needs the click as user gesture; wait briefly so the intro starts with sound
       await Promise.race([this.audio.start().catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]);
+      if (choice === 'new' && this.loaded) {
+        this.loaded = null;
+        this.newRun();
+      }
       const begin = () => {
         this.started = true;
+        this.slot.write(this.game);
         this.onStart?.();
       };
-      if (this.shouldPlayIntro(wantsIntro)) this.playIntro(begin);
+      if (this.shouldPlayIntro(choice === 'intro', choice === 'continue')) this.playIntro(begin);
       else begin();
     });
+    if (this.brokenSave) this.ui.messages.show(T.titleMenu.broken, 'warn');
   }
 
-  private shouldPlayIntro(wanted: boolean): boolean {
+  private shouldPlayIntro(wanted: boolean, continuing: boolean): boolean {
     if (this.cfg.intro === 'off') return false;
     if (wanted || this.cfg.intro === 'on') return true;
-    try {
-      return localStorage.getItem('aschenkrone.introSeen') !== '1';
-    } catch {
-      return true;
-    }
+    if (continuing) return false;
+    return storage().get(KEYS.introSeen) !== '1';
   }
 
   /** Play the intro cutscene through the game's renderer, then call onDone. */
@@ -115,11 +148,7 @@ export class GameApp {
         this.skipIntro = null;
         root.classList.remove('cinematic');
         this.audio.duckAmbience(false);
-        try {
-          localStorage.setItem('aschenkrone.introSeen', '1');
-        } catch {
-          /* ignore */
-        }
+        storage().set(KEYS.introSeen, '1');
         intro.dispose();
         onDone();
       },
@@ -150,11 +179,7 @@ export class GameApp {
         setVolume: (k, v) => this.audio.setVolumes({ [k]: v }),
         setQuality: (q) => {
           this.view.core.setQuality(q);
-          try {
-            localStorage.setItem('aschenkrone.quality', q);
-          } catch {
-            /* ignore */
-          }
+          storage().set(KEYS.quality, q);
         },
         resume: () => this.togglePause(),
         restart: () => {
@@ -214,6 +239,7 @@ export class GameApp {
     this.view.frame(this.paused ? 0 : alpha, this.paused ? 0 : dt);
     this.ui.update(dt);
     if (!this.paused) this.gameAudio.tick(g, dt);
+    if (this.started && !this.paused) this.slot.tick(dt, g);
     inp.endFrame();
   }
 }

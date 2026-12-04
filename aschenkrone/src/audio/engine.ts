@@ -1,5 +1,6 @@
 import { seededRandom } from '../art/noise';
 import { SOUNDS } from './recipes';
+import { KEYS, readJson, writeJson } from '../platform/storage';
 
 export interface Volumes {
   master: number;
@@ -7,17 +8,12 @@ export interface Volumes {
   ambience: number;
 }
 
-const KEY = 'aschenkrone.volumes.v1';
 const VARIANTS = 3;
 const MAX_VOICES = 24;
 
 function loadVolumes(): Volumes {
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    if (v && typeof v.master === 'number') return v;
-  } catch {
-    /* ignore */
-  }
+  const v = readJson<Volumes>(KEYS.volumes);
+  if (v && typeof v.master === 'number' && typeof v.sfx === 'number' && typeof v.ambience === 'number') return v;
   return { master: 0.8, sfx: 0.9, ambience: 0.7 };
 }
 
@@ -125,11 +121,7 @@ export class AudioEngine {
 
   setVolumes(v: Partial<Volumes>): void {
     this.volumes = { ...this.volumes, ...v };
-    try {
-      localStorage.setItem(KEY, JSON.stringify(this.volumes));
-    } catch {
-      /* ignore */
-    }
+    writeJson(KEYS.volumes, this.volumes);
     this.applyVolumes();
   }
 

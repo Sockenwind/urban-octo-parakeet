@@ -10,6 +10,11 @@ import { RARITIES, SLOTS } from './types';
 let uidCounter = 1;
 export const nextUid = () => uidCounter++;
 
+/** Make sure freshly generated items never reuse uids of loaded ones. */
+export function reserveUids(maxUsed: number): void {
+  uidCounter = Math.max(uidCounter, Math.floor(maxUsed) + 1);
+}
+
 const SLOT_WEIGHT: Record<Slot, number> = { weapon: 26, helm: 15, chest: 15, boots: 15, ring: 14, lantern: 15 };
 
 export const AFFIX_COUNT: Record<Rarity, [number, number]> = {

@@ -1,0 +1,145 @@
+import { AFFIX_BY_ID } from '../data/affixes';
+import { HERO } from '../data/balance';
+import { BASE_BY_ID } from '../data/bases';
+import { floorDef } from '../data/floors';
+import { UNIQUES } from '../data/uniques';
+import { reserveUids } from '../items/itemGen';
+import type { Item, ItemAffix, Rarity, Slot } from '../items/types';
+import { RARITIES, SLOTS } from '../items/types';
+import type { Game } from './game';
+
+/** Bump when the format changes and add a migration in `parseSave`. */
+export const SAVE_VERSION = 1;
+
+export interface SaveData {
+  version: number;
+  savedAt: number;
+  seed: number;
+  floor: number;
+  hero: {
+    level: number;
+    xp: number;
+    glut: number;
+    potions: number;
+    inventory: (Item | null)[];
+    equipment: Record<Slot, Item | null>;
+  };
+  stats: { kills: number; deaths: number; time: number; best: Item | null };
+}
+
+export function makeSave(g: Game): SaveData {
+  const h = g.hero;
+  return {
+    version: SAVE_VERSION,
+    savedAt: Date.now(),
+    seed: g.seed,
+    floor: g.floor,
+    hero: {
+      level: h.level,
+      xp: Math.floor(h.xp),
+      glut: Math.round(h.glut),
+      potions: h.potions,
+      inventory: h.inventory.map((i) => (i ? { ...i } : null)),
+      equipment: { ...h.equipment },
+    },
+    stats: { kills: g.stats.kills, deaths: g.stats.deaths, time: Math.round(g.stats.time), best: g.stats.best },
+  };
+}
+
+const num = (v: unknown, lo: number, hi: number): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
+
+/** Validate one item from untrusted JSON; returns null for anything unknown or broken. */
+export function validateItem(x: unknown): Item | null {
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  const base = typeof o.base === 'string' ? BASE_BY_ID[o.base] : undefined;
+  if (!base) return null;
+  const rarity = o.rarity as Rarity;
+  if (!RARITIES.includes(rarity)) return null;
+  const uid = num(o.uid, 1, 1e12);
+  const ilvl = num(o.ilvl, 1, 100);
+  if (uid === null || ilvl === null || typeof o.name !== 'string') return null;
+  const affixes: ItemAffix[] = [];
+  if (Array.isArray(o.affixes))
+    for (const a of o.affixes) {
+      const r = a as Record<string, unknown>;
+      if (typeof r.id !== 'string' || !AFFIX_BY_ID[r.id]) continue;
+      const value = num(r.value, -1000, 1000);
+      const tier = num(r.tier, 1, 3);
+      if (value === null || tier === null) continue;
+      affixes.push({ id: r.id, value, tier });
+    }
+  const item: Item = { uid, base: base.id, slot: base.slot, rarity, ilvl, name: o.name.slice(0, 80), affixes, seed: num(o.seed, 0, 2 ** 32) ?? 1 };
+  if (typeof o.unique === 'string' && UNIQUES.some((u) => u.id === o.unique)) item.unique = o.unique as Item['unique'];
+  const dmgMin = num(o.dmgMin, 1, 10000);
+  const dmgMax = num(o.dmgMax, 1, 10000);
+  if (base.weapon) {
+    if (dmgMin === null || dmgMax === null) return null;
+    item.dmgMin = dmgMin;
+    item.dmgMax = Math.max(dmgMin, dmgMax);
+  }
+  const armor = num(o.armor, 0, 10000);
+  if (armor !== null) item.armor = armor;
+  const glutMax = num(o.glutMax, 0, 1000);
+  if (glutMax !== null) item.glutMax = glutMax;
+  return item;
+}
+
+/** Validate (and migrate) a save from untrusted JSON. Returns null if it can't be used. */
+export function parseSave(x: unknown): SaveData | null {
+  if (!x || typeof x !== 'object') return null;
+  const o = x as Record<string, unknown>;
+  if (o.version !== SAVE_VERSION) return null;
+  const seed = num(o.seed, 0, 2 ** 32);
+  const floor = num(o.floor, 1, 99);
+  const h = o.hero as Record<string, unknown> | undefined;
+  if (seed === null || floor === null || !h || typeof h !== 'object') return null;
+  const level = num(h.level, 1, HERO.maxLevel);
+  if (level === null) return null;
+  const inventory: (Item | null)[] = new Array(40).fill(null);
+  if (Array.isArray(h.inventory)) h.inventory.slice(0, 40).forEach((it, i) => (inventory[i] = it ? validateItem(it) : null));
+  const equipment = {} as Record<Slot, Item | null>;
+  const eq = (h.equipment ?? {}) as Record<string, unknown>;
+  for (const s of SLOTS) {
+    const it = eq[s] ? validateItem(eq[s]) : null;
+    equipment[s] = it && it.slot === s ? it : null;
+  }
+  const st = (o.stats ?? {}) as Record<string, unknown>;
+  return {
+    version: SAVE_VERSION,
+    savedAt: num(o.savedAt, 0, 1e15) ?? 0,
+    seed,
+    floor: floorDef(floor).index,
+    hero: {
+      level: Math.floor(level),
+      xp: num(h.xp, 0, 1e9) ?? 0,
+      glut: num(h.glut, 0, 1000) ?? HERO.glutStart,
+      potions: Math.floor(num(h.potions, 0, HERO.potionsMax) ?? HERO.potionsStart),
+      inventory,
+      equipment,
+    },
+    stats: {
+      kills: num(st.kills, 0, 1e9) ?? 0,
+      deaths: num(st.deaths, 0, 1e9) ?? 0,
+      time: num(st.time, 0, 1e9) ?? 0,
+      best: st.best ? validateItem(st.best) : null,
+    },
+  };
+}
+
+/** Put a loaded save into a fresh game (before `startFloor`). */
+export function applySave(g: Game, s: SaveData): void {
+  const h = g.hero;
+  h.level = s.hero.level;
+  h.xp = s.hero.xp;
+  h.inventory = s.hero.inventory.slice();
+  h.equipment = { ...s.hero.equipment };
+  h.potions = s.hero.potions;
+  g.stats = { ...s.stats };
+  let maxUid = 0;
+  for (const it of [...h.inventory, ...Object.values(h.equipment), s.stats.best]) if (it) maxUid = Math.max(maxUid, it.uid);
+  reserveUids(maxUid);
+  g.recomputeStats();
+  h.hp = h.stats.maxHp;
+  h.glut = Math.min(h.stats.glutMax, Math.max(s.hero.glut, HERO.respawnGlut));
+}
