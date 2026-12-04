@@ -46,8 +46,8 @@ if (stills) {
   const ff = spawn(
     'ffmpeg',
     ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-i', wavPath,
-      '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-      '-c:a', 'aac', '-b:a', '192k', '-shortest', out],
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+      '-af', 'alimiter=limit=0.89:level=false', '-c:a', 'aac', '-b:a', '160k', '-shortest', out],
     { stdio: ['pipe', 'inherit', 'inherit'] },
   );
   const frames = Math.round(duration * fps);
