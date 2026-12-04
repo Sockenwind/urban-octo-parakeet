@@ -24,6 +24,7 @@ export class RenderCore {
   readonly composer: EffectComposer;
   readonly bloom: UnrealBloomPass;
   readonly grade: ShaderPass;
+  private readonly pass: RenderPass;
   quality: Quality;
   width = 1;
   height = 1;
@@ -42,7 +43,8 @@ export class RenderCore {
     this.scene.background = new THREE.Color(PAL.void);
     this.scene.fog = new THREE.FogExp2(PAL.void, 0.022);
     this.composer = new EffectComposer(this.renderer);
-    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.pass = new RenderPass(this.scene, this.camera);
+    this.composer.addPass(this.pass);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.7, 0.5, 0.85);
     this.composer.addPass(this.bloom);
     this.grade = new ShaderPass(GradeShader);
@@ -69,6 +71,17 @@ export class RenderCore {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.grade.uniforms.uAspect.value = w / h;
+  }
+
+  /** Render another scene/camera through the same post-processing chain (used by cutscenes). */
+  renderScene(scene: THREE.Scene, camera: THREE.PerspectiveCamera, time: number): void {
+    this.pass.scene = scene;
+    this.pass.camera = camera;
+    camera.aspect = this.width / this.height;
+    camera.updateProjectionMatrix();
+    this.render(time);
+    this.pass.scene = this.scene;
+    this.pass.camera = this.camera;
   }
 
   render(time: number): void {

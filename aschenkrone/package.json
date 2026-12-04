@@ -15,7 +15,8 @@
     "check:assets": "node scripts/check-assets.mjs",
     "sim": "vite build --ssr tests/tools/balance.ts --outDir .sim --emptyOutDir --logLevel error && node .sim/balance.js",
     "check": "npm run typecheck && npm test && npm run build && npm run check:assets",
-    "build:single": "node scripts/build-single.mjs"
+    "build:single": "node scripts/build-single.mjs",
+    "render:intro": "vite build && node e2e/render-intro.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

@@ -7,7 +7,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors = [];
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('pageerror', (e) => errors.push(String(e)));
-await page.goto('file://' + resolve('dist-single/aschenkrone.html'));
+await page.goto('file://' + resolve('dist-single/aschenkrone.html') + '?intro=0');
 await page.waitForSelector('.title-screen', { timeout: 30000 });
 await page.click('.title-screen');
 await page.mouse.click(760, 300);

@@ -4,3 +4,4 @@ shots/
 *.log
 .sim/
 dist-single/
+media/

@@ -45,19 +45,29 @@ export class Screens {
     this.kind = 'none';
   }
 
-  title(onStart: () => void): void {
+  /** onStart(wantsIntro): true when the "watch intro" button was used. */
+  title(onStart: (wantsIntro: boolean) => void): void {
     const d = this.show(
       'title',
       `<div class="title-crown"></div>
        <h1>${T.title}</h1>
        <h2>${T.subtitle}</h2>
        <p class="pulse">${T.clickToStart}</p>
-       <div class="controls-mini">${T.controls.slice(0, 6).map(([k, v]) => `<span><b>${k}</b> ${v}</span>`).join('')}</div>`,
+       <div class="controls-mini">${T.controls.slice(0, 6).map(([k, v]) => `<span><b>${k}</b> ${v}</span>`).join('')}</div>
+       <button class="btn intro-btn">${T.intro.replay}</button>`,
     );
-    d.addEventListener('click', () => {
+    let done = false;
+    const go = (intro: boolean) => {
+      if (done) return;
+      done = true;
       this.hide();
-      onStart();
+      onStart(intro);
+    };
+    d.querySelector('.intro-btn')!.addEventListener('click', (e) => {
+      e.stopPropagation();
+      go(true);
     });
+    d.addEventListener('click', () => go(false));
   }
 
   death(onRespawn: () => void): void {

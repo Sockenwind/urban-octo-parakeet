@@ -11,7 +11,7 @@ page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('pageerror', (e) => errors.push(String(e)));
 let ok = true;
 try {
-  await page.goto(url + '?seed=5');
+  await page.goto(url + '?seed=5&intro=0');
   await page.waitForFunction(() => !!window.__app, null, { timeout: 60000 });
   const title = await page.$('.title-screen');
   if (title) await title.click();

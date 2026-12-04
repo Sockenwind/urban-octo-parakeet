@@ -9,6 +9,8 @@ import { AudioEngine } from '../audio/engine';
 import { GameAudio } from '../audio/gameAudio';
 import { buildPauseMenu } from '../ui/pauseMenu';
 import { mark, report } from '../core/perf';
+import { Intro } from '../cutscene/intro';
+import { scheduleIntroAudio } from '../cutscene/introAudio';
 import { Controller } from './controller';
 
 export class GameApp {
@@ -22,6 +24,8 @@ export class GameApp {
   readonly gameAudio = new GameAudio(this.audio);
   paused = false;
   started = false;
+  intro: Intro | null = null;
+  private skipIntro: (() => void) | null = null;
 
   constructor(
     readonly cfg: AppConfig,
@@ -77,11 +81,55 @@ export class GameApp {
     if (this.cfg.debug) console.info('[Aschenkrone] Start: ' + report());
     (window as unknown as { __startup: string }).__startup = report() + ` · ready ${performance.now().toFixed(0)} ms after navigation`;
     this.loop.start();
-    this.ui.screens.title(() => {
-      this.started = true;
-      this.audio.start().catch(() => undefined);
-      this.onStart?.();
+    this.ui.screens.title(async (wantsIntro) => {
+      // audio needs the click as user gesture; wait briefly so the intro starts with sound
+      await Promise.race([this.audio.start().catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]);
+      const begin = () => {
+        this.started = true;
+        this.onStart?.();
+      };
+      if (this.shouldPlayIntro(wantsIntro)) this.playIntro(begin);
+      else begin();
     });
+  }
+
+  private shouldPlayIntro(wanted: boolean): boolean {
+    if (this.cfg.intro === 'off') return false;
+    if (wanted || this.cfg.intro === 'on') return true;
+    try {
+      return localStorage.getItem('aschenkrone.introSeen') !== '1';
+    } catch {
+      return true;
+    }
+  }
+
+  /** Play the intro cutscene through the game's renderer, then call onDone. */
+  playIntro(onDone: () => void): void {
+    const root = document.getElementById('ui')!;
+    root.classList.add('cinematic');
+    const music = this.audio.ctx && this.audio.musicOut() ? scheduleIntroAudio(this.audio.ctx, this.audio.musicOut()!, this.audio.ctx.currentTime + 0.05) : null;
+    this.audio.duckAmbience(true);
+    const intro = new Intro(this.view.core, root, {
+      onDone: () => {
+        this.intro = null;
+        this.skipIntro = null;
+        root.classList.remove('cinematic');
+        this.audio.duckAmbience(false);
+        try {
+          localStorage.setItem('aschenkrone.introSeen', '1');
+        } catch {
+          /* ignore */
+        }
+        intro.dispose();
+        onDone();
+      },
+    });
+    this.skipIntro = () => {
+      music?.stop();
+      intro.finish();
+    };
+    intro.overlay.addEventListener('click', () => this.skipIntro?.());
+    this.intro = intro;
   }
 
   /** Hook for things that need a user gesture first (audio). */
@@ -135,6 +183,15 @@ export class GameApp {
 
   private render(alpha: number, dt: number): void {
     const inp = this.input;
+    if (this.intro) {
+      if (inp.wasPressed('Escape') || inp.wasPressed('Space') || inp.wasPressed('Enter')) this.skipIntro?.();
+      if (this.intro) {
+        this.intro.update(dt);
+        if (this.intro && !this.intro.done) this.intro.render();
+      }
+      inp.endFrame();
+      return;
+    }
     const g = this.game;
     const hooks = { hoverDropLabel: this.ui.hoverDropLabel, blocking: this.paused || this.ui.blocking };
     this.controller.updateHover(hooks);

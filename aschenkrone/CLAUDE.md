@@ -38,6 +38,12 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 - Lesbarkeit: Held immer auffindbar. Gegner an der Silhouette erkennbar. Glut-Orange ist Akzent (≤ ~15 % sehr helle Fläche). Im erkundeten Bereich kein reines Schwarz. Gefahr = Rot (`PAL.danger`) mit Füllanimation.
 - Bloom-Fallen: Helle Materialien plus additive Effekte brennen aus. Treffer-Blitz ist relativ zur Materialfarbe (`uFlash`), Lichtsprites sparsam einsetzen.
 
+## Intro-Workflow
+
+- Zeiten und Untertitel stehen in `cutscene/introScript.ts` (Texte in `i18n/de.ts` → `T.intro`). Der Soundtrack in `cutscene/introAudio.ts` liest dieselben Zeiten.
+- Nach Änderungen: `npm run build && node e2e/render-intro.mjs --stills 3,12.5,16,21,30,35,40.5,42,45,50.5` und die JPEGs in `shots/` ansehen. Danach `npm run render:intro` für das Video.
+- Tests und Screenshots laufen mit `?intro=0`, sonst blockiert das Intro beim ersten Start.
+
 ## Screenshot-Workflow (nach jeder sichtbaren Änderung)
 
 1. `npm run shots -- <betroffene Szenen>` (Szenen in `src/app/scenarios.ts`, Liste in `e2e/shots.mjs`).
@@ -60,3 +66,4 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Frame-Orchestrierung, Lichter | `render/gameView.ts` |
 | Eingabe → Absichten | `app/controller.ts` |
 | Klänge | `audio/recipes.ts`, `audio/gameAudio.ts` |
+| Intro (Zeitleiste, Kamera, Sets, Soundtrack) | `cutscene/introScript.ts`, `cutscene/intro.ts`, `cutscene/village.ts`, `cutscene/mineSet.ts`, `cutscene/terrain.ts`, `cutscene/introAudio.ts` |

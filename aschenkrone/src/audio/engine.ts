@@ -112,6 +112,17 @@ export class AudioEngine {
     return out;
   }
 
+  /** Bus for cutscene music (goes through the master volume). */
+  musicOut(): AudioNode | null {
+    return this.ctx ? this.master : null;
+  }
+
+  /** Turn the in-game ambience down while a cutscene plays. */
+  duckAmbience(on: boolean): void {
+    if (!this.ctx) return;
+    this.amb.gain.setTargetAtTime(on ? 0 : this.volumes.ambience, this.ctx.currentTime, 0.4);
+  }
+
   setVolumes(v: Partial<Volumes>): void {
     this.volumes = { ...this.volumes, ...v };
     try {

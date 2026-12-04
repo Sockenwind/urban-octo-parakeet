@@ -16,6 +16,11 @@ async function main(): Promise<void> {
     runGallery(cfg, canvas);
     return;
   }
+  if (cfg.scene === 'intro') {
+    const { runIntroPage } = await import('./app/introPage');
+    runIntroPage(canvas);
+    return;
+  }
   if (cfg.shot) {
     const { runShot } = await import('./app/shots');
     await runShot(cfg, canvas);

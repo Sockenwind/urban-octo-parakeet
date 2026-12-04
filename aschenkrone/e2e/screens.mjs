@@ -5,7 +5,7 @@ import { startServer } from './server.mjs';
 const { url, close } = await startServer();
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-await page.goto(url + '?seed=8');
+await page.goto(url + '?seed=8&intro=0');
 await page.waitForFunction(() => !!window.__app);
 await page.waitForTimeout(1500);
 await page.screenshot({ path: 'shots/screen-title.png' });

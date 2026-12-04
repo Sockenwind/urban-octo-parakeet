@@ -26,6 +26,12 @@ npm run dev          # Entwicklungsserver, Adresse wird angezeigt (meist http://
 
 Statische Version: `npm run build` erzeugt `dist/` mit relativen Pfaden. Der Ordner läuft auf jedem Webserver, z. B. GitHub Pages oder itch.io. Mit `npm run preview` lässt er sich lokal ansehen.
 
+## Intro
+
+Beim ersten Start läuft nach dem Titelbildschirm ein etwa 54 Sekunden langes Intro: der Sturz der Sonne, die Siedlung Letzte Flamme, die Aschlinge in der Tiefe und der Laternenträger, dessen Laterne am großen Feuer entflammt. Es ist in Echtzeit mit den Modellen, Lichtern und Partikeln des Spiels inszeniert, der Soundtrack wird per WebAudio synthetisiert. Klick, Esc, Leertaste oder Enter überspringen es. Auf dem Titelbildschirm lässt es sich mit „Intro ansehen“ erneut abspielen.
+
+Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkrone-intro.mp4` (1280×720, 30 fps, H.264 + AAC). Dafür braucht es `ffmpeg` mit libx264. Einzelbilder zur Kontrolle: `node e2e/render-intro.mjs --stills 3,21,40` (nach `npm run build`).
+
 ## Steuerung
 
 | Eingabe | Aktion |
@@ -52,6 +58,8 @@ Statische Version: `npm run build` erzeugt `dist/` mit relativen Pfaden. Der Ord
 | `?floor=<1-3>` | direkt auf eine Ebene springen (3 = Bossebene) |
 | `?quality=low` | ohne Bloom, Pixelratio 1 |
 | `?debug=1` | Overlay mit FPS, Draw Calls, Glut, Seed. Tasten: **G** Gottmodus · **L** Beute aller Seltenheiten · **K** alle Gegner töten · **N** nächste Ebene · **F** Flussfeld anzeigen · **+/−** Glut ändern |
+| `?scene=intro` | nur das Intro ansehen (`&capture=1`: Modus für das Video-Rendering) |
+| `?intro=0` / `?intro=1` | Intro nie / immer zeigen (Standard: nur beim ersten Start) |
 | `?scene=gallery` | Galerie: alle Modelle und alle Item-Icons nebeneinander |
 | `?scene=gallery&weapons=1` | Waffenhaltung: jede Waffe im Stand, beim Ausholen und im Treffer (`&side=1` Seitenansicht, `&col=0…3` Nahaufnahme einer Waffe) |
 | `?shot=<name>` | deterministische Screenshot-Szene: `dungeon`, `combat`, `dark`, `skills`, `nova`, `loot`, `boss`, `bench` (Entwicklung: `telegraph`, `cutaway`) |
@@ -69,6 +77,8 @@ Statische Version: `npm run build` erzeugt `dist/` mit relativen Pfaden. Der Ord
 | `node e2e/potion.mjs` | Regressionstest: Q trinkt einen Trank, egal wo die Maus steht (nach `npm run build`) |
 | `npm run check:assets` | prüft: keine Asset-Dateien, keine externen URLs |
 | `npm run sim [-- --sloppy]` | Balancing-Simulation über mehrere Seeds |
+| `npm run render:intro` | Intro als MP4 rendern (`media/aschenkrone-intro.mp4`) |
+| `node e2e/intro.mjs` | Test: Intro erscheint beim ersten Start, lässt sich überspringen, wird gemerkt |
 | `npm run check` | Typprüfung + Tests + Build + Asset-Prüfung |
 
 Für `shots` und `smoke` braucht Playwright einen Chromium (`npx playwright install chromium`, falls noch keiner installiert ist).
@@ -87,6 +97,7 @@ src/
 ├─ render/        three.js: Kamera, Lichtpool, Level, Figuren + Animation, Partikel, Decals, Telegraphs, Post-Effekte
 ├─ art/           Palette, Rauschen, Texturen, Modell-Baukasten, Modelle, Icons
 ├─ audio/         Klangrezepte (WebAudio), Mixer, Atmosphäre, Ereignis-Bindung
+├─ cutscene/      Intro: Sets (Himmel, Berge, Dorf, Mine), Regie, Untertitel, Soundtrack
 ├─ ui/            HUD, Inventar, Tooltips, Charakter, Minikarte, Bildschirme, Schadenszahlen
 └─ i18n/de.ts     alle sichtbaren Texte
 ```
