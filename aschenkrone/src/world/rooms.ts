@@ -9,6 +9,10 @@ import { clear3x3, orthWalls, wall8 } from './carve';
 const RECT_ONLY: RoomTheme[] = ['storage', 'camp', 'chapel', 'carts', 'pillars'];
 const CAVE_THEMES: RoomTheme[] = ['grotto', 'collapsed', 'ossuary', 'plain'];
 
+/** Themes that need a room of at least this many tiles each way (pillar grids, column rows, pews, tombs). */
+const MIN_SIZE: Partial<Record<RoomTheme, number>> = { pillars: 8, nave: 9, pews: 9, tombs: 7 };
+const tooSmall = (t: RoomTheme, r: Room) => r.w < (MIN_SIZE[t] ?? 0) || r.h < (MIN_SIZE[t] ?? 0);
+
 /** Pick how each room is furnished. The start room stays plain, caves only get cave-like themes. */
 export function assignThemes(rng: Rng, def: FloorDef, rooms: Room[], startRoom: number): RoomTheme[] {
   const entries = Object.entries(ZONES[def.zone].themes) as [RoomTheme, number][];
@@ -16,8 +20,8 @@ export function assignThemes(rng: Rng, def: FloorDef, rooms: Room[], startRoom: 
     if (r.id === startRoom) return 'plain';
     let t = rng.weighted(entries, (e) => e[1])[0];
     if (r.cave && RECT_ONLY.includes(t)) t = rng.pick(CAVE_THEMES.filter((c) => entries.some((e) => e[0] === c)).concat('plain'));
-    if (t === 'pillars' && (r.w < 8 || r.h < 8)) {
-      const rest = entries.filter((e) => e[0] !== 'pillars' && e[0] !== 'plain');
+    if (tooSmall(t, r)) {
+      const rest = entries.filter((e) => !tooSmall(e[0], r) && e[0] !== 'plain');
       t = rest.length ? rng.weighted(rest, (e) => e[1])[0] : 'plain';
     }
     return t;
@@ -137,6 +141,12 @@ export const THEME_ODDS: Record<RoomTheme, Partial<TileOdds>> = {
   ossuary: { bones: 0.9, skulls: 0.6, crate: 0, candles: 0.05, candleSpacing: 3 },
   pillars: { rubble: 0.035, crate: 0.02 },
   collapsed: { rubble: 0.16, boulder: 0.09, crate: 0.02, candles: 0 },
+  // the cathedral furnishes its rooms itself (world/cathedral.ts); these only count if mine rules ever see them
+  nave: { crate: 0 },
+  pews: { crate: 0 },
+  tombs: { crate: 0, bones: 0.3, skulls: 0.2 },
+  glass: { crate: 0 },
+  wax: { crate: 0, candles: 0.3, candleSpacing: 1.6 },
 };
 
 export function oddsFor(theme: RoomTheme | null): TileOdds {

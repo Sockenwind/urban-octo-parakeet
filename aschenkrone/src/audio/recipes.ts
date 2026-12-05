@@ -341,6 +341,27 @@ export const SOUNDS: Record<string, SoundDef> = {
       for (let i = 0; i < 6; i++) bell(c, out, 2400 + r() * 600, 0.08, 0.15, 0.3 + i * 0.25);
     },
   },
+  /** The bell bearer slams his bell down: a deep, dull church bell and a thump */
+  peal: {
+    dur: 3.2,
+    gain: 0.55,
+    wet: 0.6,
+    recipe: (c, out, r) => {
+      bell(c, out, 98 + r() * 8, 0.8, 2.8);
+      bell(c, out, 196 + r() * 12, 0.25, 1.4);
+      chain(osc(c, 'sine', 60, 30, 0.5), env(c, 0.8, 0.003, 0.5), out);
+    },
+  },
+  /** A shard of light breaks or glances off stone */
+  glass: {
+    dur: 0.6,
+    gain: 0.35,
+    wet: 0.3,
+    recipe: (c, out, r) => {
+      for (let i = 0; i < 4; i++) bell(c, out, 2600 + r() * 2200, 0.18, 0.2, i * 0.03 + r() * 0.03);
+      chain(noise(c, 0.2, r), filter(c, 'highpass', 3500, 0.7), env(c, 0.6, 0.001, 0.15), out);
+    },
+  },
   /** Brann's hammer on the anvil: a bright, inharmonic ring with a hard click */
   anvil: {
     dur: 0.9,

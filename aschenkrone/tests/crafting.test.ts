@@ -208,6 +208,6 @@ describe('save version 5', () => {
     expect(s.hero.equipment.weapon?.forged).toBeUndefined();
     expect(s.hero.equipment.weapon?.fitting).toBeUndefined();
     expect(s.hero.equipment.lantern?.fitting).toBeUndefined();
-    expect(parseSave({ ...raw, version: 6 })).toBeNull();
+    expect(parseSave({ ...raw, version: SAVE_VERSION + 1 })).toBeNull();
   });
 });

@@ -7,7 +7,7 @@ import { FLOORS, waypointsUpTo, type ZoneId } from '../data/floors';
 import type { SkillId } from '../data/skills';
 import { generateItem, itemScore, startLantern, startWeapon } from '../items/itemGen';
 import type { TradeResult, VendorId } from '../items/shop';
-import { enterFloor, enterHub } from './places';
+import { endAct, enterFloor, enterHub } from './places';
 import { buyPotionFrom, buyWare, sellFromInventory } from './trading';
 import type { ForgeOffer } from './crafting';
 import { computeStats } from '../items/stats';
@@ -47,7 +47,10 @@ export type HubArrival = 'start' | 'lift' | 'portal';
 export interface Progress {
   /** deepest floor reached (waypoints) */
   maxFloor: number;
+  /** the pit warden (end of act 1) */
   bossKilled: boolean;
+  /** the wax saint (end of act 2) */
+  saintKilled: boolean;
   /** counts trips back to the settlement; every trip down gets freshly generated floors */
   descent: number;
   hubVisits: number;
@@ -104,7 +107,7 @@ export class Game {
   bossId = 0;
   victoryT = -1;
   stats = { kills: 0, deaths: 0, time: 0, best: null as Item | null };
-  progress: Progress = { maxFloor: 1, bossKilled: false, descent: 0, hubVisits: 0, pages: [], delivered: [], quest: { ...NEW_QUEST_STATE }, runeZones: [] };
+  progress: Progress = { maxFloor: 1, bossKilled: false, saintKilled: false, descent: 0, hubVisits: 0, pages: [], delivered: [], quest: { ...NEW_QUEST_STATE }, runeZones: [] };
   portal: Portal | null = null;
   /** wares of the traders, rolled anew on every visit to the settlement */
   shop: Record<VendorId, (Item | null)[]> = { hedda: [], oswin: [] };
@@ -336,11 +339,7 @@ export class Game {
     if (this.enemies.length > 40 && this.time % 2 < dt) this.enemies = this.enemies.filter((e) => e.alive || e.deadT < 4);
     if (this.victoryT > 0) {
       this.victoryT -= dt;
-      if (this.victoryT <= 0) {
-        this.mode = 'victory';
-        this.progress.bossKilled = true;
-        this.bus.emit('victory', {});
-      }
+      if (this.victoryT <= 0) endAct(this);
     }
   }
 
@@ -383,6 +382,7 @@ export class Game {
         e.boss.awake = false;
         e.boss.phase = 1;
         e.boss.caged = true;
+        e.boss.waxSpread = 0;
         e.speed = e.def.speed;
         e.x = e.px = e.homeX;
         e.y = e.py = e.homeY;

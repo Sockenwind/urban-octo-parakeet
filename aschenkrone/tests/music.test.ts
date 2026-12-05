@@ -81,7 +81,7 @@ describe('tension', () => {
   it('the awake boss turns the music to the boss and fills the drums', () => {
     const g = mine();
     const b = g.spawnEnemy('grubenvogt', g.hero.x + 30, g.hero.y, 12);
-    b.boss = { phase: 1, move: 'hammer', awake: false, summonT: 0, summonsLeft: 0, chargeDirX: 0, chargeDirY: 0, chargeLeft: 0, caged: true };
+    b.boss = { phase: 1, move: 'hammer', awake: false, summonT: 0, summonsLeft: 0, chargeDirX: 0, chargeDirY: 0, chargeLeft: 0, caged: true, waxT: 0, waxSpread: 0 };
     b.state = 'chase';
     expect(musicPlace(g)).toBe('mine');
     expect(tension(g)).toBe(0);

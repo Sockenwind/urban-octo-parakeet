@@ -1,7 +1,7 @@
 import { mixSeed, Rng } from '../core/rng';
 import { HERO, enemyLevelForFloor } from '../data/balance';
 import { ELITE_AFFIXES, ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
-import { floorDef } from '../data/floors';
+import { actOf, actStart, floorDef } from '../data/floors';
 import { HUB } from '../data/hub';
 import { rollStock } from '../items/shop';
 import { generateFloor } from '../world/dungeonGen';
@@ -59,7 +59,7 @@ export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?
     }
   });
   if (g.layout.bossSpawn) {
-    const b = g.spawnEnemy('grubenvogt', g.layout.bossSpawn.x, g.layout.bossSpawn.y, lvl);
+    const b = g.spawnEnemy(actOf(n) === 2 ? 'wachsheilige' : 'grubenvogt', g.layout.bossSpawn.x, g.layout.bossSpawn.y, lvl);
     b.boss = {
       phase: 1,
       move: 'hammer',
@@ -70,6 +70,8 @@ export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?
       chargeDirY: 0,
       chargeLeft: 0,
       caged: true,
+      waxT: 0,
+      waxSpread: 0,
     };
     b.facing = Math.PI;
     g.bossId = b.id;
@@ -83,6 +85,20 @@ export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?
   }
   g.fog.reveal(h.x, h.y, 8);
   g.bus.emit('floorStart', { floor: n });
+}
+
+/**
+ * The boss of the floor fell (a few seconds ago): the act ends. The pit warden opens the way down to the
+ * cathedral – its first waypoint is reachable from the settlement from now on.
+ */
+export function endAct(g: Game): void {
+  const act = actOf(g.floor);
+  g.mode = 'victory';
+  if (act === 1) {
+    g.progress.bossKilled = true;
+    g.progress.maxFloor = Math.max(g.progress.maxFloor, actStart(2));
+  } else g.progress.saintKilled = true;
+  g.bus.emit('victory', { act });
 }
 
 /** Enter the settlement: no enemies, full health and light, fresh wares. */

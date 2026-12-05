@@ -49,6 +49,8 @@ export function damageEnemy(g: Game, e: Enemy, amount: number, crit: boolean, o:
     e.status.burnDps = Math.max(e.status.burnDps, o.burnDps * h.stats.burnDmgMult);
     e.status.burnT = Math.max(e.status.burnT, o.burnT);
   }
+  // fire softens the wax-sworn
+  if (o.fire && e.def.fireSlow) e.status.slowT = Math.max(e.status.slowT, e.def.fireSlow);
   if (o.stun && e.def.behavior !== 'boss') {
     e.status.stunT = Math.max(e.status.stunT, o.stun);
     cancelAttack(g, e);
@@ -131,6 +133,15 @@ export function hurtHero(g: Game, raw: number, attackerLevel: number, srcX?: num
     g.bus.emit('heroDeath', { x: h.x, y: h.y });
   }
   return dmg;
+}
+
+/** Knock the hero off their feet: the current action breaks off, nothing can be done for `t` s. */
+export function stunHero(g: Game, t: number): void {
+  const h = g.hero;
+  if (h.dead) return;
+  h.stunT = Math.max(h.stunT, t);
+  h.action = null;
+  g.bus.emit('heroStunned', { x: h.x, y: h.y, t });
 }
 
 /** Apply knockback velocity with collision; called every step. */

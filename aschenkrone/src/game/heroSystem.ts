@@ -9,6 +9,8 @@ import { pickupDrop } from './lootSystem';
 import { progressAction, startAction, tryStartSkill } from './heroActions';
 import { collectRunes } from './runes';
 import { KEYSTONE_PARAMS } from '../data/talents';
+import { SAINT } from '../data/enemies';
+import { inWax } from './projectiles';
 
 export { usePotion, radialHit } from './heroActions';
 
@@ -30,6 +32,7 @@ export function updateHero(g: Game, dt: number): void {
   h.frenzyT = Math.max(0, h.frenzyT - dt);
   h.rageT = Math.max(0, h.rageT - dt);
   h.ashShieldT = Math.max(0, h.ashShieldT - dt);
+  h.stunT = Math.max(0, h.stunT - dt);
   if (g.mode !== 'play') {
     h.moving = false;
     return;
@@ -45,6 +48,8 @@ export function updateHero(g: Game, dt: number): void {
 
   if (g.queued && g.time - g.queued.t > COMBAT.inputBuffer) g.queued = null;
   h.moving = false;
+  // stunned by a bell: the click to move is kept and carried out afterwards
+  if (h.stunT > 0) return;
 
   if (h.action) {
     progressAction(g, dt);
@@ -100,7 +105,7 @@ function walkTowards(g: Game, gx: number, gy: number, dt: number, repath = 0.25)
 
 function followPath(g: Game, dt: number): void {
   const h = g.hero;
-  let budget = h.stats.moveSpeed * dt;
+  let budget = h.stats.moveSpeed * dt * (g.hazards.length && inWax(g, h.x, h.y) ? SAINT.waxSlow : 1);
   while (budget > 0 && h.path.length) {
     const p = h.path[0];
     const d = dist(h.x, h.y, p.x, p.y);

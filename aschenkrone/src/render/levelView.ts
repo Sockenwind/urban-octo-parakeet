@@ -2,10 +2,11 @@ import * as THREE from 'three';
 import type { Rig } from '../art/kit';
 import { valueNoise } from '../art/noise';
 import { PAL } from '../art/palette';
-import { floorTextures, wallTextures } from '../art/textures';
+import { floorTextures, wallTextures, type SurfaceTextures } from '../art/textures';
+import { ashlarTextures, marbleTextures } from '../art/cathedralTextures';
 import { buildBrazier, buildChest, buildLift, buildPage, buildRune } from '../art/models/props';
 import { buildDecorMesh } from './decorMesh';
-import { floorDef } from '../data/floors';
+import { ZONES, floorDef } from '../data/floors';
 import type { FloorLayout } from '../world/dungeonGen';
 import { ZONE_LOOK, type ZoneLook } from './zoneLook';
 import type { LightRequest } from './lightPool';
@@ -79,6 +80,10 @@ export class LevelView implements LevelLike {
   private lowered = new Set<number>();
   private tmpM = new THREE.Matrix4();
   private readonly look: ZoneLook;
+  /** The cathedral (act 2) has marble, ashlar and round columns instead of rock and pillar blocks. */
+  private readonly cathedral: boolean;
+  private readonly floorTex: SurfaceTextures;
+  private readonly wallTex: SurfaceTextures;
   /** Small static lights of the room furnishings (altars, fire pits, lamps, big crystals). */
   private roomLights: LightRequest[] = [];
   private hx = 0;
@@ -88,10 +93,12 @@ export class LevelView implements LevelLike {
     readonly layout: FloorLayout,
     objects: WorldObject[],
   ) {
-    floorTextures();
-    wallTextures();
+    const zone = floorDef(Math.max(1, layout.index)).zone;
+    this.cathedral = ZONES[zone].style === 'cathedral';
+    this.floorTex = this.cathedral ? marbleTextures() : floorTextures();
+    this.wallTex = this.cathedral ? ashlarTextures() : wallTextures();
     mark('textures');
-    this.look = ZONE_LOOK[floorDef(Math.max(1, layout.index)).zone];
+    this.look = ZONE_LOOK[zone];
     this.buildFloor(layout.map);
     this.buildWalls(layout.map);
     const decor = buildDecorMesh(layout);
@@ -128,7 +135,7 @@ export class LevelView implements LevelLike {
     const uv: number[] = [];
     const col: number[] = [];
     const nrm: number[] = [];
-    const span = floorTextures().span;
+    const span = this.floorTex.span;
     for (let y = 0; y < N; y++)
       for (let x = 0; x < N; x++) {
         if (map.get(x, y) === WALL) continue;
@@ -154,8 +161,9 @@ export class LevelView implements LevelLike {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    const t = floorTextures();
-    const mat = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), vertexColors: true, roughness: 0.93, metalness: 0 });
+    const t = this.floorTex;
+    // polished marble catches the light a little
+    const mat = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), vertexColors: true, roughness: this.cathedral ? 0.62 : 0.93, metalness: 0 });
     const mesh = new THREE.Mesh(g, mat);
     mesh.name = 'floor';
     this.group.add(mesh);
@@ -172,7 +180,8 @@ export class LevelView implements LevelLike {
         this.wallPos.push({ x, y, h, s: 1, cur: 1, target: 1 });
       }
     // pillars of pillar halls: slimmer wall blocks, so they fade out like walls in front of the hero
-    for (const p of this.layout.pillars) {
+    // (the cathedral's columns are round and part of the decor mesh)
+    for (const p of this.cathedral ? [] : this.layout.pillars) {
       const x = Math.floor(p.x);
       const y = Math.floor(p.y);
       this.wallIndex[y * N + x] = this.wallPos.length;
@@ -193,7 +202,7 @@ export class LevelView implements LevelLike {
       col[i * 3 + 2] = c * f[2];
     }
     box.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const t = wallTextures();
+    const t = this.wallTex;
     const mat = worldUvMaterial({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), vertexColors: true, roughness: 0.95, metalness: 0 }, t.span);
     this.walls = new THREE.InstancedMesh(box, mat, Math.max(1, this.wallPos.length));
     this.walls.name = 'walls';

@@ -23,12 +23,14 @@ import { HeroBook } from './heroBook';
 import { RUNE_BY_ID } from '../data/runes';
 import { SKILL_UNLOCK } from '../data/skills';
 import type { VendorId } from '../items/shop';
-import { floorDef } from '../data/floors';
+import { actOf, floorDef } from '../data/floors';
 
 export interface UiCallbacks {
   onRespawn?: () => void;
   /** Victory screen: back to the settlement. */
   onHome?: () => void;
+  /** Victory screen after act 1: on down to the cathedral. */
+  onDescend?: () => void;
   /** "n / m" for the victory screen */
   achievements?: () => string;
 }
@@ -174,13 +176,15 @@ export class Ui {
           if (g.mode === 'dead') this.screens.death(() => this.cb.onRespawn?.());
         }, 1400);
       }),
-      on('victory', () => this.screens.victory(g, () => this.cb.onHome?.(), this.cb.achievements?.())),
+      on('victory', (e) =>
+        this.screens.victory(g, e.act, { home: () => this.cb.onHome?.(), descend: () => this.cb.onDescend?.() }, this.cb.achievements?.()),
+      ),
       on('shards', (e) => this.numbers.spawn(e.x, e.y, 1.4, T.shardsGain(e.amount), 'shards')),
       on('floorStart', (e) => {
         this.dialog.hide();
         this.closeShop();
         if (e.floor === 0) this.messages.show(T.hub.arrive, 'big');
-        else this.messages.show(g.layout.arena ? T.bossFloor : T.floorTitle(T.zones[floorDef(e.floor).zone], e.floor), 'big');
+        else this.messages.show(g.layout.arena ? T.bossFloor[actOf(e.floor)] : T.floorTitle(T.zones[floorDef(e.floor).zone], e.floor), 'big');
       }),
       on('brazierLit', (e) => {
         if (!e.arena) this.messages.show(T.brazierLit);

@@ -1,7 +1,7 @@
 import { AFFIX_BY_ID } from '../data/affixes';
 import { HERO } from '../data/balance';
 import { BASE_BY_ID } from '../data/bases';
-import { floorDef } from '../data/floors';
+import { actStart, floorDef } from '../data/floors';
 import { PAGE_COUNT } from '../data/pages';
 import { QUESTS } from '../data/quests';
 import { RUNES, RUNE_BY_ID, RUNE_SKILLS, type RuneId, type RuneSkill } from '../data/runes';
@@ -17,7 +17,7 @@ import { RARITIES, SLOTS } from '../items/types';
 import type { Game, Portal, Progress } from './game';
 
 /** Bump when the format changes and add a migration in `parseSave`. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export interface SaveData {
   version: number;
@@ -187,6 +187,7 @@ export function parseSave(x: unknown): SaveData | null {
   // version 2 (V2): three floors with the boss on floor 3 – the boss now waits on floor 6, so it counts as alive again
   // version 3 (V3): no talents and Glutrunen yet – every point is free to spend, the rune book is empty
   // version 4 (V4): no materials, no reforged items, no lantern fittings yet
+  // version 5 (V5–V7): only act 1 – a slain pit warden unlocks the first waypoint of the cathedral
   if (typeof o.version !== 'number' || !Number.isInteger(o.version) || o.version < 1 || o.version > SAVE_VERSION) return null;
   const seed = num(o.seed, 0, 2 ** 32);
   const floor = num(o.floor, 0, 99);
@@ -206,7 +207,9 @@ export function parseSave(x: unknown): SaveData | null {
   const pr = (o.progress ?? {}) as Record<string, unknown>;
   const place = floor === 0 ? 0 : floorDef(floor).index;
   const pages = pageIds(pr.pages);
-  const maxFloor = floorDef(Math.max(1, num(pr.maxFloor, 1, 99) ?? place)).index;
+  const bossKilled = o.version >= 3 && pr.bossKilled === true;
+  // the pit warden opens the way to act 2 – also for saves from before it existed
+  const maxFloor = Math.max(floorDef(Math.max(1, num(pr.maxFloor, 1, 99) ?? place)).index, bossKilled ? actStart(2) : 1);
   const po = o.portal as Record<string, unknown> | null | undefined;
   const runesFound = runeIds(h.runesFound);
   const pf = po ? num(po.floor, 1, 99) : null;
@@ -232,7 +235,8 @@ export function parseSave(x: unknown): SaveData | null {
     },
     progress: {
       maxFloor: Math.max(maxFloor, place),
-      bossKilled: o.version >= 3 && pr.bossKilled === true,
+      bossKilled,
+      saintKilled: pr.saintKilled === true,
       descent: Math.floor(num(pr.descent, 0, 1e9) ?? 0),
       hubVisits: Math.floor(num(pr.hubVisits, 0, 1e9) ?? 0),
       pages,

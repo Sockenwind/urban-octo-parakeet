@@ -35,6 +35,17 @@ export const PAL = {
   wine: 0x5c2630,
   slate: 0x3c4450,
   potion: 0xc0262a,
+  // the sunken sun cathedral (act 2): pale marble, gilt, stained glass, old wax
+  marble: 0xb3ab9c,
+  marbleDark: 0x4f4a44,
+  marbleVein: 0x7d7262,
+  ashlar: 0x6d655a,
+  gilt: 0xc9a24a,
+  glassBlue: 0x3d63b8,
+  glassRose: 0xb8405a,
+  glassAmber: 0xe0a040,
+  waxOld: 0xb09c76,
+  waxShade: 0x7a6a50,
 } as const;
 
 export const RARITY_COLOR = {

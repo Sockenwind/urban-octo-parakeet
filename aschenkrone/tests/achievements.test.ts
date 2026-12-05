@@ -59,11 +59,11 @@ describe('achievement tracker', () => {
     const { g, a, got } = tracked();
     g.stats.deaths = 1;
     g.stats.time = SWIFT_BOSS_MINUTES * 60 + 1;
-    g.bus.emit('victory', {});
+    g.bus.emit('victory', { act: 1 });
     expect(got).toEqual(['vogtGefallen']);
     g.stats.deaths = 0;
     g.stats.time = 600;
-    g.bus.emit('victory', {});
+    g.bus.emit('victory', { act: 1 });
     expect(got).toEqual(['vogtGefallen', 'nochEineSchicht', 'unversehrt', 'eiligeSchicht']);
     expect(a.stats.bossKills).toBe(2);
   });

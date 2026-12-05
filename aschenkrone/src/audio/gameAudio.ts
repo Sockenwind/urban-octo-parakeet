@@ -95,8 +95,10 @@ export class GameAudio {
     on('bossWake', () => this.a.play('roar'));
     on('bossPhase', () => this.a.play('roar', { pitch: 0.85 }));
     on('bossStomp', (e) => play('stomp', e.x, e.y));
-    on('projectileFire', (e) => play('projectile', e.x, e.y));
-    on('projectileHit', (e) => play('splat', e.x, e.y));
+    on('projectileFire', (e) => play('projectile', e.x, e.y, e.kind === 'glass' ? { pitch: 1.6, gain: 0.7 } : {}));
+    on('projectileHit', (e) => play(e.kind === 'glass' ? 'glass' : 'splat', e.x, e.y));
+    on('projectileBounce', (e) => play('glass', e.x, e.y, { pitch: 1.3, gain: 0.6 }));
+    on('bellPeal', (e) => play('peal', e.x, e.y));
     on('heroHurt', () => this.a.play('hurt', { gain: 0.8 }));
     on('heroDeath', () => this.a.play('roar', { pitch: 1.4, gain: 0.5 }));
     on('shadowSpawn', (e) => play('shadow', e.x, e.y, { gain: 0.8 }));

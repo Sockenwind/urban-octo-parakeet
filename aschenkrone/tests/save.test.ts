@@ -21,6 +21,7 @@ function playedGame(): Game {
   g.hero.shards = 123;
   g.progress.maxFloor = 2;
   g.progress.bossKilled = true;
+  g.progress.saintKilled = true;
   g.progress.descent = 4;
   g.progress.pages = [0, 3, 2];
   g.progress.delivered = [0];
@@ -49,7 +50,8 @@ describe('save games', () => {
     expect(g2.hero.hp).toBe(g2.hero.stats.maxHp);
     expect(g2.stats.kills).toBe(31);
     expect(g2.hero.shards).toBe(123);
-    expect(g2.progress).toMatchObject({ maxFloor: 2, bossKilled: true, descent: 4, pages: [0, 3, 2], delivered: [0] });
+    // the slain pit warden opens the first waypoint of act 2
+    expect(g2.progress).toMatchObject({ maxFloor: 7, bossKilled: true, saintKilled: true, descent: 4, pages: [0, 3, 2], delivered: [0] });
   });
 
   it('migrates version 2 saves: the boss moved to floor 6 and counts as alive again', () => {
@@ -81,7 +83,7 @@ describe('save games', () => {
     const s = parseSave(v1)!;
     expect(s.version).toBe(SAVE_VERSION);
     expect(s.hero.shards).toBe(0);
-    expect(s.progress).toEqual({ maxFloor: 3, bossKilled: false, descent: 0, hubVisits: 0, pages: [], delivered: [], quest: { index: 0, accepted: false, count: 0, ready: false }, runeZones: [] });
+    expect(s.progress).toEqual({ maxFloor: 3, bossKilled: false, descent: 0, hubVisits: 0, pages: [], delivered: [], quest: { index: 0, accepted: false, count: 0, ready: false }, runeZones: [], saintKilled: false });
     expect(s.portal).toBeNull();
     const g = new Game(s.seed);
     applySave(g, s);

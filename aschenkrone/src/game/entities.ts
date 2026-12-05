@@ -12,9 +12,11 @@ export interface Status {
   burnT: number;
   stunT: number;
   vulnT: number;
+  /** wax-sworn: fire softens the wax, they move at half speed for … s */
+  slowT: number;
 }
 
-export const newStatus = (): Status => ({ burnDps: 0, burnT: 0, stunT: 0, vulnT: 0 });
+export const newStatus = (): Status => ({ burnDps: 0, burnT: 0, stunT: 0, vulnT: 0, slowT: 0 });
 
 export type HeroActionKind = 'attack' | 'whirl' | 'charge' | 'shout' | 'nova' | 'roll' | 'interact';
 
@@ -98,6 +100,8 @@ export class Hero {
   /** Ascheschild: extra armor (share) for `ashShieldT` s */
   ashShield = 0;
   ashShieldT = 0;
+  /** knocked off the feet by a bell's peal: no moving, no skills for … s */
+  stunT = 0;
   moving = false;
   dead = false;
   deadT = 0;
@@ -108,7 +112,7 @@ export class Hero {
 
 export type EnemyState = 'idle' | 'alert' | 'chase' | 'attack' | 'flee' | 'dead' | 'spawn';
 export type AttackPhase = 'none' | 'windup' | 'strike' | 'recover';
-export type BossMove = 'hammer' | 'stomp' | 'charge' | 'summon';
+export type BossMove = 'hammer' | 'stomp' | 'charge' | 'summon' | 'pour' | 'rain';
 
 export interface BossState {
   phase: 1 | 2 | 3;
@@ -120,6 +124,9 @@ export interface BossState {
   chargeDirY: number;
   chargeLeft: number;
   caged: boolean;
+  /** the wax saint: next wax pool in … s, and how far from the arena's edge the wax has crept */
+  waxT: number;
+  waxSpread: number;
 }
 
 export class Enemy {
@@ -180,6 +187,10 @@ export interface Projectile {
   ttl: number;
   radius: number;
   alive: boolean;
+  /** wax fire (candle monks) or a shard of light (glass angels) */
+  kind: 'wax' | 'glass';
+  /** times it still bounces off a wall */
+  bounces: number;
 }
 
 export type ObjectKind = 'brazier' | 'chest' | 'exit' | 'npc' | 'page' | 'rune';
@@ -249,6 +260,8 @@ export interface Hazard {
   faction: 'hero' | 'enemy';
   tick: number;
   level: number;
+  /** fire (default) or a pool of the wax saint's wax: it slows the hero, lit braziers melt it */
+  kind?: 'fire' | 'wax';
 }
 
 export type TelegraphShape = 'circle' | 'cone' | 'line';

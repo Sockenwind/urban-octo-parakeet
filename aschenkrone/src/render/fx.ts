@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { PAL } from '../art/palette';
 import type { FxKind, GameEvents } from '../game/events';
 import type { Game } from '../game/game';
+import type { Hazard } from '../game/entities';
 import type { CameraRig } from './cameraRig';
 import type { FlatBatch } from './flatBatch';
 import type { LightPool } from './lightPool';
@@ -154,8 +155,47 @@ export class Fx {
       this.addLight(e.x, 1.5, e.y, PAL.emberLight, 18, 9, 0.8);
     });
     on('projectileHit', (e) => {
+      if (e.kind === 'glass') {
+        for (const c of [PAL.glassBlue, PAL.glassRose, PAL.glassAmber]) P.emit({ x: e.x, y: 1.1, z: e.y, up: 2.5, spread: 3, grav: 9, life: 0.45, size: 0.08, color: c, intensity: 3, count: 4 });
+        this.addLight(e.x, 1.2, e.y, 0xa8c0ff, 6, 4, 0.2);
+        return;
+      }
       P.emit({ x: e.x, y: 1.1, z: e.y, up: 2, spread: 2.5, grav: 8, life: 0.4, size: 0.12, color: PAL.wax, add: false, alpha: 0.9, count: 8 });
       P.emit({ x: e.x, y: 1.1, z: e.y, up: 2, spread: 3, grav: 6, life: 0.35, size: 0.1, color: PAL.ember, intensity: 3, count: 8 });
+    });
+    on('projectileBounce', (e) => {
+      P.emit({ x: e.x, y: 1.1, z: e.y, up: 1.5, spread: 2.5, grav: 6, life: 0.3, size: 0.07, color: 0xcfe0ff, intensity: 4, count: 6 });
+    });
+    // the bell bearer's peal: a ring of dust and a pale flash
+    on('bellPeal', (e) => {
+      for (let i = 0; i < 32; i++) {
+        const a = (i / 32) * Math.PI * 2;
+        P.emit({ x: e.x, y: 0.25, z: e.y, vx: Math.sin(a) * e.radius * 2.6, vz: Math.cos(a) * e.radius * 2.6, up: 0.6, life: 0.6, size: 0.5, sizeEnd: 1.1, color: 0x6d655a, add: false, alpha: 0.5, count: 1, drag: 3 });
+        if (i % 2) P.emit({ x: e.x, y: 0.4, z: e.y, vx: Math.sin(a) * e.radius * 3, vz: Math.cos(a) * e.radius * 3, life: 0.4, size: 0.12, color: PAL.gilt, intensity: 3, count: 1, drag: 2 });
+      }
+      this.addLight(e.x, 1.5, e.y, 0xffe0a0, 14, e.radius * 2, 0.35);
+    });
+    // the wax saint
+    on('waxPour', (e) => {
+      for (let i = 0; i < 30; i++) {
+        const a = e.angle + (Math.random() - 0.5) * 1.1;
+        const v = 4 + Math.random() * e.size * 1.4;
+        P.emit({ x: e.x, y: 1.8, z: e.y, vx: Math.sin(a) * v, vz: Math.cos(a) * v, up: 1.5, grav: 9, life: 0.7, size: 0.16, sizeEnd: 0.1, color: i % 3 ? PAL.wax : PAL.waxOld, add: false, alpha: 0.95, count: 1, drag: 1 });
+      }
+      for (let k = 1; k <= 3; k++) this.addDecal(e.x + Math.sin(e.angle) * k * 1.4, e.y + Math.cos(e.angle) * k * 1.4, 0.9 + k * 0.3, PAL.waxOld, 0.8);
+    });
+    on('candleFall', (e) => {
+      P.emit({ x: e.x, y: 0.3, z: e.y, up: 3, spread: 2.5, grav: 8, life: 0.6, size: 0.12, color: PAL.wax, add: false, alpha: 0.9, count: 10 });
+      P.emit({ x: e.x, y: 0.4, z: e.y, up: 2.5, spread: 1.5, grav: 3, life: 0.5, size: 0.3, sizeEnd: 0.05, color: PAL.emberLight, colorEnd: PAL.emberDeep, intensity: 1.5, count: 8 });
+      this.addLight(e.x, 1, e.y, PAL.emberLight, 10, 4, 0.35);
+      this.addDecal(e.x, e.y, e.radius * 1.2, PAL.waxOld, 0.7);
+    });
+    on('waxMelt', (e) => {
+      P.emit({ x: e.x, y: 0.2, z: e.y, up: 1.2, spread: 0.8, grav: -0.6, life: 1.2, size: 0.5, sizeEnd: 1.2, color: 0x8a8070, add: false, alpha: 0.4, count: 6, jitter: 0.8 });
+      P.emit({ x: e.x, y: 0.15, z: e.y, up: 1.5, spread: 1, life: 0.5, size: 0.1, color: PAL.ember, intensity: 3, count: 8, jitter: 0.8 });
+    });
+    on('heroStunned', (e) => {
+      P.emit({ x: e.x, y: 2.0, z: e.y, up: 1, spread: 1.5, life: 0.5, size: 0.12, color: 0xcfe0ff, intensity: 4, count: 10 });
     });
     on('shadowSpawn', (e) => {
       P.emit({ x: e.x, y: 0.2, z: e.y, up: 2, spread: 0.8, grav: -1, life: 1.0, size: 0.5, sizeEnd: 1.0, color: 0x150b20, add: false, alpha: 0.8, count: 12, jitter: 0.6 });
@@ -204,7 +244,7 @@ export class Fx {
     if (this.decals.length > 140) this.decals.shift();
   }
 
-  update(dt: number, pool: LightPool): void {
+  update(dt: number, pool: LightPool, hazards: readonly Hazard[] = []): void {
     for (const l of this.temps) l.t += dt;
     this.temps = this.temps.filter((l) => l.t < l.life);
     for (const l of this.temps) {
@@ -222,6 +262,16 @@ export class Fx {
       b.push(d.x, 0.015, d.z, d.s * grow, d.s * grow, d.rot, d.r, d.g, d.b, d.a * fade, u0, v0, u0 + 0.5, v0 + 0.5);
     }
     this.decals = this.decals.filter((d) => d.t < d.life);
+    // the wax saint's pools: pale splats that spread in and shrink away when melted
+    for (const z of hazards) {
+      if (z.kind !== 'wax') continue;
+      const s = z.r * 2.5 * Math.min(1, (z.maxTtl - z.ttl) * 2 + 0.3) * Math.min(1, z.ttl / 0.6);
+      const v = z.id % 4;
+      const u0 = (v % 2) * 0.5;
+      const v0 = Math.floor(v / 2) * 0.5;
+      tc.setHex(z.id % 3 ? PAL.waxOld : PAL.wax);
+      b.push(z.x, 0.02, z.y, s, s, z.id * 1.7, tc.r * 0.8, tc.g * 0.8, tc.b * 0.8, 0.92, u0, v0, u0 + 0.5, v0 + 0.5);
+    }
     b.end();
   }
 }

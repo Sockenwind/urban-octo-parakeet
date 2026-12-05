@@ -449,6 +449,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07060a; col
 .act-end { margin-top: 22px; display: flex; flex-direction: column; gap: 4px; max-width: 560px; }
 .act-end b { font-weight: normal; color: var(--gold); letter-spacing: 0.18em; text-transform: uppercase; font-size: 14px; }
 .act-end span { color: #a89a80; font-size: 14px; line-height: 1.45; }
+.victory-buttons { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
 .victory-screen h1 { font-size: clamp(24px, 4.4vw, 46px); }
 /* over full-screen overlays (victory, pause) the toast moves to the bottom so it covers no headline */
 .ach-toast.low { top: auto; bottom: 18px; }

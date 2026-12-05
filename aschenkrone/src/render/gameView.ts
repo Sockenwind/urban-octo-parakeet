@@ -150,8 +150,9 @@ export class GameView {
       if (!p.alive) continue;
       const x = lerp(p.px, p.x, alpha);
       const y = lerp(p.py, p.y, alpha);
-      pool.add({ x, y: 1.2, z: y, color: 0xffa040, intensity: 8, distance: 4, priority: 3 });
-      if (emitTick) P.emit({ x, y: 1.1, z: y, spread: 0.4, life: 0.35, size: 0.22, sizeEnd: 0.04, color: PAL.ember, intensity: 2.5, count: 2 });
+      const glass = p.kind === 'glass';
+      pool.add({ x, y: 1.2, z: y, color: glass ? 0xa8c0ff : 0xffa040, intensity: glass ? 6 : 8, distance: 4, priority: 3 });
+      if (emitTick) P.emit({ x, y: 1.1, z: y, spread: 0.4, life: 0.35, size: glass ? 0.14 : 0.22, sizeEnd: 0.04, color: glass ? (p.id % 2 ? PAL.glassBlue : PAL.glassRose) : PAL.ember, intensity: 2.5, count: 2 });
     }
     for (const v of A.enemies.values()) {
       if (v.type === 'kerzenmoench') {
@@ -159,6 +160,15 @@ export class GameView {
         if (!e?.alive) continue;
         const fl = A.flameSockets(v);
         if (fl[0]) pool.add({ x: fl[0].x, y: fl[0].y, z: fl[0].z, color: 0xffb060, intensity: 3.2, distance: 3.2, priority: 1 });
+      } else if (v.type === 'wachsgeweihter' && emitTick) {
+        // fire softens the wax: it runs off them while they are slowed
+        const e = g.enemyById(v.id);
+        if (e?.alive && e.status.slowT > 0) P.emit({ x: e.x, y: 1.2, z: e.y, spread: 0.3, grav: 7, life: 0.5, size: 0.08, color: PAL.wax, add: false, alpha: 0.9, count: 1, jitter: 0.3 });
+      } else if (v.type === 'wachsheilige') {
+        const e = g.enemyById(v.id);
+        if (!e?.alive || !e.boss?.awake) continue;
+        const cp = A.socketPos(v.rig, 'core', tv3);
+        pool.add({ x: cp.x, y: cp.y, z: cp.z, color: 0xffb050, intensity: 18, distance: 8, priority: 6 });
       } else if (v.type === 'grubenvogt') {
         const e = g.enemyById(v.id);
         if (!e?.alive || !e.boss?.awake) continue;
@@ -167,11 +177,12 @@ export class GameView {
       }
     }
     this.level.addLights?.(pool, t);
-    this.fx.update(dt, pool);
+    this.fx.update(dt, pool, g.hazards);
     pool.end(hx, hy);
 
     // ---- particles + glow sprites
     for (const z of g.hazards) {
+      if (z.kind === 'wax') continue;
       if (emitTick && Math.random() < 0.6) P.emit({ x: z.x, y: 0.1, z: z.y, up: 1.6, spread: 0.3, grav: -0.5, life: 0.6, size: 0.3, sizeEnd: 0.05, color: PAL.ember, intensity: 2.2, count: 1, jitter: z.r });
     }
     this.level.particles?.(P, emitTick);
@@ -190,15 +201,21 @@ export class GameView {
       const k = 0.85 + Math.sin(t * 15 + f.x * 3) * 0.15;
       glow.push(f.x, f.y, f.z, f.s * k, 1.6, 0.8, 0.3, 1);
     }
+    // dazed by a bell: pale sparks circle the hero's head
+    if (h.stunT > 0 && emitTick) {
+      const a = t * 9;
+      P.emit({ x: hx + Math.sin(a) * 0.35, y: 2.15, z: hy + Math.cos(a) * 0.35, life: 0.3, size: 0.1, sizeEnd: 0.02, color: 0xcfe0ff, intensity: 3, count: 1 });
+    }
     for (const v of A.enemies.values()) {
-      if (v.type !== 'kerzenmoench') continue;
+      if (v.type !== 'kerzenmoench' && v.type !== 'wachsgeweihter' && v.type !== 'wachsheilige') continue;
       const e = g.enemyById(v.id);
       if (!e?.alive) continue;
       for (const p of A.flameSockets(v)) glow.push(p.x, p.y, p.z, 0.3 + Math.sin(t * 17 + p.x) * 0.04, 1.1, 0.5, 0.18, 1);
     }
     for (const p of g.projectiles) {
       if (!p.alive) continue;
-      glow.push(lerp(p.px, p.x, alpha), 1.2, lerp(p.py, p.y, alpha), 0.9, 2.5, 1.1, 0.35, 1);
+      if (p.kind === 'glass') glow.push(lerp(p.px, p.x, alpha), 1.2, lerp(p.py, p.y, alpha), 0.7, 0.9, 1.3, 2.2, 1);
+      else glow.push(lerp(p.px, p.x, alpha), 1.2, lerp(p.py, p.y, alpha), 0.9, 2.5, 1.1, 0.35, 1);
     }
     for (const p of g.pickups) {
       if (!p.alive) continue;
@@ -235,6 +252,7 @@ export class GameView {
       }
     }
     for (const z of g.hazards) {
+      if (z.kind === 'wax') continue;
       const k = Math.min(1, z.ttl / 0.8) * 0.6;
       G.push(z.x, 0.03, z.y, z.r * 2.6, z.r * 2.6, 0, 1.2 * k, 0.4 * k, 0.1 * k, 1);
     }

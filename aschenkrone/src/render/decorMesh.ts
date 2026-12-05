@@ -32,6 +32,19 @@ import {
   veinGeometry,
   type FlameSpot,
 } from '../art/models/roomProps';
+import {
+  WAX_FLAME,
+  candelabrumFlames,
+  candelabrumGeometry,
+  columnGeometry,
+  pewGeometry,
+  sarcophagusGeometry,
+  shardsGeometry,
+  statueGeometry,
+  waxPoolGeometry,
+  windowGeometry,
+} from '../art/models/cathedralProps';
+import { ZONES, floorDef } from '../data/floors';
 import type { FloorLayout } from '../world/dungeonGen';
 import type { LightRequest } from './lightPool';
 
@@ -134,10 +147,36 @@ const lights: LightRequest[] = [];
       case 'vein':
         g = veinGeometry(d.v);
         break;
+      case 'pew':
+        g = pewGeometry(d.v);
+        break;
+      case 'sarcophagus':
+        g = sarcophagusGeometry(d.v);
+        break;
+      case 'statue':
+        g = statueGeometry(d.v);
+        break;
+      case 'window':
+        g = windowGeometry(d.v);
+        break;
+      case 'candelabrum':
+        g = candelabrumGeometry();
+        for (const f of candelabrumFlames()) flame(d, f);
+        light(d.x, 2.1, d.y, 0xffc070, 4, 5);
+        break;
+      case 'waxPool':
+        g = waxPoolGeometry(d.v);
+        if (d.v === 2) flame(d, WAX_FLAME);
+        break;
+      case 'shards':
+        g = shardsGeometry(d.v);
+        break;
     }
     parts.push(placed(g, d.x, 0, d.y, d.rot, d.s));
   }
-  for (const p of L.pillars) parts.push(placed(pillarFootGeometry(), p.x, 0, p.y, 0, 1));
+  // the cathedral's nave columns are drawn whole here; the mine's pillars are wall blocks with a foot
+  const cathedral = L.index > 0 && ZONES[floorDef(L.index).zone].style === 'cathedral';
+  for (const p of L.pillars) parts.push(placed(cathedral ? columnGeometry() : pillarFootGeometry(), p.x, 0, p.y, 0, 1));
   if (!parts.length) return { mesh: null, flames, lights };
   const merged = mergeGeometries(parts, false);
   for (const p of parts) p.dispose();

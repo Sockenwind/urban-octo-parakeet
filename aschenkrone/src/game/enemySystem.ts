@@ -5,8 +5,9 @@ import { circleFree, moveCircle } from '../world/collision';
 import { clearLine } from '../world/pathfinding';
 import type { Enemy } from './entities';
 import type { Game } from './game';
-import { alertPack, cancelAttack, damageEnemy, hurtHero, integrateKnockback } from './combat';
+import { alertPack, cancelAttack, damageEnemy, hurtHero, integrateKnockback, stunHero } from './combat';
 import { updateBoss } from './boss';
+import { updateSaint } from './saint';
 
 export function updateEnemies(g: Game, dt: number): void {
   for (const e of g.enemies) {
@@ -17,6 +18,7 @@ export function updateEnemies(g: Game, dt: number): void {
     e.hitFlash = Math.max(0, e.hitFlash - dt);
     e.hitT = Math.max(0, e.hitT - dt);
     e.status.vulnT = Math.max(0, e.status.vulnT - dt);
+    e.status.slowT = Math.max(0, e.status.slowT - dt);
     e.moving = false;
     // burning
     if (e.status.burnT > 0) {
@@ -34,7 +36,8 @@ export function updateEnemies(g: Game, dt: number): void {
       continue;
     }
     if (e.boss) {
-      updateBoss(g, e, dt);
+      if (e.def.id === 'wachsheilige') updateSaint(g, e, dt);
+      else updateBoss(g, e, dt);
       continue;
     }
     if (e.state === 'spawn') {
@@ -82,7 +85,7 @@ function wander(g: Game, e: Enemy, dt: number): void {
 export function moveEnemy(g: Game, e: Enemy, dx: number, dy: number, speed: number, dt: number): void {
   const l = Math.hypot(dx, dy);
   if (l < 1e-4) return;
-  const step = speed * dt;
+  const step = speed * dt * (e.status.slowT > 0 ? 0.5 : 1);
   const p = moveCircle(g.map, e.x, e.y, (dx / l) * step, (dy / l) * step, e.def.radius);
   e.stride += dist(e.x, e.y, p.x, p.y);
   e.x = p.x;
@@ -220,14 +223,23 @@ function strike(g: Game, e: Enemy, a: AttackDef): void {
       vy: ((ty - e.y) / l) * a.projectileSpeed,
       dmg: e.dmg * a.dmgMult,
       level: e.level,
-      ttl: 1.6,
+      ttl: a.bounces ? 2.2 : 1.6,
       radius: 0.25,
       alive: true,
+      kind: e.def.id === 'glasengel' ? 'glass' : 'wax',
+      bounces: a.bounces ?? 0,
     });
-    g.bus.emit('projectileFire', { x: sx, y: sy });
+    g.bus.emit('projectileFire', { x: sx, y: sy, kind: e.def.id === 'glasengel' ? 'glass' : 'wax' });
     return;
   }
   const reach = (a.telegraph?.size ?? a.range) + h.radius;
+  if (a.telegraph?.shape === 'circle') {
+    // the bell's peal: everything around, stunned if it lands
+    g.bus.emit('bellPeal', { x: e.x, y: e.y, radius: a.telegraph.size });
+    g.bus.emit('shake', { amount: 0.35 });
+    if (dist(e.x, e.y, h.x, h.y) <= reach && hurtHero(g, e.dmg * a.dmgMult, e.level, e.x, e.y) > 0 && a.stun) stunHero(g, a.stun);
+    return;
+  }
   const half = a.telegraph?.shape === 'cone' ? ((a.telegraph.width / 2) * Math.PI) / 180 : 0.9;
   if (inCone(e.x, e.y, e.facing, half, reach, h.x, h.y, h.radius)) hurtHero(g, e.dmg * a.dmgMult, e.level, e.x, e.y);
 }

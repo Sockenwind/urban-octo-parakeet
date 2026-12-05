@@ -1,6 +1,6 @@
 import { angleTo, approachAngle, dist, distToSegment, inCone } from '../core/math';
 import { COMBAT } from '../data/balance';
-import { BOSS } from '../data/enemies';
+import { BOSS, ENEMIES, type EnemyTypeId } from '../data/enemies';
 import { T } from '../i18n/de';
 import { moveCircle } from '../world/collision';
 import type { BossMove, Enemy } from './entities';
@@ -8,17 +8,17 @@ import type { Game } from './game';
 import { hurtHero } from './combat';
 import { chase } from './enemySystem';
 
-function insideArena(g: Game, x: number, y: number): boolean {
+export function insideArena(g: Game, x: number, y: number): boolean {
   const a = g.layout.arena;
   if (!a) return false;
   return x >= a.x + 0.5 && x <= a.x + a.w - 0.5 && y >= a.y + 1.5 && y <= a.y + a.h;
 }
 
-function summon(g: Game, e: Enemy): void {
-  for (let i = 0; i < BOSS.summonCount; i++) {
-    const p = g.findSpawnPos(e.x, e.y, 2.5, 6, 0.35);
+export function summon(g: Game, e: Enemy, type: EnemyTypeId = 'aschling', count: number = BOSS.summonCount): void {
+  for (let i = 0; i < count; i++) {
+    const p = g.findSpawnPos(e.x, e.y, 2.5, 6, ENEMIES[type].radius);
     if (!p) continue;
-    const s = g.spawnEnemy('aschling', p.x, p.y, e.level);
+    const s = g.spawnEnemy(type, p.x, p.y, e.level);
     s.state = 'spawn';
     s.spawnT = 0.7;
     s.packId = -1;
@@ -26,13 +26,13 @@ function summon(g: Game, e: Enemy): void {
   }
 }
 
-function addTelegraph(g: Game, e: Enemy, shape: 'circle' | 'cone' | 'line', size: number, width: number, dur: number): void {
+export function addTelegraph(g: Game, e: Enemy, shape: 'circle' | 'cone' | 'line', size: number, width: number, dur: number): void {
   const id = g.newId();
   g.telegraphs.push({ id, shape, x: e.x, y: e.y, angle: e.facing, size, width, t: 0, dur, ownerId: e.id });
   e.telegraphId = id;
 }
 
-function clearTelegraph(g: Game, e: Enemy): void {
+export function clearTelegraph(g: Game, e: Enemy): void {
   if (!e.telegraphId) return;
   g.telegraphs = g.telegraphs.filter((t) => t.id !== e.telegraphId);
   e.telegraphId = 0;
@@ -51,6 +51,32 @@ function begin(g: Game, e: Enemy, move: BossMove): void {
   g.bus.emit('enemyAttack', { enemyId: e.id, type: e.def.id, x: e.x, y: e.y });
 }
 
+/** The hero steps into the arena: the boss wakes and the arena braziers flare up. */
+export function wakeBoss(g: Game, e: Enemy, text: string): void {
+  const h = g.hero;
+  if (h.dead || g.mode !== 'play' || !insideArena(g, h.x, h.y)) return;
+  e.boss!.awake = true;
+  e.state = 'chase';
+  e.cooldown = 1.2;
+  for (const o of g.objects)
+    if (o.arena && !o.active) {
+      o.active = true;
+      o.t = 0;
+      g.bus.emit('brazierLit', { id: o.id, x: o.x, y: o.y, arena: true });
+    }
+  g.bus.emit('bossWake', {});
+  g.bus.emit('message', { text, kind: 'big' });
+  g.bus.emit('shake', { amount: 0.4 });
+}
+
+export function arenaBraziersOut(g: Game): void {
+  for (const o of g.objects)
+    if (o.arena && o.active) {
+      o.active = false;
+      g.bus.emit('brazierOut', { id: o.id });
+    }
+}
+
 function windupOf(move: BossMove): number {
   return move === 'stomp' ? BOSS.stompWindup : move === 'charge' ? BOSS.chargeWindup : 1.0;
 }
@@ -59,20 +85,7 @@ export function updateBoss(g: Game, e: Enemy, dt: number): void {
   const b = e.boss!;
   const h = g.hero;
   if (!b.awake) {
-    if (!h.dead && g.mode === 'play' && insideArena(g, h.x, h.y)) {
-      b.awake = true;
-      e.state = 'chase';
-      e.cooldown = 1.2;
-      for (const o of g.objects)
-        if (o.arena && !o.active) {
-          o.active = true;
-          o.t = 0;
-          g.bus.emit('brazierLit', { id: o.id, x: o.x, y: o.y, arena: true });
-        }
-      g.bus.emit('bossWake', {});
-      g.bus.emit('message', { text: T.bossWake, kind: 'big' });
-      g.bus.emit('shake', { amount: 0.4 });
-    }
+    wakeBoss(g, e, T.bossWake);
     return;
   }
   if (h.dead || g.mode !== 'play') {
@@ -88,11 +101,7 @@ export function updateBoss(g: Game, e: Enemy, dt: number): void {
     clearTelegraph(g, e);
     e.phase = 'none';
     g.hitstop = COMBAT.hitstopPhase;
-    for (const o of g.objects)
-      if (o.arena && o.active) {
-        o.active = false;
-        g.bus.emit('brazierOut', { id: o.id });
-      }
+    arenaBraziersOut(g);
     summon(g, e);
     b.summonsLeft = 1;
     b.summonT = BOSS.summonDelay;

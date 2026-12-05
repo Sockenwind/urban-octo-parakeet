@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Rig } from '../art/kit';
 import { buildGrubenvogt } from '../art/models/boss';
 import { buildAschling, buildKerzenmoench, buildSalzgraeber, buildSchattenbrut } from '../art/models/enemies';
+import { buildGlasengel, buildGlockentraeger, buildWachsgeweihter, buildWachsheilige } from '../art/models/cathedralEnemies';
 import { buildHero } from '../art/models/hero';
 import { buildWeaponGeometry } from '../art/models/weapons';
 import { lerp, lerpAngle } from '../core/math';
@@ -17,6 +18,10 @@ const BUILDERS: Record<EnemyTypeId, () => Rig> = {
   kerzenmoench: buildKerzenmoench,
   schattenbrut: buildSchattenbrut,
   grubenvogt: buildGrubenvogt,
+  wachsgeweihter: buildWachsgeweihter,
+  glasengel: buildGlasengel,
+  glockentraeger: buildGlockentraeger,
+  wachsheilige: buildWachsheilige,
 };
 
 const SCALE: Partial<Record<EnemyTypeId, number>> = { aschling: 1.18 };

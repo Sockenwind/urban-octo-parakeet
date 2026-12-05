@@ -116,12 +116,14 @@ export class Screens {
     });
   }
 
-  victory(g: Game, onNewRun: () => void, achievements?: string): void {
+  /** End of an act: the run's numbers; after act 1 the way on down to the cathedral. */
+  victory(g: Game, act: 1 | 2, go: { home: () => void; descend: () => void }, achievements?: string): void {
+    const V = T.victory;
     const best = g.stats.best;
     const bestHtml = best ? `<span style="color:${hex(RARITY_COLOR[best.rarity])}">${best.name}</span>` : '–';
     const d = this.show(
       'victory',
-      `<h1>${T.victory.title}</h1><p>${T.victory.text}</p>
+      `<h1>${act === 1 ? V.title : V.title2}</h1><p>${act === 1 ? V.text : V.text2}</p>
        <table class="stats">
          <tr><td>${T.victory.time}</td><td>${fmtTime(g.stats.time)}</td></tr>
          <tr><td>${T.victory.kills}</td><td>${g.stats.kills}</td></tr>
@@ -130,13 +132,16 @@ export class Screens {
          <tr><td>${T.victory.best}</td><td>${bestHtml}</td></tr>
          ${achievements ? `<tr><td>${T.victory.achievements}</td><td>${achievements}</td></tr>` : ''}
        </table>
-       <div class="act-end"><b>${T.victory.actEnd}</b><span>${T.victory.actNext}</span></div>
-       <button class="btn">${T.victory.button}</button>`,
+       <div class="act-end"><b>${act === 1 ? V.actEnd : V.actEnd2}</b><span>${act === 1 ? V.actNext : V.actNext2}</span></div>
+       <div class="victory-buttons">${act === 1 ? `<button class="btn descend">${V.descend}</button>` : ''}<button class="btn home">${V.button}</button></div>`,
     );
-    d.querySelector('button')!.addEventListener('click', () => {
-      this.hide();
-      onNewRun();
-    });
+    const bind = (sel: string, f: () => void) =>
+      d.querySelector(sel)?.addEventListener('click', () => {
+        this.hide();
+        f();
+      });
+    bind('.descend', go.descend);
+    bind('.home', go.home);
   }
 
   pause(content: HTMLElement, title: string = T.pause.title): void {

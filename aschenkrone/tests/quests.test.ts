@@ -78,7 +78,7 @@ describe('the Chronicler’s tasks', () => {
     // 6: the pit warden
     expect(questComplete(g.progress)).toBe(false);
     g.progress.bossKilled = true;
-    g.bus.emit('victory', {});
+    g.bus.emit('victory', { act: 1 });
     expect(events.at(-1)).toBe('ready:grubenvogt');
     expect(turnInQuest(g)).not.toBeNull();
     expect(currentQuest(g.progress)).toBeNull();

@@ -2,22 +2,22 @@ import * as THREE from 'three';
 import { fbm, fbm2, worley } from './noise';
 import { PAL } from './palette';
 
-const cache = new Map<string, THREE.Texture>();
+export const cache = new Map<string, THREE.Texture>();
 
-function rgb(c: number): [number, number, number] {
+export function rgb(c: number): [number, number, number] {
   return [(c >> 16) & 255, (c >> 8) & 255, c & 255];
 }
-const mix3 = (a: [number, number, number], b: [number, number, number], t: number): [number, number, number] => [
+export const mix3 = (a: [number, number, number], b: [number, number, number], t: number): [number, number, number] => [
   a[0] + (b[0] - a[0]) * t,
   a[1] + (b[1] - a[1]) * t,
   a[2] + (b[2] - a[2]) * t,
 ];
-const sstep = (a: number, b: number, v: number) => {
+export const sstep = (a: number, b: number, v: number) => {
   const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 
-function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+export function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -25,7 +25,7 @@ function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingCo
 }
 
 /** Turn a height field into a tangent-space normal map. */
-function normalFromHeight(hgt: Float32Array, w: number, h: number, strength: number): HTMLCanvasElement {
+export function normalFromHeight(hgt: Float32Array, w: number, h: number, strength: number): HTMLCanvasElement {
   const [c, ctx] = makeCanvas(w, h);
   const img = ctx.createImageData(w, h);
   for (let y = 0; y < h; y++)
@@ -52,7 +52,7 @@ function normalFromHeight(hgt: Float32Array, w: number, h: number, strength: num
   return c;
 }
 
-function finishColor(c: HTMLCanvasElement): THREE.CanvasTexture {
+export function finishColor(c: HTMLCanvasElement): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -62,7 +62,7 @@ function finishColor(c: HTMLCanvasElement): THREE.CanvasTexture {
   return t;
 }
 
-function finishData(c: HTMLCanvasElement): THREE.CanvasTexture {
+export function finishData(c: HTMLCanvasElement): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.NoColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;

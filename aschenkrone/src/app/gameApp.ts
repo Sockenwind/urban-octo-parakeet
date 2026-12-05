@@ -20,6 +20,7 @@ import { fmtTime } from '../ui/screens';
 import { AchievementStore } from './achievementStore';
 import { buildAchievementList } from '../ui/achievements';
 import { ACHIEVEMENTS } from '../data/achievements';
+import { actStart } from '../data/floors';
 
 export class GameApp {
   game: Game;
@@ -57,6 +58,7 @@ export class GameApp {
     this.ui = new Ui(document.getElementById('ui')!, this.view, {
       onRespawn: () => this.game.respawn(),
       onHome: () => this.travel(T.ascend, () => this.game.startHub('lift')),
+      onDescend: () => this.travel(T.descend, () => this.game.startFloor(actStart(2))),
       achievements: () => `${this.achievements.ach.count} / ${ACHIEVEMENTS.length}`,
     });
     this.hubFlow = new HubFlow(this.ui, this);

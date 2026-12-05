@@ -173,7 +173,7 @@ export function poseEnemy(rig: Rig, s: EnemyPose): void {
   const legR = J(rig, 'legR');
   const by = body.position.y;
   const t = s.time + s.seed;
-  const stride = s.type === 'aschling' ? 1.0 : s.type === 'grubenvogt' ? 2.6 : 1.4;
+  const stride = s.type === 'aschling' ? 1.0 : s.type === 'grubenvogt' ? 2.6 : s.type === 'glockentraeger' ? 1.8 : 1.4;
   const ph = (s.stride / stride) * Math.PI * 2;
   const sn = Math.sin(ph);
   const amp = s.type === 'aschling' ? 0.8 : 0.55;
@@ -183,7 +183,25 @@ export function poseEnemy(rig: Rig, s: EnemyPose): void {
   if (armL) armL.rotation.x = -0.15 + Math.sin(t * 1.7) * 0.05;
   if (armR) armR.rotation.x = -0.15 + Math.sin(t * 1.9) * 0.05;
 
-  if (s.type === 'schattenbrut') {
+  const bell = J(rig, 'bell');
+  if (s.type === 'glasengel') {
+    // hovers, the glass wings beating slowly
+    body.position.y = by + Math.sin(t * 1.9) * 0.1;
+    body.rotation.x = s.moving ? 0.25 : 0.05;
+    J(rig, 'wingL').rotation.y = 0.35 + Math.sin(t * 2.6) * 0.3;
+    J(rig, 'wingR').rotation.y = -0.35 - Math.sin(t * 2.6) * 0.3;
+    armL.rotation.x = -0.3;
+    armR.rotation.x = -0.3;
+  } else if (s.type === 'wachsheilige') {
+    // glides on her mound of wax; the broken halo turns
+    body.position.y = by + Math.sin(t * 0.9) * 0.04;
+    body.rotation.z = Math.sin(t * 0.7) * 0.025;
+    J(rig, 'halo').rotation.z = t * 0.25;
+    armL.rotation.x = -0.25 + Math.sin(t * 1.1) * 0.06;
+    armR.rotation.x = -0.25 + Math.sin(t * 1.3) * 0.06;
+    armL.rotation.z = -0.15;
+    armR.rotation.z = 0.15;
+  } else if (s.type === 'schattenbrut') {
     body.position.y = by + Math.sin(t * 2.4) * 0.08;
     body.rotation.x = s.moving ? 0.35 : 0.1;
     armL.rotation.x = -0.4 + Math.sin(t * 3) * 0.3;
@@ -201,6 +219,7 @@ export function poseEnemy(rig: Rig, s: EnemyPose): void {
     body.position.y = by + Math.abs(Math.cos(ph)) * (s.type === 'grubenvogt' ? 0.12 : 0.05);
     body.rotation.x = s.type === 'aschling' ? 0.35 : 0.1;
   }
+  if (bell) bell.rotation.z = Math.sin(t * 1.4) * 0.06 + (s.moving ? Math.sin(ph) * 0.12 : 0);
 
   // attacks
   if (s.phase !== 'none' && !s.dead) {
@@ -214,10 +233,25 @@ export function poseEnemy(rig: Rig, s: EnemyPose): void {
         body.rotation.x = 0.3 - wind * 0.4 + strikeP * 0.6;
         break;
       case 'salzgraeber':
+      case 'wachsgeweihter':
         armR.rotation.x = -0.2 - wind * 2.8 + strikeP * 2.9;
         armL.rotation.x = -0.2 - wind * 2.4 + strikeP * 2.5;
         body.rotation.x = 0.05 - wind * 0.35 + strikeP * 0.55;
         break;
+      case 'glockentraeger':
+        // lift the bell over the head, slam it down to the floor
+        bell.position.y += wind * 0.75 - strikeP * 1.6;
+        bell.position.z -= wind * 0.3 - strikeP * 0.1;
+        armL.rotation.x = -wind * 1.3 + strikeP * 1.1;
+        armR.rotation.x = -wind * 1.3 + strikeP * 1.1;
+        body.rotation.x = -wind * 0.25 + strikeP * 0.55;
+        break;
+      case 'wachsheilige':
+        armR.rotation.x = -0.25 - wind * 1.5 + strikeP * 0.4;
+        armL.rotation.x = -0.25 - wind * 1.2 + strikeP * 0.3;
+        body.rotation.x = -wind * 0.12 + strikeP * 0.2;
+        break;
+      case 'glasengel':
       case 'kerzenmoench':
         armR.rotation.x = -0.6 - wind * 1.6 + strikeP * 1.2;
         armL.rotation.x = -0.5 - wind * 0.8;

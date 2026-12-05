@@ -110,7 +110,9 @@ export class Achievements {
       on('trade', (e) => e.kind !== 'sell' && this.add('purchases')),
       on('pickup', (e) => (e.item.rarity === 'rare' ? this.add('rares') : e.item.rarity === 'unique' ? this.add('uniques') : undefined)),
       on('bastion', () => this.add('bastion')),
-      on('victory', () => {
+      on('victory', (e) => {
+        // the pit warden's achievements (ids stay as they are); act 2 has its own
+        if (e.act !== 1) return;
         this.add('bossKills');
         if (g.stats.deaths === 0) this.add('flawless');
         if (g.stats.time <= SWIFT_BOSS_MINUTES * 60) this.add('swiftBoss');

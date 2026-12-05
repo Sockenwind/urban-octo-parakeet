@@ -46,11 +46,21 @@ export interface GameEvents {
   bossWake: Record<string, never>;
   bossPhase: { phase: number };
   bossStomp: { x: number; y: number; radius: number };
-  victory: Record<string, never>;
+  /** a boss fell: the end of an act */
+  victory: { act: 1 | 2 };
   message: { text: string; kind?: 'info' | 'warn' | 'big' };
   shake: { amount: number };
-  projectileFire: { x: number; y: number };
-  projectileHit: { x: number; y: number; wall: boolean };
+  projectileFire: { x: number; y: number; kind: 'wax' | 'glass' };
+  projectileHit: { x: number; y: number; wall: boolean; kind: 'wax' | 'glass' };
+  /** a glass shard glanced off a wall */
+  projectileBounce: { x: number; y: number };
+  /** a bell bearer slammed his bell down */
+  bellPeal: { x: number; y: number; radius: number };
+  heroStunned: { x: number; y: number; t: number };
+  /** the wax saint's attacks: a cone of molten wax, a candle crashing down, a wax pool melting away */
+  waxPour: { x: number; y: number; angle: number; size: number };
+  candleFall: { x: number; y: number; radius: number };
+  waxMelt: { x: number; y: number };
   shadowSpawn: { x: number; y: number };
   glutState: { state: GlutState; prev: GlutState };
   enemyAttack: { enemyId: number; type: EnemyTypeId; x: number; y: number };

@@ -3,27 +3,48 @@ import { clearLine } from '../world/pathfinding';
 import type { Game } from './game';
 import { damageEnemy, hurtHero } from './combat';
 
+/** Is (x, y) in a pool of the wax saint's wax? */
+export function inWax(g: Game, x: number, y: number): boolean {
+  for (const z of g.hazards) if (z.kind === 'wax' && dist(z.x, z.y, x, y) < z.r) return true;
+  return false;
+}
+
 export function updateProjectiles(g: Game, dt: number): void {
   const h = g.hero;
   for (const p of g.projectiles) {
     if (!p.alive) continue;
     p.ttl -= dt;
+    const ox = p.x;
+    const oy = p.y;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
     if (!g.map.walkableAt(p.x, p.y)) {
+      if (p.bounces > 0) {
+        // glance off: flip the velocity along the axis that ran into the wall
+        p.bounces--;
+        const hitX = !g.map.walkableAt(p.x, oy);
+        const hitY = !g.map.walkableAt(ox, p.y);
+        if (hitX || !hitY) p.vx = -p.vx;
+        if (hitY || !hitX) p.vy = -p.vy;
+        p.x = ox;
+        p.y = oy;
+        p.ttl = Math.max(p.ttl, 0.8);
+        g.bus.emit('projectileBounce', { x: ox, y: oy });
+        continue;
+      }
       p.alive = false;
-      g.bus.emit('projectileHit', { x: p.x - p.vx * dt, y: p.y - p.vy * dt, wall: true });
+      g.bus.emit('projectileHit', { x: ox, y: oy, wall: true, kind: p.kind });
       continue;
     }
     if (!h.dead && dist(p.x, p.y, h.x, h.y) < p.radius + h.radius) {
       p.alive = false;
       hurtHero(g, p.dmg, p.level, p.x, p.y);
-      g.bus.emit('projectileHit', { x: p.x, y: p.y, wall: false });
+      g.bus.emit('projectileHit', { x: p.x, y: p.y, wall: false, kind: p.kind });
       continue;
     }
     if (p.ttl <= 0) {
       p.alive = false;
-      g.bus.emit('projectileHit', { x: p.x, y: p.y, wall: true });
+      g.bus.emit('projectileHit', { x: p.x, y: p.y, wall: true, kind: p.kind });
     }
   }
   if (g.projectiles.length > 30) g.projectiles = g.projectiles.filter((p) => p.alive);
