@@ -48,6 +48,11 @@ Das Spiel speichert automatisch: beim Betreten einer Ebene oder der Siedlung, be
 - **Splitter** sind die Währung. Gegner, Elites, der Boss und Truhen lassen sie fallen, dazu kommen Aufträge und Seiten. Sie reichen nicht für alles: Tränke, Ausrüstung, Umschmieden und Fassungen konkurrieren.
 - Der **Förderkorb** fährt zu den erreichten Wegpunkten (Ebene 1, 3 und 5). An jeder entzündeten Glutschale kann man heimkehren; der Korb bringt einen danach einmal dorthin zurück. Am Ende einer Ebene fragt der Korb: tiefer oder hinauf.
 - In der Siedlung gibt es keine Kämpfe: Leben und Glut sind voll, Tränke werden auf drei aufgefüllt.
+- Man hört den Wind über der Palisade, das große Feuer (lauter, je näher man steht) und Branns Hammer auf dem Amboss, im Takt seiner Schläge.
+
+## Musik
+
+Die Musik entsteht während des Spiels, per WebAudio, in phrygisch d: langsame Flächen folgen einer Akkordfolge je Ort, darüber einzelne Glockentöne, manchmal eine kurze absteigende Figur. In der Siedlung klingt sie wärmer (B- und F-Dur), in der Mine dunkler (der Halbton d–es), beim Grubenvogt drängender (96 statt 80 Schläge pro Minute, Akkordwechsel alle sechs Sekunden, metallische Schläge). Jagen Gegner den Helden, blenden Trommeln und ein tiefer Puls ein, je mehr Gegner, desto lauter; nach dem Kampf klingen sie in einigen Sekunden aus. Erlischt die Laterne, wird die Musik dünn und dunkel, und der Herzschlag tritt nach vorn. Im Pausenmenü hat die Musik einen eigenen Regler.
 
 ## Die Mine
 
@@ -125,7 +130,8 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `node e2e/journal.mjs` | Test: Tagebuchseite aufheben und lesen, Tagebuch (J), Abgabe und Aufträge bei der Chronistin |
 | `node e2e/herobook.mjs` | Test: gesperrte Fertigkeiten, Heldenbuch (T), Talent lernen, Glutrune setzen, Umlernen bei der Chronistin |
 | `node e2e/forge.mjs` | Test: Branns Esse (Amboss per Rechtsklick, Umschmieden mit Auswahl, Zerlegen) und Oswins Fassungen |
-| `npm run e2e` | Build und alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Trank) |
+| `node e2e/music.mjs [--samples]` | Test: Pegel jeder Stimmung, Siedlung → Mine, Trommeln bei jagenden Gegnern und danach aus, Musikregler. `--samples` schreibt Hörproben (MP3, mit ffmpeg) nach `shots/` |
+| `npm run e2e` | Build und alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Trank) |
 | `npm run check` | Typprüfung + Tests + Build + Asset-Prüfung |
 
 Für `shots` und `smoke` braucht Playwright einen Chromium (`npx playwright install chromium`, falls noch keiner installiert ist).
@@ -143,7 +149,7 @@ src/
 ├─ data/          Tabellen: Gegner, Fertigkeiten, Basisgegenstände, Affixe, Glutgeschmiedete, Ebenen, Balancing
 ├─ render/        three.js: Kamera, Lichtpool, Level, Figuren + Animation, Partikel, Decals, Telegraphs, Post-Effekte
 ├─ art/           Palette, Rauschen, Texturen, Modell-Baukasten, Modelle, Icons
-├─ audio/         Klangrezepte (WebAudio), Mixer, Atmosphäre, Ereignis-Bindung
+├─ audio/         Klangrezepte (WebAudio), Mixer, generative Musik, Atmosphäre je Ort, Ereignis-Bindung
 ├─ cutscene/      Intro: Sets (Himmel, Berge, Dorf, Mine), Regie, Untertitel, Soundtrack
 ├─ ui/            HUD, Inventar, Tooltips, Charakter, Minikarte, Bildschirme, Schadenszahlen, Gespräche, Händler, Esse, Werkbank
 └─ i18n/          alle sichtbaren Texte (de.ts; Geschichte in deStory.ts, Talente/Runen in deHero.ts, Schmiede/Fassungen in deCraft.ts)
@@ -184,8 +190,10 @@ src/
 
 **Schmiede:** Ausbeute beim Zerlegen und Kosten des Umschmiedens stehen in `data/crafting.ts` (`SALVAGE`, `REFORGE`), die Regeln für neue Eigenschaften in `items/forge.ts`.
 
+**Musik:** Tonleiter, Akkorde, Akkordfolge, Klangfarbe, Glocken und Tempo je Ort, das Trommelmuster und wie stark Gegner die Spannung treiben, stehen in `data/music.ts`. Neue Akkorde müssen in phrygisch d liegen (ein Test prüft das). Den Klang selbst erzeugt `audio/music.ts`, die Atmosphäre je Ort `audio/ambience.ts`.
+
 **Glutrune:** Eintrag in `RUNES` (`data/runes.ts`), Zahlen in `RUNE_PARAMS`, Text in `RUNE_TEXTS` (`i18n/deHero.ts`) und die Wirkung in `game/runeEffects.ts` (`hasRune(h, '…')`). Wann eine Fertigkeit verfügbar wird, steht in `SKILL_UNLOCK` (`data/skills.ts`).
 
 ## Stand
 
-Alle sechs Meilensteine des Prototyp-Auftrags sind umgesetzt. Den Stand der Abnahmekriterien und die bekannten Grenzen beschreibt [`docs/ABNAHME.md`](docs/ABNAHME.md), Abweichungen vom Konzept [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md). Danach kamen hinzu: Intro, Spielstände (V1), die Siedlung Letzte Flamme mit Händlern, Splittern und Wegpunkten (V2), der vollständige Akt 1 mit sechs Ebenen, Raumarten, Tagebuchseiten und Aufträgen (V3), der Heldenaufstieg mit Fertigkeiten nach Stufe, Talentbaum und Glutrunen (V4) und Schmiedin und Lampenmacher mit straffer Wirtschaft (V5). Den weiteren Weg beschreibt [`docs/FAHRPLAN.md`](docs/FAHRPLAN.md). Noch nicht enthalten: weitere Klassen, Musik, Gamepad.
+Alle sechs Meilensteine des Prototyp-Auftrags sind umgesetzt. Den Stand der Abnahmekriterien und die bekannten Grenzen beschreibt [`docs/ABNAHME.md`](docs/ABNAHME.md), Abweichungen vom Konzept [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md). Danach kamen hinzu: Intro, Spielstände (V1), die Siedlung Letzte Flamme mit Händlern, Splittern und Wegpunkten (V2), der vollständige Akt 1 mit sechs Ebenen, Raumarten, Tagebuchseiten und Aufträgen (V3), der Heldenaufstieg mit Fertigkeiten nach Stufe, Talentbaum und Glutrunen (V4) Schmiedin und Lampenmacher mit straffer Wirtschaft (V5) und generative Musik mit Kampfschicht und eigener Atmosphäre in der Siedlung (V6). Den weiteren Weg beschreibt [`docs/FAHRPLAN.md`](docs/FAHRPLAN.md). Noch nicht enthalten: weitere Klassen, Gamepad.

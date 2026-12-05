@@ -22,7 +22,7 @@ npm run dev            # Entwicklungsserver
 npm run check          # typecheck + test + build + check:assets  → vor jedem Commit grün
 npm run shots          # alle Screenshot-Szenen nach shots/ (oder: npm run shots -- combat boss)
 npm run smoke          # Headless-Smoke-Test (Start, Eingaben, Audio, Förderkorb)
-npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Trank)
+npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Trank)
 npm run sim            # Balancing-Bot über mehrere Seeds (-- --sloppy = schwacher Spieler, --nocraft / --noshop)
 npm run judder         # Laufen mit gehaltener Maus: Gleichlauf von Kamera und Held (-- --hz 144 --jitter 2 --floor 2 --trace)
 ```
@@ -91,5 +91,6 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Effekte aus Ereignissen | `render/fx.ts` |
 | Frame-Orchestrierung, Lichter · Kamera (fest auf dem Helden) | `render/gameView.ts` · `render/cameraRig.ts` |
 | Eingabe → Absichten | `app/controller.ts` |
-| Klänge | `audio/recipes.ts`, `audio/gameAudio.ts` |
+| Klänge · Mixer · Ereignis-Bindung | `audio/recipes.ts` · `audio/engine.ts` · `audio/gameAudio.ts` |
+| Musik: Tonart, Akkordfolgen, Rhythmus, Spannung (Daten) · Erzeugung · Spannung aus dem Spiel · Atmosphäre je Ort · Offline-Pegel und Hörproben | `data/music.ts` · `audio/music.ts` · `game/tension.ts` · `audio/ambience.ts` · `audio/preview.ts` |
 | Intro (Zeitleiste, Kamera, Sets, Soundtrack) | `cutscene/introScript.ts`, `cutscene/intro.ts`, `cutscene/village.ts`, `cutscene/mineSet.ts`, `cutscene/terrain.ts`, `cutscene/introAudio.ts` |

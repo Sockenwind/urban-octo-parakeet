@@ -536,7 +536,7 @@ Claude Code kann eigene Grafik **ansehen**: Ein Playwright-Skript (`npm run shot
 
 - **Atmosphäre:** Drone aus zwei leicht verstimmten Sägezahn-Oszillatoren durch einen Tiefpass (~200 Hz) mit langsamem LFO; Wind = Rauschen durch wandernden Bandpass; Wassertropfen als Sinus-Pings mit Hall alle 3–9 s.
 - **Hall:** `ConvolverNode` mit prozedural erzeugter Impulsantwort (exponentiell abklingendes Rauschen, 2,5 s) – „Bergwerkshall“.
-- **Musik (ab Phase 1):** generatives Dark Ambient in phrygisch d; langsame Pads, vereinzelte Glockentöne; im Kampf blendet eine Trommelschicht (tiefe Rausch-Toms) ein.
+- **Musik (ab Phase 1):** generatives Dark Ambient in phrygisch d; langsame Pads, vereinzelte Glockentöne; im Kampf blendet eine Trommelschicht (tiefe Rausch-Toms) ein. *Umgesetzt in V6 (`data/music.ts`, `audio/music.ts`), mit eigener Akkordfolge für Siedlung, Mine und Grubenvogt (ENTSCHEIDUNGEN 50).*
 - **Mixer:** Master → Busse für Musik, Effekte und Atmosphäre; Lautstärkeregler; Kompressor am Master gegen Übersteuern in Massenkämpfen.
 
 ---
