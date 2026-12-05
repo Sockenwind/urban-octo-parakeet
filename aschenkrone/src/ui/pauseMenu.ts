@@ -23,6 +23,7 @@ export function buildPauseMenu(a: PauseActions): HTMLElement {
         ${slider('master', T.pause.master)}
         ${slider('sfx', T.pause.sfx)}
         ${slider('ambience', T.pause.ambience)}
+        ${slider('music', T.pause.music)}
         <div class="row"><span>${T.pause.quality}</span>
           <span class="seg">
             <button data-q="low" class="${a.quality === 'low' ? 'on' : ''}">${T.pause.qualityLow}</button>

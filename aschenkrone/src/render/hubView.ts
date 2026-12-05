@@ -38,6 +38,8 @@ export class HubView {
   readonly flames: { x: number; y: number; z: number; s: number }[] = [];
   private readonly ambient: LightRequest[] = [];
   private readonly chimneys: THREE.Vector3[] = [];
+  /** called on each of Brann's hammer strikes (world x, z) – the anvil sound follows the animation */
+  onStrike: ((x: number, z: number) => void) | null = null;
   private readonly fire = new THREE.Vector3();
   private readonly fireRig: Rig;
   private readonly staticMat: FigureMaterial;
@@ -224,6 +226,7 @@ export class HubView {
         if (sub !== v.last && v.last < 2) {
           v.rig.sockets.tool.getWorldPosition(tv);
           this.sparks.push(tv.clone());
+          this.onStrike?.(tv.x, tv.z);
         }
         v.last = sub;
         j.armL.rotation.x = -0.35;

@@ -72,6 +72,7 @@ export class GameApp {
     mark('world');
     this.controller = new Controller(this.input, () => this.game, this.view);
     window.addEventListener('resize', () => this.view.core.resize());
+    this.view.onAnvil = (x, y) => this.gameAudio.anvil(this.game, x, y);
     this.loop = new FixedLoop(1 / 60, (dt) => this.step(dt), (a, fdt) => this.render(a, fdt));
   }
 
@@ -268,7 +269,7 @@ export class GameApp {
     }
     this.view.frame(this.paused ? 0 : alpha, this.paused ? 0 : dt);
     this.ui.update(dt);
-    if (!this.paused) this.gameAudio.tick(g, dt);
+    this.gameAudio.tick(g, dt, { active: this.started, paused: this.paused });
     if (this.started && !this.paused) this.slot.tick(dt, g);
     inp.endFrame();
   }

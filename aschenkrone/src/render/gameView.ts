@@ -49,6 +49,8 @@ export class GameView {
   game: Game | null = null;
   hover: Hover = { enemy: 0, obj: 0, drop: 0 };
   showFlow = false;
+  /** Brann strikes the anvil in the settlement (for the audio) */
+  onAnvil: ((x: number, y: number) => void) | null = null;
   private darkSmooth = 0;
   private time = 0;
   private emitAcc = 0;
@@ -81,7 +83,11 @@ export class GameView {
       this.core.scene.remove(this.level.group);
       this.level.dispose();
     }
-    this.level = g.layout.hub ? new HubView(g.layout, g.objects) : new LevelView(g.layout, g.objects);
+    if (g.layout.hub) {
+      const hub = new HubView(g.layout, g.objects);
+      hub.onStrike = (x, z) => this.onAnvil?.(x, z);
+      this.level = hub;
+    } else this.level = new LevelView(g.layout, g.objects);
     // the settlement lies under the open twilight sky: cooler and brighter than the mine
     const look = ZONE_LOOK[floorDef(Math.max(1, g.floor)).zone];
     this.hemi.intensity = g.layout.hub ? 9 : look.hemiIntensity;

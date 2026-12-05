@@ -1,8 +1,18 @@
+import { villagePlan } from '../data/hub';
 import type { GameEvents } from '../game/events';
 import type { Game } from '../game/game';
+import { musicPlace, tension } from '../game/tension';
+import { hubToWorld } from '../world/hubMap';
 import type { AudioEngine } from './engine';
 
-/** Maps game events to sounds, with distance attenuation and stereo panning. */
+/** the great fire of Letzte Flamme in world coordinates, and how far its crackle carries */
+const FIRE = (() => {
+  const f = villagePlan().fire;
+  return hubToWorld(f.x, f.z);
+})();
+const FIRE_RANGE = 16;
+
+/** Maps game events to sounds (with distance attenuation and stereo panning) and the game's state to music and ambience. */
 export class GameAudio {
   private offs: (() => void)[] = [];
   private lastStride = 0;
@@ -11,23 +21,26 @@ export class GameAudio {
 
   constructor(private readonly a: AudioEngine) {}
 
+  /** A sound at a world position: quieter with distance, panned (screen-right is world (1,-1)). */
+  private playAt(g: Game, name: string, x: number, y: number, extra: { gain?: number; pitch?: number } = {}, range = 26): void {
+    const h = g.hero;
+    const dx = x - h.x;
+    const dy = y - h.y;
+    const gain = Math.max(0, 1 - Math.hypot(dx, dy) / range);
+    if (gain <= 0.02) return;
+    this.a.play(name, { gain: gain * (extra.gain ?? 1), pan: ((dx - dy) / Math.SQRT2 / 14) * 0.8, pitch: extra.pitch });
+  }
+
+  /** Brann's hammer hits the anvil (in time with his animation). */
+  anvil(g: Game, x: number, y: number): void {
+    if (g.inHub) this.playAt(g, 'anvil', x, y, { gain: 0.3, pitch: 1.05 }, 22);
+  }
+
   attach(g: Game): void {
     for (const f of this.offs) f();
     this.offs = [];
     const on = <K extends keyof GameEvents>(k: K, f: (e: GameEvents[K]) => void) => this.offs.push(g.bus.on(k, f));
-    const at = (x: number, y: number) => {
-      const h = g.hero;
-      const dx = x - h.x;
-      const dy = y - h.y;
-      const d = Math.hypot(dx, dy);
-      // screen-right is world (1,-1)
-      return { gain: Math.max(0, 1 - d / 26), pan: ((dx - dy) / Math.SQRT2 / 14) * 0.8 };
-    };
-    const play = (name: string, x: number, y: number, extra: { gain?: number; pitch?: number } = {}) => {
-      const p = at(x, y);
-      if (p.gain <= 0.02) return;
-      this.a.play(name, { gain: p.gain * (extra.gain ?? 1), pan: p.pan, pitch: extra.pitch });
-    };
+    const play = (name: string, x: number, y: number, extra: { gain?: number; pitch?: number } = {}) => this.playAt(g, name, x, y, extra);
     on('swing', (e) => {
       if (e.kind === 'attack') play('swing', e.x, e.y);
       else if (e.kind === 'charge') play('charge', e.x, e.y);
@@ -93,13 +106,16 @@ export class GameAudio {
     this.lastStride = g.hero.stride;
   }
 
-  /** Footsteps and ambience, once per frame. */
-  tick(g: Game, dt: number): void {
+  /** Footsteps, music and ambience, once per frame (also while paused: the music plays on). */
+  tick(g: Game, dt: number, s: { active: boolean; paused: boolean }): void {
     const h = g.hero;
     if (h.stride - this.lastStride > 1.45) {
       this.lastStride = h.stride;
-      if (!h.action || h.action.kind === 'charge') this.a.play('step');
+      // the settlement's beaten earth is softer than the mine's stone
+      if (!s.paused && (!h.action || h.action.kind === 'charge')) this.a.play('step', g.inHub ? { pitch: 0.78, gain: 0.7 } : {});
     }
-    this.a.tick(dt, g.mode === 'play' && (g.glutState === 'daemmer' || g.glutState === 'finsternis'));
+    const fireNear = g.inHub ? Math.max(0, 1 - Math.hypot(h.x - FIRE.x, h.y - FIRE.y) / FIRE_RANGE) : 0;
+    this.a.setScene({ place: musicPlace(g), tension: tension(g), dark: g.glutState === 'finsternis', active: s.active, fireNear });
+    this.a.tick(dt, !s.paused && g.mode === 'play' && (g.glutState === 'daemmer' || g.glutState === 'finsternis'));
   }
 }

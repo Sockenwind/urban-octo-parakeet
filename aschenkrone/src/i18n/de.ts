@@ -223,6 +223,7 @@ export const T = {
     master: 'Gesamtlautstärke',
     sfx: 'Effekte',
     ambience: 'Atmosphäre',
+    music: 'Musik',
     quality: 'Grafikqualität',
     qualityLow: 'Niedrig',
     qualityHigh: 'Hoch',

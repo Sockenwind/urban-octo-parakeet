@@ -1,23 +1,31 @@
 import { seededRandom } from '../art/noise';
 import { SOUNDS } from './recipes';
+import { Ambience } from './ambience';
+import { Music, type MusicMood } from './music';
+import { levels, PREVIEWS, renderPreview, wavBase64 } from './preview';
+import { impulseResponse } from './reverb';
 import { KEYS, readJson, writeJson } from '../platform/storage';
 
 export interface Volumes {
   master: number;
   sfx: number;
   ambience: number;
+  music: number;
 }
 
 const VARIANTS = 3;
 const MAX_VOICES = 24;
 
 function loadVolumes(): Volumes {
-  const v = readJson<Volumes>(KEYS.volumes);
-  if (v && typeof v.master === 'number' && typeof v.sfx === 'number' && typeof v.ambience === 'number') return v;
-  return { master: 0.8, sfx: 0.9, ambience: 0.7 };
+  const d: Volumes = { master: 0.8, sfx: 0.9, ambience: 0.7, music: 0.7 };
+  const v = readJson<Partial<Volumes>>(KEYS.volumes);
+  if (!v || typeof v !== 'object') return d;
+  // settings from before V6 have no music volume yet
+  for (const k of Object.keys(d) as (keyof Volumes)[]) if (typeof v[k] === 'number' && v[k] >= 0 && v[k] <= 1) d[k] = v[k];
+  return d;
 }
 
-/** WebAudio mixer: master → compressor; buses for effects, ambience and a reverb send. */
+/** WebAudio mixer: master → compressor; buses for effects, ambience and music, each with a reverb send. */
 export class AudioEngine {
   ctx: AudioContext | null = null;
   ready = false;
@@ -26,10 +34,17 @@ export class AudioEngine {
   private master!: GainNode;
   private sfx!: GainNode;
   private amb!: GainNode;
-  private reverbIn!: GainNode;
+  private musicVol!: GainNode;
+  /** fades the music in and out (title, intro, game) under the music volume */
+  private musicBus!: GainNode;
+  private musicWet!: GainNode;
+  private sendSfx!: GainNode;
+  private sendAmb!: GainNode;
+  private sendMusic!: GainNode;
+  private music!: Music;
+  private ambience!: Ambience;
+  private musicOn = false;
   private voices = 0;
-  private dropTimer = 0;
-  private heartbeat = 0;
 
   async start(): Promise<void> {
     if (this.ctx) return;
@@ -45,30 +60,32 @@ export class AudioEngine {
     this.master = ctx.createGain();
     this.sfx = ctx.createGain();
     this.amb = ctx.createGain();
-    this.reverbIn = ctx.createGain();
+    this.musicVol = ctx.createGain();
+    this.musicBus = ctx.createGain();
+    this.musicBus.gain.value = 0;
+    // one reverb for everything; each bus sends through its own volume
     const conv = ctx.createConvolver();
-    conv.buffer = this.impulse(ctx, 2.6);
+    conv.buffer = impulseResponse(ctx, 2.6);
     const wet = ctx.createGain();
     wet.gain.value = 0.55;
-    this.reverbIn.connect(conv).connect(wet).connect(this.master);
+    conv.connect(wet).connect(this.master);
+    this.sendSfx = ctx.createGain();
+    this.sendAmb = ctx.createGain();
+    this.sendMusic = ctx.createGain();
+    for (const s of [this.sendSfx, this.sendAmb, this.sendMusic]) s.connect(conv);
     this.sfx.connect(this.master);
     this.amb.connect(this.master);
+    this.musicBus.connect(this.musicVol).connect(this.master);
     this.master.connect(comp).connect(ctx.destination);
     this.applyVolumes();
     await this.renderAll();
-    this.startAmbience();
+    this.ambience = new Ambience(ctx, this.amb, this.sendAmb, (n, o) => this.play(n, o));
+    // the music's reverb share is faded together with its dry signal
+    this.musicWet = ctx.createGain();
+    this.musicWet.gain.value = 0;
+    this.musicWet.connect(this.sendMusic);
+    this.music = new Music(ctx, this.musicBus, this.musicWet);
     this.ready = true;
-  }
-
-  private impulse(ctx: BaseAudioContext, dur: number): AudioBuffer {
-    const len = Math.floor(ctx.sampleRate * dur);
-    const b = ctx.createBuffer(2, len, ctx.sampleRate);
-    const rnd = seededRandom(5);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = b.getChannelData(ch);
-      for (let i = 0; i < len; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / len, 3.2);
-    }
-    return b;
   }
 
   private async renderAll(): Promise<void> {
@@ -113,10 +130,11 @@ export class AudioEngine {
     return this.ctx ? this.master : null;
   }
 
-  /** Turn the in-game ambience down while a cutscene plays. */
+  /** Turn the in-game ambience (and music) down while a cutscene plays. */
   duckAmbience(on: boolean): void {
     if (!this.ctx) return;
     this.amb.gain.setTargetAtTime(on ? 0 : this.volumes.ambience, this.ctx.currentTime, 0.4);
+    this.musicVol.gain.setTargetAtTime(on ? 0 : this.volumes.music, this.ctx.currentTime, 0.4);
   }
 
   setVolumes(v: Partial<Volumes>): void {
@@ -131,7 +149,10 @@ export class AudioEngine {
     this.master.gain.setTargetAtTime(this.volumes.master, t, 0.05);
     this.sfx.gain.setTargetAtTime(this.volumes.sfx, t, 0.05);
     this.amb.gain.setTargetAtTime(this.volumes.ambience, t, 0.05);
-    this.reverbIn.gain.setTargetAtTime(this.volumes.sfx, t, 0.05);
+    this.musicVol.gain.setTargetAtTime(this.volumes.music, t, 0.05);
+    this.sendSfx.gain.setTargetAtTime(this.volumes.sfx, t, 0.05);
+    this.sendAmb.gain.setTargetAtTime(this.volumes.ambience, t, 0.05);
+    this.sendMusic.gain.setTargetAtTime(this.volumes.music, t, 0.05);
   }
 
   /** Play a pre-rendered sound with slight pitch variation (±8 %). */
@@ -152,7 +173,7 @@ export class AudioEngine {
     if (wet > 0) {
       const w = ctx.createGain();
       w.gain.value = wet * (o.gain ?? 1);
-      p.connect(w).connect(this.reverbIn);
+      p.connect(w).connect(this.sendSfx);
     }
     this.voices++;
     src.onended = () => {
@@ -162,93 +183,43 @@ export class AudioEngine {
     src.start();
   }
 
-  // ---------------------------------------------------------------- ambience
+  // ---------------------------------------------------------------- music & ambience
 
-  private startAmbience(): void {
-    const ctx = this.ctx!;
-    // drone: two slightly detuned saws through a slowly moving low-pass
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 210;
-    lp.Q.value = 3;
-    const lfo = ctx.createOscillator();
-    lfo.frequency.value = 0.07;
-    const lfoG = ctx.createGain();
-    lfoG.gain.value = 70;
-    lfo.connect(lfoG).connect(lp.frequency);
-    lfo.start();
-    const droneG = ctx.createGain();
-    droneG.gain.value = 0.09;
-    for (const f of [55, 55.35, 82.4]) {
-      const o = ctx.createOscillator();
-      o.type = 'sawtooth';
-      o.frequency.value = f;
-      o.connect(lp);
-      o.start();
+  /** What plays: place and tension for the music, the fire's distance for the ambience. `active` false = no music (title, intro). */
+  setScene(m: MusicMood & { active: boolean; fireNear: number }): void {
+    if (!this.ready || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    if (m.active !== this.musicOn) {
+      this.musicOn = m.active;
+      for (const g of [this.musicBus, this.musicWet]) g.gain.setTargetAtTime(m.active ? 1 : 0, now, m.active ? 1.2 : 0.6);
     }
-    lp.connect(droneG).connect(this.amb);
-    // wind: looping noise through a wandering band-pass
-    const len = ctx.sampleRate * 4;
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    const rnd = seededRandom(3);
-    let last = 0;
-    for (let i = 0; i < len; i++) {
-      last = last * 0.97 + (rnd() * 2 - 1) * 0.03;
-      d[i] = last * 6;
-    }
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-    const bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.value = 500;
-    bp.Q.value = 0.7;
-    const wl = ctx.createOscillator();
-    wl.frequency.value = 0.05;
-    const wg = ctx.createGain();
-    wg.gain.value = 260;
-    wl.connect(wg).connect(bp.frequency);
-    wl.start();
-    const windG = ctx.createGain();
-    windG.gain.value = 0.22;
-    src.connect(bp).connect(windG).connect(this.amb);
-    src.start();
+    if (m.active) this.music.setMood(m, now);
+    this.ambience.setPlace(m.place === 'hub' ? 'hub' : 'mine');
+    this.ambience.setFire(m.place === 'hub' ? m.fireNear : 0);
   }
 
-  /** Called every frame: water drops in the distance and the heartbeat in the dark. */
+  /** The music's state (tests, debug overlay). */
+  get musicState(): { place: string | null; drums: number; on: boolean } {
+    return { place: this.music?.currentPlace ?? null, drums: this.music?.drums ?? 0, on: this.musicOn };
+  }
+
+  /** Called every frame: schedules music, water drops and the heartbeat in the dark. */
   tick(dt: number, dark: boolean): void {
     if (!this.ready || !this.ctx) return;
-    this.dropTimer -= dt;
-    if (this.dropTimer <= 0) {
-      this.dropTimer = 3 + Math.random() * 6;
-      const ctx = this.ctx;
-      const o = ctx.createOscillator();
-      o.type = 'sine';
-      const f = 1700 + Math.random() * 900;
-      o.frequency.setValueAtTime(f, ctx.currentTime);
-      o.frequency.exponentialRampToValueAtTime(f * 0.6, ctx.currentTime + 0.12);
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, ctx.currentTime);
-      g.gain.linearRampToValueAtTime(0.05, ctx.currentTime + 0.005);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.15);
-      const p = ctx.createStereoPanner();
-      p.pan.value = Math.random() * 1.6 - 0.8;
-      o.connect(g).connect(p);
-      p.connect(this.amb);
-      const w = ctx.createGain();
-      w.gain.value = 0.8;
-      p.connect(w).connect(this.reverbIn);
-      o.start();
-      o.stop(ctx.currentTime + 0.2);
-    }
-    if (dark) {
-      this.heartbeat -= dt;
-      if (this.heartbeat <= 0) {
-        this.heartbeat = 1.05;
-        this.play('heartbeat', { gain: 0.9, wet: 0 });
-      }
-    } else this.heartbeat = 0.3;
+    this.ambience.tick(dt, dark);
+    this.music.update(this.ctx.currentTime, dt);
+  }
+
+  /** Peak and RMS of a few seconds of each musical mood, rendered offline (browser test). */
+  async musicLevels(seconds = 8): Promise<Record<string, { peak: number; rms: number }>> {
+    const out: Record<string, { peak: number; rms: number }> = {};
+    for (const [k, m] of Object.entries(PREVIEWS)) out[k] = levels(await renderPreview(m, seconds));
+    return out;
+  }
+
+  /** A listening sample (music and ambience of a mood) as base64 WAV (`node e2e/music.mjs --samples`). */
+  async sample(mood: string, seconds: number, ambience = true): Promise<string> {
+    return wavBase64(await renderPreview(PREVIEWS[mood], seconds, ambience));
   }
 
   suspend(): void {
