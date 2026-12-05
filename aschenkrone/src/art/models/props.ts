@@ -31,9 +31,10 @@ export function buildBrazier(): Rig {
   for (let i = 0; i < 9; i++) {
     const a = rnd() * Math.PI * 2;
     const r = rnd() * 0.32;
-    b.add('coals', dodeca(0.09 + rnd() * 0.05), i % 3 === 0 ? PAL.emberLight : PAL.ember, {
+    // deep coal colours: the brazier's own light hangs right above them, light ones burnt out to white
+    b.add('coals', dodeca(0.09 + rnd() * 0.05), i % 3 === 0 ? PAL.ember : PAL.emberDeep, {
       pos: [Math.sin(a) * r, 1.02 + rnd() * 0.05, Math.cos(a) * r],
-      glow: 0.32,
+      glow: 0.42,
     });
   }
   for (let i = 0; i < 6; i++) {

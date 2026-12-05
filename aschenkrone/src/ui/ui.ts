@@ -286,5 +286,7 @@ export class Ui {
     this.unlock.update(dt);
     this.achToast.update(dt);
     this.achToast.el.classList.toggle('low', this.screens.kind !== 'none');
+    // the title screen shows the world behind it, but not a half-transparent HUD
+    this.root.classList.toggle('on-title', this.screens.kind === 'title');
   }
 }

@@ -279,7 +279,9 @@ export class HubView {
     this.sparks.length = 0;
     if (!emitTick) return;
     const F = this.fire;
-    P.emit({ x: F.x, y: F.y - 0.1, z: F.z, up: 2.6, spread: 0.8, grav: -1.4, life: 0.7, size: 0.75, sizeEnd: 0.08, color: PAL.emberDeep, intensity: 1.2, count: 2, jitter: 1.1, drag: 1 });
+    P.emit({ x: F.x, y: F.y - 0.1, z: F.z, up: 2.6, spread: 0.8, grav: -1.4, life: 0.7, size: 0.75, sizeEnd: 0.08, color: PAL.emberDeep, colorEnd: PAL.blood, intensity: 1.2, count: 2, jitter: 1.1, drag: 1 });
+    // tongues of the last flame: a yellow core that cools to red as it rises
+    P.emit({ x: F.x, y: F.y, z: F.z, up: 3.2, spread: 0.35, grav: -1.8, life: 0.75, size: 0.5, sizeEnd: 0.06, color: PAL.emberLight, colorEnd: PAL.emberDeep, intensity: 0.75, count: 2, jitter: 0.8, drag: 1 });
     if (Math.random() < 0.6) P.emit({ x: F.x, y: F.y + 0.6, z: F.z, up: 4, spread: 1.4, grav: -0.6, life: 2.2, size: 0.06, color: PAL.emberLight, intensity: 4, count: 1, jitter: 0.8 });
     if (Math.random() < 0.25) P.emit({ x: F.x, y: F.y + 1.6, z: F.z, up: 1.2, spread: 0.3, grav: -0.5, life: 3.5, size: 0.9, sizeEnd: 2.6, color: 0x1a1614, add: false, alpha: 0.3, count: 1 });
     for (const c of this.chimneys) {

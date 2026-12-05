@@ -133,9 +133,13 @@ export class GameView {
     for (const o of g.objects) {
       if (o.kind === 'brazier' && o.active) {
         const f = 0.9 + Math.sin(t * 11 + o.id) * 0.08 + Math.sin(t * 27 + o.id * 2) * 0.06;
-        pool.add({ x: o.x, y: 1.8, z: o.y, color: 0xff8a2a, intensity: 34 * f * Math.min(1, o.t * 1.5), distance: 9, priority: o.arena ? 6 : 5 });
+        // the light sits well above the bowl: close above the coals it burnt the rim and the flames to white
+        pool.add({ x: o.x, y: 3.1, z: o.y, color: 0xff8a2a, intensity: 46 * f * Math.min(1, o.t * 1.5), distance: 9.5, priority: o.arena ? 6 : 5 });
         if (emitTick) {
-          P.emit({ x: o.x, y: 1.05, z: o.y, up: 2.2, spread: 0.35, grav: -1, life: 0.75, size: 0.42, sizeEnd: 0.06, color: PAL.ember, intensity: 2.6, count: 2, jitter: 0.5, drag: 1 });
+          // flame tongues cool from a yellow core to deep red tips; additive, so each one stays dim enough
+          // that a dozen stacked ones still read as fire instead of a white disc
+          P.emit({ x: o.x, y: 1.08, z: o.y, up: 2.1, spread: 0.25, grav: -1.4, life: 0.6, size: 0.3, sizeEnd: 0.05, color: PAL.emberLight, colorEnd: PAL.emberDeep, intensity: 0.7, count: 1, jitter: 0.32, drag: 1 });
+          P.emit({ x: o.x, y: 1.05, z: o.y, up: 1.5, spread: 0.4, grav: -1, life: 0.8, size: 0.44, sizeEnd: 0.12, color: PAL.ember, colorEnd: PAL.blood, intensity: 0.75, count: 1, jitter: 0.6, drag: 1 });
           if (Math.random() < 0.3) P.emit({ x: o.x, y: 1.4, z: o.y, up: 3, spread: 0.8, grav: -0.5, life: 1.4, size: 0.05, color: PAL.emberLight, intensity: 4, count: 1, jitter: 0.4 });
           if (Math.random() < 0.15) P.emit({ x: o.x, y: 1.8, z: o.y, up: 1, spread: 0.2, grav: -0.6, life: 2.2, size: 0.4, sizeEnd: 1.1, color: 0x1a1614, add: false, alpha: 0.35, count: 1 });
         }
@@ -175,7 +179,7 @@ export class GameView {
     P.render();
     const glow = P.add;
     for (const o of g.objects) {
-      if (o.kind === 'brazier' && o.active) glow.push(o.x, 1.3, o.y, 1.7, 0.8, 0.32, 0.09, 1);
+      if (o.kind === 'brazier' && o.active) glow.push(o.x, 1.3, o.y, 1.9, 0.5, 0.19, 0.05, 1);
       if (o.kind === 'exit' && !g.inHub) glow.push(o.x + 0.42, 1.75, o.y + 0.42, 0.9, 1.2, 0.5, 0.15, 1);
       if (o.kind === 'page' && !o.active) glow.push(o.x, 0.25, o.y, 0.55 + Math.sin(t * 2.2 + o.id) * 0.12, 0.9, 0.75, 0.45, 1);
       if (o.kind === 'rune' && !o.active) glow.push(o.x, 0.66, o.y, 0.42 + Math.sin(t * 3.1 + o.id) * 0.08, 1.0, 0.45, 0.12, 1);

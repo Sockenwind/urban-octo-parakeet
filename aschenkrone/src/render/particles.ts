@@ -16,6 +16,10 @@ interface P {
   r: number;
   g: number;
   b: number;
+  /** colour at the end of life (equal to r, g, b when the particle keeps its colour) */
+  r1: number;
+  g1: number;
+  b1: number;
   a0: number;
   grav: number;
   drag: number;
@@ -37,6 +41,8 @@ export interface Emit {
   size?: number;
   sizeEnd?: number;
   color: number;
+  /** fire cools down: the colour the particle fades towards over its life (same intensity) */
+  colorEnd?: number;
   intensity?: number;
   alpha?: number;
   grav?: number;
@@ -47,6 +53,7 @@ export interface Emit {
 }
 
 const tmp = new THREE.Color();
+const tmpEnd = new THREE.Color();
 
 /** CPU particle system rendered through two sprite batches (additive + alpha). */
 export class Particles {
@@ -68,6 +75,7 @@ export class Particles {
   emit(e: Emit): void {
     const n = e.count ?? 1;
     tmp.setHex(e.color);
+    tmpEnd.setHex(e.colorEnd ?? e.color);
     const k = e.intensity ?? 1;
     for (let i = 0; i < n; i++) {
       if (this.ps.length >= this.max) return;
@@ -88,6 +96,9 @@ export class Particles {
       p.r = tmp.r * k;
       p.g = tmp.g * k;
       p.b = tmp.b * k;
+      p.r1 = tmpEnd.r * k;
+      p.g1 = tmpEnd.g * k;
+      p.b1 = tmpEnd.b * k;
       p.a0 = e.alpha ?? 1;
       p.grav = e.grav ?? 0;
       p.drag = e.drag ?? 1.5;
@@ -132,8 +143,11 @@ export class Particles {
       const t = 1 - p.life / p.max;
       const s = p.s0 + (p.s1 - p.s0) * t;
       const fade = t < 0.1 ? t / 0.1 : 1 - (t - 0.1) / 0.9;
-      if (p.add) this.add.push(p.x, p.y, p.z, s, p.r * fade, p.g * fade, p.b * fade, 1);
-      else this.alpha.push(p.x, p.y, p.z, s, p.r, p.g, p.b, p.a0 * fade, p.rot);
+      const r = p.r + (p.r1 - p.r) * t;
+      const g = p.g + (p.g1 - p.g) * t;
+      const b = p.b + (p.b1 - p.b) * t;
+      if (p.add) this.add.push(p.x, p.y, p.z, s, r * fade, g * fade, b * fade, 1);
+      else this.alpha.push(p.x, p.y, p.z, s, r, g, b, p.a0 * fade, p.rot);
     }
   }
 

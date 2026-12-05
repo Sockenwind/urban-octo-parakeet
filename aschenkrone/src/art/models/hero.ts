@@ -21,7 +21,8 @@ export function buildHero(): Rig {
   b.add('body', cyl(0.31, 0.23, 0.56, 7), PAL.steel, { pos: [0, 0.36, 0] });
   b.add('body', box(0.09, 0.42, 0.07), PAL.steelLight, { pos: [0, 0.37, 0.25] });
   b.add('body', box(0.3, 0.06, 0.05), PAL.steelLight, { pos: [0, 0.22, 0.24] });
-  b.addPair('body', () => sphere(0.2, 6, 4), PAL.steelLight, { pos: [0.33, 0.58, 0], scale: [1.25, 0.82, 1.15] });
+  // dark pauldrons: they face the lantern light straight above, and light steel burnt out to a white blob
+  b.addPair('body', () => sphere(0.2, 6, 4), PAL.iron, { pos: [0.33, 0.58, 0], scale: [1.25, 0.82, 1.15] });
   b.addPair('body', () => box(0.06, 0.05, 0.3), PAL.brass, { pos: [0.4, 0.6, 0], rot: [0, 0, -0.5] });
   b.add('body', cyl(0.13, 0.16, 0.1, 6), PAL.iron, { pos: [0, 0.68, 0] });
   // helm
