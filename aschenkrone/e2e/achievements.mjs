@@ -4,6 +4,9 @@
 import { chromium } from 'playwright';
 import { startServer } from './server.mjs';
 
+/** number of achievements (data/achievements.ts) – keep in step when adding new ones */
+const TOTAL = 35;
+
 const { url, close } = await startServer();
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -23,11 +26,11 @@ try {
   await page.goto(url + '?intro=0');
   await page.waitForSelector('.title-screen');
   const titleBtn = page.locator('.title-screen .ach-btn');
-  check('the title screen offers the achievements', (await titleBtn.textContent())?.includes('0/27'), await titleBtn.textContent());
+  check('the title screen offers the achievements', (await titleBtn.textContent())?.includes(`0/${TOTAL}`), await titleBtn.textContent());
   await titleBtn.click();
   await page.waitForSelector('.title-screen .ach-list');
   const rows = await page.locator('.ach-row').count();
-  check('the list shows every achievement', rows === 27, `${rows} rows`);
+  check('the list shows every achievement', rows === TOTAL, `${rows} rows`);
   const hidden = await page.locator('.ach-row[data-id="nichtHeute"] b').textContent();
   check('a hidden one keeps its secret', hidden === 'Verborgener Erfolg', hidden);
   const bar = await page.locator('.ach-row[data-id="aschenfeger"] .ach-right small').textContent();
@@ -51,7 +54,7 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForSelector('.pause-menu', { state: 'visible' });
   const pauseBtn = page.locator('.pause-menu .ach-btn');
-  check('the pause menu counts the achievements', (await pauseBtn.textContent())?.includes('1/27'), await pauseBtn.textContent());
+  check('the pause menu counts the achievements', (await pauseBtn.textContent())?.includes(`1/${TOTAL}`), await pauseBtn.textContent());
   await pauseBtn.click();
   await page.waitForSelector('.pause-screen .ach-list');
   const first = await page.locator('.ach-row').first().getAttribute('data-id');
@@ -69,7 +72,7 @@ try {
   await page.reload();
   await page.waitForSelector('.title-screen');
   const after = await page.locator('.title-screen .ach-btn').textContent();
-  check('after a reload the profile is still there', after.includes('1/27'), after);
+  check('after a reload the profile is still there', after.includes(`1/${TOTAL}`), after);
 } catch (e) {
   check('achievement test ran through', false, String(e));
 }

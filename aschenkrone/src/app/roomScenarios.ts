@@ -45,7 +45,7 @@ function seedWith(theme: RoomTheme, floor: number, from: number): number {
   return from;
 }
 
-function roomShot(theme: RoomTheme, floor: number, from: number): Scenario {
+export function roomShot(theme: RoomTheme, floor: number, from: number): Scenario {
   let seed = 0;
   return {
     get seed() {

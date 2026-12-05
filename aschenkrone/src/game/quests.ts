@@ -36,7 +36,7 @@ export function questProgress(p: Progress): { n: number; target: number } {
   let n = 0;
   if (g.kind === 'reachFloor') n = p.maxFloor >= g.floor ? 1 : 0;
   else if (g.kind === 'pages') n = p.delivered.length;
-  else if (g.kind === 'boss') n = p.bossKilled ? 1 : 0;
+  else if (g.kind === 'boss') n = (g.act === 2 ? p.saintKilled : p.bossKilled) ? 1 : 0;
   else n = p.quest.count;
   return { n: Math.min(n, target), target };
 }

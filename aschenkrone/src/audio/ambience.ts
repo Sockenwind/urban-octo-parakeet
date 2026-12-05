@@ -1,7 +1,7 @@
 import { seededRandom } from '../art/noise';
 import { noiseBuffer } from './reverb';
 
-export type AmbiencePlace = 'hub' | 'mine';
+export type AmbiencePlace = 'hub' | 'mine' | 'cathedral';
 
 /** The great fire of Letzte Flamme as a loop: a low roar with crackles and the odd snap (generated, 6 s). */
 function crackleBuffer(ctx: BaseAudioContext): AudioBuffer {
@@ -41,15 +41,18 @@ function crackleBuffer(ctx: BaseAudioContext): AudioBuffer {
 
 /**
  * Background sound per place. The mine: a drone in D, cave wind and water drops in the distance.
+ * The cathedral: cold air high in the vaults, a hum of voices that never stops, a bell tolling far off.
  * Letzte Flamme: open wind and the great fire, louder the closer the hero stands. Travel crossfades.
  */
 export class Ambience {
   private readonly mine: GainNode;
   private readonly hub: GainNode;
+  private readonly nave: GainNode;
   private readonly fire: GainNode;
   private place: AmbiencePlace = 'mine';
   private fireNear = -1;
   private dropTimer = 2;
+  private tollTimer = 6;
   private heartbeat = 0;
 
   constructor(
@@ -63,10 +66,14 @@ export class Ambience {
     this.hub = ctx.createGain();
     this.hub.gain.value = 0;
     this.hub.connect(out);
+    this.nave = ctx.createGain();
+    this.nave.gain.value = 0;
+    this.nave.connect(out);
     this.fire = ctx.createGain();
     this.fire.gain.value = 0.1;
     this.buildMine();
     this.buildHub();
+    this.buildNave();
   }
 
   private loop(buf: AudioBuffer): AudioBufferSourceNode {
@@ -131,12 +138,34 @@ export class Ambience {
     this.fire.connect(this.gain(0.15)).connect(this.send);
   }
 
+  private buildNave(): void {
+    const ctx = this.ctx;
+    // a hum of voices: D3 and A3 as soft sines, each pair beating slowly, through a breathing band-pass
+    const bp = this.filter('bandpass', 420, 1.2);
+    this.lfo(0.04, 120, bp.frequency);
+    for (const f of [146.8, 147.3, 220, 220.6]) {
+      const o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.value = f;
+      o.connect(bp);
+      o.start();
+    }
+    const hum = this.gain(0.05);
+    bp.connect(hum).connect(this.nave);
+    hum.connect(this.gain(0.6)).connect(this.send);
+    // cold air high up: light noise, higher and thinner than the cave wind
+    const air = this.filter('bandpass', 1500, 0.6);
+    this.lfo(0.035, 600, air.frequency);
+    this.loop(noiseBuffer(ctx, 5, 11, 0.85, 3)).connect(air).connect(this.gain(0.11)).connect(this.nave);
+  }
+
   setPlace(p: AmbiencePlace): void {
     if (p === this.place) return;
     this.place = p;
     const now = this.ctx.currentTime;
     this.mine.gain.setTargetAtTime(p === 'mine' ? 1 : 0, now, 0.7);
     this.hub.gain.setTargetAtTime(p === 'hub' ? 1 : 0, now, 0.7);
+    this.nave.gain.setTargetAtTime(p === 'cathedral' ? 1 : 0, now, 0.7);
   }
 
   /** 0..1: how close the hero stands to the great fire. */
@@ -146,12 +175,17 @@ export class Ambience {
     this.fire.gain.setTargetAtTime(0.05 + 0.35 * near * near, this.ctx.currentTime, 0.25);
   }
 
-  /** Called every frame: water drops in the mine and the heartbeat in the dark. */
+  /** Called every frame: water drops in the mine, a far bell in the cathedral, the heartbeat in the dark. */
   tick(dt: number, dark: boolean): void {
     this.dropTimer -= dt;
     if (this.dropTimer <= 0) {
       this.dropTimer = 3 + Math.random() * 6;
       if (this.place === 'mine') this.drop();
+    }
+    this.tollTimer -= dt;
+    if (this.tollTimer <= 0) {
+      this.tollTimer = 16 + Math.random() * 18;
+      if (this.place === 'cathedral') this.play('peal', { gain: 0.14, wet: 1 });
     }
     if (dark) {
       this.heartbeat -= dt;

@@ -1,6 +1,6 @@
 import { seededRandom } from '../art/noise';
 import { SOUNDS } from './recipes';
-import { Ambience } from './ambience';
+import { Ambience, type AmbiencePlace } from './ambience';
 import { Music, type MusicMood } from './music';
 import { levels, PREVIEWS, renderPreview, wavBase64 } from './preview';
 import { impulseResponse } from './reverb';
@@ -186,7 +186,7 @@ export class AudioEngine {
   // ---------------------------------------------------------------- music & ambience
 
   /** What plays: place and tension for the music, the fire's distance for the ambience. `active` false = no music (title, intro). */
-  setScene(m: MusicMood & { active: boolean; fireNear: number }): void {
+  setScene(m: MusicMood & { active: boolean; fireNear: number; ambience: AmbiencePlace }): void {
     if (!this.ready || !this.ctx) return;
     const now = this.ctx.currentTime;
     if (m.active !== this.musicOn) {
@@ -194,7 +194,7 @@ export class AudioEngine {
       for (const g of [this.musicBus, this.musicWet]) g.gain.setTargetAtTime(m.active ? 1 : 0, now, m.active ? 1.2 : 0.6);
     }
     if (m.active) this.music.setMood(m, now);
-    this.ambience.setPlace(m.place === 'hub' ? 'hub' : 'mine');
+    this.ambience.setPlace(m.ambience);
     this.ambience.setFire(m.place === 'hub' ? m.fireNear : 0);
   }
 

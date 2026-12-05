@@ -80,6 +80,33 @@ describe('the Chronicler’s tasks', () => {
     g.progress.bossKilled = true;
     g.bus.emit('victory', { act: 1 });
     expect(events.at(-1)).toBe('ready:grubenvogt');
+    next(g);
+
+    // act 2 – 7: floor 8 (floor 7 opens with the pit warden's death, so it must not count)
+    expect(currentQuest(g.progress)?.id).toBe('dieTreppe');
+    g.progress.maxFloor = 7;
+    expect(questComplete(g.progress)).toBe(false);
+    g.startFloor(8);
+    next(g);
+
+    // 8, 9: glass angels and bell carriers
+    for (let i = 0; i < 15; i++) g.bus.emit('death', { enemyId: 1, type: 'glasengel', x: 0, y: 0, elite: false, fx: 'sparks' });
+    next(g);
+    for (let i = 0; i < 5; i++) g.bus.emit('death', { enemyId: 1, type: 'glockentraeger', x: 0, y: 0, elite: false, fx: 'ash' });
+    expect(questProgress(g.progress)).toEqual({ n: 5, target: 6 });
+    g.bus.emit('death', { enemyId: 1, type: 'glockentraeger', x: 0, y: 0, elite: false, fx: 'ash' });
+    next(g);
+
+    // 10: the choir
+    g.startFloor(11);
+    next(g);
+
+    // 11: the wax saint – the pit warden's victory does not count
+    expect(currentQuest(g.progress)?.id).toBe('wachsheilige');
+    expect(questComplete(g.progress)).toBe(false);
+    g.progress.saintKilled = true;
+    g.bus.emit('victory', { act: 2 });
+    expect(events.at(-1)).toBe('ready:wachsheilige');
     expect(turnInQuest(g)).not.toBeNull();
     expect(currentQuest(g.progress)).toBeNull();
     expect(chroniclerHasNews(g.progress)).toBe(false);

@@ -1,7 +1,7 @@
 // Generative music (KONZEPT 13): dark ambient in D Phrygian. Slow pads follow a chord progression per place,
 // single bell tones float above, and in combat a drum layer fades in. All pitches are semitones above D2.
 
-export type MusicPlace = 'hub' | 'mine' | 'boss';
+export type MusicPlace = 'hub' | 'mine' | 'cathedral' | 'boss';
 
 /** D2 in Hz: the root of everything. */
 export const ROOT_HZ = 73.42;
@@ -66,6 +66,19 @@ export const MUSIC: Record<MusicPlace, PlaceMusic> = {
     figure: 0.4,
     bell: 0.06,
     bpm: 80,
+  },
+  // the sunken cathedral: the same mode as a slow hymn – long chords, the major ones (Bb, F) like
+  // sunlight that is not there any more, many bells
+  cathedral: {
+    progression: [['gm', 14], ['bb', 12], ['eb', 10], ['dm', 14], ['f', 10], ['eb', 10]],
+    swaps: [['f', 'cm']],
+    cutoff: 900,
+    wobble: 300,
+    pad: 0.048,
+    bells: [3, 7],
+    figure: 0.35,
+    bell: 0.06,
+    bpm: 72,
   },
   boss: {
     progression: [['dm', 6], ['eb', 6], ['dm', 6], ['clash', 6]],

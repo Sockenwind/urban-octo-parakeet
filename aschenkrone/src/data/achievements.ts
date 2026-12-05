@@ -26,7 +26,14 @@ export type StatId =
   | 'bastion'
   | 'bossKills'
   | 'flawless'
-  | 'swiftBoss';
+  | 'swiftBoss'
+  // act 2
+  | 'pages2'
+  | 'quests2'
+  | 'angelKills'
+  | 'bellKills'
+  | 'saintKills'
+  | 'saintFlawless';
 
 /** `count`: events add up across all games. `max`: the highest value seen in any one game. */
 export const STATS: Record<StatId, 'count' | 'max'> = {
@@ -52,6 +59,12 @@ export const STATS: Record<StatId, 'count' | 'max'> = {
   bossKills: 'count',
   flawless: 'count',
   swiftBoss: 'count',
+  pages2: 'max',
+  quests2: 'max',
+  angelKills: 'count',
+  bellKills: 'count',
+  saintKills: 'count',
+  saintFlawless: 'count',
 };
 
 export const STAT_IDS = Object.keys(STATS) as StatId[];
@@ -86,7 +99,15 @@ export type AchievementId =
   | 'vogtGefallen'
   | 'unversehrt'
   | 'eiligeSchicht'
-  | 'nochEineSchicht';
+  | 'nochEineSchicht'
+  | 'sonnenkathedrale'
+  | 'wachschor'
+  | 'scherbenlese'
+  | 'glockenstille'
+  | 'agnesKerze'
+  | 'chronikDerTiefe'
+  | 'heiligeVerstummt'
+  | 'ungeweiht';
 
 export interface AchievementDef {
   id: AchievementId;
@@ -100,6 +121,7 @@ const a = (id: AchievementId, stat: StatId, goal: number, hidden = false): Achie
 
 /**
  * Goals from the balancing bot (`npm run sim`, act 1 per game): ~650 kills, 12–15 elites, 4–6 pages, 7–9 runes,
+ * (pages and the Chronicler's tasks count per act: `pages`/`quests` act 1, `pages2`/`quests2` act 2)
  * 30–45 items salvaged, level 14–15. One playthrough unlocks about two thirds; the rest asks for a second
  * game, all pages or more runes.
  */
@@ -131,6 +153,15 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   a('unversehrt', 'flawless', 1),
   a('eiligeSchicht', 'swiftBoss', 1),
   a('nochEineSchicht', 'bossKills', 2),
+  // act 2: the sunken cathedral
+  a('sonnenkathedrale', 'depth', 7),
+  a('wachschor', 'depth', 11),
+  a('scherbenlese', 'angelKills', 40),
+  a('glockenstille', 'bellKills', 15),
+  a('agnesKerze', 'pages2', 12),
+  a('chronikDerTiefe', 'quests2', 5),
+  a('heiligeVerstummt', 'saintKills', 1),
+  a('ungeweiht', 'saintFlawless', 1),
 ];
 
 export const ACHIEVEMENT_BY_ID = Object.fromEntries(ACHIEVEMENTS.map((d) => [d.id, d])) as Record<AchievementId, AchievementDef>;

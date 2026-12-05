@@ -267,6 +267,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07060a; col
 /* journal (J) */
 .journal { left: 18px; width: 470px; }
 .journal h4 { margin: 8px 0 6px; font-weight: normal; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #a89a80; }
+.jr-acts { display: flex; gap: 6px; margin: 0 0 6px; }
+.jr-act { flex: 1; font-family: var(--serif); font-size: 13px; color: #a89a80; background: rgba(12,10,9,0.7); border: 1px solid #2e261f; padding: 4px 8px; cursor: pointer; }
+.jr-act:hover, .jr-act:focus-visible { color: #fff; border-color: #e2b878; outline: none; }
+.jr-act.sel { color: var(--gold); border-color: var(--gold); background: rgba(40,28,16,0.9); }
 .jr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
 .jr-page { position: relative; padding-right: 22px !important; text-align: left; font-family: var(--serif); font-size: 13px; line-height: 1.25; color: #d8cdb5; background: rgba(12,10,9,0.7); border: 1px solid #2e261f; padding: 5px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jr-page b { display: inline-block; width: 20px; color: var(--gold); font-weight: normal; }

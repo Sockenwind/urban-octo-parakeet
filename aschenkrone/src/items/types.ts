@@ -60,7 +60,8 @@ export type UniqueEffect =
   | 'stillerMond'
   | 'grubenglocke'
   | 'sonnensplitter'
-  | 'letzteWacht';
+  | 'letzteWacht'
+  | 'heiligenschein';
 
 export interface AffixDef {
   id: string;

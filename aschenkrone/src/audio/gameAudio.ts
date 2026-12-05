@@ -1,3 +1,4 @@
+import { actOf } from '../data/floors';
 import { villagePlan } from '../data/hub';
 import type { GameEvents } from '../game/events';
 import type { Game } from '../game/game';
@@ -17,6 +18,7 @@ export class GameAudio {
   private offs: (() => void)[] = [];
   private lastStride = 0;
   private sparkT = 0;
+  private meltT = -1;
   private hitT = 0;
 
   constructor(private readonly a: AudioEngine) {}
@@ -92,8 +94,19 @@ export class GameAudio {
     on('depart', () => this.a.play('lift'));
     on('shards', () => this.a.play('spark', { pitch: 0.55 + Math.random() * 0.15, gain: 0.8 }));
     on('trade', (e) => this.a.play('pickup', { pitch: e.kind === 'sell' ? 1.35 : 1.15 }));
-    on('bossWake', () => this.a.play('roar'));
-    on('bossPhase', () => this.a.play('roar', { pitch: 0.85 }));
+    // the saint of act 2 sings where the pit warden roars
+    on('bossWake', () => (actOf(g.floor) === 2 ? this.a.play('choir') : this.a.play('roar')));
+    on('bossPhase', () => (actOf(g.floor) === 2 ? this.a.play('choir', { pitch: 0.89 }) : this.a.play('roar', { pitch: 0.85 })));
+    on('waxPour', (e) => play('wax', e.x, e.y));
+    on('candleFall', (e) => {
+      play('stomp', e.x, e.y, { pitch: 1.5, gain: 0.5 });
+      play('brazier', e.x, e.y, { pitch: 0.8, gain: 0.7 });
+    });
+    on('waxMelt', (e) => {
+      if (g.time - this.meltT < 0.25) return;
+      this.meltT = g.time;
+      play('wax', e.x, e.y, { pitch: 1.6, gain: 0.35 });
+    });
     on('bossStomp', (e) => play('stomp', e.x, e.y));
     on('projectileFire', (e) => play('projectile', e.x, e.y, e.kind === 'glass' ? { pitch: 1.6, gain: 0.7 } : {}));
     on('projectileHit', (e) => play(e.kind === 'glass' ? 'glass' : 'splat', e.x, e.y));
@@ -118,7 +131,7 @@ export class GameAudio {
       if (!s.paused && (!h.action || h.action.kind === 'charge')) this.a.play('step', g.inHub ? { pitch: 0.78, gain: 0.7 } : {});
     }
     const fireNear = g.inHub ? Math.max(0, 1 - Math.hypot(h.x - FIRE.x, h.y - FIRE.y) / FIRE_RANGE) : 0;
-    this.a.setScene({ place: musicPlace(g), tension: tension(g), dark: g.glutState === 'finsternis', active: s.active, fireNear });
+    this.a.setScene({ place: musicPlace(g), tension: tension(g), dark: g.glutState === 'finsternis', active: s.active, fireNear, ambience: g.inHub ? 'hub' : actOf(g.floor) === 2 ? 'cathedral' : 'mine' });
     this.a.tick(dt, !s.paused && g.mode === 'play' && (g.glutState === 'daemmer' || g.glutState === 'finsternis'));
   }
 }

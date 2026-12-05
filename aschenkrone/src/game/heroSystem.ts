@@ -105,7 +105,7 @@ function walkTowards(g: Game, gx: number, gy: number, dt: number, repath = 0.25)
 
 function followPath(g: Game, dt: number): void {
   const h = g.hero;
-  let budget = h.stats.moveSpeed * dt * (g.hazards.length && inWax(g, h.x, h.y) ? SAINT.waxSlow : 1);
+  let budget = h.stats.moveSpeed * dt * (g.hazards.length && !h.stats.uniques.has('heiligenschein') && inWax(g, h.x, h.y) ? SAINT.waxSlow : 1);
   while (budget > 0 && h.path.length) {
     const p = h.path[0];
     const d = dist(h.x, h.y, p.x, p.y);

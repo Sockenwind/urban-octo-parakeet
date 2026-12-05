@@ -7,7 +7,11 @@ export interface PageText {
   text: string;
 }
 
-/** Twelve journal pages, two per floor of act 1 (ids 0–11, see data/pages.ts). */
+/**
+ * Journal pages, two per floor (see data/pages.ts). Act 1 (ids 0–11): the miner Jost and the pit warden's
+ * shift book. Act 2 (ids 12–23): Agnes, a novice of the sun cathedral before it sank, Jost's last notes, the
+ * bell ringer's book and the choir's litany.
+ */
 export const PAGE_TEXTS: readonly PageText[] = [
   {
     head: 'Jost · Erste Woche',
@@ -57,6 +61,55 @@ export const PAGE_TEXTS: readonly PageText[] = [
     head: 'Jost · Letzte Seite',
     text: 'Ich höre den Hammer des Vogts durch drei Wände. Die Kerze der Mönche brennt noch. Wer das findet: Nicht der Vogt wartet dort unten. Er hütet nur die Tür. Sag Mutter, ich habe aufgeschrieben, was ich sah. Ich habe mich nicht verloren. – J.',
   },
+  // act 2: the sunken sun cathedral
+  {
+    head: 'Agnes · Novizin, erster Tag',
+    text: 'Heute habe ich das weiße Kleid bekommen. Die Kathedrale hat dreihundert Fenster, und jedes fängt die Sonne anders. Mittags liegt der ganze Boden voller Farben, und wir dürfen nicht darauf treten. Die Oberin sagt, das Licht sei heilig. Ich glaube, sie meint es ernst.',
+  },
+  {
+    head: 'Jost · Hinter der Tür',
+    text: 'Hinter der Halle des Vogts führt eine Treppe hinab. Aus Marmor, Mutter. Marmor, hier unten! Die Stufen sind warm und glatt gelaufen, als wären Tausende vor mir gegangen. Die Kerze der Mönche flackert, seit ich hier bin. Sie zieht nach unten, wie die Glut.',
+  },
+  {
+    head: 'Agnes · Der dunkle Mittag',
+    text: 'Mittags wurde es Nacht. Erst fiel das Licht, dann fiel die Kathedrale. Der Boden hat uns verschluckt, mit allen Fenstern. Mutter Oberin Odilie ließ jede Kerze anzünden, die wir hatten. „Solange eine brennt, ist die Sonne nicht tot.“ Wir haben die ganze Nacht gesungen. Es wurde nicht Morgen.',
+  },
+  {
+    head: 'Eingeritzt in eine Bank',
+    text: 'HIER SASS BRUDER ANSELM. ER HAT NICHT GESUNGEN. ER HAT NICHT GEWACHST. ER HAT GEGESSEN, WAS DA WAR, UND IST HINAUFGEKLETTERT. GOTT SEI SEINER SEELE GNÄDIG, WEIL DIE OBERIN ES NICHT SEIN WIRD.',
+  },
+  {
+    head: 'Agnes · Die erste Weihe',
+    text: 'Die Kerzen werden weniger. Die Oberin sagt, wir sollen das Licht in uns bewahren, nicht in Dochten. Heute hat sie Bruder Matthäus mit heißem Wachs übergossen, vom Scheitel bis zu den Füßen. Er hat nicht geschrien. Er hat gelächelt. Jetzt steht er an der Pforte und glimmt, und er braucht kein Brot mehr.',
+  },
+  {
+    head: 'Jost · Die Engel',
+    text: 'Die Fenster sind leer. Was in ihnen war, ist herausgestiegen: Engel aus Scherben und Licht, mit Flügeln, die klirren. Sie werfen sich selbst nach mir, Stück für Stück, und die Splitter springen von den Wänden zurück. Ich habe gelernt, mich hinter Säulen zu ducken. Die Säulen haben gelernt, nicht zu fallen.',
+  },
+  {
+    head: 'Glockenbuch · Letzter Eintrag',
+    text: 'Ich läute die Stunden weiter, obwohl es keine Stunden mehr gibt. Wer die Glocke hört, bleibt stehen. Das ist gut. Wer steht, kann geweiht werden. Die Oberin hat mir die große Glocke auf den Rücken binden lassen, damit ich sie überallhin tragen kann. Sie ist leicht. Ich bin es, der schwer wird.',
+  },
+  {
+    head: 'Agnes · Meine Hände',
+    text: 'Morgen bin ich an der Reihe. Meine Finger sind schon weiß vom Kerzenziehen, ich spüre den Docht nicht mehr. Ich habe eine Kerze versteckt, die nicht für die Oberin brennt. Ich habe sie aus dem letzten Sonnenwachs gezogen, das noch warm war. Sie brennt nicht herunter. Ich gebe sie dem Nächsten, der von oben kommt.',
+  },
+  {
+    head: 'Die Litanei des Chors',
+    text: 'Halte das Licht, halte es fest, / gieß es in Wachs, gieß es ins Fleisch. / Was schmilzt, bleibt, was bleibt, singt, / und was singt, stirbt nicht. / Halte das Licht, halte es fest. / Lass nichts hinab. Lass nichts hinab. Lass nichts hinab.',
+  },
+  {
+    head: 'Jost · Feuer',
+    text: 'Im Chor steht sie: die Oberin, oder was das Wachs von ihr übrig gelassen hat. Sie ist größer als das Tor und singt mit hundert Stimmen. Wo sie hingeht, kriecht das Wachs hinterher. Aber eine Glutschale habe ich angezündet, nur eine, und für einen Atemzug hat sie aufgehört zu singen.',
+  },
+  {
+    head: 'Agnes · Unter dem Altar',
+    text: 'Ich habe es gesehen, bevor sie mich geweiht haben. Die Oberin hält die Sonne nicht fest. Die Sonne hält sie. Unter dem Altar ist noch eine Tür, und dahinter atmet etwas, das größer ist als die Kathedrale. Die Oberin singt, damit es schläft. Sie singt seit vierzig Jahren.',
+  },
+  {
+    head: 'Jost · Wirklich die letzte Seite',
+    text: 'Mutter, ich habe gelogen, die letzte Seite war nicht die letzte. Die Kerze der Mönche ist Agnes\' Kerze. Sie brennt noch und zeigt nach unten, auf die Tür unter dem Altar. Ich gehe hindurch. Wenn die Kerze dort unten noch brennt, komme ich zurück. Wenn nicht, hat sie wenigstens jemandem den Weg gezeigt. – J.',
+  },
 ];
 
 export interface QuestText {
@@ -69,7 +122,7 @@ export interface QuestText {
   done: string;
 }
 
-/** The Chronicler's tasks in act 1 (ids: data/quests.ts). */
+/** The Chronicler's tasks in acts 1 and 2 (ids: data/quests.ts). */
 export const QUEST_TEXTS = {
   ersteSchicht: {
     name: 'Die erste Schicht',
@@ -106,5 +159,35 @@ export const QUEST_TEXTS = {
     offer: 'Der Vogt hat die Schicht nie beendet. Er hütet seine Halle auf der sechsten Ebene. Beende du sie für ihn.',
     goal: 'Besiege den Grubenvogt auf Ebene 6.',
     done: 'Der Grubenvogt ist gefallen. Ich schreibe es auf, mit deinem Namen daneben. Aber Josts letzte Seite lässt mich nicht los: Er hütete nur die Tür.',
+  },
+  dieTreppe: {
+    name: 'Die Marmortreppe',
+    offer: 'Hinter der Halle des Vogts führt eine Treppe hinab, sagen Josts Seiten. Niemand hier oben hat sie je gesehen. Steig hinunter, bis die Vorhalle hinter dir liegt.',
+    goal: 'Erreiche Ebene 8.',
+    done: 'Marmor und Wachs. Du riechst wie eine Kirche nach dem Brand. Die Alten haben recht gehabt: Die Kathedrale ist mit der Sonne gefallen.',
+  },
+  scherbenlese: {
+    name: 'Scherbenlese',
+    offer: 'Die Glasengel waren einmal Fenster. Jetzt schneiden sie jeden, der zu ihnen aufsieht. Zerschlag fünfzehn von ihnen – und hüte dich vor den Splittern, die von den Wänden springen.',
+    goal: 'Besiege fünfzehn Glasengel.',
+    done: 'Fünfzehn Fenster weniger. Oswin wird jammern, dass so gutes Glas verloren ist. Nimm das – es lag zwischen den Scherben.',
+  },
+  stilleGlocken: {
+    name: 'Stille Glocken',
+    offer: 'Wer die Glocken im versunkenen Schiff hört, bleibt stehen. Und wer steht, wird übergossen. Bring die Glockenträger zum Schweigen. Sechs sollten reichen.',
+    goal: 'Besiege sechs Glockenträger.',
+    done: 'Es ist still unten, sagst du? Still ist gut. In der Stille hört man, was darunter atmet.',
+  },
+  derChor: {
+    name: 'Der Wachschor',
+    offer: 'Der Gesang kommt aus dem Chor, ganz unten. Jost ist ihm gefolgt. Folge du ihm auch – aber stopf dir die Ohren mit Asche, wenn es sein muss.',
+    goal: 'Erreiche Ebene 11.',
+    done: 'Der Chor. Du hast sie singen hören, ich seh es dir an. Niemand kommt von dort zurück, ohne ein paar Töne mitzunehmen.',
+  },
+  wachsheilige: {
+    name: 'Die Wachsheilige',
+    offer: 'Mutter Oberin Odilie hat ihre Gläubigen in Wachs gegossen, um das Licht zu halten. Sie singt auf der zwölften Ebene am Altar. Lass sie verstummen.',
+    goal: 'Besiege die Wachsheilige auf Ebene 12.',
+    done: 'Sie ist verstummt. Ich schreibe Agnes\' Namen neben deinen, und den von Jost daneben. Aber unter dem Altar ist noch eine Tür, und dahinter atmet etwas. Ich höre es von hier oben.',
   },
 } satisfies Record<QuestId, QuestText>;

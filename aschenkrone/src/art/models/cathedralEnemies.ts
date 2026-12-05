@@ -7,6 +7,7 @@ import { PAL } from '../palette';
 const W = PAL.wax;
 const WO = PAL.waxOld;
 const WS = PAL.waxShade;
+const WD = PAL.waxDeep;
 const G = PAL.gilt;
 
 /** Drips of wax running down from a point: a few downward cones. */
@@ -87,7 +88,7 @@ export function buildGlasengel(): Rig {
   b.add('body', torus(0.22, 0.02, 3, 6), PAL.charcoal, { pos: [0, 0.5, 0], rot: [Math.PI / 2, 0, 0] });
   b.add('body', box(0.12, 0.3, 0.02), PAL.glassAmber, { pos: [0, 0.78, 0.22], glow: 0.9 });
   // a pale porcelain face without features, a gilt halo behind
-  b.add('body', sphere(0.13, 7, 5), PAL.marble, { pos: [0, 1.15, 0.02], scale: [0.9, 1.1, 0.9] });
+  b.add('body', sphere(0.13, 7, 5), PAL.marbleVein, { pos: [0, 1.15, 0.02], scale: [0.9, 1.1, 0.9] });
   b.add('body', torus(0.2, 0.022, 3, 12), G, { pos: [0, 1.2, -0.12], glow: 0.6 });
   b.add('body', box(0.1, 0.012, 0.01), PAL.glassAmber, { pos: [0, 1.17, 0.14], glow: 2.2 });
   // wings: fans of panes, the lead between
@@ -104,7 +105,7 @@ export function buildGlasengel(): Rig {
   }
   for (const arm of ['armL', 'armR']) {
     b.add(arm, cyl(0.05, 0.04, 0.42, 5), PAL.glassRose, { pos: [0, -0.2, 0], glow: 0.3 });
-    b.add(arm, box(0.07, 0.1, 0.05), PAL.marble, { pos: [0, -0.45, 0.02] });
+    b.add(arm, box(0.07, 0.1, 0.05), PAL.marbleVein, { pos: [0, -0.45, 0.02] });
   }
   // the shard it throws
   b.add('armR', cone(0.05, 0.22, 4), PAL.glassAmber, { pos: [0, -0.56, 0.06], rot: [Math.PI, 0, 0], glow: 1.4 });
@@ -177,23 +178,23 @@ export function buildWachsheilige(): Rig {
   b.joint('armR', 'body', [0.82, 2.35, 0.1]);
   b.joint('halo', 'body', [0, 3.0, -0.45]);
   // the mound of melted wax, the robe rising out of it
-  b.add('body', lathe([[0, 0], [1.25, 0], [1.2, 0.12], [0.95, 0.3], [0.7, 0.55], [0, 0.6]], 10), WS);
+  b.add('body', lathe([[0, 0], [1.25, 0], [1.2, 0.12], [0.95, 0.3], [0.7, 0.55], [0, 0.6]], 10), WD);
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2;
-    b.add('body', sphere(0.32, 6, 3), i % 2 ? WO : WS, { pos: [Math.sin(a) * 0.95, 0.06, Math.cos(a) * 0.95], scale: [1, 0.3, 1.2] });
+    b.add('body', sphere(0.32, 6, 3), i % 2 ? WS : WD, { pos: [Math.sin(a) * 0.95, 0.06, Math.cos(a) * 0.95], scale: [1, 0.3, 1.2] });
   }
-  b.add('body', lathe([[0.75, 0.4], [0.62, 1.2], [0.5, 1.9], [0.62, 2.3], [0.5, 2.55], [0, 2.6]], 9), WO);
+  b.add('body', lathe([[0.75, 0.4], [0.62, 1.2], [0.5, 1.9], [0.62, 2.3], [0.5, 2.55], [0, 2.6]], 9), WS);
   // folds of the robe as long drips
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
-    b.add('body', cyl(0.06, 0.1, 1.5, 5), i % 2 ? WS : WO, { pos: [Math.sin(a) * 0.64, 1.2, Math.cos(a) * 0.62], rot: [Math.cos(a) * 0.12, 0, -Math.sin(a) * 0.12] });
+    b.add('body', cyl(0.06, 0.1, 1.5, 5), i % 2 ? WD : WO, { pos: [Math.sin(a) * 0.64, 1.2, Math.cos(a) * 0.62], rot: [Math.cos(a) * 0.12, 0, -Math.sin(a) * 0.12] });
   }
   // the heart: a glowing core behind a split in the wax
   b.add('body', box(0.16, 0.5, 0.1), PAL.emberDeep, { pos: [0, 1.95, 0.5], glow: 1.6 });
   b.add('body', sphere(0.17, 7, 5), PAL.emberLight, { pos: [0, 1.95, 0.42], glow: 2.8 });
   b.socket('core', 'body', [0, 1.95, 0.6]);
   // the head: a smooth veiled oval, a dark hollow for the face, gilt diadem
-  b.add('body', sphere(0.36, 8, 6), W, { pos: [0, 2.82, 0.05], scale: [0.9, 1.15, 0.95] });
+  b.add('body', sphere(0.36, 8, 6), WO, { pos: [0, 2.82, 0.05], scale: [0.9, 1.15, 0.95] });
   b.add('body', sphere(0.22, 7, 5), PAL.void, { pos: [0, 2.78, 0.22], scale: [0.85, 1.1, 0.6] });
   b.add('body', box(0.06, 0.04, 0.03), PAL.flame, { pos: [-0.08, 2.82, 0.36], glow: 3 });
   b.add('body', box(0.06, 0.04, 0.03), PAL.flame, { pos: [0.08, 2.82, 0.36], glow: 3 });
@@ -205,7 +206,7 @@ export function buildWachsheilige(): Rig {
     if (i < 3) b.socket('flame' + i, 'body', [x, y + h + 0.1, z]);
   });
   // shoulders: big lumps of wax the candles stand in
-  b.addPair('body', () => sphere(0.36, 7, 4), WS, { pos: [0.7, 2.38, 0.0], scale: [1.1, 0.8, 1] });
+  b.addPair('body', () => sphere(0.36, 7, 4), WD, { pos: [0.7, 2.38, 0.0], scale: [1.1, 0.8, 1] });
   // the broken halo: a gilt ring with half its rays
   b.add('halo', torus(0.78, 0.05, 3, 16, Math.PI * 1.4), G, { rot: [0, 0, 0.5], glow: 0.5 });
   for (let i = 0; i < 7; i++) {
@@ -214,9 +215,9 @@ export function buildWachsheilige(): Rig {
   }
   // arms: long sleeves of wax, open hands that pour
   for (const arm of ['armL', 'armR']) {
-    b.add(arm, cyl(0.2, 0.17, 0.8, 7), WO, { pos: [0, -0.38, 0.05] });
-    b.add(arm, cyl(0.17, 0.24, 0.7, 7), WS, { pos: [0, -1.0, 0.12] });
-    b.add(arm, box(0.24, 0.12, 0.3), WO, { pos: [0, -1.4, 0.2] });
+    b.add(arm, cyl(0.2, 0.17, 0.8, 7), WS, { pos: [0, -0.38, 0.05] });
+    b.add(arm, cyl(0.17, 0.24, 0.7, 7), WD, { pos: [0, -1.0, 0.12] });
+    b.add(arm, box(0.24, 0.12, 0.3), WS, { pos: [0, -1.4, 0.2] });
     drips(b, arm, 0, -1.42, 0.22, 4, 0.36, arm === 'armL' ? 5 : 6);
   }
   b.socket('hand', 'armR', [0, -1.45, 0.25]);

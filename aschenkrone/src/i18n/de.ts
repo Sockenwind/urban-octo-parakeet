@@ -1,4 +1,3 @@
-import { PAGE_COUNT } from '../data/pages';
 import { PAGE_TEXTS, QUEST_TEXTS } from './deStory';
 import { HERO_BOOK, TALENT_TEXTS } from './deHero';
 import { FITTING_NAMES, FIT_FX, FORGE, LAMP, MATERIAL_NAMES, costText, gainText } from './deCraft';
@@ -58,8 +57,8 @@ export const T = {
   brazierOut: 'Die Glutschalen erlöschen!',
   pages: {
     texts: PAGE_TEXTS,
-    name: (n: number) => `Tagebuchseite ${n} von ${PAGE_COUNT}`,
-    found: (n: number) => `Tagebuchseite gefunden (${n}/${PAGE_COUNT})`,
+    name: (n: number, of: number) => `Tagebuchseite ${n} von ${of}`,
+    found: (n: number, of: number) => `Tagebuchseite gefunden (${n}/${of})`,
     keep: 'Einstecken',
     hint: 'Bring die Seiten der Chronistin.',
   },
@@ -84,7 +83,8 @@ export const T = {
   journal: {
     title: 'Tagebuch',
     quests: 'Aufträge',
-    pages: (n: number) => `Seiten (${n}/${PAGE_COUNT})`,
+    pages: (n: number, of: number) => `Seiten (${n}/${of})`,
+    act: (n: number) => (n === 1 ? 'Die Salzminen' : 'Die Sonnenkathedrale'),
     missing: (floor: number) => `– verschollen · Ebene ${floor} –`,
     delivered: 'abgegeben',
     choose: 'Wähle eine Seite, um sie zu lesen.',
@@ -129,6 +129,7 @@ export const T = {
         'Die Splitter, die du bringst, wärmen hier oben drei Herde. Denk daran, wenn du feilschst.',
       ],
       boss: 'Der Vogt ist tot, sagen sie. Meine Preise leben noch.',
+      saint: 'Die Wachsheilige, ja? Wachs verkauft sich schlecht hier oben. Kerzen dagegen … nein. Lass gut sein.',
       letter: 'Die Chronistin hat mir Josts Brief vorgelesen. Er hat immer zu viel geschrieben und zu wenig gegessen. … Danke, dass du ihn hochgebracht hast.',
       trade: 'Handeln',
     },
@@ -141,6 +142,7 @@ export const T = {
         'Vierzig Jahre schmiede ich im Dunkeln. Man gewöhnt sich an alles, nur nicht an die Kälte.',
       ],
       boss: 'Der Vogt war mal Schichtführer. Ich hab ihm seine erste Hacke geschmiedet.',
+      saint: 'Dein Stahl riecht nach Weihrauch und Kerzenrauch. Gib her, das brenn ich dir raus.',
     },
     oswin: {
       name: 'Oswin',
@@ -151,6 +153,7 @@ export const T = {
         'Die Glut darin gehört dir. Ich mach nur das Gehäuse.',
       ],
       boss: 'Die Vogtslaterne! Darf ich nur einmal das Gehäuse … nein? Schon gut.',
+      saint: 'Buntglas! Hast du mir Buntglas mitgebracht? … Scherben. Natürlich nur Scherben.',
       trade: 'Laternen ansehen',
     },
     chronistin: {
@@ -170,6 +173,8 @@ export const T = {
       give: (n: number) => (n === 1 ? 'Eine Tagebuchseite übergeben' : `${n} Tagebuchseiten übergeben`),
       thanks: 'Josts Handschrift. Ich lege die Seiten zu seinem Stein. Er hat aufgeschrieben, was er sah – das tun nicht viele.',
       thanksAll: 'Das ist die letzte Seite. Jost ist nicht zurückgekehrt, aber seine Worte sind es. Ich trage seinen Namen ein – und deinen daneben.',
+      thanks2: 'Neue Stimmen aus der Tiefe. Ich lege Agnes\' Seiten neben die von Jost. Die beiden hätten sich gemocht, glaube ich.',
+      thanksAll2: 'Alle Seiten aus der Kathedrale. Agnes hat ihre Kerze weitergegeben, Jost hat sie getragen. Jetzt trägst du sie – und ich schreibe alle drei Namen auf einen Stein.',
       reward: (shards: number, xp: number) => `+${shards} Splitter · +${xp} Erfahrung`,
       lore: [
         'Vor vierzig Jahren fiel die Sonne. Seitdem graben wir ihr Herz aus dem Berg, Splitter um Splitter.',
@@ -365,6 +370,12 @@ export const T = {
     grubenlampe: 'Grubenlampe',
     kapellenlaterne: 'Kapellenlaterne',
     ordenslaterne: 'Ordenslaterne',
+    pilgerklinge: 'Pilgerklinge',
+    glockenhammer: 'Glockenhammer',
+    domhelm: 'Domhelm',
+    chorharnisch: 'Chorharnisch',
+    pilgerstiefel: 'Pilgerstiefel',
+    sonnenlaterne: 'Sonnenlaterne',
   },
   startWeapon: 'Rostiges Kurzschwert',
   startLantern: 'Verbeulte Grubenlampe',
@@ -395,6 +406,7 @@ export const T = {
     grubenglocke: { name: 'Grubenglocke', text: 'Aschenschrei vernichtet Schattenbrut sofort und gibt +20 Glut.' },
     sonnensplitter: { name: 'Sonnensplitter', text: 'Bei Lodern löst jeder dritte Treffer eine kleine Glutnova aus.' },
     letzteWacht: { name: 'Die letzte Wacht', text: 'Fällt die Glut auf 0, wird sie einmal pro 60 s auf 50 gesetzt.' },
+    heiligenschein: { name: 'Schein der Heiligen', text: 'Immun gegen Betäubung und klebendes Wachs. Brand verursacht +40 % Schaden.' },
   },
   rareFirst: ['Kohlen', 'Grabes', 'Aschen', 'Salz', 'Schatten', 'Glut', 'Knochen', 'Gruben', 'Wachs', 'Ruß', 'Eisen', 'Toten', 'Stollen', 'Funken'],
   rareSecond: ['zahn', 'ruf', 'biss', 'wacht', 'schwur', 'faust', 'kralle', 'mal', 'bann', 'sang', 'hauch', 'last', 'dorn', 'atem'],

@@ -46,6 +46,8 @@ export const PAL = {
   glassAmber: 0xe0a040,
   waxOld: 0xb09c76,
   waxShade: 0x7a6a50,
+  /** old wax in deep shadow – large wax bodies, so they don't burn out next to a brazier */
+  waxDeep: 0x55493a,
 } as const;
 
 export const RARITY_COLOR = {

@@ -9,9 +9,12 @@ import { clear3x3, orthWalls, wall8 } from './carve';
 const RECT_ONLY: RoomTheme[] = ['storage', 'camp', 'chapel', 'carts', 'pillars'];
 const CAVE_THEMES: RoomTheme[] = ['grotto', 'collapsed', 'ossuary', 'plain'];
 
-/** Themes that need a room of at least this many tiles each way (pillar grids, column rows, pews, tombs). */
-const MIN_SIZE: Partial<Record<RoomTheme, number>> = { pillars: 8, nave: 9, pews: 9, tombs: 7 };
-const tooSmall = (t: RoomTheme, r: Room) => r.w < (MIN_SIZE[t] ?? 0) || r.h < (MIN_SIZE[t] ?? 0);
+/** Themes that need a room of at least [short side, long side] tiles (pillar grids, column rows, pews, tombs). */
+const MIN_SIZE: Partial<Record<RoomTheme, [number, number]>> = { pillars: [8, 8], nave: [9, 11], pews: [9, 11], tombs: [7, 7] };
+const tooSmall = (t: RoomTheme, r: Room) => {
+  const m = MIN_SIZE[t];
+  return !!m && (Math.min(r.w, r.h) < m[0] || Math.max(r.w, r.h) < m[1]);
+};
 
 /** Pick how each room is furnished. The start room stays plain, caves only get cave-like themes. */
 export function assignThemes(rng: Rng, def: FloorDef, rooms: Room[], startRoom: number): RoomTheme[] {

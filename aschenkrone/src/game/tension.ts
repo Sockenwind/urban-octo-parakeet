@@ -1,11 +1,13 @@
 import { TENSION } from '../data/music';
+import { actOf } from '../data/floors';
 import type { MusicPlace } from '../data/music';
 import type { Game } from './game';
 
 /** Where the music is: the settlement, the mine, or the awake boss. */
 export function musicPlace(g: Game): MusicPlace {
   if (g.inHub) return 'hub';
-  return g.enemies.some((e) => e.alive && e.boss?.awake) ? 'boss' : 'mine';
+  if (g.enemies.some((e) => e.alive && e.boss?.awake)) return 'boss';
+  return actOf(g.floor) === 2 ? 'cathedral' : 'mine';
 }
 
 /**

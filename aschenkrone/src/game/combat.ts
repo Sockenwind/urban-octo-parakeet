@@ -138,7 +138,7 @@ export function hurtHero(g: Game, raw: number, attackerLevel: number, srcX?: num
 /** Knock the hero off their feet: the current action breaks off, nothing can be done for `t` s. */
 export function stunHero(g: Game, t: number): void {
   const h = g.hero;
-  if (h.dead) return;
+  if (h.dead || h.stats.uniques.has('heiligenschein')) return;
   h.stunT = Math.max(h.stunT, t);
   h.action = null;
   g.bus.emit('heroStunned', { x: h.x, y: h.y, t });

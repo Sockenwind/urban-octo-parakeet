@@ -352,6 +352,56 @@ export const SOUNDS: Record<string, SoundDef> = {
       chain(osc(c, 'sine', 60, 30, 0.5), env(c, 0.8, 0.003, 0.5), out);
     },
   },
+  /** The wax saint: a choir of hollow voices on an open "ah", swelling and fading */
+  choir: {
+    dur: 3.4,
+    gain: 0.5,
+    wet: 0.8,
+    recipe: (c, out, r) => {
+      const root = 110 * (r() < 0.5 ? 1 : 1.122);
+      for (const [ratio, amp] of [
+        [1, 0.6],
+        [1.5, 0.45],
+        [2, 0.5],
+        [2.4, 0.35],
+        [3, 0.25],
+      ]) {
+        const g = env(c, amp, 0.7 + r() * 0.3, 2.3);
+        for (const det of [-0.006, 0.006]) {
+          const o = osc(c, 'sawtooth', root * ratio * (1 + det), root * ratio * (1 + det) * 0.985, 3.1);
+          const vib = c.createOscillator();
+          vib.frequency.value = 4.6 + r();
+          const vg = c.createGain();
+          vg.gain.value = root * ratio * 0.006;
+          vib.connect(vg).connect(o.frequency);
+          vib.start();
+          vib.stop(3.2);
+          // formants of an open "ah"
+          for (const [f, q, a] of [
+            [720, 7, 1],
+            [1150, 9, 0.6],
+            [2600, 10, 0.18],
+          ]) {
+            const fg = c.createGain();
+            fg.gain.value = a;
+            o.connect(filter(c, 'bandpass', f, q)).connect(fg).connect(g);
+          }
+        }
+        g.connect(out);
+      }
+    },
+  },
+  /** A gout of hot wax hits the floor: a heavy, wet slap and a hiss */
+  wax: {
+    dur: 0.9,
+    gain: 0.5,
+    wet: 0.3,
+    recipe: (c, out, r) => {
+      chain(noise(c, 0.5, r), filter(c, 'lowpass', 900 + r() * 200, 2, 220, 0.4), env(c, 0.9, 0.01, 0.4), out);
+      chain(osc(c, 'sine', 140, 55, 0.35), env(c, 0.7, 0.005, 0.3), out);
+      chain(noise(c, 0.8, r, 0.08), filter(c, 'highpass', 4200, 0.6), env(c, 0.18, 0.1, 0.6, 0.08), out);
+    },
+  },
   /** A shard of light breaks or glances off stone */
   glass: {
     dur: 0.6,

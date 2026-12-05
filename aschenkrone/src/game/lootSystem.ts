@@ -1,5 +1,6 @@
 import { dist } from '../core/math';
 import { ECONOMY, GLUT, HERO, LOOT, enemyLevelForFloor, shardPile } from '../data/balance';
+import { BOSS_UNIQUE } from '../data/uniques';
 import { generateItem, rollRarity } from '../items/itemGen';
 import { addToInventory } from '../items/inventory';
 import type { Item, Rarity } from '../items/types';
@@ -51,7 +52,7 @@ export function onEnemyKilled(g: Game, e: Enemy): void {
   else if (e.elite) dropShards(g, ECONOMY.elitePiles, ilvl, e.x, e.y);
   else if (e.def.behavior !== 'shadow' && rng.chance(ECONOMY.dropChance)) dropShards(g, 1, ilvl, e.x, e.y);
   if (e.boss) {
-    dropItem(g, generateItem(rng, ilvl + 1, { unique: 'vogtslaterne' }), e.x, e.y);
+    dropItem(g, generateItem(rng, ilvl + 1, { unique: e.def.id === 'wachsheilige' ? BOSS_UNIQUE.wachsheilige : BOSS_UNIQUE.grubenvogt }), e.x, e.y);
     dropItem(g, generateItem(rng, ilvl + 1, { rarity: rollRarity(rng, w, 'rare') }), e.x, e.y);
     for (let i = 0; i < LOOT.bossItems - 2; i++) dropItem(g, generateItem(rng, ilvl + 1, { rarity: rollRarity(rng, w, 'magic') }), e.x, e.y);
     return;

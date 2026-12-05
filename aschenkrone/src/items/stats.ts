@@ -125,7 +125,7 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
     shadowMult: Math.max(0.2, 1 + f('shadowPct') / 100),
     potionHeal: HERO.potionHeal + t('potionHealPct') / 100,
     dmgTakenMult: Math.max(0.5, 1 - t('dmgTakenPct') / 100),
-    burnDmgMult: 1 + t('burnDmgPct') / 100,
+    burnDmgMult: (1 + t('burnDmgPct') / 100) * (uniques.has('heiligenschein') ? 1.4 : 1),
     dmgVsVuln: t('dmgVsVuln') / 100,
     chargeCd: Math.max(1, SKILLS.schildsturm.cooldown - t('chargeCd')),
     chargeStun: SKILL_PARAMS.chargeStun + t('chargeStun'),

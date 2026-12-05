@@ -1,8 +1,13 @@
-// Journal pages of the lost miner Jost (and two pages from the pit warden's shift book).
-// Two pages per floor of act 1; at most one lies on a floor per visit. Texts: `T.pages`.
+// Journal pages: two per floor, at most one lies on a floor per visit. Act 1 (ids 0–11): the lost miner Jost
+// and the pit warden's shift book. Act 2 (ids 12–23): the sunken cathedral. Texts: `T.pages`.
 
-export const PAGE_COUNT = 12;
+export const PAGE_COUNT = 24;
 export const PAGES_PER_FLOOR = 2;
+/** Pages per act (six floors each). */
+export const PAGES_PER_ACT = 12;
+
+/** The act a page belongs to. */
+export const pageAct = (id: number): 1 | 2 => (id < PAGES_PER_ACT ? 1 : 2);
 
 /** Page ids (0-based) that can be found on `floor`. */
 export function pagesOfFloor(floor: number): number[] {

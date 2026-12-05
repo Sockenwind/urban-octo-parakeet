@@ -93,7 +93,7 @@ export function validateItem(x: unknown): Item | null {
       const r = a as Record<string, unknown>;
       if (typeof r.id !== 'string' || !AFFIX_BY_ID[r.id]) continue;
       const value = num(r.value, -1000, 1000);
-      const tier = num(r.tier, 1, 3);
+      const tier = num(r.tier, 1, 4);
       if (value === null || tier === null) continue;
       affixes.push({ id: r.id, value, tier });
     }

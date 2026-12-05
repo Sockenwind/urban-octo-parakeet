@@ -14,8 +14,8 @@ export const ACHIEVEMENT_TEXTS: Record<AchievementId, { name: string; desc: (goa
   glutgehaertet: { name: 'Glutgehärtet', desc: (n) => `Erreiche Stufe ${n}.` },
   lichttraeger: { name: 'Lichtträger', desc: (n) => `Entzünde ${n} Glutschalen.` },
   truhenbrecher: { name: 'Truhenbrecher', desc: (n) => `Öffne ${n} Truhen.` },
-  jostsTagebuch: { name: 'Josts Tagebuch', desc: (n) => `Finde in einem Spiel alle ${n} Tagebuchseiten.` },
-  chronistin: { name: 'Im Dienst der Chronistin', desc: () => 'Erfülle alle Aufträge der Chronistin.' },
+  jostsTagebuch: { name: 'Josts Tagebuch', desc: (n) => `Finde in einem Spiel alle ${n} Tagebuchseiten aus den Salzminen.` },
+  chronistin: { name: 'Im Dienst der Chronistin', desc: () => 'Erfülle alle Aufträge der Chronistin im ersten Akt.' },
   ersteRune: { name: 'Glutrune', desc: () => 'Finde deine erste Glutrune.' },
   runenbuch: { name: 'Volles Runenbuch', desc: (n) => `Finde in einem Spiel alle ${n} Glutrunen.` },
   schlussstein: { name: 'Schlussstein', desc: () => 'Lerne einen Schlussstein im Talentbaum.' },
@@ -30,6 +30,14 @@ export const ACHIEVEMENT_TEXTS: Record<AchievementId, { name: string; desc: (goa
   unversehrt: { name: 'Unversehrt', desc: () => 'Besiege den Grubenvogt, ohne in diesem Spiel ein einziges Mal zu fallen.' },
   eiligeSchicht: { name: 'Eilige Schicht', desc: () => `Besiege den Grubenvogt nach weniger als ${SWIFT_BOSS_MINUTES} Minuten Spielzeit.` },
   nochEineSchicht: { name: 'Noch eine Schicht', desc: () => 'Besiege den Grubenvogt in einem zweiten Spiel.' },
+  sonnenkathedrale: { name: 'Die versunkene Sonne', desc: (n) => `Erreiche Ebene ${n}, die Vorhalle der Sonnenkathedrale.` },
+  wachschor: { name: 'Im Wachschor', desc: (n) => `Erreiche Ebene ${n}, den Chor der Kathedrale.` },
+  scherbenlese: { name: 'Scherbenlese', desc: (n) => `Zerschlage ${n} Glasengel.` },
+  glockenstille: { name: 'Glockenstille', desc: (n) => `Bring ${n} Glockenträger zum Schweigen.` },
+  agnesKerze: { name: 'Agnes\' Kerze', desc: (n) => `Finde in einem Spiel alle ${n} Tagebuchseiten aus der Kathedrale.` },
+  chronikDerTiefe: { name: 'Chronik der Tiefe', desc: () => 'Erfülle alle Aufträge der Chronistin im zweiten Akt.' },
+  heiligeVerstummt: { name: 'Die Heilige verstummt', desc: () => 'Besiege die Wachsheilige.' },
+  ungeweiht: { name: 'Ungeweiht', desc: () => 'Besiege die Wachsheilige, ohne in diesem Spiel ein einziges Mal zu fallen.' },
 };
 
 export const ACHIEVEMENT_UI = {

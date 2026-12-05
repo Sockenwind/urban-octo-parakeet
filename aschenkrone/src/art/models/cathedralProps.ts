@@ -8,7 +8,8 @@ import type { FlameSpot } from './roomProps';
 // Furnishings of the sunken sun cathedral (act 2). Static geometries, merged into the level mesh like the
 // mine's. Wall pieces: origin in front of the wall, local +z points into the room.
 
-const M = PAL.marble;
+// carved marble seen up close under the lantern: the darker vein tone, pale marble would burn out white
+const M = PAL.marbleVein;
 const MD = PAL.marbleDark;
 const G = PAL.gilt;
 
@@ -167,12 +168,13 @@ export function waxPoolGeometry(v: number): THREE.BufferGeometry {
     const rnd = seededRandom(720 + v);
     for (let i = 0; i < 5; i++) {
       const r = 0.22 + rnd() * 0.3;
-      b.add('root', sphere(r, 7, 3), i % 2 ? PAL.waxOld : PAL.wax, { pos: [(rnd() - 0.5) * 0.7, 0, (rnd() - 0.5) * 0.7], scale: [1, 0.07, 0.8 + rnd() * 0.4] });
+      // old, grimy wax: pale cream would burn out white under the lantern
+      b.add('root', sphere(r, 7, 3), i === 0 ? PAL.waxOld : PAL.waxShade, { pos: [(rnd() - 0.5) * 0.7, 0, (rnd() - 0.5) * 0.7], scale: [1, 0.07, 0.8 + rnd() * 0.4] });
     }
     if (v >= 1)
       for (let i = 0; i < 3; i++) {
         const h = 0.08 + rnd() * 0.16;
-        b.add('root', cyl(0.05, 0.08, h, 6), PAL.wax, { pos: [(rnd() - 0.5) * 0.5, h / 2, (rnd() - 0.5) * 0.5] });
+        b.add('root', cyl(0.05, 0.08, h, 6), PAL.waxOld, { pos: [(rnd() - 0.5) * 0.5, h / 2, (rnd() - 0.5) * 0.5] });
       }
     if (v === 2) {
       b.add('root', cyl(0.04, 0.05, 0.3, 6), PAL.wax, { pos: [0.05, 0.15, 0.02] });

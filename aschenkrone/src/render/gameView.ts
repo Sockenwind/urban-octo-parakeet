@@ -168,7 +168,8 @@ export class GameView {
         const e = g.enemyById(v.id);
         if (!e?.alive || !e.boss?.awake) continue;
         const cp = A.socketPos(v.rig, 'core', tv3);
-        pool.add({ x: cp.x, y: cp.y, z: cp.z, color: 0xffb050, intensity: 18, distance: 8, priority: 6 });
+        // pale wax right next to the light: kept far dimmer than the pit warden's dark iron needs
+        pool.add({ x: cp.x, y: cp.y, z: cp.z, color: 0xffb050, intensity: 6, distance: 7, priority: 6 });
       } else if (v.type === 'grubenvogt') {
         const e = g.enemyById(v.id);
         if (!e?.alive || !e.boss?.awake) continue;

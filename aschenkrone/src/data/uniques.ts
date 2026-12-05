@@ -8,7 +8,11 @@ export const UNIQUES: UniqueDef[] = [
   { id: 'grubenglocke', base: 'topfhelm', slot: 'helm' },
   { id: 'sonnensplitter', base: 'kurzschwert', slot: 'weapon' },
   { id: 'letzteWacht', base: 'kettenhemd', slot: 'chest' },
+  { id: 'heiligenschein', base: 'domhelm', slot: 'helm' },
 ];
 
 /** Uniques that only drop from specific sources. */
-export const BOSS_ONLY: readonly UniqueEffect[] = ['vogtslaterne'];
+export const BOSS_ONLY: readonly UniqueEffect[] = ['vogtslaterne', 'heiligenschein'];
+
+/** The unique each act boss always drops. */
+export const BOSS_UNIQUE: Record<'grubenvogt' | 'wachsheilige', UniqueEffect> = { grubenvogt: 'vogtslaterne', wachsheilige: 'heiligenschein' };

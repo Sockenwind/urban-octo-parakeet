@@ -1,6 +1,6 @@
 import { floorDef, waypointsUpTo } from '../data/floors';
 import type { NpcId } from '../data/hub';
-import { LETTER_PAGES, PAGE_COUNT } from '../data/pages';
+import { LETTER_PAGES, PAGES_PER_ACT, pageAct } from '../data/pages';
 import { deliverPages, undelivered } from '../game/journal';
 import { acceptQuest, currentQuest, questComplete, turnInQuest } from '../game/quests';
 import { resetTalents } from '../game/talents';
@@ -62,7 +62,9 @@ export class HubFlow {
 
   private talk(g: Game, id: NpcId): void {
     const k = this.talks[id]++;
+    // every other talk after an act's boss fell, the settlers speak of it (the latest boss)
     const boss = g.progress.bossKilled && k % 2 === 0;
+    const saint = g.progress.saintKilled;
     const obj = g.objects.find((o) => o.npc === id);
     const at = obj ? { x: obj.x, y: obj.y } : { x: g.hero.x, y: g.hero.y };
     const bye: DialogOption = { label: T.farewell, action: () => {} };
@@ -70,7 +72,7 @@ export class HubFlow {
       case 'hedda':
       case 'oswin': {
         const n = T.npcs[id];
-        let text: string = boss ? n.boss : n.lines[k % n.lines.length];
+        let text: string = boss ? (saint ? n.saint : n.boss) : n.lines[k % n.lines.length];
         if (id === 'hedda' && !this.heddaReadLetter && g.progress.delivered.some((p) => LETTER_PAGES.includes(p))) {
           this.heddaReadLetter = true;
           text = T.npcs.hedda.letter;
@@ -83,11 +85,11 @@ export class HubFlow {
       case 'brann': {
         const n = T.npcs.brann;
         const forge: DialogOption = { label: T.craft.forge.open, action: () => this.ui.openForge(at) };
-        this.ui.dialog.show({ name: n.name, title: n.title, text: boss ? n.boss : n.lines[k % n.lines.length], options: [forge, bye] });
+        this.ui.dialog.show({ name: n.name, title: n.title, text: boss ? (saint ? n.saint : n.boss) : n.lines[k % n.lines.length], options: [forge, bye] });
         break;
       }
       case 'chronistin':
-        this.chronicler(g, boss ? T.npcs.chronistin.boss : undefined);
+        this.chronicler(g, boss ? (saint ? T.npcs.chronistin.saint : T.npcs.chronistin.boss) : undefined);
         break;
     }
   }
@@ -116,8 +118,9 @@ export class HubFlow {
       opts.push({
         label: n.give(open),
         action: () => {
+          const batch = undelivered(p);
           deliverPages(g);
-          this.chronicler(g, p.delivered.length >= PAGE_COUNT ? n.thanksAll : n.thanks);
+          this.chronicler(g, thanksFor(p.delivered, batch));
         },
       });
     if (q && qt && !p.quest.accepted)
@@ -166,4 +169,14 @@ export class HubFlow {
   private stay(): DialogOption {
     return { label: T.lift.stay, action: () => {} };
   }
+}
+
+/** The Chronicler's words for a batch of pages: whose pages they are, and whether an act's set is complete. */
+function thanksFor(delivered: number[], batch: number[]): string {
+  const n = T.npcs.chronistin;
+  const complete = (act: 1 | 2) => delivered.filter((id) => pageAct(id) === act).length >= PAGES_PER_ACT;
+  const has = (act: 1 | 2) => batch.some((id) => pageAct(id) === act);
+  if (has(2) && complete(2)) return n.thanksAll2;
+  if (has(1) && complete(1)) return n.thanksAll;
+  return has(2) ? n.thanks2 : n.thanks;
 }

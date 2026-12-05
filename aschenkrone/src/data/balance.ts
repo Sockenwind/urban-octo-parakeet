@@ -137,8 +137,9 @@ export function armorScale(ilvl: number): number {
   return 1 + 0.15 * (ilvl - 1);
 }
 
+/** Act 1 climbs two levels a floor (1…11); the cathedral one a floor (12…17), so its drops stay in reach. */
 export function enemyLevelForFloor(floor: number): number {
-  return 1 + 2 * (floor - 1);
+  return floor <= 6 ? 1 + 2 * (floor - 1) : 11 + (floor - 6);
 }
 
 export function lightRadius(glut: number, glutMax: number, bonus = 0): number {

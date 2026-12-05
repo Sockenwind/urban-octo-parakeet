@@ -5,7 +5,7 @@ import { SKILLS, SKILL_BAR, SKILL_PARAMS, SKILL_UNLOCK, skillUnlocked, type Skil
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
 import { currentQuest, questComplete, questProgress } from '../game/quests';
-import { floorDef } from '../data/floors';
+import { actOf, floorDef } from '../data/floors';
 import { hex } from '../art/palette';
 import { skillCooldown } from '../items/stats';
 import { freePoints } from '../game/talents';
@@ -210,7 +210,7 @@ export class Hud {
       this.badge.style.display = free > 0 ? 'block' : 'none';
     }
     this.xpText.textContent = `${T.level(h.level)}${h.level < HERO.maxLevel ? ` · ${Math.floor(h.xp)} / ${need}` : ''}`;
-    this.floorEl.textContent = g.inHub ? T.hub.name : g.layout.arena ? `${T.floor(g.floor)} · ${T.bossFloor}` : `${T.floor(g.floor)} · ${T.zones[floorDef(g.floor).zone]}`;
+    this.floorEl.textContent = g.inHub ? T.hub.name : g.layout.arena ? `${T.floor(g.floor)} · ${T.bossFloor[actOf(g.floor)]}` : `${T.floor(g.floor)} · ${T.zones[floorDef(g.floor).zone]}`;
     if (h.shards !== this.shardsShown) {
       this.shardsShown = h.shards;
       this.shardEl.innerHTML = `<span class="shard-icon"></span>${T.shardsAmount(h.shards)}`;

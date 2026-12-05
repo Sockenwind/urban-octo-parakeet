@@ -1,4 +1,6 @@
 import { ACHIEVEMENTS, STAT_IDS, SWIFT_BOSS_MINUTES, type AchievementDef, type AchievementId, type StatId } from '../data/achievements';
+import { pageAct } from '../data/pages';
+import { ACT1_QUESTS } from '../data/quests';
 import { TALENTS } from '../data/talents';
 import type { Game } from './game';
 
@@ -92,6 +94,8 @@ export class Achievements {
     this.off = [
       on('death', (e) => {
         this.add('kills');
+        if (e.type === 'glasengel') this.add('angelKills');
+        else if (e.type === 'glockentraeger') this.add('bellKills');
         if (e.elite) this.add('elites');
         if (g.glutState === 'finsternis') this.add('darkKills');
       }),
@@ -100,8 +104,8 @@ export class Achievements {
       on('levelUp', (e) => this.reach('level', e.level)),
       on('brazierLit', (e) => !e.arena && this.add('braziers')),
       on('chestOpen', () => this.add('chests')),
-      on('pageFound', () => this.reach('pages', g.progress.pages.length)),
-      on('questDone', () => this.reach('quests', g.progress.quest.index)),
+      on('pageFound', () => this.pages(g)),
+      on('questDone', () => this.quests(g)),
       on('runeFound', () => this.reach('runes', g.hero.runesFound.length)),
       on('talentLearned', () => this.reach('keystones', keystones(g))),
       on('salvage', (e) => this.add('salvaged', e.n)),
@@ -112,7 +116,11 @@ export class Achievements {
       on('bastion', () => this.add('bastion')),
       on('victory', (e) => {
         // the pit warden's achievements (ids stay as they are); act 2 has its own
-        if (e.act !== 1) return;
+        if (e.act === 2) {
+          this.add('saintKills');
+          if (g.stats.deaths === 0) this.add('saintFlawless');
+          return;
+        }
         this.add('bossKills');
         if (g.stats.deaths === 0) this.add('flawless');
         if (g.stats.time <= SWIFT_BOSS_MINUTES * 60) this.add('swiftBoss');
@@ -126,12 +134,27 @@ export class Achievements {
     this.quiet = true;
     this.reach('depth', g.progress.maxFloor);
     this.reach('level', g.hero.level);
-    this.reach('pages', g.progress.pages.length);
-    this.reach('quests', g.progress.quest.index);
+    this.pages(g);
+    this.quests(g);
     this.reach('runes', g.hero.runesFound.length);
     this.reach('keystones', keystones(g));
     if (g.progress.bossKilled) this.reach('bossKills', 1);
+    if (g.progress.saintKilled) this.reach('saintKills', 1);
     this.quiet = false;
+  }
+
+  /** Pages found in this game, per act. */
+  private pages(g: Game): void {
+    const ps = g.progress.pages;
+    this.reach('pages', ps.filter((id) => pageAct(id) === 1).length);
+    this.reach('pages2', ps.filter((id) => pageAct(id) === 2).length);
+  }
+
+  /** The Chronicler's tasks done in this game, per act. */
+  private quests(g: Game): void {
+    const done = g.progress.quest.index;
+    this.reach('quests', Math.min(done, ACT1_QUESTS));
+    this.reach('quests2', Math.max(0, done - ACT1_QUESTS));
   }
 }
 
