@@ -1,3 +1,5 @@
+import type { FittingId } from '../data/fittings';
+
 export type Slot = 'weapon' | 'helm' | 'chest' | 'boots' | 'ring' | 'lantern';
 export const SLOTS: readonly Slot[] = ['weapon', 'helm', 'chest', 'boots', 'ring', 'lantern'];
 
@@ -96,4 +98,9 @@ export interface Item {
   glutMax?: number;
   /** Seed for the procedural icon. */
   seed: number;
+  /** Brann's forge: index of the one affix that can be reforged (fixed by the first try) and the tries so far */
+  forged?: number;
+  reforges?: number;
+  /** Oswin's fitting in a lantern */
+  fitting?: FittingId;
 }

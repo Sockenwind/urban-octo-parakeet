@@ -11,6 +11,7 @@ import { hubToWorld } from '../world/hubMap';
 import { T } from '../i18n/de';
 import { ROOM_SCENARIOS } from './roomScenarios';
 import { HERO_SCENARIOS } from './heroScenarios';
+import { CRAFT_SCENARIOS } from './craftScenarios';
 
 export interface ShotCtx {
   g: Game;
@@ -92,7 +93,7 @@ export function farRoom(g: Game, minDist = 18): void {
 }
 
 /** Put the hero at a spot of the settlement (village-local metres) facing `facing`. */
-function hubSpot(g: Game, x: number, z: number, facing: number): void {
+export function hubSpot(g: Game, x: number, z: number, facing: number): void {
   const p = hubToWorld(x, z);
   g.hero.x = g.hero.px = p.x;
   g.hero.y = g.hero.py = p.y;
@@ -102,6 +103,7 @@ function hubSpot(g: Game, x: number, z: number, facing: number): void {
 export const SCENARIOS: Record<string, Scenario> = {
   ...ROOM_SCENARIOS,
   ...HERO_SCENARIOS,
+  ...CRAFT_SCENARIOS,
   hub: {
     seed: 3,
     floor: 0,

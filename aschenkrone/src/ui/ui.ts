@@ -13,6 +13,8 @@ import { LootLabels } from './labels';
 import { Minimap } from './minimap';
 import { DialogPanel } from './dialog';
 import { ShopPanel } from './shop';
+import { ForgePanel } from './forge';
+import { LampPanel } from './lamp';
 import { NameLabels } from './nameLabels';
 import { JournalPanel } from './journal';
 import { UnlockCard } from './unlockCard';
@@ -48,10 +50,13 @@ export class Ui {
   readonly minimap = new Minimap();
   readonly dialog = new DialogPanel();
   readonly shop = new ShopPanel(this.tooltip);
+  /** Brann's forge and Oswin's workbench: left side like the shop */
+  readonly forge = new ForgePanel();
+  readonly lamp = new LampPanel();
   readonly names = new NameLabels((id) => {
     if (this.game && this.game.mode === 'play' && !this.dialog.open) this.game.setIntent({ kind: 'interact', objId: id });
   });
-  /** World position of the trader whose shop is open (closes when the hero walks away). */
+  /** World position of the trader, smith or lamp maker whose window is open (closes when the hero walks away). */
   private shopAt: { x: number; y: number } | null = null;
   debug: DebugOverlay | null = null;
   private time = 0;
@@ -66,8 +71,8 @@ export class Ui {
   ) {
     this.root = root;
     root.innerHTML = '';
-    this.shop.notify = this.inventory.notify = this.heroBook.notify = (t) => this.messages.show(t);
-    root.append(this.labels.el, this.names.el, this.minimap.el, this.hud.top, this.numbers.el, this.hud.el, this.unlock.el, this.inventory.el, this.charSheet.el, this.journal.el, this.shop.el, this.heroBook.el, this.dialog.el, this.messages.el, this.screens.el, this.tooltip.el);
+    this.shop.notify = this.inventory.notify = this.heroBook.notify = this.forge.notify = this.lamp.notify = (t) => this.messages.show(t);
+    root.append(this.labels.el, this.names.el, this.minimap.el, this.hud.top, this.numbers.el, this.hud.el, this.unlock.el, this.inventory.el, this.charSheet.el, this.journal.el, this.shop.el, this.forge.el, this.lamp.el, this.heroBook.el, this.dialog.el, this.messages.el, this.screens.el, this.tooltip.el);
   }
 
   /** Overlays that take all input (keys too). The conversation box counts: its answers use the number keys. */
@@ -90,21 +95,49 @@ export class Ui {
     this.heroBook.toggle(on, tab);
   }
 
-  /** Open a trader: wares on the left, own inventory on the right (right-click sells). */
-  openShop(vendor: VendorId, at: { x: number; y: number }): void {
+  /** Is a trader, the forge or the lamp maker open? */
+  get station(): boolean {
+    return this.shop.open || this.forge.open || this.lamp.open;
+  }
+
+  private openStation(at: { x: number; y: number }): void {
+    this.closeShop();
     this.charSheet.toggle(false);
     this.journal.toggle(false);
     this.shopAt = at;
+  }
+
+  /** Open a trader: wares on the left, own inventory on the right (right-click sells). */
+  openShop(vendor: VendorId, at: { x: number; y: number }): void {
+    this.openStation(at);
     this.shop.show(vendor);
     this.inventory.sellMode = true;
     this.inventory.toggle(true);
   }
 
+  /** Brann's forge: right-click in the inventory puts an item on the anvil. */
+  openForge(at: { x: number; y: number }): void {
+    this.openStation(at);
+    this.forge.show();
+    this.inventory.pick = (it) => this.forge.pick(it.uid);
+    this.inventory.toggle(true);
+  }
+
+  /** Oswin's workbench: fittings for the worn lantern (right-click still equips another lantern). */
+  openLamp(at: { x: number; y: number }): void {
+    this.openStation(at);
+    this.lamp.show();
+    this.inventory.toggle(true);
+  }
+
   closeShop(): void {
-    if (!this.shop.open) return;
+    if (!this.station) return;
     this.shop.hide();
+    this.forge.hide();
+    this.lamp.hide();
     this.shopAt = null;
     this.inventory.sellMode = false;
+    this.inventory.pick = null;
     this.inventory.toggle(false);
   }
 
@@ -116,6 +149,8 @@ export class Ui {
     this.heroBook.game = g;
     this.heroBook.toggle(false);
     this.shop.game = g;
+    this.forge.game = g;
+    this.lamp.game = g;
     this.dialog.hide();
     this.closeShop();
     this.hud.onPotion = () => g.drinkPotion();
@@ -178,7 +213,7 @@ export class Ui {
           this.messages.show(T.skillLocked(e.skill ? SKILL_UNLOCK[e.skill] : 1), 'warn');
           return;
         }
-        const text = { glut: T.notEnoughGlut, cooldown: T.onCooldown, potions: T.noPotions, potionsFull: T.potionsFull, hpFull: T.hpFull, inventory: T.inventoryFull, shards: T.notEnoughShards }[e.reason];
+        const text = { glut: T.notEnoughGlut, cooldown: T.onCooldown, potions: T.noPotions, potionsFull: T.potionsFull, hpFull: T.hpFull, inventory: T.inventoryFull, shards: T.notEnoughShards, materials: T.notEnoughMaterials }[e.reason];
         this.messages.show(text, 'warn');
       }),
     );
@@ -192,7 +227,7 @@ export class Ui {
 
   /** Character and journal share the left side: only one of them is open. */
   toggleLeft(which: 'char' | 'journal'): void {
-    if (this.shop.open) this.closeShop();
+    if (this.station) this.closeShop();
     const [a, b] = which === 'char' ? [this.charSheet, this.journal] : [this.journal, this.charSheet];
     a.toggle();
     if (a.open) b.toggle(false);
@@ -208,7 +243,7 @@ export class Ui {
       this.heroBook.toggle(false);
       return true;
     }
-    const any = this.inventory.open || this.charSheet.open || this.journal.open || this.shop.open;
+    const any = this.inventory.open || this.charSheet.open || this.journal.open || this.station;
     this.closeShop();
     this.inventory.toggle(false);
     this.charSheet.toggle(false);
@@ -229,10 +264,12 @@ export class Ui {
       this.labels.update(g, v.cam, v.core.width, v.core.height, this.showAllLabels, v.hover.drop);
       this.hoverDropLabel = this.labels.hover;
       this.hud.update(g, v.hover.enemy, this.time);
-      if (this.shop.open && (!this.inventory.open || !this.shopAt || Math.hypot(g.hero.x - this.shopAt.x, g.hero.y - this.shopAt.y) > 4.5)) this.closeShop();
+      if (this.station && (!this.inventory.open || !this.shopAt || Math.hypot(g.hero.x - this.shopAt.x, g.hero.y - this.shopAt.y) > 4.5)) this.closeShop();
       this.names.update(g, v.cam, v.core.width, v.core.height, v.hover.obj);
       this.inventory.update();
       this.shop.update();
+      this.forge.update();
+      this.lamp.update();
       this.charSheet.update(g);
       this.journal.update(g);
       this.heroBook.update(g);

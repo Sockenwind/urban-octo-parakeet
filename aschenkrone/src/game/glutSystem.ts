@@ -14,8 +14,8 @@ export function updateGlut(g: Game, dt: number): void {
   if (g.inHub) h.glut = s.glutMax;
   else if (g.mode === 'play' && !h.dead) {
     const nearBrazier = g.inBrazierLight(h.x, h.y);
-    if (nearBrazier) h.glut += GLUT.brazierRegen * dt;
-    else if (!s.uniques.has('vogtslaterne')) h.glut -= GLUT.decay * dt;
+    if (nearBrazier) h.glut += GLUT.brazierRegen * s.brazierMult * dt;
+    else if (!s.uniques.has('vogtslaterne')) h.glut -= GLUT.decay * s.decayMult * dt;
     h.glut = Math.max(0, Math.min(s.glutMax, h.glut));
     if (h.glut <= 0 && s.uniques.has('letzteWacht') && h.wachtCd <= 0) {
       h.glut = 50;
@@ -42,7 +42,7 @@ export function updateGlut(g: Game, dt: number): void {
   }
   g.shadowT -= dt;
   if (g.shadowT > 0) return;
-  g.shadowT = st === 'finsternis' ? GLUT.shadowEveryDark : GLUT.shadowEvery;
+  g.shadowT = (st === 'finsternis' ? GLUT.shadowEveryDark : GLUT.shadowEvery) * s.shadowMult;
   const alive = g.enemies.reduce((n, e) => n + (e.alive && e.def.behavior === 'shadow' ? 1 : 0), 0);
   if (alive >= GLUT.shadowMax) return;
   const rng = g.rng.spawn;

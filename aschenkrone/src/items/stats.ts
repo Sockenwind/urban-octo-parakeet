@@ -3,6 +3,7 @@ import { AFFIX_BY_ID } from '../data/affixes';
 import { BASE_BY_ID } from '../data/bases';
 import { SKILLS, SKILL_PARAMS, type SkillId } from '../data/skills';
 import { sumTalents, type Keystone, type TalentRanks, type TalentStat } from '../data/talents';
+import { fittingFx, type FitStat, type FittingId } from '../data/fittings';
 import type { Item, Slot, StatKey, UniqueEffect, WeaponKind } from './types';
 
 export interface HeroStats {
@@ -30,6 +31,13 @@ export interface HeroStats {
   dmgVsBlinded: number;
   dmgVsDark: number;
   uniques: Set<UniqueEffect>;
+  // ---- from the lantern fitting
+  fitting: FittingId | null;
+  /** glut decay, glut from sparks and braziers, time between shadow brood (multipliers) */
+  decayMult: number;
+  sparkMult: number;
+  brazierMult: number;
+  shadowMult: number;
   // ---- from talents
   /** share of maximum life a potion heals */
   potionHeal: number;
@@ -80,7 +88,9 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
   const w = equipment.weapon;
   const wb = w ? BASE_BY_ID[w.base]?.weapon : undefined;
   const swing = wb?.swing ?? 0.5;
-  let lightBonus = g('lightRadius');
+  const fitting = equipment.lantern?.fitting ?? null;
+  const f = (k: FitStat) => fittingFx(fitting ?? undefined, k);
+  let lightBonus = g('lightRadius') + f('light');
   if (uniques.has('vogtslaterne')) lightBonus += 2;
   if (uniques.has('stillerMond')) lightBonus -= 2;
   return {
@@ -96,18 +106,23 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
     weaponKind: wb?.kind ?? null,
     critChance: HERO.critChance + g('critChance') / 100,
     critMult: HERO.critMult + g('critDmg') / 100,
-    glutMax: HERO.glutMax + baseGlut + g('glutMax'),
+    glutMax: HERO.glutMax + baseGlut + g('glutMax') + f('glutMax'),
     lightBonus,
-    glutCostMult: Math.max(0.4, 1 - g('glutCostPct') / 100),
+    glutCostMult: Math.max(0.4, 1 - (g('glutCostPct') + f('costPct')) / 100),
     moveSpeed: HERO.speed * (1 + g('moveSpeedPct') / 100),
     lifeRegen: g('lifeRegen'),
     leech: g('leech') / 100,
     fireFlat: g('fireFlat'),
-    glutPerHit: g('glutPerHit'),
+    glutPerHit: g('glutPerHit') + f('hitGlut'),
     burnDurMult: 1 + g('burnDurPct') / 100,
     dmgVsBlinded: g('dmgVsBlinded') / 100,
     dmgVsDark: g('dmgVsDark') / 100,
     uniques,
+    fitting,
+    decayMult: Math.max(0, 1 + f('decayPct') / 100),
+    sparkMult: Math.max(0, 1 + f('sparkPct') / 100),
+    brazierMult: Math.max(0, 1 + f('brazierPct') / 100),
+    shadowMult: Math.max(0.2, 1 + f('shadowPct') / 100),
     potionHeal: HERO.potionHeal + t('potionHealPct') / 100,
     dmgTakenMult: Math.max(0.5, 1 - t('dmgTakenPct') / 100),
     burnDmgMult: 1 + t('burnDmgPct') / 100,

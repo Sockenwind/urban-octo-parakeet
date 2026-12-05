@@ -77,7 +77,7 @@ try {
     const g = window.__app.game;
     return { shards: g.hero.shards, xp: g.hero.xp, level: g.hero.level, delivered: g.progress.delivered };
   });
-  check('handing it in pays shards and experience', after.shards === before.shards + 40 && (after.xp > before.xp || after.level > before.level) && after.delivered.includes(2), JSON.stringify(after));
+  check('handing it in pays shards and experience', after.shards === before.shards + 20 && (after.xp > before.xp || after.level > before.level) && after.delivered.includes(2), JSON.stringify(after));
   const opts2 = await page.$$eval('.dlg-opt', (els) => els.map((e) => e.textContent));
   check('no second handing in', !opts2.some((t) => t.includes('übergeben')), opts2.join(' | '));
 
@@ -93,7 +93,7 @@ try {
   const s0 = await game(() => window.__app.game.hero.shards);
   await turnIn.click();
   const s1 = await game(() => window.__app.game.hero.shards);
-  check('handing in pays', s1 === s0 + 30, `${s0} → ${s1}`);
+  check('handing in pays', s1 === s0 + 20, `${s0} → ${s1}`);
   await page.locator('.dlg-opt', { hasText: 'Hast du Arbeit' }).click();
   check('the next task follows', (await page.textContent('.dlg-title')) === 'Verlorene Worte');
   await page.keyboard.press('Digit1');

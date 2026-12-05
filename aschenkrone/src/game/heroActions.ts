@@ -279,7 +279,7 @@ function fireAction(g: Game, a: HeroAction): void {
       if (o.kind === 'brazier' && !o.active) {
         o.active = true;
         o.t = 0;
-        h.glut = Math.min(s.glutMax, h.glut + GLUT.brazierGain);
+        h.glut = Math.min(s.glutMax, h.glut + GLUT.brazierGain * s.brazierMult);
         h.potions = Math.max(h.potions, HERO.potionsBrazier);
         h.checkpoint = { x: h.x, y: h.y };
         g.bus.emit('brazierLit', { id: o.id, x: o.x, y: o.y, arena: o.arena });

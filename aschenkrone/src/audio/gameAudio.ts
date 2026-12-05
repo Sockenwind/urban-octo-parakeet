@@ -67,6 +67,10 @@ export class GameAudio {
     on('runeSet', () => this.a.play('pickup', { pitch: 0.8 }));
     on('talentLearned', () => this.a.play('lootMagic', { pitch: 1.1, gain: 0.7 }));
     on('talentReset', () => this.a.play('page', { pitch: 0.8 }));
+    on('salvage', () => this.a.play('anvil', { pitch: 0.62, gain: 0.8 }));
+    on('reforgeRoll', () => this.a.play('anvil'));
+    on('reforged', (e) => (e.kept ? this.a.play('page', { pitch: 0.9 }) : this.a.play('lootMagic', { pitch: 1.2, gain: 0.8 })));
+    on('fittingSet', () => this.a.play('lootMagic', { pitch: 0.85, gain: 0.8 }));
     on('bastion', () => this.a.play('shout', { pitch: 1.3 }));
     on('pagesDelivered', () => this.a.play('lootRare', { pitch: 0.8 }));
     on('questReady', () => this.a.play('lootMagic', { pitch: 0.75 }));

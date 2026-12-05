@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { startServer } from './server.mjs';
 
-const ALL = ['gallery', 'weapons', 'dungeon', 'combat', 'dark', 'skills', 'nova', 'loot', 'boss', 'hub', 'hub-forge', 'hub-shop', 'hub-talk', 'hub-lift', 'room-storage', 'room-camp', 'room-carts', 'room-chapel', 'room-grotto', 'room-pillars', 'room-ossuary', 'room-collapsed', 'page', 'page-read', 'journal', 'herobook', 'herobook-runes', 'rune', 'unlock', 'bench'];
+const ALL = ['gallery', 'weapons', 'dungeon', 'combat', 'dark', 'skills', 'nova', 'loot', 'boss', 'hub', 'hub-forge', 'hub-shop', 'hub-talk', 'hub-lift', 'room-storage', 'room-camp', 'room-carts', 'room-chapel', 'room-grotto', 'room-pillars', 'room-ossuary', 'room-collapsed', 'page', 'page-read', 'journal', 'herobook', 'herobook-runes', 'rune', 'unlock', 'forge', 'forge-offer', 'lamp', 'bench'];
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 // --docs additionally writes compact JPEGs for the README into docs/bilder
 const docs = process.argv.includes('--docs');

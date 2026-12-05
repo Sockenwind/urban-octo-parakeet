@@ -6,8 +6,9 @@ import type { QuestId } from '../data/quests';
 import type { SkillId } from '../data/skills';
 import type { RuneId, RuneSkill } from '../data/runes';
 import type { TalentId } from '../data/talents';
+import type { FittingId } from '../data/fittings';
 
-export type FailReason = 'glut' | 'cooldown' | 'potions' | 'potionsFull' | 'hpFull' | 'inventory' | 'shards' | 'locked';
+export type FailReason = 'glut' | 'cooldown' | 'potions' | 'potionsFull' | 'hpFull' | 'inventory' | 'shards' | 'locked' | 'materials';
 
 export type FxKind = 'ash' | 'blood' | 'wax' | 'shadow' | 'sparks' | 'fire';
 
@@ -73,6 +74,13 @@ export interface GameEvents {
   runeSet: { skill: RuneSkill; rune: RuneId | null };
   talentLearned: { id: TalentId; rank: number };
   talentReset: { cost: number };
+  /** Brann: items salvaged, materials gained */
+  salvage: { n: number; asche: number; kerne: number };
+  /** Brann: a reforge was paid, the offers wait in `game.forgeOffer` */
+  reforgeRoll: { uid: number };
+  reforged: { uid: number; kept: boolean };
+  /** Oswin: a fitting was set in the worn lantern */
+  fittingSet: { fitting: FittingId };
   /** Letzte Bastion saved the knight from a deadly hit */
   bastion: { x: number; y: number };
 }

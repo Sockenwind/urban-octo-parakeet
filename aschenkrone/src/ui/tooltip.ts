@@ -1,4 +1,6 @@
 import { AFFIX_BY_ID } from '../data/affixes';
+import { FITTING_BY_ID } from '../data/fittings';
+import { fittingFxHtml } from './lamp';
 import { BASE_BY_ID } from '../data/bases';
 import type { Hero } from '../game/entities';
 import { T } from '../i18n/de';
@@ -47,12 +49,13 @@ export function itemHtml(item: Item, hero: Hero | null, equipped = false, extra 
   if (item.glutMax) lines.push(`<div class="tt-base">${T.baseGlut(item.glutMax)}</div>`);
   if (item.affixes.length) {
     lines.push('<div class="tt-sep"></div>');
-    for (const a of item.affixes) {
-      const def = AFFIX_BY_ID[a.id];
-      if (!def) continue;
-      lines.push(`<div class="tt-affix">${T.affixes[a.id as keyof typeof T.affixes].text(a.value)}</div>`);
-    }
+    item.affixes.forEach((a, i) => {
+      if (!AFFIX_BY_ID[a.id]) return;
+      lines.push(`<div class="tt-affix${item.forged === i ? ' forged' : ''}">${T.affixes[a.id as keyof typeof T.affixes].text(a.value)}</div>`);
+    });
+    if (item.reforges) lines.push(`<div class="tt-forged">${T.craft.forge.ttTries(item.reforges)}</div>`);
   }
+  if (item.fitting) lines.push(`<div class="tt-sep"></div><div class="tt-fitting"><b>${T.craft.lamp.tooltip(T.craft.fittings[item.fitting])}</b>${fittingFxHtml(FITTING_BY_ID[item.fitting])}</div>`);
   if (item.unique) lines.push(`<div class="tt-unique">${T.uniques[item.unique].text}</div>`);
   lines.push(`<div class="tt-ilvl">${T.itemLevel(item.ilvl)}</div>`);
   if (hero && !equipped) {

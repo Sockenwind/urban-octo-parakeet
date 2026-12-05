@@ -2,7 +2,7 @@
 
 Spielbarer Prototyp eines düsteren Action-RPGs für den Browser. **Code, 3D-Modelle, Texturen, Icons und Sound entstehen vollständig zur Laufzeit im Code.** Es gibt keine einzige Bild-, Audio-, Modell- oder Schriftdatei.
 
-Das Spiel beginnt in der Bergsiedlung **Letzte Flamme**: Händlerin, Schmiedin, Lampenmacher und Chronistin, in der Mitte die große Feuerschale. Der Förderkorb führt hinab in sechs prozedural erzeugte Ebenen der Salzminen (obere Stollen, Salzkavernen, tiefe Sohle) und zum Bosskampf gegen den Grubenvogt. Unterwegs liegen die Tagebuchseiten des verschollenen Hauers Jost, und die Chronistin vergibt Aufträge. Der Aschenritter lernt seine Fertigkeiten Stufe um Stufe, verteilt Talentpunkte in drei Zweigen und findet Glutrunen, die seine Fertigkeiten verändern. Die Kernmechanik heißt **Glut = Mana = Licht**: Jede Fertigkeit verbraucht Glut und lässt die Laterne dunkler brennen. Im Dunkeln sieht man von den Gegnern nur noch die Augen, und es kommt Schattenbrut.
+Das Spiel beginnt in der Bergsiedlung **Letzte Flamme**: Händlerin, Schmiedin, Lampenmacher und Chronistin, in der Mitte die große Feuerschale. Der Förderkorb führt hinab in sechs prozedural erzeugte Ebenen der Salzminen (obere Stollen, Salzkavernen, tiefe Sohle) und zum Bosskampf gegen den Grubenvogt. Unterwegs liegen die Tagebuchseiten des verschollenen Hauers Jost, und die Chronistin vergibt Aufträge. Der Aschenritter lernt seine Fertigkeiten Stufe um Stufe, verteilt Talentpunkte in drei Zweigen und findet Glutrunen, die seine Fertigkeiten verändern. Die Schmiedin Brann zerlegt Beute und schmiedet einzelne Eigenschaften neu, der Lampenmacher Oswin setzt Fassungen in die Laterne. Die Kernmechanik heißt **Glut = Mana = Licht**: Jede Fertigkeit verbraucht Glut und lässt die Laterne dunkler brennen. Im Dunkeln sieht man von den Gegnern nur noch die Augen, und es kommt Schattenbrut.
 
 Konzept: [`docs/KONZEPT.md`](docs/KONZEPT.md) · Auftrag: [`docs/PROTOTYP-PROMPT.md`](docs/PROTOTYP-PROMPT.md) · Abweichungen: [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md)
 
@@ -17,6 +17,7 @@ Konzept: [`docs/KONZEPT.md`](docs/KONZEPT.md) · Auftrag: [`docs/PROTOTYP-PROMPT
 | ![Kapelle](docs/bilder/room-chapel.jpg) | ![Seite](docs/bilder/page-read.jpg) | ![Tagebuch](docs/bilder/journal.jpg) |
 | **Talentbaum** | **Glutrunen** | **Neue Fertigkeit** |
 | ![Talente](docs/bilder/herobook.jpg) | ![Runen](docs/bilder/herobook-runes.jpg) | ![Freischaltung](docs/bilder/unlock.jpg) |
+| ![Schmiede](docs/bilder/forge.jpg) | ![Umschmieden](docs/bilder/forge-offer.jpg) | ![Fassungen](docs/bilder/lamp.jpg) |
 
 ## Starten
 
@@ -34,14 +35,17 @@ Statische Version: `npm run build` erzeugt `dist/` mit relativen Pfaden. Der Ord
 
 ## Spielstände
 
-Das Spiel speichert automatisch: beim Betreten einer Ebene oder der Siedlung, beim Entzünden einer Glutschale, bei jedem Stufenaufstieg, einige Sekunden nach Änderungen an Beute, Ausrüstung oder Splittern und beim Verlassen der Seite. Auf dem Titelbildschirm stehen dann „Fortsetzen“ und „Neues Spiel“ (mit Rückfrage). Gespeichert werden Held, Inventar, Ausrüstung, Talente, Runenbuch, Splitter, erreichte Ebenen, der Rückweg zur Glutschale, gefundene und abgegebene Tagebuchseiten, der Stand der Aufträge und die Statistik. „Fortsetzen“ beginnt immer in der Letzten Flamme. Der Spielstand bleibt auch nach dem Sieg über den Grubenvogt erhalten.
+Das Spiel speichert automatisch: beim Betreten einer Ebene oder der Siedlung, beim Entzünden einer Glutschale, bei jedem Stufenaufstieg, einige Sekunden nach Änderungen an Beute, Ausrüstung oder Splittern und beim Verlassen der Seite. Auf dem Titelbildschirm stehen dann „Fortsetzen“ und „Neues Spiel“ (mit Rückfrage). Gespeichert werden Held, Inventar, Ausrüstung (auch umgeschmiedete Eigenschaften und Laternen-Fassungen), Talente, Runenbuch, Splitter, Asche und Glutkerne, erreichte Ebenen, der Rückweg zur Glutschale, gefundene und abgegebene Tagebuchseiten, der Stand der Aufträge und die Statistik. „Fortsetzen“ beginnt immer in der Letzten Flamme. Der Spielstand bleibt auch nach dem Sieg über den Grubenvogt erhalten.
 
 ## Die Letzte Flamme
 
-- **Mutter Hedda** verkauft Ausrüstung und Heiltränke und kauft Beute an (Rechtsklick im Inventar, solange ihr Stand offen ist).
-- **Oswin** verkauft Laternen. **Brann** erzählt von der Mine; Umschmieden folgt später.
+- **Mutter Hedda** verkauft Ausrüstung und Heiltränke und kauft Beute an (Rechtsklick im Inventar, solange ihr Stand offen ist). Ein Trank kostet 30 Splitter plus 4 je Heldenstufe; Beute bringt beim Verkauf wenig.
+- **Brann, die Schmiedin** („Zur Esse“): Rechtsklick auf einen Gegenstand im Inventar oder am Körper legt ihn auf den Amboss.
+  - *Zerlegen* gibt Asche, seltene und glutgeschmiedete Gegenstände auch Glutkerne, aber keine Splitter. Ein Knopf zerlegt alle gewöhnlichen und magischen Gegenstände im Inventar auf einmal.
+  - *Umschmieden* würfelt **eine** Eigenschaft neu. Welche, wählt man beim ersten Versuch, danach bleibt es diese. Brann legt zwei neue Eigenschaften vor; man nimmt eine oder behält die alte. Die neuen Werte liegen im Bereich der Gegenstandsstufe, besser als ein perfekter Fund wird nichts. Jeder Versuch kostet mehr (Asche, Splitter, bei seltenen und glutgeschmiedeten Gegenständen Glutkerne). Glutgeschmiedete Wirkungen bleiben unberührt.
+- **Oswin, der Lampenmacher**, verkauft Laternen und setzt **Fassungen** in die getragene Laterne („Laterne fassen“). Jede Fassung ist eine Abwägung, etwa *Weite Linse* (+2 m Licht, die Glut verfällt 50 % schneller) oder *Rauchglas* (Schattenbrut kommt seltener, −1 m Licht). Sechs Fassungen, die tieferen ab Ebene 2 bis 5; beim Wechsel geht die alte verloren.
 - **Die Chronistin** vergibt eine Kette von sechs Aufträgen (Ebene 2 erreichen, zwei Seiten bringen, zwölf Kerzenmönche, Ebene 5, vier Gezeichnete, der Grubenvogt) und nimmt Tagebuchseiten an. Beides bringt Splitter und Erfahrung, zwei Aufträge zusätzlich einen seltenen Gegenstand, vier eine Glutrune. Ein „!“ über ihrem Namen zeigt, dass etwas wartet. Gegen Splitter (10 je Stufe) schreibt sie die Geschichte des Helden neu: Alle Talentpunkte werden wieder frei.
-- **Splitter** sind die Währung. Gegner, Elites, der Boss und Truhen lassen sie fallen.
+- **Splitter** sind die Währung. Gegner, Elites, der Boss und Truhen lassen sie fallen, dazu kommen Aufträge und Seiten. Sie reichen nicht für alles: Tränke, Ausrüstung, Umschmieden und Fassungen konkurrieren.
 - Der **Förderkorb** fährt zu den erreichten Wegpunkten (Ebene 1, 3 und 5). An jeder entzündeten Glutschale kann man heimkehren; der Korb bringt einen danach einmal dorthin zurück. Am Ende einer Ebene fragt der Korb: tiefer oder hinauf.
 - In der Siedlung gibt es keine Kämpfe: Leben und Glut sind voll, Tränke werden auf drei aufgefüllt.
 
@@ -98,7 +102,7 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `?intro=0` / `?intro=1` | Intro nie / immer zeigen (Standard: nur beim ersten Start) |
 | `?scene=gallery` | Galerie: alle Modelle und alle Item-Icons nebeneinander |
 | `?scene=gallery&weapons=1` | Waffenhaltung: jede Waffe im Stand, beim Ausholen und im Treffer (`&side=1` Seitenansicht, `&col=0…3` Nahaufnahme einer Waffe) |
-| `?shot=<name>` | deterministische Screenshot-Szene: `dungeon`, `combat`, `dark`, `skills`, `nova`, `loot`, `boss`, `hub`, `hub-forge`, `hub-shop`, `hub-talk`, `hub-lift`, Raumarten `room-storage`, `room-camp`, `room-carts`, `room-chapel`, `room-grotto`, `room-pillars`, `room-ossuary`, `room-collapsed`, Tagebuch `page`, `page-read`, `journal`, Heldenaufstieg `herobook`, `herobook-runes`, `rune`, `unlock`, `bench` (Entwicklung: `telegraph`, `cutaway`, `hub-hedda`, `hub-chronistin`) |
+| `?shot=<name>` | deterministische Screenshot-Szene: `dungeon`, `combat`, `dark`, `skills`, `nova`, `loot`, `boss`, `hub`, `hub-forge`, `hub-shop`, `hub-talk`, `hub-lift`, Raumarten `room-storage`, `room-camp`, `room-carts`, `room-chapel`, `room-grotto`, `room-pillars`, `room-ossuary`, `room-collapsed`, Tagebuch `page`, `page-read`, `journal`, Heldenaufstieg `herobook`, `herobook-runes`, `rune`, `unlock`, Handwerk `forge`, `forge-offer`, `lamp`, `bench` (Entwicklung: `telegraph`, `cutaway`, `hub-hedda`, `hub-chronistin`) |
 
 ## Befehle
 
@@ -112,14 +116,15 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `npm run smoke` | Smoke-Test im Headless-Browser: Start, 10 s Eingaben, Audio-Pegel, Förderkorb |
 | `node e2e/potion.mjs` | Regressionstest: Q trinkt einen Trank, egal wo die Maus steht (nach `npm run build`) |
 | `npm run check:assets` | prüft: keine Asset-Dateien, keine externen URLs |
-| `npm run sim [-- --sloppy]` | Balancing-Simulation über mehrere Seeds |
+| `npm run sim [-- --sloppy]` | Balancing-Simulation über mehrere Seeds. Der Bot kauft nach jeder Ebene ein und schmiedet gierig um (schlimmster Fall); `--noshop`, `--nocraft`, `--notalents` schalten das ab |
 | `npm run render:intro` | Intro als MP4 rendern (`media/aschenkrone-intro.mp4`) |
 | `node e2e/intro.mjs` | Test: Intro erscheint beim ersten Start, lässt sich überspringen, wird gemerkt |
 | `node e2e/save.mjs` | Test: Speichern, Neuladen, Fortsetzen (in der Siedlung), Neues Spiel mit Rückfrage |
 | `node e2e/hub.mjs` | Test: Siedlung – Namen anklicken, Gespräch, Kaufen, Verkaufen, Trank, Förderkorb hinab und wieder hinauf |
 | `node e2e/journal.mjs` | Test: Tagebuchseite aufheben und lesen, Tagebuch (J), Abgabe und Aufträge bei der Chronistin |
 | `node e2e/herobook.mjs` | Test: gesperrte Fertigkeiten, Heldenbuch (T), Talent lernen, Glutrune setzen, Umlernen bei der Chronistin |
-| `npm run e2e` | Build und alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Trank) |
+| `node e2e/forge.mjs` | Test: Branns Esse (Amboss per Rechtsklick, Umschmieden mit Auswahl, Zerlegen) und Oswins Fassungen |
+| `npm run e2e` | Build und alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Trank) |
 | `npm run check` | Typprüfung + Tests + Build + Asset-Prüfung |
 
 Für `shots` und `smoke` braucht Playwright einen Chromium (`npx playwright install chromium`, falls noch keiner installiert ist).
@@ -133,14 +138,14 @@ src/
 ├─ world/         Dungeon-Generator (BSP-Räume, Gänge, Höhlen), Siedlungskarte, Requisiten, A*, Flussfeld, Kollision, Fog of War
 ├─ game/          Spielzustand: Held, Gegner-KI, Boss, Glut/Licht, Beute, Projektile – kein three.js
 ├─ combat/        Schadensformeln
-├─ items/         Gegenstandsgenerator, Werte-Aggregation, Inventar, Handel
+├─ items/         Gegenstandsgenerator, Werte-Aggregation, Inventar, Handel, Schmiede-Regeln
 ├─ data/          Tabellen: Gegner, Fertigkeiten, Basisgegenstände, Affixe, Glutgeschmiedete, Ebenen, Balancing
 ├─ render/        three.js: Kamera, Lichtpool, Level, Figuren + Animation, Partikel, Decals, Telegraphs, Post-Effekte
 ├─ art/           Palette, Rauschen, Texturen, Modell-Baukasten, Modelle, Icons
 ├─ audio/         Klangrezepte (WebAudio), Mixer, Atmosphäre, Ereignis-Bindung
 ├─ cutscene/      Intro: Sets (Himmel, Berge, Dorf, Mine), Regie, Untertitel, Soundtrack
-├─ ui/            HUD, Inventar, Tooltips, Charakter, Minikarte, Bildschirme, Schadenszahlen, Gespräche, Händler
-└─ i18n/          alle sichtbaren Texte (de.ts; lange Geschichtstexte in deStory.ts)
+├─ ui/            HUD, Inventar, Tooltips, Charakter, Minikarte, Bildschirme, Schadenszahlen, Gespräche, Händler, Esse, Werkbank
+└─ i18n/          alle sichtbaren Texte (de.ts; Geschichte in deStory.ts, Talente/Runen in deHero.ts, Schmiede/Fassungen in deCraft.ts)
 ```
 
 **Prinzipien**
@@ -174,8 +179,12 @@ src/
 
 **Talent:** Eintrag in `TALENTS` (`data/talents.ts`: Zweig, Reihe, Ränge, Werte je Rang) und Text in `TALENT_TEXTS` (`i18n/deHero.ts`). Werte, die Gegenstände auch kennen (`StatKey`), wirken sofort; neue Werte-Arten brauchen einen `TalentStat` und eine Zeile in `computeStats` (`items/stats.ts`). Schlusssteine fragen die Systeme mit `stats.keystones.has('…')` ab.
 
+**Laternen-Fassung:** Eintrag in `FITTINGS` (`data/fittings.ts`: ab welcher Ebene, Kosten, Wirkungen) und Name in `FITTING_NAMES` (`i18n/deCraft.ts`). Jede Fassung braucht eine gute und eine schlechte Wirkung (ein Test prüft das). Neue Wirkungsarten brauchen einen `FitStat`, einen Text in `FIT_FX` und eine Auswertung in `computeStats`.
+
+**Schmiede:** Ausbeute beim Zerlegen und Kosten des Umschmiedens stehen in `data/crafting.ts` (`SALVAGE`, `REFORGE`), die Regeln für neue Eigenschaften in `items/forge.ts`.
+
 **Glutrune:** Eintrag in `RUNES` (`data/runes.ts`), Zahlen in `RUNE_PARAMS`, Text in `RUNE_TEXTS` (`i18n/deHero.ts`) und die Wirkung in `game/runeEffects.ts` (`hasRune(h, '…')`). Wann eine Fertigkeit verfügbar wird, steht in `SKILL_UNLOCK` (`data/skills.ts`).
 
 ## Stand
 
-Alle sechs Meilensteine des Prototyp-Auftrags sind umgesetzt. Den Stand der Abnahmekriterien und die bekannten Grenzen beschreibt [`docs/ABNAHME.md`](docs/ABNAHME.md), Abweichungen vom Konzept [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md). Danach kamen hinzu: Intro, Spielstände (V1), die Siedlung Letzte Flamme mit Händlern, Splittern und Wegpunkten (V2) der vollständige Akt 1 mit sechs Ebenen, Raumarten, Tagebuchseiten und Aufträgen (V3) und der Heldenaufstieg mit Fertigkeiten nach Stufe, Talentbaum und Glutrunen (V4). Den weiteren Weg beschreibt [`docs/FAHRPLAN.md`](docs/FAHRPLAN.md). Noch nicht enthalten: weitere Klassen, Umschmieden, Musik, Gamepad.
+Alle sechs Meilensteine des Prototyp-Auftrags sind umgesetzt. Den Stand der Abnahmekriterien und die bekannten Grenzen beschreibt [`docs/ABNAHME.md`](docs/ABNAHME.md), Abweichungen vom Konzept [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md). Danach kamen hinzu: Intro, Spielstände (V1), die Siedlung Letzte Flamme mit Händlern, Splittern und Wegpunkten (V2), der vollständige Akt 1 mit sechs Ebenen, Raumarten, Tagebuchseiten und Aufträgen (V3), der Heldenaufstieg mit Fertigkeiten nach Stufe, Talentbaum und Glutrunen (V4) und Schmiedin und Lampenmacher mit straffer Wirtschaft (V5). Den weiteren Weg beschreibt [`docs/FAHRPLAN.md`](docs/FAHRPLAN.md). Noch nicht enthalten: weitere Klassen, Musik, Gamepad.

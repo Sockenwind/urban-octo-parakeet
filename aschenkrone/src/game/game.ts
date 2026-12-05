@@ -9,6 +9,7 @@ import { generateItem, itemScore, startLantern, startWeapon } from '../items/ite
 import type { TradeResult, VendorId } from '../items/shop';
 import { enterFloor, enterHub } from './places';
 import { buyPotionFrom, buyWare, sellFromInventory } from './trading';
+import type { ForgeOffer } from './crafting';
 import { computeStats } from '../items/stats';
 import type { Item, Rarity } from '../items/types';
 import { RARITIES } from '../items/types';
@@ -107,13 +108,15 @@ export class Game {
   portal: Portal | null = null;
   /** wares of the traders, rolled anew on every visit to the settlement */
   shop: Record<VendorId, (Item | null)[]> = { hedda: [], oswin: [] };
-  readonly rng: { ai: Rng; loot: Rng; combat: Rng; spawn: Rng; rune: Rng };
+  /** a paid reforge waiting for the choice (not saved: leaving it means keeping the old affix) */
+  forgeOffer: ForgeOffer | null = null;
+  readonly rng: { ai: Rng; loot: Rng; combat: Rng; spawn: Rng; rune: Rng; forge: Rng };
   private ids = 1;
 
   constructor(seed: number) {
     this.seed = seed >>> 0;
     const base = new Rng(this.seed);
-    this.rng = { ai: base.fork('ai'), loot: base.fork('loot'), combat: base.fork('combat'), spawn: base.fork('spawn'), rune: base.fork('rune') };
+    this.rng = { ai: base.fork('ai'), loot: base.fork('loot'), combat: base.fork('combat'), spawn: base.fork('spawn'), rune: base.fork('rune'), forge: base.fork('forge') };
     const h = this.hero;
     h.equipment.weapon = startWeapon();
     h.equipment.lantern = startLantern();

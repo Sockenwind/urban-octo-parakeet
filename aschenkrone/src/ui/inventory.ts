@@ -20,6 +20,8 @@ export class InventoryPanel {
   game: Game | null = null;
   /** While a trader is open, right-click sells instead of equipping. */
   sellMode = false;
+  /** While Brann's forge is open, right-click puts the item on the anvil. */
+  pick: ((it: Item) => void) | null = null;
   /** Shows a short confirmation (set by Ui). */
   notify: (text: string) => void = () => {};
   private hintEl!: HTMLDivElement;
@@ -82,6 +84,12 @@ export class InventoryPanel {
       e.preventDefault();
       const g = this.game;
       if (!g) return;
+      if (this.pick) {
+        const it = this.itemAt(src);
+        this.tip.hide();
+        if (it) this.pick(it);
+        return;
+      }
       if (this.sellMode && src.kind === 'inv') {
         const it = g.hero.inventory[src.i];
         this.tip.hide();
@@ -107,7 +115,7 @@ export class InventoryPanel {
   }
 
   private tipHtml(it: Item, src: DragSrc): string {
-    const price = this.sellMode && src.kind === 'inv' ? T.shop.sellsFor(sellPrice(it)) : '';
+    const price = this.pick ? T.craft.forge.pickTip : this.sellMode && src.kind === 'inv' ? T.shop.sellsFor(sellPrice(it)) : '';
     return itemHtml(it, this.game!.hero, src.kind === 'eq', price);
   }
 
@@ -148,7 +156,7 @@ export class InventoryPanel {
 
   toggle(force?: boolean): void {
     this.open = force ?? !this.open;
-    this.hintEl.innerHTML = this.sellMode ? `${T.shop.sellHere} · <span class="shard-icon"></span>${T.shardsAmount(this.game?.hero.shards ?? 0)}` : T.equipHint;
+    this.hint();
     this.el.style.display = this.open ? 'block' : 'none';
     if (!this.open) this.tip.hide();
     this.sig = '';
@@ -158,12 +166,17 @@ export class InventoryPanel {
     const g = this.game;
     if (!this.open || !g) return;
     const h = g.hero;
-    const sig = h.inventory.map((i) => i?.uid ?? 0).join(',') + '|' + SLOTS.map((s) => h.equipment[s]?.uid ?? 0).join(',') + '|' + h.shards + (this.sellMode ? 's' : '');
+    const sig = h.inventory.map((i) => i?.uid ?? 0).join(',') + '|' + SLOTS.map((s) => h.equipment[s]?.uid ?? 0).join(',') + '|' + h.shards + (this.sellMode ? 's' : '') + (this.pick ? 'p' : '');
     if (sig === this.sig) return;
     this.sig = sig;
-    this.hintEl.innerHTML = this.sellMode ? `${T.shop.sellHere} · <span class="shard-icon"></span>${T.shardsAmount(h.shards)}` : T.equipHint;
+    this.hint();
     h.inventory.forEach((it, i) => this.fill(this.cells[i], it));
     for (const s of SLOTS) this.fill(this.eq.get(s)!, h.equipment[s], T.slots[s]);
+  }
+
+  private hint(): void {
+    const shards = this.game?.hero.shards ?? 0;
+    this.hintEl.innerHTML = this.pick ? T.craft.forge.pickTip : this.sellMode ? `${T.shop.sellHere} · <span class="shard-icon"></span>${T.shardsAmount(shards)}` : T.equipHint;
   }
 
   private fill(d: HTMLDivElement, it: Item | null, emptyLabel = ''): void {

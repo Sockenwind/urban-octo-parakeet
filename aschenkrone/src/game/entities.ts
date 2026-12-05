@@ -2,6 +2,7 @@ import type { EliteAffixId, EnemyDef } from '../data/enemies';
 import type { NpcId } from '../data/hub';
 import type { SkillId } from '../data/skills';
 import type { TalentRanks } from '../data/talents';
+import { noMaterials, type Materials } from '../data/crafting';
 import type { RuneId, RuneSkill } from '../data/runes';
 import type { Item, Slot } from '../items/types';
 import type { HeroStats } from '../items/stats';
@@ -65,6 +66,8 @@ export class Hero {
   potionCd = 0;
   /** currency "Splitter" */
   shards = 0;
+  /** Brann's materials from salvaging: Asche and Glutkerne */
+  materials: Materials = noMaterials();
   stats!: HeroStats;
   inventory: (Item | null)[] = new Array(40).fill(null);
   equipment: Record<Slot, Item | null> = { weapon: null, helm: null, chest: null, boots: null, ring: null, lantern: null };

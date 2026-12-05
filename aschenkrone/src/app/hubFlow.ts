@@ -75,12 +75,15 @@ export class HubFlow {
           this.heddaReadLetter = true;
           text = T.npcs.hedda.letter;
         }
-        this.ui.dialog.show({ name: n.name, title: n.title, text, options: [{ label: n.trade, action: () => this.ui.openShop(id, at) }, bye] });
+        const opts: DialogOption[] = [{ label: n.trade, action: () => this.ui.openShop(id, at) }];
+        if (id === 'oswin') opts.push({ label: T.craft.lamp.open, action: () => this.ui.openLamp(at) });
+        this.ui.dialog.show({ name: n.name, title: n.title, text, options: [...opts, bye] });
         break;
       }
       case 'brann': {
         const n = T.npcs.brann;
-        this.ui.dialog.show({ name: n.name, title: n.title, text: boss ? n.boss : n.lines[k % n.lines.length], options: [bye] });
+        const forge: DialogOption = { label: T.craft.forge.open, action: () => this.ui.openForge(at) };
+        this.ui.dialog.show({ name: n.name, title: n.title, text: boss ? n.boss : n.lines[k % n.lines.length], options: [forge, bye] });
         break;
       }
       case 'chronistin':

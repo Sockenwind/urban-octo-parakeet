@@ -247,7 +247,7 @@ export class GameApp {
     this.ui.showAllLabels = inp.alt;
     if (!hooks.blocking) {
       if (inp.wasPressed('KeyI')) {
-        if (this.ui.shop.open) this.ui.closeShop();
+        if (this.ui.station) this.ui.closeShop();
         else this.ui.inventory.toggle();
       }
       if (inp.wasPressed('KeyC')) this.ui.toggleLeft('char');

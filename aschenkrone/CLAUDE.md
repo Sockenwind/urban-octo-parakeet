@@ -10,7 +10,7 @@ Das Spiel wird erst fertig gebaut und soll danach auf Steam erscheinen. Für **j
 - Persistentes nur über `src/platform/storage.ts`, nie direkt über `localStorage`.
 - Eingaben als Aktionen; nichts darf nur per Hover erreichbar sein (Gamepad kommt später).
 - UI muss bei 1280×800 (Steam Deck) lesbar sein.
-- Alle Texte in `i18n/de.ts` (lange Geschichtstexte in `i18n/deStory.ts`, Talente und Runen in `i18n/deHero.ts`, eingebunden in `T`).
+- Alle Texte in `i18n/de.ts` (lange Geschichtstexte in `i18n/deStory.ts`, Talente und Runen in `i18n/deHero.ts`, Schmiede und Fassungen in `i18n/deCraft.ts`, eingebunden in `T`).
 - Erfolge als Daten, ausgelöst über Ereignisse.
 
 Der nächste offene Meilenstein steht in `docs/FAHRPLAN.md`.
@@ -22,8 +22,8 @@ npm run dev            # Entwicklungsserver
 npm run check          # typecheck + test + build + check:assets  → vor jedem Commit grün
 npm run shots          # alle Screenshot-Szenen nach shots/ (oder: npm run shots -- combat boss)
 npm run smoke          # Headless-Smoke-Test (Start, Eingaben, Audio, Förderkorb)
-npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Trank)
-npm run sim            # Balancing-Bot über mehrere Seeds (-- --sloppy = schwacher Spieler)
+npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Trank)
+npm run sim            # Balancing-Bot über mehrere Seeds (-- --sloppy = schwacher Spieler, --nocraft / --noshop)
 ```
 
 Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos: Performance über `shots/bench.json` (`calls`, `cpuMsPerFrame`) beurteilen.
@@ -71,7 +71,8 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Spielablauf, Reisen, Spawns, Debug-Befehle · Ebenen-/Hubaufbau · Handel | `game/game.ts` · `game/places.ts` · `game/trading.ts` |
 | Siedlung: Plan (Häuser, Figuren, Requisiten) · Karte · Darstellung · Modelle | `data/hub.ts` · `world/hubMap.ts` · `render/hubView.ts` · `art/models/npcs.ts` |
 | Gespräche, Förderkorb- und Heimkehr-Auswahl, Reise-Überblendung | `app/hubFlow.ts`, `app/gameApp.ts` (`travel`) |
-| Händler: Preise, Sortiment · Fenster | `items/shop.ts`, `data/balance.ts` (`ECONOMY`) · `ui/shop.ts`, `ui/dialog.ts`, `ui/nameLabels.ts` |
+| Händler: Preise, Sortiment · Fenster | `items/shop.ts`, `data/balance.ts` (`ECONOMY`, `potionPrice`) · `ui/shop.ts`, `ui/dialog.ts`, `ui/nameLabels.ts` |
+| Schmiede (Brann) und Fassungen (Oswin): Daten · Regeln · Spiellogik · Fenster · Texte | `data/crafting.ts`, `data/fittings.ts` · `items/forge.ts` · `game/crafting.ts` · `ui/forge.ts`, `ui/lamp.ts` · `i18n/deCraft.ts` |
 | Spielstand (Format, Migration) | `game/save.ts`, `app/saveSlot.ts` |
 | Tagebuchseiten: Daten · Fundort · Aufheben/Abgabe · Fenster (J) · Texte | `data/pages.ts` · `world/pageSpot.ts` · `game/journal.ts` · `ui/journal.ts` · `i18n/deStory.ts` |
 | Aufträge der Chronistin: Kette · Fortschritt/Belohnung · Dialog · Tracker | `data/quests.ts` · `game/quests.ts` · `app/hubFlow.ts` (`chronicler`) · `ui/hud.ts`, `ui/journal.ts` |
@@ -85,7 +86,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Dungeon-Erzeugung · Raum-Themen (Säulen, Mittelstücke) · Kleindeko | `world/dungeonGen.ts` · `world/rooms.ts` · `world/decor.ts` |
 | Level-Darstellung, Wand-Ausblendung · Deko-Mesh und Raumlichter · Zonen-Farben | `render/levelView.ts` · `render/decorMesh.ts` · `render/zoneLook.ts` |
 | Deko-Modelle (Stollen) · (Raum-Themen) | `art/models/props.ts` · `art/models/roomProps.ts` |
-| Screenshot-Szenen (Räume: `room-*`, Heldenaufstieg) | `app/scenarios.ts`, `app/roomScenarios.ts`, `app/heroScenarios.ts` |
+| Screenshot-Szenen (Räume: `room-*`, Heldenaufstieg, Handwerk) | `app/scenarios.ts`, `app/roomScenarios.ts`, `app/heroScenarios.ts`, `app/craftScenarios.ts` |
 | Effekte aus Ereignissen | `render/fx.ts` |
 | Frame-Orchestrierung, Lichter | `render/gameView.ts` |
 | Eingabe → Absichten | `app/controller.ts` |

@@ -354,3 +354,52 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07060a; col
 .rn-foot b { font-weight: normal; color: #c8a060; }
 .talent-badge { display: none; position: absolute; left: calc(50% + 92px); top: 10px; padding: 0 7px; font-size: 12px; color: #fff; background: linear-gradient(#c86a1c, #8a3e10); border: 1px solid #f0b060; box-shadow: 0 0 10px rgba(240,140,50,0.6); cursor: pointer; animation: badgePulse 1.6s ease-in-out infinite; white-space: nowrap; }
 @keyframes badgePulse { 50% { box-shadow: 0 0 18px rgba(240,140,50,0.95); } }
+
+/* ---- Brann's forge and Oswin's workbench (V5) ---- */
+.craft { left: 18px; width: 360px; max-height: calc(100vh - 80px); overflow-y: auto; }
+.cr-purse { display: flex; justify-content: center; gap: 14px; font-size: 13px; color: #e8d6a8; margin-bottom: 10px; }
+.cr-purse span { white-space: nowrap; }
+.cr-purse .shard-icon { margin-right: 5px; }
+.mat { display: inline-block; width: 9px; height: 9px; margin: 0 5px 1px 0; transform: rotate(45deg); }
+.mat.asche { background: linear-gradient(135deg, #b9b2a6, #6d665c 60%, #3a3530); box-shadow: 0 0 4px rgba(200,190,170,0.3); }
+.mat.kerne { background: radial-gradient(circle, #fff0b0, #ff8a2a 55%, #8a2a0a); box-shadow: 0 0 7px rgba(255,138,42,0.75); border-radius: 2px; }
+.cr-item { display: flex; gap: 10px; align-items: center; padding: 6px 8px; background: #0f0c0b; border: 1px solid #3a3026; }
+.cr-item .cell { width: 48px; height: 48px; flex: none; }
+.cr-item .cell img { width: 100%; height: 100%; }
+.cr-item b { display: block; font-weight: normal; font-size: 15px; }
+.cr-item small { display: block; font-size: 11px; color: #8a7c68; margin-top: 2px; }
+.cr-empty { padding: 16px 10px; text-align: center; color: #a89a80; border: 1px dashed #3a3026; font-size: 14px; }
+.cr-empty small { display: block; margin-top: 6px; font-size: 12px; color: #7a6c58; }
+.cr-label { margin: 12px 0 5px; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+.cr-note { margin: 5px 0; font-size: 12px; line-height: 1.35; color: #a89a80; }
+.cr-affix { display: block; width: 100%; text-align: left; margin: 0 0 4px; padding: 5px 9px; font-family: var(--serif); font-size: 14px; color: #8fa8ff; background: linear-gradient(#1f1a16, #120f0d); border: 1px solid #3a3026; cursor: pointer; }
+.cr-affix small { float: right; font-size: 11px; color: #f0a050; letter-spacing: 0.08em; text-transform: uppercase; }
+.cr-affix:hover:not(:disabled), .cr-affix:focus-visible { border-color: var(--gold); outline: none; }
+.cr-affix.sel { border-color: #e8863a; box-shadow: inset 0 0 12px rgba(232,134,58,0.18); }
+.cr-affix:disabled { opacity: 0.45; cursor: default; }
+.cr-affix.offer { color: #b8c8ff; }
+.cr-affix.keep { color: #a89a80; font-size: 13px; }
+.cr-cost { margin: 6px 0 2px; font-size: 13px; color: #e8d6a8; }
+.cr-cost.short { color: #c46a5a; }
+.cr-act { display: block; margin: 6px auto 0; font-size: 14px; padding: 6px 16px; }
+.cr-act:disabled { opacity: 0.45; cursor: default; }
+.cr-bulk { margin-top: 12px; font-size: 13px; }
+.lp-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.lp-card { text-align: left; padding: 6px 8px; font-family: var(--serif); background: linear-gradient(#1f1a16, #120f0d); border: 1px solid #3a3026; color: var(--parch); cursor: pointer; }
+.lp-card b { font-weight: normal; font-size: 14px; color: #f0c890; }
+.lp-card p { margin: 3px 0 0; font-size: 12px; line-height: 1.3; }
+.lp-card p span, .tt-fitting span { display: block; }
+.lp-card em { display: block; margin-top: 4px; font-style: normal; font-size: 11px; color: #e8d6a8; }
+.lp-card em.short { color: #c46a5a; }
+.lp-card em.tag { font-size: 10px; color: #a89a80; text-transform: uppercase; letter-spacing: 0.1em; }
+.lp-card.active { border-color: #e8863a; box-shadow: 0 0 10px rgba(232,134,58,0.35), inset 0 0 12px rgba(232,134,58,0.12); cursor: default; }
+.lp-card.active em.tag { color: #f0a050; }
+.lp-card.locked { opacity: 0.5; border-style: dashed; cursor: default; }
+.lp-card:disabled:not(.active):not(.locked) { cursor: default; }
+.lp-card:not(:disabled):hover, .lp-card:focus-visible { border-color: var(--gold); outline: none; }
+.up { color: #6ad46a; }
+.down { color: #e05a4a; }
+.tt-affix.forged::after { content: ' ⚒'; color: #f0a050; }
+.tt-forged { color: #a8805a; font-size: 11px; margin-top: 3px; }
+.tt-fitting b { display: block; font-weight: normal; color: #f0c890; margin-bottom: 2px; }
+.tt-fitting span { font-size: 12px; }

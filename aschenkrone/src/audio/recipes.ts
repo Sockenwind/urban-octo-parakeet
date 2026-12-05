@@ -330,6 +330,17 @@ export const SOUNDS: Record<string, SoundDef> = {
       for (let i = 0; i < 6; i++) bell(c, out, 2400 + r() * 600, 0.08, 0.15, 0.3 + i * 0.25);
     },
   },
+  /** Brann's hammer on the anvil: a bright, inharmonic ring with a hard click */
+  anvil: {
+    dur: 0.9,
+    gain: 0.55,
+    wet: 0.25,
+    recipe: (ctx, out, rnd) => {
+      bell(ctx, out, 1180 + rnd() * 60, 0.45, 0.7);
+      bell(ctx, out, 2310 + rnd() * 90, 0.18, 0.35);
+      chain(noise(ctx, 0.05, rnd), filter(ctx, 'highpass', 2600, 0.7), env(ctx, 0.7, 0.001, 0.045), out);
+    },
+  },
   chest: {
     dur: 0.6,
     gain: 0.5,

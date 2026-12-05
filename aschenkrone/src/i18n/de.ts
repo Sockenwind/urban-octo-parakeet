@@ -1,6 +1,7 @@
 import { PAGE_COUNT } from '../data/pages';
 import { PAGE_TEXTS, QUEST_TEXTS } from './deStory';
 import { HERO_BOOK, TALENT_TEXTS } from './deHero';
+import { FITTING_NAMES, FIT_FX, FORGE, LAMP, MATERIAL_NAMES, costText, gainText } from './deCraft';
 
 /** All player-facing texts. */
 export const T = {
@@ -96,6 +97,7 @@ export const T = {
   shardsAmount: (n: number) => `${n} Splitter`,
   shardsGain: (n: number) => `+${n} Splitter`,
   notEnoughShards: 'Nicht genug Splitter.',
+  notEnoughMaterials: 'Nicht genug Asche oder Glutkerne.',
   farewell: 'Leb wohl',
   lift: {
     name: 'Förderkorb',
@@ -130,7 +132,7 @@ export const T = {
       title: 'Schmiedin',
       lines: [
         'Rostiges Ding, deine Waffe. Aber sie hat schon getötet, das sieht man.',
-        'Meine Esse frisst Glutkerne, keine Splitter. Wer tief genug gräbt, findet welche.',
+        'Meine Esse frisst Asche und Glutkerne. Bring mir, was du unten nicht brauchst.',
         'Vierzig Jahre schmiede ich im Dunkeln. Man gewöhnt sich an alles, nur nicht an die Kälte.',
       ],
       boss: 'Der Vogt war mal Schichtführer. Ich hab ihm seine erste Hacke geschmiedet.',
@@ -309,6 +311,7 @@ export const T = {
   },
   talents: TALENT_TEXTS,
   heroBook: HERO_BOOK,
+  craft: { forge: FORGE, lamp: LAMP, materials: MATERIAL_NAMES, fittings: FITTING_NAMES, fitFx: FIT_FX, cost: costText, gain: gainText },
   skillLocked: (n: number) => `Noch nicht erlernt – ab Stufe ${n}.`,
   skillLockShort: (n: number) => `Stufe ${n}`,
   skillNew: 'Neue Fertigkeit',

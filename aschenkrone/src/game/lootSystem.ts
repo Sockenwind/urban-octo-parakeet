@@ -114,7 +114,7 @@ export function updatePickups(g: Game, dt: number): void {
             h.shards += p.value;
             g.bus.emit('shards', { amount: p.value, x: p.x, y: p.y });
           } else {
-            h.glut = Math.min(h.stats.glutMax, h.glut + GLUT.sparkValue);
+            h.glut = Math.min(h.stats.glutMax, h.glut + GLUT.sparkValue * h.stats.sparkMult);
             g.bus.emit('spark', { x: p.x, y: p.y });
           }
           continue;

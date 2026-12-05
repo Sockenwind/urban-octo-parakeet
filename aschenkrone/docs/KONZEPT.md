@@ -312,7 +312,7 @@ Werte skalieren in Stufen (Tiers) mit der Gegenstandsstufe (iLvl): T1 für iLvl 
 - **Inventar:** 8 × 5 Raster, jeder Gegenstand belegt im Prototyp ein Feld (später Größen wie 1×3 für Waffen).
 - **Tooltip:** Pergament-Optik, Werte mit Vergleich zum angelegten Gegenstand (grün besser, rot schlechter).
 - **Icons:** prozedural gezeichnet (→ Abschnitt 12).
-- **Wirtschaft (ab Phase 1):** Währung „Splitter“; Händlerin; Zerlegen ergibt *Asche* und *Glutkerne*; die Schmiedin schmiedet damit einzelne Affixe neu.
+- **Wirtschaft (ab Phase 1):** Währung „Splitter“; Händlerin; Zerlegen ergibt *Asche* und *Glutkerne*; die Schmiedin schmiedet damit einzelne Affixe neu. *Umsetzung V5 (ENTSCHEIDUNGEN 40–46):* eine umschmiedbare Eigenschaft je Gegenstand, zwei Vorschläge oder behalten, Werte nie über der Gegenstandsstufe, steigende Kosten; Oswin setzt Fassungen in die Laterne, jede mit Vor- und Nachteil.
 
 ---
 

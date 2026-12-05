@@ -167,6 +167,18 @@ export class Fx {
       const h = g.hero;
       P.emit({ x: h.x, y: 1.2, z: h.y, vx: (h.x - e.x) * 1.2, vz: (h.y - e.y) * 1.2, up: 2, spread: 2, grav: 9, life: 0.5, size: 0.1, color: PAL.blood, add: false, count: 6 });
     });
+    // Brann's anvil: a spray of sparks between the smith and the hero
+    const anvil = (n: number, light: number) => {
+      const b = g.objects.find((o) => o.npc === 'brann');
+      if (!b) return;
+      const h = g.hero;
+      const x = b.x + (h.x - b.x) * 0.35;
+      const z = b.y + (h.y - b.y) * 0.35;
+      P.emit({ x, y: 1.0, z, up: 3.5, spread: 2.2, grav: 7, life: 0.55, size: 0.07, color: PAL.emberLight, intensity: 4, count: n, jitter: 0.15 });
+      this.addLight(x, 1.4, z, PAL.ember, light, 5, 0.35);
+    };
+    on('reforgeRoll', () => anvil(26, 12));
+    on('salvage', () => anvil(12, 6));
     on('chestOpen', (e) => {
       P.emit({ x: e.x, y: 0.6, z: e.y, up: 3, spread: 1.5, grav: 2, life: 0.9, size: 0.1, color: PAL.flame, intensity: 3, count: 24 });
     });

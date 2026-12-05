@@ -10,6 +10,10 @@ import { learnTalent } from '../src/game/talents';
 import { HERO, potionPrice } from '../src/data/balance';
 import { Rng, mixSeed } from '../src/core/rng';
 import { buyItem, buyPotion, buyPrice, rollStock, sellItem } from '../src/items/shop';
+import { AFFIX_BY_ID } from '../src/data/affixes';
+import { reforgeCost } from '../src/data/crafting';
+import { finishReforge, salvage, startReforge } from '../src/game/crafting';
+import { SLOTS, type ItemAffix, type StatKey } from '../src/items/types';
 
 /** How the bot spends talent points: damage first, then life, then the Zorn keystone (repeated ids = ranks). */
 const PLAN: TalentId[] = ['wucht', 'zaeheHaut', 'wucht', 'zaeheHaut', 'wucht', 'raserei', 'raserei', 'raserei', 'blutdurst', 'blutdurst', 'blutdurst', 'todesstoss', 'zaeheHaut', 'eisenhaut', 'eisenhaut', 'eisenhaut', 'falkenauge', 'falkenauge', 'falkenauge'];
@@ -34,6 +38,58 @@ export interface BotEconomy {
   gearShards: number;
   uniques: number;
   rares: number;
+  reforges: number;
+  reforgeShards: number;
+  salvaged: number;
+}
+
+/** How much the greedy smith-bot values an affix: share of its best roll, fighting stats count fully. */
+const POWER: Partial<Record<StatKey, number>> = { dmgPct: 1, critChance: 1, critDmg: 1, atkSpeedPct: 1, life: 1, armorFlat: 1, leech: 1, fireFlat: 1, lifeRegen: 0.6 };
+function affixWorth(a: ItemAffix): number {
+  const d = AFFIX_BY_ID[a.id];
+  return ((POWER[d.stat] ?? 0.3) * a.value) / d.max;
+}
+
+/** Junk goes: with the forge, everything but common items is salvaged; the rest is sold (shop) or dropped. */
+function disposeJunk(g: Game, econ: BotEconomy, shop: boolean, craft: boolean): void {
+  g.hero.inventory.forEach((it, i) => {
+    if (!isJunk(g, it)) return;
+    if (craft && it.rarity !== 'common') {
+      salvage(g, i);
+      econ.salvaged++;
+    } else if (shop) econ.sold += sellItem(g.hero, i);
+    else g.hero.inventory[i] = null;
+  });
+}
+
+/**
+ * The worst case for the forge: a greedy smith who reforges the weakest affix of every worn item
+ * as long as materials and shards last (two potions' worth stays), always taking the better offer.
+ */
+function forgeVisit(g: Game, econ: BotEconomy): void {
+  const h = g.hero;
+  for (const s of SLOTS) {
+    const it = h.equipment[s];
+    if (!it || !it.affixes.length) continue;
+    for (let tries = 0; tries < 8; tries++) {
+      let idx = it.forged ?? 0;
+      if (it.forged === undefined) it.affixes.forEach((a, i) => affixWorth(a) < affixWorth(it.affixes[idx]) && (idx = i));
+      const cost = reforgeCost(it);
+      if (h.shards - cost.shards < 2 * potionPrice(h.level) || h.materials.asche < cost.asche || h.materials.kerne < cost.kerne) break;
+      if (startReforge(g, it.uid, idx) !== 'ok') break;
+      econ.reforges++;
+      econ.reforgeShards += cost.shards;
+      let best = -1;
+      let bw = affixWorth(it.affixes[idx]);
+      g.forgeOffer!.offers.forEach((o, k) => {
+        if (affixWorth(o) > bw) {
+          bw = affixWorth(o);
+          best = k;
+        }
+      });
+      finishReforge(g, best);
+    }
+  }
 }
 
 /** Junk is what will never be worn: no better than the item in its slot. */
@@ -46,10 +102,10 @@ function isJunk(g: Game, it: Item | null): it is Item {
  * A trip to the settlement after every floor, like a careful player: sell the junk, fill up on potions,
  * then buy gear that beats what is worn while two potions' worth of shards stay in the purse.
  */
-function visitTown(g: Game, visit: number, econ: BotEconomy): void {
+function visitTown(g: Game, visit: number, econ: BotEconomy, craft: boolean): void {
   const h = g.hero;
   h.potions = Math.max(h.potions, HERO.potionsBrazier);
-  h.inventory.forEach((it, i) => isJunk(g, it) && (econ.sold += sellItem(h, i)));
+  disposeJunk(g, econ, true, craft);
   while (h.potions < HERO.potionsMax) {
     const price = potionPrice(h.level);
     if (buyPotion(h) !== 'ok') break;
@@ -58,6 +114,7 @@ function visitTown(g: Game, visit: number, econ: BotEconomy): void {
   }
   const rng = new Rng(mixSeed(g.seed, 'botshop', visit));
   const stock = [...rollStock(rng, 'hedda', h.level), ...rollStock(rng, 'oswin', h.level)];
+  if (craft) forgeVisit(g, econ);
   stock.forEach((it, i) => {
     const cur = h.equipment[it.slot];
     const price = buyPrice(it);
@@ -73,11 +130,12 @@ function visitTown(g: Game, visit: number, econ: BotEconomy): void {
 export function botRun(
   seed: number,
   maxMinutes = 40,
-  opts: { skills?: boolean; potionAt?: number; quests?: boolean; talents?: boolean; shop?: boolean; onGame?: (g: Game) => void } = {},
+  opts: { skills?: boolean; potionAt?: number; quests?: boolean; talents?: boolean; shop?: boolean; craft?: boolean; onGame?: (g: Game) => void } = {},
 ) {
   const skills = opts.skills ?? true;
   const shop = opts.shop ?? false;
-  const econ: BotEconomy = { earned: 0, sold: 0, potionsBought: 0, potionShards: 0, gearBought: 0, gearShards: 0, uniques: 0, rares: 0 };
+  const craft = shop && (opts.craft ?? false);
+  const econ: BotEconomy = { earned: 0, sold: 0, potionsBought: 0, potionShards: 0, gearBought: 0, gearShards: 0, uniques: 0, rares: 0, reforges: 0, reforgeShards: 0, salvaged: 0 };
   const talents = opts.talents ?? true;
   const potionAt = opts.potionAt ?? 0.45;
   const quests = opts.quests ?? false;
@@ -125,7 +183,7 @@ export function botRun(
       floorTimes.push((steps - floorStart) / 60);
       levels.push(h.level);
       floorStart = steps;
-      if (shop) visitTown(g, exits, econ);
+      if (shop) visitTown(g, exits, econ, craft);
       g.startFloor(g.floor + 1);
       continue;
     }
@@ -139,13 +197,8 @@ export function botRun(
           g.recomputeStats();
         }
       });
-      // keep room for loot: what will never be worn goes (sold, as if carried to the traders, with the shop on)
-      if (h.inventory.filter((it) => !it).length < 4)
-        h.inventory.forEach((it, i) => {
-          if (!isJunk(g, it)) return;
-          if (shop) econ.sold += sellItem(h, i);
-          else h.inventory[i] = null;
-        });
+      // keep room for loot: what will never be worn goes (sold or salvaged, as if carried to the settlement)
+      if (h.inventory.filter((it) => !it).length < 4) disposeJunk(g, econ, shop, craft);
       if (h.hp < h.stats.maxHp * potionAt) g.drinkPotion();
       const dist = (x: number, y: number) => {
         const f = g.flow.distAt(x, y);

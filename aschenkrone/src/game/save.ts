@@ -9,13 +9,15 @@ import { TALENTS, ranksValid, type TalentRanks } from '../data/talents';
 import { ZONES, type ZoneId } from '../data/floors';
 import { NEW_QUEST_STATE, type QuestState } from './quests';
 import { UNIQUES } from '../data/uniques';
+import { FITTING_BY_ID, type FittingId } from '../data/fittings';
+import { noMaterials, type Materials } from '../data/crafting';
 import { reserveUids } from '../items/itemGen';
 import type { Item, ItemAffix, Rarity, Slot } from '../items/types';
 import { RARITIES, SLOTS } from '../items/types';
 import type { Game, Portal, Progress } from './game';
 
 /** Bump when the format changes and add a migration in `parseSave`. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export interface SaveData {
   version: number;
@@ -29,6 +31,8 @@ export interface SaveData {
     glut: number;
     potions: number;
     shards: number;
+    /** Brann's materials (V5) */
+    materials: Materials;
     inventory: (Item | null)[];
     equipment: Record<Slot, Item | null>;
     talents: TalentRanks;
@@ -53,6 +57,7 @@ export function makeSave(g: Game): SaveData {
       glut: Math.round(h.glut),
       potions: h.potions,
       shards: h.shards,
+      materials: { ...h.materials },
       inventory: h.inventory.map((i) => (i ? { ...i } : null)),
       equipment: { ...h.equipment },
       talents: { ...h.talents },
@@ -105,6 +110,12 @@ export function validateItem(x: unknown): Item | null {
   if (armor !== null) item.armor = armor;
   const glutMax = num(o.glutMax, 0, 1000);
   if (glutMax !== null) item.glutMax = glutMax;
+  const forged = num(o.forged, 0, affixes.length - 1);
+  if (forged !== null && Number.isInteger(forged)) {
+    item.forged = forged;
+    item.reforges = Math.floor(num(o.reforges, 1, 1e6) ?? 1);
+  }
+  if (base.slot === 'lantern' && typeof o.fitting === 'string' && o.fitting in FITTING_BY_ID) item.fitting = o.fitting as FittingId;
   return item;
 }
 
@@ -156,6 +167,13 @@ function activeRunes(v: unknown, found: RuneId[]): Partial<Record<RuneSkill, Run
   return out;
 }
 
+function materials(v: unknown): Materials {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const m = noMaterials();
+  for (const k of Object.keys(m) as (keyof Materials)[]) m[k] = Math.floor(num(o[k], 0, 1e6) ?? 0);
+  return m;
+}
+
 function zoneIds(v: unknown): ZoneId[] {
   if (!Array.isArray(v)) return [];
   return v.filter((z, i): z is ZoneId => typeof z === 'string' && z in ZONES && v.indexOf(z) === i);
@@ -168,7 +186,8 @@ export function parseSave(x: unknown): SaveData | null {
   // version 1 (V1): no shards, no progress – the floor reached becomes the deepest waypoint
   // version 2 (V2): three floors with the boss on floor 3 – the boss now waits on floor 6, so it counts as alive again
   // version 3 (V3): no talents and Glutrunen yet – every point is free to spend, the rune book is empty
-  if (o.version !== 1 && o.version !== 2 && o.version !== 3 && o.version !== SAVE_VERSION) return null;
+  // version 4 (V4): no materials, no reforged items, no lantern fittings yet
+  if (typeof o.version !== 'number' || !Number.isInteger(o.version) || o.version < 1 || o.version > SAVE_VERSION) return null;
   const seed = num(o.seed, 0, 2 ** 32);
   const floor = num(o.floor, 0, 99);
   const h = o.hero as Record<string, unknown> | undefined;
@@ -204,6 +223,7 @@ export function parseSave(x: unknown): SaveData | null {
       glut: num(h.glut, 0, 1000) ?? HERO.glutStart,
       potions: Math.floor(num(h.potions, 0, HERO.potionsMax) ?? HERO.potionsStart),
       shards: Math.floor(num(h.shards, 0, 1e9) ?? 0),
+      materials: materials(h.materials),
       inventory,
       equipment,
       talents: talentRanks(h.talents, Math.floor(level)),
@@ -212,7 +232,7 @@ export function parseSave(x: unknown): SaveData | null {
     },
     progress: {
       maxFloor: Math.max(maxFloor, place),
-      bossKilled: (o.version === 3 || o.version === SAVE_VERSION) && pr.bossKilled === true,
+      bossKilled: o.version >= 3 && pr.bossKilled === true,
       descent: Math.floor(num(pr.descent, 0, 1e9) ?? 0),
       hubVisits: Math.floor(num(pr.hubVisits, 0, 1e9) ?? 0),
       pages,
@@ -234,6 +254,7 @@ export function parseSave(x: unknown): SaveData | null {
 export function applySave(g: Game, s: SaveData): void {
   const h = g.hero;
   h.shards = s.hero.shards;
+  h.materials = { ...s.hero.materials };
   g.progress = copyProgress(s.progress);
   h.talents = { ...s.hero.talents };
   h.runesFound = [...s.hero.runesFound];
