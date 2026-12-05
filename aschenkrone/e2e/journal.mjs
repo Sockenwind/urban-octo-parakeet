@@ -1,4 +1,5 @@
 // Journal pages: pick one up in the mine, read it, look it up in the journal (J), hand it to the Chronicler.
+// Then the Chronicler's first tasks: accept, tracker, hand in.
 import { chromium } from 'playwright';
 import { startServer } from './server.mjs';
 
@@ -79,6 +80,34 @@ try {
   check('handing it in pays shards and experience', after.shards === before.shards + 40 && (after.xp > before.xp || after.level > before.level) && after.delivered.includes(2), JSON.stringify(after));
   const opts2 = await page.$$eval('.dlg-opt', (els) => els.map((e) => e.textContent));
   check('no second handing in', !opts2.some((t) => t.includes('übergeben')), opts2.join(' | '));
+
+  // tasks: floor 2 was reached already, so the first one is done as soon as it is accepted
+  check('the Chronicler has news (marker)', await page.locator('.name-label.news').count() === 1);
+  await page.locator('.dlg-opt', { hasText: 'Hast du Arbeit' }).click();
+  check('she offers the first task', (await page.textContent('.dlg-title')) === 'Die erste Schicht');
+  await page.keyboard.press('Digit1');
+  await page.waitForTimeout(150);
+  const turnIn = page.locator('.dlg-opt', { hasText: 'Auftrag abgeben: Die erste Schicht' });
+  check('a reached goal can be handed in at once', (await turnIn.count()) === 1);
+  check('the tracker shows the finished task', ((await page.textContent('.quest-track')) ?? '').includes('erfüllt'));
+  const s0 = await game(() => window.__app.game.hero.shards);
+  await turnIn.click();
+  const s1 = await game(() => window.__app.game.hero.shards);
+  check('handing in pays', s1 === s0 + 30, `${s0} → ${s1}`);
+  await page.locator('.dlg-opt', { hasText: 'Hast du Arbeit' }).click();
+  check('the next task follows', (await page.textContent('.dlg-title')) === 'Verlorene Worte');
+  await page.keyboard.press('Digit1');
+  await page.waitForTimeout(150);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
+  const track = (await page.textContent('.quest-track')) ?? '';
+  check('the tracker counts the pages already handed in', track.includes('Verlorene Worte') && track.includes('1/2'), track);
+  await page.keyboard.press('KeyJ');
+  await page.waitForSelector('.journal', { state: 'visible' });
+  const jq = (await page.textContent('.journal .jr-quest')) ?? '';
+  check('the journal lists the task', jq.includes('Verlorene Worte') && jq.includes('1/2'), jq);
+  check('… and the finished one', ((await page.textContent('.jr-finished')) ?? '').includes('Die erste Schicht'));
+  await page.screenshot({ path: 'shots/e2e-quests.png' });
 } catch (e) {
   check('journal test ran through', false, String(e));
 }

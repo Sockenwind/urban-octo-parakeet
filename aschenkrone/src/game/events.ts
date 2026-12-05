@@ -2,6 +2,7 @@ import type { EnemyTypeId } from '../data/enemies';
 import type { GlutState } from '../data/balance';
 import type { Item, Rarity } from '../items/types';
 import type { NpcId } from '../data/hub';
+import type { QuestId } from '../data/quests';
 
 export type FailReason = 'glut' | 'cooldown' | 'potions' | 'potionsFull' | 'hpFull' | 'inventory' | 'shards';
 
@@ -53,5 +54,11 @@ export interface GameEvents {
   pageFound: { page: number; x: number; y: number };
   /** pages handed to the Chronicler */
   pagesDelivered: { pages: number[]; shards: number; xp: number };
+  questAccepted: { id: QuestId };
+  /** a counted goal moved on (kills, elites) */
+  questProgress: { id: QuestId; n: number; target: number };
+  /** the goal of the current task is reached: back to the Chronicler */
+  questReady: { id: QuestId };
+  questDone: { id: QuestId; shards: number; xp: number; item: string | null };
   equip: Record<string, never>;
 }

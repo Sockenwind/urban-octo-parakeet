@@ -63,6 +63,8 @@ export class GameAudio {
     on('chestOpen', (e) => play('chest', e.x, e.y));
     on('pageFound', () => this.a.play('page'));
     on('pagesDelivered', () => this.a.play('lootRare', { pitch: 0.8 }));
+    on('questReady', () => this.a.play('lootMagic', { pitch: 0.75 }));
+    on('questDone', () => this.a.play('lootRare', { pitch: 0.9 }));
     on('depart', () => this.a.play('lift'));
     on('shards', () => this.a.play('spark', { pitch: 0.55 + Math.random() * 0.15, gain: 0.8 }));
     on('trade', (e) => this.a.play('pickup', { pitch: e.kind === 'sell' ? 1.35 : 1.15 }));

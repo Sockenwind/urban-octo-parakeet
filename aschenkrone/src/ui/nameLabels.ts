@@ -1,5 +1,6 @@
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
+import { chroniclerHasNews } from '../game/quests';
 import type { CameraRig } from '../render/cameraRig';
 
 const pt = { x: 0, y: 0, vis: false };
@@ -49,6 +50,7 @@ export class NameLabels {
       const free = pt.vis && pt.y > 78 && pt.y < h - 150 && pt.x > 60 && pt.x < w - 60 && !(pt.x > w - 260 && pt.y < 110);
       d.style.display = free ? 'block' : 'none';
       d.classList.toggle('hover', o.id === hoverObj);
+      d.classList.toggle('news', o.npc === 'chronistin' && chroniclerHasNews(g.progress));
       d.style.transform = `translate(${pt.x.toFixed(0)}px, ${pt.y.toFixed(0)}px) translate(-50%, -100%)`;
     }
   }

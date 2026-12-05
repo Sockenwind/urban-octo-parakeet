@@ -1,6 +1,26 @@
 import { PAGE_COUNT, pageFloor } from '../data/pages';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
+import { QUESTS } from '../data/quests';
+import { currentQuest, questComplete, questProgress } from '../game/quests';
+
+/** The Chronicler's tasks: the current one with its progress, then the finished ones. */
+function questsHtml(g: Game): string {
+  const p = g.progress;
+  const Q = T.quests;
+  const q = currentQuest(p);
+  let cur: string;
+  if (!q) cur = `<div class="jr-quest done"><span>${Q.allDone}</span></div>`;
+  else if (!p.quest.accepted) cur = `<div class="jr-quest"><span>${Q.available}</span></div>`;
+  else {
+    const t = Q.texts[q.id];
+    const done = questComplete(p);
+    const { n, target } = questProgress(p);
+    cur = `<div class="jr-quest${done ? ' done' : ''}"><span><b>${t.name}</b><br><small>${t.goal}</small></span><small>${done ? Q.readyShort : target > 1 ? `${n}/${target}` : ''}</small></div>`;
+  }
+  const finished = QUESTS.slice(0, p.quest.index).map((d) => Q.texts[d.id].name);
+  return cur + (finished.length ? `<div class="jr-finished">${Q.finished}: ${finished.join(' · ')}</div>` : '');
+}
 
 /**
  * Journal window (J): open tasks of the Chronicler and the pages of Jost's diary.
@@ -9,8 +29,6 @@ import { T } from '../i18n/de';
 export class JournalPanel {
   readonly el: HTMLDivElement;
   open = false;
-  /** extra section above the pages (quests, filled by the app) */
-  questsHtml: (g: Game) => string = () => '';
   private sel = -1;
   private last = '';
 
@@ -55,7 +73,7 @@ export class JournalPanel {
     const reading = page
       ? `<div class="jr-read"><div class="jr-head">${page.head}${p.delivered.includes(this.sel) ? `<span>${T.journal.delivered}</span>` : ''}</div><p>${page.text}</p></div>`
       : `<div class="jr-read jr-empty">${p.pages.length ? T.journal.choose : T.pages.hint}</div>`;
-    const quests = this.questsHtml(g);
+    const quests = questsHtml(g);
     const html = `<h3>${T.journal.title}</h3>${quests ? `<h4>${T.journal.quests}</h4>${quests}` : ''}<h4>${T.journal.pages(p.pages.length)}</h4><div class="jr-grid">${rows.join('')}</div>${reading}`;
     if (html !== this.last) {
       this.last = html;

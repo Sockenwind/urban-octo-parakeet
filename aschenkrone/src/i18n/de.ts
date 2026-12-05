@@ -1,5 +1,5 @@
 import { PAGE_COUNT } from '../data/pages';
-import { PAGE_TEXTS } from './deStory';
+import { PAGE_TEXTS, QUEST_TEXTS } from './deStory';
 
 /** All player-facing texts. */
 export const T = {
@@ -55,6 +55,24 @@ export const T = {
     found: (n: number) => `Tagebuchseite gefunden (${n}/${PAGE_COUNT})`,
     keep: 'Einstecken',
     hint: 'Bring die Seiten der Chronistin.',
+  },
+  quests: {
+    texts: QUEST_TEXTS,
+    ask: 'Hast du Arbeit für mich?',
+    accept: 'Annehmen',
+    later: 'Später',
+    acceptedLine: 'Dann geh. Und komm zurück – das ist der schwerere Teil.',
+    pendingLine: (goal: string) => `Noch nicht erledigt: ${goal}`,
+    turnIn: (name: string) => `Auftrag abgeben: ${name}`,
+    accepted: (name: string) => `Neuer Auftrag: ${name}`,
+    progress: (name: string, n: number, t: number) => `${name}: ${n}/${t}`,
+    ready: (name: string) => `${name} erfüllt – zurück zur Chronistin`,
+    readyShort: 'erfüllt',
+    done: (name: string) => `Auftrag abgeschlossen: ${name}`,
+    reward: (shards: number, xp: number, item: string | null) => `+${shards} Splitter · +${xp} Erfahrung${item ? ` · ${item}` : ''}`,
+    available: 'Die Chronistin hat einen Auftrag für dich.',
+    allDone: 'Alle Aufträge der Chronistin sind erfüllt.',
+    finished: 'Erledigt',
   },
   journal: {
     title: 'Tagebuch',

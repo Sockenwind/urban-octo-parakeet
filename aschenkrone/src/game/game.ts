@@ -36,6 +36,7 @@ import { updateHero, usePotion } from './heroSystem';
 import { dropItem, updatePickups } from './lootSystem';
 import { updateProjectiles } from './projectiles';
 import { killEnemy } from './combat';
+import { NEW_QUEST_STATE, trackQuests, type QuestState } from './quests';
 
 export type GameMode = 'play' | 'dead' | 'victory';
 
@@ -53,6 +54,8 @@ export interface Progress {
   pages: number[];
   /** journal pages handed to the Chronicler (ids) */
   delivered: number[];
+  /** the Chronicler's task chain */
+  quest: QuestState;
 }
 
 /** A lit brazier the hero returned to the settlement from (the lift can bring them back there). */
@@ -98,7 +101,7 @@ export class Game {
   bossId = 0;
   victoryT = -1;
   stats = { kills: 0, deaths: 0, time: 0, best: null as Item | null };
-  progress: Progress = { maxFloor: 1, bossKilled: false, descent: 0, hubVisits: 0, pages: [], delivered: [] };
+  progress: Progress = { maxFloor: 1, bossKilled: false, descent: 0, hubVisits: 0, pages: [], delivered: [], quest: { ...NEW_QUEST_STATE } };
   portal: Portal | null = null;
   /** wares of the traders, rolled anew on every visit to the settlement */
   shop: Record<VendorId, (Item | null)[]> = { hedda: [], oswin: [] };
@@ -116,6 +119,7 @@ export class Game {
     h.hp = h.stats.maxHp;
     h.glut = HERO.glutStart;
     h.potions = HERO.potionsStart;
+    trackQuests(this);
   }
 
   newId(): number {

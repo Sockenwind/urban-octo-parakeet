@@ -128,6 +128,13 @@ export class Ui {
         this.readPage(e.page);
       }),
       on('pagesDelivered', (e) => this.messages.show(T.npcs.chronistin.reward(e.shards, e.xp))),
+      on('questAccepted', (e) => this.messages.show(T.quests.accepted(T.quests.texts[e.id].name))),
+      on('questProgress', (e) => this.messages.show(T.quests.progress(T.quests.texts[e.id].name, e.n, e.target))),
+      on('questReady', (e) => this.messages.show(T.quests.ready(T.quests.texts[e.id].name))),
+      on('questDone', (e) => {
+        this.messages.show(T.quests.done(T.quests.texts[e.id].name), 'big');
+        this.messages.show(T.quests.reward(e.shards, e.xp, e.item));
+      }),
       on('fail', (e) => {
         const text = { glut: T.notEnoughGlut, cooldown: T.onCooldown, potions: T.noPotions, potionsFull: T.potionsFull, hpFull: T.hpFull, inventory: T.inventoryFull, shards: T.notEnoughShards }[e.reason];
         this.messages.show(text, 'warn');

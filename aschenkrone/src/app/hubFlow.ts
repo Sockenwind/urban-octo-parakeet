@@ -2,6 +2,7 @@ import { floorDef, waypointsUpTo } from '../data/floors';
 import type { NpcId } from '../data/hub';
 import { LETTER_PAGES, PAGE_COUNT } from '../data/pages';
 import { deliverPages, undelivered } from '../game/journal';
+import { acceptQuest, currentQuest, questComplete, turnInQuest } from '../game/quests';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
 import type { DialogOption } from '../ui/dialog';
@@ -80,23 +81,64 @@ export class HubFlow {
         this.ui.dialog.show({ name: n.name, title: n.title, text: boss ? n.boss : n.lines[k % n.lines.length], options: [bye] });
         break;
       }
-      case 'chronistin': {
-        const n = T.npcs.chronistin;
-        const text = boss ? n.boss : n.byZone[floorDef(g.progress.maxFloor).zone];
-        const ask: DialogOption = { label: n.ask, keep: true, action: () => this.ui.dialog.say(n.lore[this.lore++ % n.lore.length]) };
-        const open = undelivered(g.progress).length;
-        const give: DialogOption = {
-          label: n.give(open),
-          action: () => {
-            const r = deliverPages(g);
-            const thanks = g.progress.delivered.length >= PAGE_COUNT ? n.thanksAll : n.thanks;
-            this.ui.dialog.show({ name: n.name, title: n.title, text: r.pages.length ? thanks : n.byZone[floorDef(g.progress.maxFloor).zone], options: [ask, bye] });
-          },
-        };
-        this.ui.dialog.show({ name: n.name, title: n.title, text, options: open ? [give, ask, bye] : [ask, bye] });
+      case 'chronistin':
+        this.chronicler(g, boss ? T.npcs.chronistin.boss : undefined);
         break;
-      }
     }
+  }
+
+  /**
+   * The Chronicler: hands out the task chain, takes finished tasks and journal pages.
+   * Rebuilt after every answer, so the options always match the state.
+   */
+  private chronicler(g: Game, text?: string): void {
+    const n = T.npcs.chronistin;
+    const Q = T.quests;
+    const p = g.progress;
+    const q = currentQuest(p);
+    const qt = q ? Q.texts[q.id] : null;
+    const opts: DialogOption[] = [];
+    if (q && qt && questComplete(p))
+      opts.push({
+        label: Q.turnIn(qt.name),
+        action: () => {
+          turnInQuest(g);
+          this.chronicler(g, qt.done);
+        },
+      });
+    const open = undelivered(p).length;
+    if (open)
+      opts.push({
+        label: n.give(open),
+        action: () => {
+          deliverPages(g);
+          this.chronicler(g, p.delivered.length >= PAGE_COUNT ? n.thanksAll : n.thanks);
+        },
+      });
+    if (q && qt && !p.quest.accepted)
+      opts.push({
+        label: Q.ask,
+        action: () =>
+          this.ui.dialog.show({
+            name: n.name,
+            title: qt.name,
+            text: qt.offer,
+            options: [
+              {
+                label: Q.accept,
+                action: () => {
+                  acceptQuest(g);
+                  this.chronicler(g, questComplete(p) ? undefined : Q.acceptedLine);
+                },
+              },
+              { label: Q.later, action: () => this.chronicler(g) },
+            ],
+          }),
+      });
+    opts.push({ label: n.ask, keep: true, action: () => this.ui.dialog.say(n.lore[this.lore++ % n.lore.length]) });
+    opts.push({ label: T.farewell, action: () => {} });
+    const fallback = q && qt && p.quest.accepted && !questComplete(p) ? Q.pendingLine(qt.goal) : n.byZone[floorDef(p.maxFloor).zone];
+    this.ui.dialog.show({ name: n.name, title: n.title, text: text ?? fallback, options: opts });
   }
 
   private stay(): DialogOption {

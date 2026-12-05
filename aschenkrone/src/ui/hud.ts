@@ -4,6 +4,7 @@ import { HERO, xpToNext } from '../data/balance';
 import { SKILLS, SKILL_BAR, SKILL_PARAMS, type SkillId } from '../data/skills';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
+import { currentQuest, questComplete, questProgress } from '../game/quests';
 import { floorDef } from '../data/floors';
 import { hex } from '../art/palette';
 
@@ -48,6 +49,17 @@ interface Slot {
   extra: HTMLDivElement;
 }
 
+/** Tracker line under the shards: the accepted task and how far it is. */
+function questLine(g: Game): string {
+  const p = g.progress;
+  const q = currentQuest(p);
+  if (!q || !p.quest.accepted) return '';
+  const name = T.quests.texts[q.id].name;
+  if (questComplete(p)) return `<b>${name}</b><span class="ready">${T.quests.readyShort}</span>`;
+  const { n, target } = questProgress(p);
+  return `<b>${name}</b><span>${target > 1 ? `${n}/${target}` : T.quests.texts[q.id].goal}</span>`;
+}
+
 export class Hud {
   readonly el: HTMLDivElement;
   readonly top: HTMLDivElement;
@@ -63,6 +75,8 @@ export class Hud {
   private floorEl!: HTMLDivElement;
   private shardEl!: HTMLDivElement;
   private shardsShown = -1;
+  private questEl!: HTMLDivElement;
+  private questShown = '';
   private enemyBar!: HTMLDivElement;
   private last = '';
 
@@ -108,9 +122,10 @@ export class Hud {
     }
     this.top = document.createElement('div');
     this.top.className = 'hud-top';
-    this.top.innerHTML = `<div class="floor-label"></div><div class="shard-count"></div><div class="enemy-bar"><div class="name"></div><div class="bar"><div class="fill"></div><div class="marks"></div></div><div class="affixes"></div></div>`;
+    this.top.innerHTML = `<div class="floor-label"></div><div class="shard-count"></div><div class="quest-track"></div><div class="enemy-bar"><div class="name"></div><div class="bar"><div class="fill"></div><div class="marks"></div></div><div class="affixes"></div></div>`;
     this.floorEl = this.top.querySelector('.floor-label')!;
     this.shardEl = this.top.querySelector('.shard-count')!;
+    this.questEl = this.top.querySelector('.quest-track')!;
     this.enemyBar = this.top.querySelector('.enemy-bar')!;
   }
 
@@ -165,6 +180,12 @@ export class Hud {
     if (h.shards !== this.shardsShown) {
       this.shardsShown = h.shards;
       this.shardEl.innerHTML = `<span class="shard-icon"></span>${T.shardsAmount(h.shards)}`;
+    }
+    const quest = questLine(g);
+    if (quest !== this.questShown) {
+      this.questShown = quest;
+      this.questEl.innerHTML = quest;
+      this.questEl.style.display = quest ? 'block' : 'none';
     }
     // enemy bar: boss when awake, otherwise hovered enemy
     const boss = g.bossId ? g.enemyById(g.bossId) : undefined;

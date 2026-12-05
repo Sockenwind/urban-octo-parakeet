@@ -3,6 +3,8 @@ import { HERO } from '../data/balance';
 import { BASE_BY_ID } from '../data/bases';
 import { floorDef } from '../data/floors';
 import { PAGE_COUNT } from '../data/pages';
+import { QUESTS } from '../data/quests';
+import { NEW_QUEST_STATE, type QuestState } from './quests';
 import { UNIQUES } from '../data/uniques';
 import { reserveUids } from '../items/itemGen';
 import type { Item, ItemAffix, Rarity, Slot } from '../items/types';
@@ -48,7 +50,7 @@ export function makeSave(g: Game): SaveData {
       inventory: h.inventory.map((i) => (i ? { ...i } : null)),
       equipment: { ...h.equipment },
     },
-    progress: { ...g.progress, pages: [...g.progress.pages], delivered: [...g.progress.delivered] },
+    progress: { ...g.progress, pages: [...g.progress.pages], delivered: [...g.progress.delivered], quest: { ...g.progress.quest } },
     portal: g.portal ? { ...g.portal } : null,
     stats: { kills: g.stats.kills, deaths: g.stats.deaths, time: Math.round(g.stats.time), best: g.stats.best },
   };
@@ -104,6 +106,15 @@ function pageIds(v: unknown): number[] {
   return out;
 }
 
+/** The Chronicler's task chain from untrusted JSON (older saves: from the start). */
+function questState(v: unknown): QuestState {
+  const q = (v ?? {}) as Record<string, unknown>;
+  const index = num(q.index, 0, QUESTS.length);
+  if (index === null || !Number.isInteger(index)) return { ...NEW_QUEST_STATE };
+  const accepted = q.accepted === true && index < QUESTS.length;
+  return { index, accepted, count: accepted ? Math.floor(num(q.count, 0, 1e6) ?? 0) : 0, ready: accepted && q.ready === true };
+}
+
 /** Validate (and migrate) a save from untrusted JSON. Returns null if it can't be used. */
 export function parseSave(x: unknown): SaveData | null {
   if (!x || typeof x !== 'object') return null;
@@ -155,6 +166,7 @@ export function parseSave(x: unknown): SaveData | null {
       hubVisits: Math.floor(num(pr.hubVisits, 0, 1e9) ?? 0),
       pages,
       delivered: pageIds(pr.delivered).filter((id) => pages.includes(id)),
+      quest: questState(pr.quest),
     },
     portal: pf !== null && pb !== null && pd !== null && pf <= maxFloor ? { floor: floorDef(pf).index, brazier: Math.floor(pb), descent: Math.floor(pd) } : null,
     stats: {
@@ -170,7 +182,7 @@ export function parseSave(x: unknown): SaveData | null {
 export function applySave(g: Game, s: SaveData): void {
   const h = g.hero;
   h.shards = s.hero.shards;
-  g.progress = { ...s.progress, pages: [...s.progress.pages], delivered: [...s.progress.delivered] };
+  g.progress = { ...s.progress, pages: [...s.progress.pages], delivered: [...s.progress.delivered], quest: { ...s.progress.quest } };
   h.level = s.hero.level;
   h.xp = s.hero.xp;
   h.inventory = s.hero.inventory.slice();

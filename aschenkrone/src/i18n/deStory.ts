@@ -1,4 +1,5 @@
 // Longer story texts (German), included in `T` (i18n/de.ts). Kept apart so de.ts stays readable.
+import type { QuestId } from '../data/quests';
 
 export interface PageText {
   /** short heading: who wrote it, when */
@@ -57,3 +58,53 @@ export const PAGE_TEXTS: readonly PageText[] = [
     text: 'Ich höre den Hammer des Vogts durch drei Wände. Die Kerze der Mönche brennt noch. Wer das findet: Nicht der Vogt wartet dort unten. Er hütet nur die Tür. Sag Mutter, ich habe aufgeschrieben, was ich sah. Ich habe mich nicht verloren. – J.',
   },
 ];
+
+export interface QuestText {
+  name: string;
+  /** the Chronicler offers the task */
+  offer: string;
+  /** short goal for the tracker and the journal */
+  goal: string;
+  /** the Chronicler takes the task back */
+  done: string;
+}
+
+/** The Chronicler's tasks in act 1 (ids: data/quests.ts). */
+export const QUEST_TEXTS = {
+  ersteSchicht: {
+    name: 'Die erste Schicht',
+    offer: 'Jeder Laternenträger fährt einmal ein, um zu sehen, ob er wiederkommt. Steig bis zur zweiten Ebene hinab – und dann komm zurück und erzähl mir davon.',
+    goal: 'Erreiche Ebene 2.',
+    done: 'Du bist zurückgekommen. Das ist mehr, als die meisten schaffen. Dein Stein bleibt leer – fürs Erste.',
+  },
+  verloreneWorte: {
+    name: 'Verlorene Worte',
+    offer: 'Unten liegen Seiten. Ein Hauer namens Jost hat aufgeschrieben, was er sah, bevor die Stollen ihn behielten. Bring mir zwei davon.',
+    goal: 'Übergib der Chronistin zwei Tagebuchseiten.',
+    done: 'Zwei Seiten, zwei Wahrheiten. Jost hat genauer hingesehen als der Vogt. Bring mir alles, was du von ihm findest.',
+  },
+  kerzenLoeschen: {
+    name: 'Kerzen löschen',
+    offer: 'Die Kerzenmönche beten in den Salzkavernen. Ihre Kerzen ziehen die Glut aus den Wänden – und aus den Laternen. Lösche zwölf von ihnen.',
+    goal: 'Besiege zwölf Kerzenmönche.',
+    done: 'Zwölf Kerzen weniger. Riechst du das? Wachs und Salz. So riecht ein Gebet, das endlich aufhört. Nimm das – es lag bei den Opfergaben.',
+  },
+  tieferHinab: {
+    name: 'Tiefer hinab',
+    offer: 'Josts Spur führt hinunter zur tiefen Sohle. Dort hat seit dem Einsturz niemand mehr Licht gesehen. Erreiche die fünfte Ebene.',
+    goal: 'Erreiche Ebene 5.',
+    done: 'Die tiefe Sohle. Du riechst nach Rost und Schwefel. Unter dir liegt nur noch die Halle des Vogts.',
+  },
+  gezeichnete: {
+    name: 'Die Gezeichneten',
+    offer: 'Manche Toten kehren stärker zurück – von der Glut gezeichnet. Solange sie wandern, kommt keiner sicher hinab. Strecke sechs Gezeichnete nieder.',
+    goal: 'Besiege sechs Elitegegner.',
+    done: 'Sechs Gezeichnete. Brann wird davon hören wollen, Hedda von ihren Splittern. Und das hier gehört jetzt dir.',
+  },
+  grubenvogt: {
+    name: 'Der Grubenvogt',
+    offer: 'Der Vogt hat die Schicht nie beendet. Er hütet seine Halle auf der sechsten Ebene. Beende du sie für ihn.',
+    goal: 'Besiege den Grubenvogt auf Ebene 6.',
+    done: 'Der Grubenvogt ist gefallen. Ich schreibe es auf, mit deinem Namen daneben. Aber Josts letzte Seite lässt mich nicht los: Er hütete nur die Tür.',
+  },
+} satisfies Record<QuestId, QuestText>;

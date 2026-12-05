@@ -116,6 +116,8 @@ export const ROOM_SCENARIOS: Record<string, Scenario> = {
     setup: ({ g }) => {
       g.progress.pages = [0, 1, 2, 4, 5, 3];
       g.progress.delivered = [0, 1];
+      g.progress.maxFloor = 3;
+      g.progress.quest = { index: 2, accepted: true, count: 5, ready: false };
     },
     before: ({ ui }) => ui.journal.showPage(4),
   },

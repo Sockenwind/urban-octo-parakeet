@@ -74,6 +74,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Händler: Preise, Sortiment · Fenster | `items/shop.ts`, `data/balance.ts` (`ECONOMY`) · `ui/shop.ts`, `ui/dialog.ts`, `ui/nameLabels.ts` |
 | Spielstand (Format, Migration) | `game/save.ts`, `app/saveSlot.ts` |
 | Tagebuchseiten: Daten · Fundort · Aufheben/Abgabe · Fenster (J) · Texte | `data/pages.ts` · `world/pageSpot.ts` · `game/journal.ts` · `ui/journal.ts` · `i18n/deStory.ts` |
+| Aufträge der Chronistin: Kette · Fortschritt/Belohnung · Dialog · Tracker | `data/quests.ts` · `game/quests.ts` · `app/hubFlow.ts` (`chronicler`) · `ui/hud.ts`, `ui/journal.ts` |
 | Held: Bewegung/Absichten · Aktionen/Fertigkeiten | `game/heroSystem.ts` · `game/heroActions.ts` |
 | Gegner-KI · Boss | `game/enemySystem.ts` · `game/boss.ts` |
 | Glut, Licht, Schattenbrut | `game/glutSystem.ts` |

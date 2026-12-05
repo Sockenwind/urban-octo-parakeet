@@ -81,7 +81,7 @@ describe('save games', () => {
     const s = parseSave(v1)!;
     expect(s.version).toBe(SAVE_VERSION);
     expect(s.hero.shards).toBe(0);
-    expect(s.progress).toEqual({ maxFloor: 3, bossKilled: false, descent: 0, hubVisits: 0, pages: [], delivered: [] });
+    expect(s.progress).toEqual({ maxFloor: 3, bossKilled: false, descent: 0, hubVisits: 0, pages: [], delivered: [], quest: { index: 0, accepted: false, count: 0, ready: false } });
     expect(s.portal).toBeNull();
     const g = new Game(s.seed);
     applySave(g, s);
