@@ -1,3 +1,6 @@
+import { PAGE_COUNT } from '../data/pages';
+import { PAGE_TEXTS } from './deStory';
+
 /** All player-facing texts. */
 export const T = {
   title: 'Aschenkrone',
@@ -46,7 +49,22 @@ export const T = {
   brazierLit: 'Glutschale entzündet – hier kehrst du zurück, wenn du fällst.',
   brazierLitShort: 'Glutschale entzündet',
   brazierOut: 'Die Glutschalen erlöschen!',
-  journal: 'Tagebuchseite',
+  pages: {
+    texts: PAGE_TEXTS,
+    name: (n: number) => `Tagebuchseite ${n} von ${PAGE_COUNT}`,
+    found: (n: number) => `Tagebuchseite gefunden (${n}/${PAGE_COUNT})`,
+    keep: 'Einstecken',
+    hint: 'Bring die Seiten der Chronistin.',
+  },
+  journal: {
+    title: 'Tagebuch',
+    quests: 'Aufträge',
+    pages: (n: number) => `Seiten (${n}/${PAGE_COUNT})`,
+    missing: (floor: number) => `– verschollen · Ebene ${floor} –`,
+    delivered: 'abgegeben',
+    choose: 'Wähle eine Seite, um sie zu lesen.',
+    keyHint: 'J: Tagebuch',
+  },
   exitHint: 'Förderkorb – hinab in die Tiefe',
   descend: 'Der Förderkorb ächzt in die Tiefe …',
   ascend: 'Der Förderkorb zieht dich nach oben …',
@@ -85,6 +103,7 @@ export const T = {
         'Die Splitter, die du bringst, wärmen hier oben drei Herde. Denk daran, wenn du feilschst.',
       ],
       boss: 'Der Vogt ist tot, sagen sie. Meine Preise leben noch.',
+      letter: 'Die Chronistin hat mir Josts Brief vorgelesen. Er hat immer zu viel geschrieben und zu wenig gegessen. … Danke, dass du ihn hochgebracht hast.',
       trade: 'Handeln',
     },
     brann: {
@@ -118,6 +137,10 @@ export const T = {
       },
       boss: 'Der Grubenvogt ist gefallen. Ich schreibe es auf. Aber die Glut fließt weiter nach unten – etwas zieht sie.',
       ask: 'Erzähl mir von der Mine',
+      give: (n: number) => (n === 1 ? 'Eine Tagebuchseite übergeben' : `${n} Tagebuchseiten übergeben`),
+      thanks: 'Josts Handschrift. Ich lege die Seiten zu seinem Stein. Er hat aufgeschrieben, was er sah – das tun nicht viele.',
+      thanksAll: 'Das ist die letzte Seite. Jost ist nicht zurückgekehrt, aber seine Worte sind es. Ich trage seinen Namen ein – und deinen daneben.',
+      reward: (shards: number, xp: number) => `+${shards} Splitter · +${xp} Erfahrung`,
       lore: [
         'Vor vierzig Jahren fiel die Sonne. Seitdem graben wir ihr Herz aus dem Berg, Splitter um Splitter.',
         'Die Glut wärmt, leuchtet und heilt. Und sie will zurück in die Tiefe. Das hat uns niemand gesagt.',
@@ -193,7 +216,7 @@ export const T = {
     ['Leertaste', 'Ausweichrolle'],
     ['Q', 'Heiltrank'],
     ['Alt', 'Beute anzeigen'],
-    ['I · C', 'Inventar · Charakter'],
+    ['I · C · J', 'Inventar · Charakter · Tagebuch'],
     ['Tab', 'Karte'],
     ['1 – 4', 'Antwort im Gespräch'],
     ['Esc', 'Menü'],

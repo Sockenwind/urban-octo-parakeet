@@ -338,6 +338,20 @@ export const SOUNDS: Record<string, SoundDef> = {
       chain(noise(c, 0.15, r, 0.35), filter(c, 'lowpass', 700), env(c, 0.8, 0.002, 0.12, 0.35), out);
     },
   },
+  /** journal page: dry paper rustle, then a low, soft bell */
+  page: {
+    dur: 1.4,
+    gain: 0.4,
+    wet: 0.35,
+    recipe: (c, out, r) => {
+      for (let i = 0; i < 4; i++) {
+        const t = i * 0.07 + r() * 0.03;
+        chain(noise(c, 0.09, r, t), filter(c, 'highpass', 2600 + r() * 1500), env(c, 0.5 - i * 0.08, 0.004, 0.06, t), out);
+      }
+      bell(c, out, 392, 0.35, 1.0, 0.3);
+      bell(c, out, 587, 0.18, 0.8, 0.34);
+    },
+  },
   fail: {
     dur: 0.2,
     gain: 0.25,

@@ -9,6 +9,7 @@ import { Fog } from '../world/fog';
 import { generateHub, hubToWorld } from '../world/hubMap';
 import { FlowField, nearestWalkable } from '../world/pathfinding';
 import type { WorldObject } from './entities';
+import { nextPage } from './journal';
 import type { Game, HubArrival } from './game';
 
 // Setting up a place: a floor of the mine or the settlement "Letzte Flamme".
@@ -36,6 +37,8 @@ export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?
   g.layout.arenaBraziers.forEach((b) => addObject(g, 'brazier', b.x, b.y, 0.55, false, true));
   g.layout.chests.forEach((c) => addObject(g, 'chest', c.x, c.y, 0.5, false, false));
   if (g.layout.exit) addObject(g, 'exit', g.layout.exit.x, g.layout.exit.y, 0.7, false, false);
+  const page = nextPage(g.progress, n);
+  if (page !== null && g.layout.page) g.objects.push({ id: g.newId(), kind: 'page', x: g.layout.page.x, y: g.layout.page.y, radius: 0.4, active: false, arena: false, t: 0, page });
 
   const lvl = enemyLevelForFloor(n);
   const rng = g.rng.spawn;

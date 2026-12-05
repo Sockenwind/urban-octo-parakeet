@@ -3,7 +3,7 @@ import type { Rig } from '../art/kit';
 import { valueNoise } from '../art/noise';
 import { PAL } from '../art/palette';
 import { floorTextures, wallTextures } from '../art/textures';
-import { buildBrazier, buildChest, buildLift } from '../art/models/props';
+import { buildBrazier, buildChest, buildLift, buildPage } from '../art/models/props';
 import { buildDecorMesh } from './decorMesh';
 import { floorDef } from '../data/floors';
 import type { FloorLayout } from '../world/dungeonGen';
@@ -65,6 +65,7 @@ export interface ObjectView {
   rig: Rig;
   lid?: THREE.Group;
   wheel?: THREE.Group;
+  sheets?: THREE.Group;
 }
 
 export class LevelView implements LevelLike {
@@ -216,7 +217,10 @@ export class LevelView implements LevelLike {
     let rig: Rig;
     const v: Partial<ObjectView> = { obj: o };
     if (o.kind === 'brazier') rig = buildBrazier();
-    else if (o.kind === 'chest') {
+    else if (o.kind === 'page') {
+      rig = buildPage();
+      v.sheets = rig.joints.sheets;
+    } else if (o.kind === 'chest') {
       rig = buildChest();
       v.lid = rig.joints.lid;
     } else {
@@ -234,6 +238,7 @@ export class LevelView implements LevelLike {
       rig.root.rotation.y = Math.atan2(ox, oy);
     }
     if (o.kind === 'exit') rig.root.rotation.y = Math.PI / 4;
+    if (o.kind === 'page') rig.root.rotation.y = (o.id * 2.39) % (Math.PI * 2);
     v.rig = rig;
     this.group.add(rig.root);
     this.objectViews.set(o.id, v as ObjectView);
@@ -288,6 +293,9 @@ export class LevelView implements LevelLike {
       } else if (o.kind === 'chest' && v.lid) {
         const target = o.active ? -1.9 : 0;
         v.lid.rotation.x += (target - v.lid.rotation.x) * (1 - Math.exp(-8 * dt));
+      } else if (o.kind === 'page' && v.sheets) {
+        v.sheets.visible = !o.active;
+        u.uGlow.value = 0.7 + Math.sin(time * 2.2 + o.id) * 0.3;
       } else if (o.kind === 'exit' && v.wheel) {
         v.wheel.rotation.x += dt * 0.6;
         u.uGlow.value = 0.8 + Math.sin(time * 3) * 0.2;

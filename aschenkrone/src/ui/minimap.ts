@@ -96,6 +96,7 @@ export class Minimap {
         const s = 5 / zoom;
         ctx.fillRect(o.x * PX - s, o.y * PX - s, s * 2, s * 2);
       } else if (o.kind === 'chest' && !o.active) dot(o.x, o.y, 2.6, '#d8b26a');
+      else if (o.kind === 'page' && !o.active) dot(o.x, o.y, 2.4, '#efe2c0');
     }
     for (const d of g.drops) if (d.item.rarity !== 'common') dot(d.x, d.y, 2, hex(RARITY_COLOR[d.item.rarity]));
     for (const e of g.enemies) {

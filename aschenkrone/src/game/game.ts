@@ -49,6 +49,10 @@ export interface Progress {
   /** counts trips back to the settlement; every trip down gets freshly generated floors */
   descent: number;
   hubVisits: number;
+  /** journal pages picked up (ids) */
+  pages: number[];
+  /** journal pages handed to the Chronicler (ids) */
+  delivered: number[];
 }
 
 /** A lit brazier the hero returned to the settlement from (the lift can bring them back there). */
@@ -94,7 +98,7 @@ export class Game {
   bossId = 0;
   victoryT = -1;
   stats = { kills: 0, deaths: 0, time: 0, best: null as Item | null };
-  progress: Progress = { maxFloor: 1, bossKilled: false, descent: 0, hubVisits: 0 };
+  progress: Progress = { maxFloor: 1, bossKilled: false, descent: 0, hubVisits: 0, pages: [], delivered: [] };
   portal: Portal | null = null;
   /** wares of the traders, rolled anew on every visit to the settlement */
   shop: Record<VendorId, (Item | null)[]> = { hedda: [], oswin: [] };

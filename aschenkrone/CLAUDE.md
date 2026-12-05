@@ -10,7 +10,7 @@ Das Spiel wird erst fertig gebaut und soll danach auf Steam erscheinen. Für **j
 - Persistentes nur über `src/platform/storage.ts`, nie direkt über `localStorage`.
 - Eingaben als Aktionen; nichts darf nur per Hover erreichbar sein (Gamepad kommt später).
 - UI muss bei 1280×800 (Steam Deck) lesbar sein.
-- Alle Texte in `i18n/de.ts`.
+- Alle Texte in `i18n/de.ts` (lange Geschichtstexte in `i18n/deStory.ts`, eingebunden in `T`).
 - Erfolge als Daten, ausgelöst über Ereignisse.
 
 Der nächste offene Meilenstein steht in `docs/FAHRPLAN.md`.
@@ -22,7 +22,7 @@ npm run dev            # Entwicklungsserver
 npm run check          # typecheck + test + build + check:assets  → vor jedem Commit grün
 npm run shots          # alle Screenshot-Szenen nach shots/ (oder: npm run shots -- combat boss)
 npm run smoke          # Headless-Smoke-Test (Start, Eingaben, Audio, Förderkorb)
-npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Trank)
+npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Trank)
 npm run sim            # Balancing-Bot über mehrere Seeds (-- --sloppy = schwacher Spieler)
 ```
 
@@ -73,6 +73,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Gespräche, Förderkorb- und Heimkehr-Auswahl, Reise-Überblendung | `app/hubFlow.ts`, `app/gameApp.ts` (`travel`) |
 | Händler: Preise, Sortiment · Fenster | `items/shop.ts`, `data/balance.ts` (`ECONOMY`) · `ui/shop.ts`, `ui/dialog.ts`, `ui/nameLabels.ts` |
 | Spielstand (Format, Migration) | `game/save.ts`, `app/saveSlot.ts` |
+| Tagebuchseiten: Daten · Fundort · Aufheben/Abgabe · Fenster (J) · Texte | `data/pages.ts` · `world/pageSpot.ts` · `game/journal.ts` · `ui/journal.ts` · `i18n/deStory.ts` |
 | Held: Bewegung/Absichten · Aktionen/Fertigkeiten | `game/heroSystem.ts` · `game/heroActions.ts` |
 | Gegner-KI · Boss | `game/enemySystem.ts` · `game/boss.ts` |
 | Glut, Licht, Schattenbrut | `game/glutSystem.ts` |

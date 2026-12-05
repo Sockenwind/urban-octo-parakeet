@@ -250,7 +250,8 @@ export class GameApp {
         if (this.ui.shop.open) this.ui.closeShop();
         else this.ui.inventory.toggle();
       }
-      if (inp.wasPressed('KeyC')) this.ui.charSheet.toggle();
+      if (inp.wasPressed('KeyC')) this.ui.toggleLeft('char');
+      if (inp.wasPressed('KeyJ')) this.ui.toggleLeft('journal');
     }
     if (inp.wasPressed('Escape') && this.started && !this.ui.closePanels()) this.togglePause();
     if (inp.wasPressed('Tab')) this.ui.minimap.setBig(!this.ui.minimap.big);

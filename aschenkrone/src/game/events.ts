@@ -49,5 +49,9 @@ export interface GameEvents {
   footstep: { x: number; y: number };
   fail: { reason: FailReason };
   floorStart: { floor: number };
+  /** a journal page was picked up (the UI shows it for reading) */
+  pageFound: { page: number; x: number; y: number };
+  /** pages handed to the Chronicler */
+  pagesDelivered: { pages: number[]; shards: number; xp: number };
   equip: Record<string, never>;
 }

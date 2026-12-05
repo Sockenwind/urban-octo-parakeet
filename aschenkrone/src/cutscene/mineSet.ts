@@ -51,6 +51,7 @@ export function buildMine(): MineSet {
     decor,
     themes: [],
     pillars: [],
+    page: null,
     arena: null,
     arenaBraziers: [],
     bossSpawn: null,

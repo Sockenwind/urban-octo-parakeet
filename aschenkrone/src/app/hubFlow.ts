@@ -1,5 +1,7 @@
 import { floorDef, waypointsUpTo } from '../data/floors';
 import type { NpcId } from '../data/hub';
+import { LETTER_PAGES, PAGE_COUNT } from '../data/pages';
+import { deliverPages, undelivered } from '../game/journal';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
 import type { DialogOption } from '../ui/dialog';
@@ -14,6 +16,7 @@ export interface Traveler {
 export class HubFlow {
   private talks: Record<NpcId, number> = { hedda: 0, brann: 0, oswin: 0, chronistin: 0 };
   private lore = 0;
+  private heddaReadLetter = false;
 
   constructor(
     private readonly ui: Ui,
@@ -64,7 +67,11 @@ export class HubFlow {
       case 'hedda':
       case 'oswin': {
         const n = T.npcs[id];
-        const text = boss ? n.boss : n.lines[k % n.lines.length];
+        let text: string = boss ? n.boss : n.lines[k % n.lines.length];
+        if (id === 'hedda' && !this.heddaReadLetter && g.progress.delivered.some((p) => LETTER_PAGES.includes(p))) {
+          this.heddaReadLetter = true;
+          text = T.npcs.hedda.letter;
+        }
         this.ui.dialog.show({ name: n.name, title: n.title, text, options: [{ label: n.trade, action: () => this.ui.openShop(id, at) }, bye] });
         break;
       }
@@ -77,7 +84,16 @@ export class HubFlow {
         const n = T.npcs.chronistin;
         const text = boss ? n.boss : n.byZone[floorDef(g.progress.maxFloor).zone];
         const ask: DialogOption = { label: n.ask, keep: true, action: () => this.ui.dialog.say(n.lore[this.lore++ % n.lore.length]) };
-        this.ui.dialog.show({ name: n.name, title: n.title, text, options: [ask, bye] });
+        const open = undelivered(g.progress).length;
+        const give: DialogOption = {
+          label: n.give(open),
+          action: () => {
+            const r = deliverPages(g);
+            const thanks = g.progress.delivered.length >= PAGE_COUNT ? n.thanksAll : n.thanks;
+            this.ui.dialog.show({ name: n.name, title: n.title, text: r.pages.length ? thanks : n.byZone[floorDef(g.progress.maxFloor).zone], options: [ask, bye] });
+          },
+        };
+        this.ui.dialog.show({ name: n.name, title: n.title, text, options: open ? [give, ask, bye] : [ask, bye] });
         break;
       }
     }

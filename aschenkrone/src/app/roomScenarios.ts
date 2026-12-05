@@ -2,6 +2,7 @@ import { floorDef, type RoomTheme } from '../data/floors';
 import { generateFloor } from '../world/dungeonGen';
 import type { Game } from '../game/game';
 import { FLOOR } from '../world/tilemap';
+import { clearLine } from '../world/pathfinding';
 import type { Scenario } from './scenarios';
 
 /**
@@ -60,7 +61,64 @@ function roomShot(theme: RoomTheme, floor: number, from: number): Scenario {
   };
 }
 
+/** Stand a few steps from the journal page of the floor, with a clear view of it. */
+function nearPage(g: Game): void {
+  const o = g.objects.find((x) => x.kind === 'page');
+  if (!o) return;
+  let best: { x: number; y: number } | null = null;
+  let bd = Infinity;
+  for (let dy = -4; dy <= 4; dy++)
+    for (let dx = -4; dx <= 4; dx++) {
+      const x = Math.floor(o.x) + dx;
+      const y = Math.floor(o.y) + dy;
+      const d = Math.hypot(dx, dy);
+      if (g.map.get(x, y) !== FLOOR || !clearLine(g.map, x + 0.5, y + 0.5, o.x, o.y)) continue;
+      // prefer ~2.5 m away, south-east of the page (the camera looks from there)
+      const score = Math.abs(d - 2.5) - (dx + dy) * 0.15;
+      if (d >= 1.5 && score < bd) {
+        bd = score;
+        best = { x: x + 0.5, y: y + 0.5 };
+      }
+    }
+  if (!best) return;
+  g.hero.x = g.hero.px = best.x;
+  g.hero.y = g.hero.py = best.y;
+  g.hero.facing = Math.atan2(o.x - best.x, o.y - best.y);
+  for (const e of g.enemies) if (Math.hypot(e.x - o.x, e.y - o.y) < 12) {
+    e.alive = false;
+    e.deadT = 10;
+  }
+  g.fog.reveal(g.hero.x, g.hero.y, 10);
+}
+
+const pageShot: Scenario = {
+  seed: 4,
+  floor: 2,
+  steps: 40,
+  setup: ({ g, view }) => {
+    g.god = true;
+    nearPage(g);
+    g.hero.glut = g.hero.stats.glutMax * 0.6;
+    view.cam.desired = view.cam.distance = 11;
+  },
+};
+
 export const ROOM_SCENARIOS: Record<string, Scenario> = {
+  page: pageShot,
+  'page-read': {
+    ...pageShot,
+    before: ({ ui }) => ui.readPage(2),
+  },
+  journal: {
+    seed: 3,
+    floor: 0,
+    steps: 40,
+    setup: ({ g }) => {
+      g.progress.pages = [0, 1, 2, 4, 5, 3];
+      g.progress.delivered = [0, 1];
+    },
+    before: ({ ui }) => ui.journal.showPage(4),
+  },
   'room-storage': roomShot('storage', 1, 2),
   'room-camp': roomShot('camp', 2, 3),
   'room-carts': roomShot('carts', 1, 4),

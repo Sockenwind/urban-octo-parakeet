@@ -244,3 +244,23 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07060a; col
 .shop-potion .price { color: #e8d6a8; margin-left: 6px; font-size: 12px; }
 .shop-potion:disabled { opacity: 0.45; cursor: default; }
 .tt-price { color: #e8d6a8; }
+
+/* journal (J) */
+.journal { left: 18px; width: 470px; }
+.journal h4 { margin: 8px 0 6px; font-weight: normal; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #a89a80; }
+.jr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
+.jr-page { position: relative; padding-right: 22px !important; text-align: left; font-family: var(--serif); font-size: 13px; line-height: 1.25; color: #d8cdb5; background: rgba(12,10,9,0.7); border: 1px solid #2e261f; padding: 5px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jr-page b { display: inline-block; width: 20px; color: var(--gold); font-weight: normal; }
+.jr-page.given { color: #a89a80; }
+.jr-page.given::after { content: '✓'; position: absolute; right: 8px; color: var(--gold-dim); }
+.jr-page.missing { color: #5a4c3c; font-style: italic; cursor: default; }
+.jr-page:not(.missing):hover, .jr-page:focus-visible { color: #fff; border-color: #e2b878; outline: none; }
+.jr-page.sel { border-color: var(--gold); background: rgba(40,28,16,0.9); color: #fff; }
+.jr-read { margin-top: 10px; padding: 10px 12px; min-height: 110px; background: rgba(12,10,9,0.55); border: 1px solid #2a221c; }
+.jr-read p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--parch); font-style: italic; }
+.jr-head { color: var(--gold); font-size: 14px; letter-spacing: 0.05em; }
+.jr-head span { float: right; font-size: 11px; color: #8a7c68; text-transform: uppercase; letter-spacing: 0.12em; }
+.jr-empty { color: #8a7c68; font-style: italic; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+.jr-quest { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 4px 2px; border-bottom: 1px solid #2a221c; color: var(--parch); }
+.jr-quest small { color: #a89a80; font-size: 13px; white-space: nowrap; }
+.jr-quest.done { color: #e8c080; }

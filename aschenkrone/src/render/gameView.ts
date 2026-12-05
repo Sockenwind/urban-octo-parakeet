@@ -172,6 +172,7 @@ export class GameView {
     for (const o of g.objects) {
       if (o.kind === 'brazier' && o.active) glow.push(o.x, 1.3, o.y, 1.7, 0.8, 0.32, 0.09, 1);
       if (o.kind === 'exit' && !g.inHub) glow.push(o.x + 0.42, 1.75, o.y + 0.42, 0.9, 1.2, 0.5, 0.15, 1);
+      if (o.kind === 'page' && !o.active) glow.push(o.x, 0.25, o.y, 0.55 + Math.sin(t * 2.2 + o.id) * 0.12, 0.9, 0.75, 0.45, 1);
     }
     this.level.glows?.(glow, t);
     for (const f of this.level.flames) {

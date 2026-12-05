@@ -14,6 +14,7 @@ import { Minimap } from './minimap';
 import { DialogPanel } from './dialog';
 import { ShopPanel } from './shop';
 import { NameLabels } from './nameLabels';
+import { JournalPanel } from './journal';
 import type { VendorId } from '../items/shop';
 import { floorDef } from '../data/floors';
 
@@ -33,6 +34,7 @@ export class Ui {
   readonly tooltip = new Tooltip();
   readonly inventory = new InventoryPanel(this.tooltip);
   readonly charSheet = new CharSheet();
+  readonly journal = new JournalPanel();
   readonly labels = new LootLabels((id) => {
     if (this.game && this.game.mode === 'play') this.game.setIntent({ kind: 'pickup', dropId: id });
   });
@@ -59,7 +61,7 @@ export class Ui {
     this.root = root;
     root.innerHTML = '';
     this.shop.notify = this.inventory.notify = (t) => this.messages.show(t);
-    root.append(this.labels.el, this.names.el, this.minimap.el, this.hud.top, this.numbers.el, this.hud.el, this.inventory.el, this.charSheet.el, this.shop.el, this.dialog.el, this.messages.el, this.screens.el, this.tooltip.el);
+    root.append(this.labels.el, this.names.el, this.minimap.el, this.hud.top, this.numbers.el, this.hud.el, this.inventory.el, this.charSheet.el, this.journal.el, this.shop.el, this.dialog.el, this.messages.el, this.screens.el, this.tooltip.el);
   }
 
   /** Overlays that take all input (keys too). The conversation box counts: its answers use the number keys. */
@@ -70,6 +72,7 @@ export class Ui {
   /** Open a trader: wares on the left, own inventory on the right (right-click sells). */
   openShop(vendor: VendorId, at: { x: number; y: number }): void {
     this.charSheet.toggle(false);
+    this.journal.toggle(false);
     this.shopAt = at;
     this.shop.show(vendor);
     this.inventory.sellMode = true;
@@ -120,11 +123,30 @@ export class Ui {
       }),
       on('brazierOut', () => this.messages.show(T.brazierOut, 'warn')),
       on('levelUp', (e) => this.messages.show(T.levelUp(e.level), 'big')),
+      on('pageFound', (e) => {
+        this.messages.show(T.pages.found(g.progress.pages.length));
+        this.readPage(e.page);
+      }),
+      on('pagesDelivered', (e) => this.messages.show(T.npcs.chronistin.reward(e.shards, e.xp))),
       on('fail', (e) => {
         const text = { glut: T.notEnoughGlut, cooldown: T.onCooldown, potions: T.noPotions, potionsFull: T.potionsFull, hpFull: T.hpFull, inventory: T.inventoryFull, shards: T.notEnoughShards }[e.reason];
         this.messages.show(text, 'warn');
       }),
     );
+  }
+
+  /** Show a journal page in the conversation box (pauses the game while open). */
+  readPage(id: number): void {
+    const p = T.pages.texts[id];
+    this.dialog.show({ name: T.pages.name(id + 1), title: p.head, text: p.text, options: [{ label: T.pages.keep, action: () => {} }] });
+  }
+
+  /** Character and journal share the left side: only one of them is open. */
+  toggleLeft(which: 'char' | 'journal'): void {
+    if (this.shop.open) this.closeShop();
+    const [a, b] = which === 'char' ? [this.charSheet, this.journal] : [this.journal, this.charSheet];
+    a.toggle();
+    if (a.open) b.toggle(false);
   }
 
   /** Close panels; returns true if something was closed. */
@@ -133,10 +155,11 @@ export class Ui {
       this.dialog.hide();
       return true;
     }
-    const any = this.inventory.open || this.charSheet.open || this.shop.open;
+    const any = this.inventory.open || this.charSheet.open || this.journal.open || this.shop.open;
     this.closeShop();
     this.inventory.toggle(false);
     this.charSheet.toggle(false);
+    this.journal.toggle(false);
     return any;
   }
 
@@ -158,6 +181,7 @@ export class Ui {
       this.inventory.update();
       this.shop.update();
       this.charSheet.update(g);
+      this.journal.update(g);
       this.minimap.update(g);
       this.debug?.update(dt, g, v);
     }

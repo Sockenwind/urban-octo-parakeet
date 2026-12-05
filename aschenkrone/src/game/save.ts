@@ -2,6 +2,7 @@ import { AFFIX_BY_ID } from '../data/affixes';
 import { HERO } from '../data/balance';
 import { BASE_BY_ID } from '../data/bases';
 import { floorDef } from '../data/floors';
+import { PAGE_COUNT } from '../data/pages';
 import { UNIQUES } from '../data/uniques';
 import { reserveUids } from '../items/itemGen';
 import type { Item, ItemAffix, Rarity, Slot } from '../items/types';
@@ -9,7 +10,7 @@ import { RARITIES, SLOTS } from '../items/types';
 import type { Game, Portal, Progress } from './game';
 
 /** Bump when the format changes and add a migration in `parseSave`. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface SaveData {
   version: number;
@@ -47,7 +48,7 @@ export function makeSave(g: Game): SaveData {
       inventory: h.inventory.map((i) => (i ? { ...i } : null)),
       equipment: { ...h.equipment },
     },
-    progress: { ...g.progress },
+    progress: { ...g.progress, pages: [...g.progress.pages], delivered: [...g.progress.delivered] },
     portal: g.portal ? { ...g.portal } : null,
     stats: { kills: g.stats.kills, deaths: g.stats.deaths, time: Math.round(g.stats.time), best: g.stats.best },
   };
@@ -92,12 +93,24 @@ export function validateItem(x: unknown): Item | null {
   return item;
 }
 
+/** A list of distinct journal page ids from untrusted JSON. */
+function pageIds(v: unknown): number[] {
+  if (!Array.isArray(v)) return [];
+  const out: number[] = [];
+  for (const x of v) {
+    const id = num(x, 0, PAGE_COUNT - 1);
+    if (id !== null && Number.isInteger(id) && !out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
 /** Validate (and migrate) a save from untrusted JSON. Returns null if it can't be used. */
 export function parseSave(x: unknown): SaveData | null {
   if (!x || typeof x !== 'object') return null;
   const o = x as Record<string, unknown>;
   // version 1 (V1): no shards, no progress – the floor reached becomes the deepest waypoint
-  if (o.version !== 1 && o.version !== SAVE_VERSION) return null;
+  // version 2 (V2): three floors with the boss on floor 3 – the boss now waits on floor 6, so it counts as alive again
+  if (o.version !== 1 && o.version !== 2 && o.version !== SAVE_VERSION) return null;
   const seed = num(o.seed, 0, 2 ** 32);
   const floor = num(o.floor, 0, 99);
   const h = o.hero as Record<string, unknown> | undefined;
@@ -115,6 +128,7 @@ export function parseSave(x: unknown): SaveData | null {
   const st = (o.stats ?? {}) as Record<string, unknown>;
   const pr = (o.progress ?? {}) as Record<string, unknown>;
   const place = floor === 0 ? 0 : floorDef(floor).index;
+  const pages = pageIds(pr.pages);
   const maxFloor = floorDef(Math.max(1, num(pr.maxFloor, 1, 99) ?? place)).index;
   const po = o.portal as Record<string, unknown> | null | undefined;
   const pf = po ? num(po.floor, 1, 99) : null;
@@ -136,9 +150,11 @@ export function parseSave(x: unknown): SaveData | null {
     },
     progress: {
       maxFloor: Math.max(maxFloor, place),
-      bossKilled: pr.bossKilled === true,
+      bossKilled: o.version === SAVE_VERSION && pr.bossKilled === true,
       descent: Math.floor(num(pr.descent, 0, 1e9) ?? 0),
       hubVisits: Math.floor(num(pr.hubVisits, 0, 1e9) ?? 0),
+      pages,
+      delivered: pageIds(pr.delivered).filter((id) => pages.includes(id)),
     },
     portal: pf !== null && pb !== null && pd !== null && pf <= maxFloor ? { floor: floorDef(pf).index, brazier: Math.floor(pb), descent: Math.floor(pd) } : null,
     stats: {
@@ -154,7 +170,7 @@ export function parseSave(x: unknown): SaveData | null {
 export function applySave(g: Game, s: SaveData): void {
   const h = g.hero;
   h.shards = s.hero.shards;
-  g.progress = { ...s.progress };
+  g.progress = { ...s.progress, pages: [...s.progress.pages], delivered: [...s.progress.delivered] };
   h.level = s.hero.level;
   h.xp = s.hero.xp;
   h.inventory = s.hero.inventory.slice();

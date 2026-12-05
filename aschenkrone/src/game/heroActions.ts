@@ -8,6 +8,7 @@ import type { Enemy, HeroAction, HeroActionKind, QueuedSkill } from './entities'
 import type { Game } from './game';
 import { damageEnemy, killEnemy } from './combat';
 import { openChest } from './lootSystem';
+import { takePage } from './journal';
 
 // ------------------------------------------------------------------ actions
 
@@ -269,6 +270,8 @@ function fireAction(g: Game, a: HeroAction): void {
         g.bus.emit('brazierUse', { id: o.id });
       } else if (o.kind === 'chest' && !o.active) {
         openChest(g, o);
+      } else if (o.kind === 'page' && !o.active) {
+        takePage(g, o);
       } else if (o.kind === 'exit') {
         g.bus.emit('liftUse', { hub: g.inHub });
       } else if (o.kind === 'npc' && o.npc) {

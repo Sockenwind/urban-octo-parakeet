@@ -89,6 +89,28 @@ export function buildChest(): Rig {
   return b.build(makeFigureMaterial({ metalness: 0.2 }), 0.7);
 }
 
+/**
+ * Journal page where a miner fell: bones, a satchel and loose sheets. Joint 'sheets' is hidden
+ * once the page is picked up; the top sheet glows faintly so the find reads in the dark.
+ */
+export function buildPage(): Rig {
+  const b = new FigureBuilder();
+  b.joint('sheets', 'root', [0, 0, 0]);
+  const rnd = seededRandom(77);
+  for (let i = 0; i < 4; i++)
+    b.add('root', cyl(0.025, 0.03, 0.34 + rnd() * 0.18, 4), PAL.bone, { pos: [-0.28 + rnd() * 0.2, 0.03, -0.1 + (rnd() - 0.5) * 0.4], rot: [Math.PI / 2, rnd() * 3, 0] });
+  b.add('root', sphere(0.11, 5, 4), PAL.bone, { pos: [-0.34, 0.09, 0.16], scale: [1, 0.9, 1.15], rot: [0.4, 0.8, 0] });
+  b.add('root', box(0.04, 0.03, 0.02), PAL.void, { pos: [-0.29, 0.12, 0.27], rot: [0, 0.8, 0] });
+  b.add('root', box(0.3, 0.12, 0.2), PAL.leather, { pos: [0.18, 0.06, -0.22], rot: [0, 0.5, 0.1] });
+  b.add('root', box(0.3, 0.03, 0.12), PAL.leather, { pos: [0.24, 0.13, -0.13], rot: [0.3, 0.5, 0] });
+  b.add('sheets', box(0.3, 0.012, 0.4), PAL.linen, { pos: [0.02, 0.01, 0.1], rot: [0, -0.35, 0] });
+  b.add('sheets', box(0.28, 0.012, 0.38), PAL.bone, { pos: [0.08, 0.025, 0.14], rot: [0, 0.2, 0], glow: 0.35 });
+  b.add('sheets', box(0.16, 0.006, 0.012), PAL.charcoal, { pos: [0.08, 0.033, 0.08], rot: [0, 0.2, 0] });
+  b.add('sheets', box(0.18, 0.006, 0.012), PAL.charcoal, { pos: [0.07, 0.033, 0.13], rot: [0, 0.2, 0] });
+  b.add('sheets', box(0.12, 0.006, 0.012), PAL.charcoal, { pos: [0.09, 0.033, 0.18], rot: [0, 0.2, 0] });
+  return b.build(makeFigureMaterial({ metalness: 0 }), 0.3);
+}
+
 // ---------- static decor geometries (merged into one level mesh)
 
 const staticCache = new Map<string, THREE.BufferGeometry>();

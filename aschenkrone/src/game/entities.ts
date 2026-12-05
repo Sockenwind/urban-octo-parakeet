@@ -158,7 +158,7 @@ export interface Projectile {
   alive: boolean;
 }
 
-export type ObjectKind = 'brazier' | 'chest' | 'exit' | 'npc';
+export type ObjectKind = 'brazier' | 'chest' | 'exit' | 'npc' | 'page';
 
 export interface WorldObject {
   id: number;
@@ -175,12 +175,14 @@ export interface WorldObject {
   npc?: NpcId;
   /** facing for figures and props */
   rot?: number;
+  /** journal page id (kind 'page'); `active` = picked up */
+  page?: number;
 }
 
 /** Can the hero use this object right now? (Lit braziers lead back to the settlement, except in the arena.) */
 export function canInteract(o: WorldObject): boolean {
   if (o.kind === 'brazier') return !o.active || !o.arena;
-  if (o.kind === 'chest') return !o.active;
+  if (o.kind === 'chest' || o.kind === 'page') return !o.active;
   return true;
 }
 

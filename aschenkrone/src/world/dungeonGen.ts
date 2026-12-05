@@ -6,6 +6,7 @@ import { BLOCK, FLOOR, TileMap, WALL, bfsDistances } from './tilemap';
 import { carveCave, carveCorridor, carveRect, clear3x3, orthWalls, splitBsp, wall8, type CorridorLeg } from './carve';
 import { placeDecor } from './decor';
 import { assignThemes, placePillars, themeCentrepieces } from './rooms';
+import { findPageSpot } from './pageSpot';
 import type { HubPlan } from '../data/hub';
 
 export interface Rect {
@@ -80,6 +81,8 @@ export interface FloorLayout {
   themes: RoomTheme[];
   /** Stone pillars of pillar halls (BLOCK tiles, drawn like walls). */
   pillars: Vec2[];
+  /** Where a journal page may lie (walkable tile, usually a far dead end). */
+  page: Vec2 | null;
   arena: Room | null;
   arenaBraziers: Vec2[];
   bossSpawn: Vec2 | null;
@@ -363,9 +366,11 @@ export function generateFloor(seed: number, def: FloorDef): FloorLayout {
     }
   }
 
+  const page = findPageSpot(seed, def.index, map, roomMask, dist, [start, ...braziers, ...chests, ...(exit ? [exit] : [])]);
   const decor: Decor[] = [];
   themeCentrepieces(trng, map, rooms, themes, roomMask, decor);
   decor.push(...placeDecor(trng, map, roomMask, corridorMask, legs, startTile, themes, def.zone, decor));
+  if (page) for (let i = decor.length - 1; i >= 0; i--) if (decor[i].kind !== 'rail' && decor[i].kind !== 'beam' && Math.hypot(decor[i].x - page.x, decor[i].y - page.y) < 0.9) decor.splice(i, 1);
 
   return {
     seed,
@@ -381,6 +386,7 @@ export function generateFloor(seed: number, def: FloorDef): FloorLayout {
     decor,
     themes,
     pillars,
+    page,
     arena,
     arenaBraziers,
     bossSpawn,

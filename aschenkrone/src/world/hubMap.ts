@@ -60,6 +60,7 @@ export function generateHub(): FloorLayout {
     decor: [],
     themes: [],
     pillars: [],
+    page: null,
     arena: null,
     arenaBraziers: [],
     bossSpawn: null,
