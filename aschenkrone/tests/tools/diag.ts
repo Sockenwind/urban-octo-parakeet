@@ -2,8 +2,11 @@ declare const process: { argv: string[] };
 import { botRun } from '../bot';
 const seed = Number(process.argv[2] ?? 99);
 let last = '';
-botRun(seed, 40, {
+botRun(seed, 90, {
   quests: !process.argv.includes('--noquests'),
+  shop: true,
+  craft: true,
+  acts: 2,
   onGame: (g) => {
     g.bus.on('heroHurt', (e) => {
       const src = (e as { source?: number }).source;

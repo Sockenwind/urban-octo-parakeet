@@ -2,7 +2,7 @@
 
 Spielbarer Prototyp eines düsteren Action-RPGs für den Browser. **Code, 3D-Modelle, Texturen, Icons und Sound entstehen vollständig zur Laufzeit im Code.** Es gibt keine einzige Bild-, Audio-, Modell- oder Schriftdatei.
 
-Das Spiel beginnt in der Bergsiedlung **Letzte Flamme**: Händlerin, Schmiedin, Lampenmacher und Chronistin, in der Mitte die große Feuerschale. Der Förderkorb führt hinab in sechs prozedural erzeugte Ebenen der Salzminen (obere Stollen, Salzkavernen, tiefe Sohle) und zum Bosskampf gegen den Grubenvogt. Unterwegs liegen die Tagebuchseiten des verschollenen Hauers Jost, und die Chronistin vergibt Aufträge. Der Aschenritter lernt seine Fertigkeiten Stufe um Stufe, verteilt Talentpunkte in drei Zweigen und findet Glutrunen, die seine Fertigkeiten verändern. Die Schmiedin Brann zerlegt Beute und schmiedet einzelne Eigenschaften neu, der Lampenmacher Oswin setzt Fassungen in die Laterne. Die Kernmechanik heißt **Glut = Mana = Licht**: Jede Fertigkeit verbraucht Glut und lässt die Laterne dunkler brennen. Im Dunkeln sieht man von den Gegnern nur noch die Augen, und es kommt Schattenbrut.
+Das Spiel beginnt in der Bergsiedlung **Letzte Flamme**: Händlerin, Schmiedin, Lampenmacher und Chronistin, in der Mitte die große Feuerschale. Der Förderkorb führt hinab in sechs prozedural erzeugte Ebenen der Salzminen (obere Stollen, Salzkavernen, tiefe Sohle) und zum Bosskampf gegen den Grubenvogt. Hinter seiner Halle beginnt **Akt 2**: sechs Ebenen der versunkenen Sonnenkathedrale (Vorhalle, versunkenes Schiff, Wachschor) mit Marmor, Buntglas und Wachs, bis zur Wachsheiligen am Altar. Unterwegs liegen die Tagebuchseiten des verschollenen Hauers Jost und der Novizin Agnes, und die Chronistin vergibt Aufträge. Der Aschenritter lernt seine Fertigkeiten Stufe um Stufe, verteilt Talentpunkte in drei Zweigen und findet Glutrunen, die seine Fertigkeiten verändern. Die Schmiedin Brann zerlegt Beute und schmiedet einzelne Eigenschaften neu, der Lampenmacher Oswin setzt Fassungen in die Laterne. Die Kernmechanik heißt **Glut = Mana = Licht**: Jede Fertigkeit verbraucht Glut und lässt die Laterne dunkler brennen. Im Dunkeln sieht man von den Gegnern nur noch die Augen, und es kommt Schattenbrut.
 
 Konzept: [`docs/KONZEPT.md`](docs/KONZEPT.md) · Auftrag: [`docs/PROTOTYP-PROMPT.md`](docs/PROTOTYP-PROMPT.md) · Abweichungen: [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md)
 
@@ -11,6 +11,8 @@ Konzept: [`docs/KONZEPT.md`](docs/KONZEPT.md) · Auftrag: [`docs/PROTOTYP-PROMPT
 | ![Kampf](docs/bilder/combat.jpg) | ![Dämmer](docs/bilder/dark.jpg) | ![Flammenwirbel](docs/bilder/skills.jpg) |
 | **Beute & Inventar** | **Der Grubenvogt** | **Galerie aller Modelle** |
 | ![Beute](docs/bilder/loot.jpg) | ![Boss](docs/bilder/boss.jpg) | ![Galerie](docs/bilder/gallery.jpg) |
+| **Säulenhalle der Sonnenkathedrale** | **Kampf im versunkenen Schiff** | **Die Wachsheilige** |
+| ![Säulenhalle](docs/bilder/room-nave.jpg) | ![Kathedrale](docs/bilder/cathedral.jpg) | ![Wachsheilige](docs/bilder/saint.jpg) |
 | **Letzte Flamme** | **Mutter Heddas Stand** | **Die Chronistin** |
 | ![Letzte Flamme](docs/bilder/hub.jpg) | ![Händlerin](docs/bilder/hub-shop.jpg) | ![Gespräch](docs/bilder/hub-talk.jpg) |
 | **Kapelle in den Salzkavernen** | **Tagebuchseite** | **Tagebuch & Aufträge** |
@@ -44,26 +46,27 @@ Das Spiel speichert automatisch: beim Betreten einer Ebene oder der Siedlung, be
   - *Zerlegen* gibt Asche, seltene und glutgeschmiedete Gegenstände auch Glutkerne, aber keine Splitter. Ein Knopf zerlegt alle gewöhnlichen und magischen Gegenstände im Inventar auf einmal.
   - *Umschmieden* würfelt **eine** Eigenschaft neu. Welche, wählt man beim ersten Versuch, danach bleibt es diese. Brann legt zwei neue Eigenschaften vor; man nimmt eine oder behält die alte. Die neuen Werte liegen im Bereich der Gegenstandsstufe, besser als ein perfekter Fund wird nichts. Jeder Versuch kostet mehr (Asche, Splitter, bei seltenen und glutgeschmiedeten Gegenständen Glutkerne). Glutgeschmiedete Wirkungen bleiben unberührt.
 - **Oswin, der Lampenmacher**, verkauft Laternen und setzt **Fassungen** in die getragene Laterne („Laterne fassen“). Jede Fassung ist eine Abwägung, etwa *Weite Linse* (+2 m Licht, die Glut verfällt 50 % schneller) oder *Rauchglas* (Schattenbrut kommt seltener, −1 m Licht). Sechs Fassungen, die tieferen ab Ebene 2 bis 5; beim Wechsel geht die alte verloren.
-- **Die Chronistin** vergibt eine Kette von sechs Aufträgen (Ebene 2 erreichen, zwei Seiten bringen, zwölf Kerzenmönche, Ebene 5, vier Gezeichnete, der Grubenvogt) und nimmt Tagebuchseiten an. Beides bringt Splitter und Erfahrung, zwei Aufträge zusätzlich einen seltenen Gegenstand, vier eine Glutrune. Ein „!“ über ihrem Namen zeigt, dass etwas wartet. Gegen Splitter (10 je Stufe) schreibt sie die Geschichte des Helden neu: Alle Talentpunkte werden wieder frei.
+- **Die Chronistin** vergibt eine Kette von elf Aufträgen, sechs in Akt 1 (Ebene 2 erreichen, zwei Seiten bringen, zwölf Kerzenmönche, Ebene 5, vier Gezeichnete, der Grubenvogt) und fünf in Akt 2 (Ebene 8, fünfzehn Glasengel, sechs Glockenträger, Ebene 11, die Wachsheilige), und nimmt Tagebuchseiten an. Beides bringt Splitter und Erfahrung, zwei Aufträge zusätzlich einen seltenen Gegenstand, vier eine Glutrune. Ein „!“ über ihrem Namen zeigt, dass etwas wartet. Gegen Splitter (10 je Stufe) schreibt sie die Geschichte des Helden neu: Alle Talentpunkte werden wieder frei.
 - **Splitter** sind die Währung. Gegner, Elites, der Boss und Truhen lassen sie fallen, dazu kommen Aufträge und Seiten. Sie reichen nicht für alles: Tränke, Ausrüstung, Umschmieden und Fassungen konkurrieren.
-- Der **Förderkorb** fährt zu den erreichten Wegpunkten (Ebene 1, 3 und 5). An jeder entzündeten Glutschale kann man heimkehren; der Korb bringt einen danach einmal dorthin zurück. Am Ende einer Ebene fragt der Korb: tiefer oder hinauf.
+- Der **Förderkorb** fährt zu den erreichten Wegpunkten (Ebene 1, 3 und 5, nach dem Grubenvogt auch 7, 9 und 11). An jeder entzündeten Glutschale kann man heimkehren; der Korb bringt einen danach einmal dorthin zurück. Am Ende einer Ebene fragt der Korb: tiefer oder hinauf.
 - In der Siedlung gibt es keine Kämpfe: Leben und Glut sind voll, Tränke werden auf drei aufgefüllt.
 - Man hört den Wind über der Palisade, das große Feuer (lauter, je näher man steht) und Branns Hammer auf dem Amboss, im Takt seiner Schläge.
 
 ## Musik
 
-Die Musik entsteht während des Spiels, per WebAudio, in phrygisch d: langsame Flächen folgen einer Akkordfolge je Ort, darüber einzelne Glockentöne, manchmal eine kurze absteigende Figur. In der Siedlung klingt sie wärmer (B- und F-Dur), in der Mine dunkler (der Halbton d–es), beim Grubenvogt drängender (96 statt 80 Schläge pro Minute, Akkordwechsel alle sechs Sekunden, metallische Schläge). Jagen Gegner den Helden, blenden Trommeln und ein tiefer Puls ein, je mehr Gegner, desto lauter; nach dem Kampf klingen sie in einigen Sekunden aus. Erlischt die Laterne, wird die Musik dünn und dunkel, und der Herzschlag tritt nach vorn. Im Pausenmenü hat die Musik einen eigenen Regler.
+Die Musik entsteht während des Spiels, per WebAudio, in phrygisch d: langsame Flächen folgen einer Akkordfolge je Ort, darüber einzelne Glockentöne, manchmal eine kurze absteigende Figur. In der Siedlung klingt sie wärmer (B- und F-Dur), in der Mine dunkler (der Halbton d–es), in der Kathedrale wie eine langsame Hymne (lange Akkorde, mehr Glocken, 72 Schläge pro Minute), beim Boss drängender (96 statt 80 Schläge pro Minute, Akkordwechsel alle sechs Sekunden, metallische Schläge). In der Kathedrale ersetzen kalte Hallenluft, ein Summen von Stimmen und eine ferne Glocke den Höhlenwind und die Wassertropfen. Jagen Gegner den Helden, blenden Trommeln und ein tiefer Puls ein, je mehr Gegner, desto lauter; nach dem Kampf klingen sie in einigen Sekunden aus. Erlischt die Laterne, wird die Musik dünn und dunkel, und der Herzschlag tritt nach vorn. Im Pausenmenü hat die Musik einen eigenen Regler.
 
 ## Erfolge
 
-27 Erfolge, etwa *Erste Asche*, *Zeichenbrecher* (zehn Elitegegner), *Im Dunkeln* (25 Gegner in völliger Finsternis), *Josts Tagebuch* (alle Seiten in einem Spiel), *Volles Runenbuch*, *Unversehrt* (der Grubenvogt ohne einen Tod im Spiel) oder *Eilige Schicht* (unter 45 Minuten). Ein Erfolg ist verborgen. Wird einer freigeschaltet, erscheint oben rechts eine Karte mit Glockenklang. Die Liste mit Fortschritt öffnet sich im Pausenmenü und auf dem Titelbildschirm über „Erfolge“. Erfolge gehören zum Profil, nicht zum Spielstand: Ein neues Spiel behält sie. Ein Durchgang durch Akt 1 schaltet etwa zwei Drittel frei.
+35 Erfolge, etwa *Erste Asche*, *Zeichenbrecher* (zehn Elitegegner), *Im Dunkeln* (25 Gegner in völliger Finsternis), *Josts Tagebuch* (alle Seiten der Salzminen in einem Spiel), *Volles Runenbuch*, *Unversehrt* (der Grubenvogt ohne einen Tod im Spiel), *Eilige Schicht* (unter 45 Minuten) und für Akt 2 etwa *Scherbenlese* (40 Glasengel), *Agnes' Kerze* (alle Seiten der Kathedrale) oder *Ungeweiht* (die Wachsheilige ohne einen Tod). Ein Erfolg ist verborgen. Wird einer freigeschaltet, erscheint oben rechts eine Karte mit Glockenklang. Die Liste mit Fortschritt öffnet sich im Pausenmenü und auf dem Titelbildschirm über „Erfolge“. Erfolge gehören zum Profil, nicht zum Spielstand: Ein neues Spiel behält sie. Ein Durchgang durch Akt 1 schaltet etwa zwei Drittel frei.
 
 ## Die Mine
 
-- **Sechs Ebenen in drei Zonen:** obere Stollen (1–2), Salzkavernen (3–4), tiefe Sohle (5–6, Halle des Grubenvogts). Jede Zone hat eigene Farben und eigene Raumarten: Lager, Lager der Hauer, Kapelle, Kristallgrotte, Lorenhalle, Beinhaus, Säulenhalle, eingestürzte Kammer.
-- **Tagebuchseiten:** zwölf Seiten, zwei je Ebene. Pro Besuch liegt höchstens eine auf der Ebene, meist in einer abgelegenen Sackgasse (auf der Karte ein heller Punkt). Beim Aufheben wird sie vorgelesen, danach steht sie im **Tagebuch (J)**.
+- **Akt 1, sechs Ebenen in drei Zonen:** obere Stollen (1–2), Salzkavernen (3–4), tiefe Sohle (5–6, Halle des Grubenvogts). Jede Zone hat eigene Farben und eigene Raumarten: Lager, Lager der Hauer, Kapelle, Kristallgrotte, Lorenhalle, Beinhaus, Säulenhalle, eingestürzte Kammer.
+- **Akt 2, die versunkene Sonnenkathedrale:** Vorhalle (7–8), versunkenes Schiff (9–10), Wachschor (11–12, Altar der Wachsheiligen). Gebaute, spiegelsymmetrische Hallen statt Höhlen: Marmor-Schachbrettboden, Quadermauern, Säulenreihen, Bänke vor dem Altar, Sarkophage, leuchtende Buntglasfenster, Wachspfützen. Neue Gegner: *Wachsgeweihte* (Feuer macht sie langsam), *Glasengel* (Splitter prallen von Wänden ab), *Glockenträger* (Glockenschlag betäubt). Die **Wachsheilige** gießt Wachs und lässt Kerzen regnen; ab der zweiten Phase erlöschen die Glutschalen, Wachs kriecht vom Rand herein, und nur entzündete Glutschalen schmelzen es. Beute ab Stufe 12: stärkere Grundtypen und eine vierte Affixstufe.
+- **Tagebuchseiten:** 24 Seiten, zwei je Ebene; das Tagebuch schaltet zwischen den Salzminen und der Kathedrale um. Pro Besuch liegt höchstens eine auf der Ebene, meist in einer abgelegenen Sackgasse (auf der Karte ein heller Punkt). Beim Aufheben wird sie vorgelesen, danach steht sie im **Tagebuch (J)**.
 - Jede Fahrt hinab erzeugt neue Ebenen, die zweite Seite einer Ebene findet man also beim nächsten Besuch.
-- **Schwierigkeit:** Die Gegner werden mit jeder Ebene deutlich gefährlicher, Elites und der Grubenvogt besonders. Ohne Heiltränke kommt man nicht durch, Händler und Schmiede lohnen sich. Wer stirbt, steht an der letzten Glutschale wieder auf; sie füllt die Tränke auf 3 auf. Der Grubenvogt heilt sich dann allerdings vollständig. Nach seinem Sieg endet Akt 1, das Spiel geht in der Siedlung weiter.
+- **Schwierigkeit:** Die Gegner werden mit jeder Ebene deutlich gefährlicher, Elites und der Grubenvogt besonders. Ohne Heiltränke kommt man nicht durch, Händler und Schmiede lohnen sich. Wer stirbt, steht an der letzten Glutschale wieder auf; sie füllt die Tränke auf 3 auf. Der Grubenvogt heilt sich dann allerdings vollständig. Nach seinem Sieg endet Akt 1: Der Weg hinab zur Kathedrale ist offen, oder es geht zurück in die Siedlung. Akt 2 ist härter als Akt 1.
 
 ## Heldenaufstieg
 
@@ -105,14 +108,14 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | Parameter | Wirkung |
 |---|---|
 | `?seed=<n>` | reproduzierbare Welt (gleicher Seed = gleiche Ebenen, Gegner, Beute) |
-| `?floor=<0-6>` | direkt auf eine Ebene springen (0 = Siedlung, 6 = Bossebene) |
+| `?floor=<0-12>` | direkt auf eine Ebene springen (0 = Siedlung, 6 = Grubenvogt, 7–12 = Kathedrale, 12 = Wachsheilige) |
 | `?quality=low` | ohne Bloom, Pixelratio 1 |
 | `?debug=1` | Overlay mit FPS, Draw Calls, Glut, Seed. Tasten: **G** Gottmodus · **L** Beute aller Seltenheiten · **K** alle Gegner töten · **N** nächste Ebene · **H** zur Siedlung · **F** Flussfeld anzeigen · **+/−** Glut ändern |
 | `?scene=intro` | nur das Intro ansehen (`&capture=1`: Modus für das Video-Rendering) |
 | `?intro=0` / `?intro=1` | Intro nie / immer zeigen (Standard: nur beim ersten Start) |
 | `?scene=gallery` | Galerie: alle Modelle und alle Item-Icons nebeneinander |
 | `?scene=gallery&weapons=1` | Waffenhaltung: jede Waffe im Stand, beim Ausholen und im Treffer (`&side=1` Seitenansicht, `&col=0…3` Nahaufnahme einer Waffe) |
-| `?shot=<name>` | deterministische Screenshot-Szene: `dungeon`, `combat`, `dark`, `skills`, `nova`, `loot`, `boss`, `hub`, `hub-forge`, `hub-shop`, `hub-talk`, `hub-lift`, Raumarten `room-storage`, `room-camp`, `room-carts`, `room-chapel`, `room-grotto`, `room-pillars`, `room-ossuary`, `room-collapsed`, Tagebuch `page`, `page-read`, `journal`, Heldenaufstieg `herobook`, `herobook-runes`, `rune`, `unlock`, Handwerk `forge`, `forge-offer`, `lamp`, `bench` (Entwicklung: `telegraph`, `cutaway`, `hub-hedda`, `hub-chronistin`) |
+| `?shot=<name>` | deterministische Screenshot-Szene: `dungeon`, `combat`, `dark`, `skills`, `nova`, `loot`, `boss`, `hub`, `hub-forge`, `hub-shop`, `hub-talk`, `hub-lift`, Raumarten `room-storage`, `room-camp`, `room-carts`, `room-chapel`, `room-grotto`, `room-pillars`, `room-ossuary`, `room-collapsed`, Kathedrale `room-nave`, `room-pews`, `room-tombs`, `room-glass`, `room-wax`, `cathedral`, `saint`, Tagebuch `page`, `page-read`, `journal`, Heldenaufstieg `herobook`, `herobook-runes`, `rune`, `unlock`, Handwerk `forge`, `forge-offer`, `lamp`, `bench` (Entwicklung: `telegraph`, `cutaway`, `hub-hedda`, `hub-chronistin`) |
 
 ## Befehle
 
@@ -126,7 +129,7 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `npm run smoke` | Smoke-Test im Headless-Browser: Start, 10 s Eingaben, Audio-Pegel, Förderkorb |
 | `node e2e/potion.mjs` | Regressionstest: Q trinkt einen Trank, egal wo die Maus steht (nach `npm run build`) |
 | `npm run check:assets` | prüft: keine Asset-Dateien, keine externen URLs |
-| `npm run sim [-- --sloppy]` | Balancing-Simulation über mehrere Seeds. Der Bot kauft nach jeder Ebene ein und schmiedet gierig um (schlimmster Fall); `--noshop`, `--nocraft`, `--notalents` schalten das ab. Am Ende jedes Laufs: die erreichten Erfolge |
+| `npm run sim [-- --sloppy]` | Balancing-Simulation über mehrere Seeds durch beide Akte (`--act1`: nur bis zum Grubenvogt). Der Bot kauft nach jeder Ebene ein und schmiedet gierig um (schlimmster Fall); `--noshop`, `--nocraft`, `--notalents` schalten das ab. Am Ende jedes Laufs: Tode je Ebene und die erreichten Erfolge |
 | `npm run tune [-- --cfg='[…]']` | Schwierigkeit ausprobieren: normaler und nachlässiger Bot über sechs Seeds mit mehreren Einstellungen (Gegnerschaden, Leben, Skalierung, Boss, Auftrags-Erfahrung), Ausgabe: Siege, Tode je Ebene, Tränke, Bosskampfdauer |
 | `npm run judder [-- --hz 144]` | Läuft mit gehaltener Maus durch die Siedlung (oder `--floor N`) und misst, wie gleichmäßig Kamera und Held bei einer Bildwiederholrate laufen (`--jitter` ms Schwankung, `--trace` je Frame) |
 | `npm run render:intro` | Intro als MP4 rendern (`media/aschenkrone-intro.mp4`) |
@@ -139,7 +142,8 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `node e2e/music.mjs [--samples]` | Test: Pegel jeder Stimmung, Siedlung → Mine, Trommeln bei jagenden Gegnern und danach aus, Musikregler. `--samples` schreibt Hörproben (MP3, mit ffmpeg) nach `shots/` |
 | `node e2e/achievements.mjs` | Test: Erfolge auf dem Titel und im Pausenmenü, Einblendung beim ersten Kill, Speicherung im Profil über ein Neuladen hinweg |
 | `node e2e/layout.mjs` | Test: Titel, Intro-Titel und Knöpfe passen ins Fenster (Telefon hoch und quer, Steam Deck) |
-| `npm run e2e` | Build und alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank) |
+| `node e2e/act2.mjs` | Test: Sieg über den Grubenvogt führt hinab zur Sonnenkathedrale (Ebene 7), Sieg über die Wachsheilige beendet Akt 2, Tagebuch mit beiden Akten |
+| `npm run e2e` | Build und alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank, Akt 2) |
 | `npm run check` | Typprüfung + Tests + Build + Asset-Prüfung |
 
 Für `shots` und `smoke` braucht Playwright einen Chromium (`npx playwright install chromium`, falls noch keiner installiert ist).

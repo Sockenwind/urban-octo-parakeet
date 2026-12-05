@@ -22,7 +22,7 @@ Grundlage: [`KONZEPT.md`](KONZEPT.md), Abschnitt 16. Stand: Phase 0 (Prototyp) i
 
 | Punkt | Gemeldet | Hinweise |
 |---|---|---|
-| **Spieltest der Schwierigkeit (V7)** | Dezember 2026 | Werte stammen aus dem Bot (ENTSCHEIDUNGEN 53). Ist es für Menschen zu hart oder zu leicht, zuerst `ENEMIES[*].dmg` (Grundschaden) bzw. `SCALING.dmg` ändern und mit `npm run tune` gegenprüfen. |
+| **Spieltest der Schwierigkeit (V7, V8)** | Dezember 2026 | Werte stammen aus dem Bot (ENTSCHEIDUNGEN 53, 64). Ist es für Menschen zu hart oder zu leicht, zuerst `ENEMIES[*].dmg` (Grundschaden) bzw. `SCALING.dmg` ändern und mit `npm run tune` gegenprüfen. Akt 2 zusätzlich: `enemyLevelForFloor`, `SAINT` (Wachsheilige). |
 
 ## Phase 1 – Vertical Slice „Akt 1“ (Ziel: Demo-tauglich)
 
@@ -38,7 +38,13 @@ Grundlage: [`KONZEPT.md`](KONZEPT.md), Abschnitt 16. Stand: Phase 0 (Prototyp) i
 
 ## Phase 2 – Breite
 
-Zweite Klasse **Lichtweberin**, **Akt 2** (Versunkene Sonnenkathedrale, Boss Wachsheilige), alle Elite-Affixe, 20 glutgeschmiedete Gegenstände.
+Zweite Klasse **Lichtweberin**, **Akt 2** (Versunkene Sonnenkathedrale, Boss Wachsheilige), alle Elite-Affixe, 20 glutgeschmiedete Gegenstände. Kein Tutorial und keine Einsteigerhinweise (Wunsch des Inhabers).
+
+| Meilenstein | Inhalt | Fertig, wenn … |
+|---|---|---|
+| ✅ **V8 Akt 2 „Die versunkene Sonnenkathedrale“** | Ebenen 7–12 im Kathedralen-Stil, drei neue Gegner, Bosskampf gegen die Wachsheilige, Beute ab Stufe 12, Seiten, Aufträge, Musik, Erfolge | Akt 2 ist von der Siedlung aus spielbar und schließt mit eigenem Ende; Bot gewinnt beide Akte — *Kathedralen-Generator (symmetrische Räume, Säulenhallen, Bänke, Sarkophage, Buntglas, Wachs), Marmor und Quadermauern aus dem Code; Wachsgeweihte, Glasengel, Glockenträger; Wachsheilige mit kriechendem Wachs, das nur Glutschalen schmelzen; Unikat „Schein der Heiligen“, sechs neue Grundtypen, vierte Affixstufe; zwölf Seiten, fünf Aufträge, Kathedralen-Musik und -Atmosphäre, acht Erfolge, Spielstand v6. Bot: 6/6 Siege, 1–4 Tode über beide Akte (ENTSCHEIDUNGEN 59–64). **Offen: Spieltest durch Menschen.*** |
+| **V9 Zweite Klasse „Lichtweberin“** | Fernkampf-Klasse mit eigener Fertigkeitenleiste, Talentbaum und Runen, Klassenwahl bei „Neues Spiel“ | Beide Akte mit beiden Klassen spielbar; Bot für beide Klassen |
+| **V10 Elite-Affixe & Glutgeschmiedete** | alle Elite-Affixe aus dem Konzept, 20 glutgeschmiedete Gegenstände | Jede Elite-Eigenschaft hat eine lesbare Ankündigung; Unikate verändern das Spiel sichtbar |
 
 ## Phase 3 – Tiefe
 

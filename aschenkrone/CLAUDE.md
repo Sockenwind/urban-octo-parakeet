@@ -23,8 +23,8 @@ npm run dev            # Entwicklungsserver
 npm run check          # typecheck + test + build + check:assets  → vor jedem Commit grün
 npm run shots          # alle Screenshot-Szenen nach shots/ (oder: npm run shots -- combat boss)
 npm run smoke          # Headless-Smoke-Test (Start, Eingaben, Audio, Förderkorb)
-npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank)
-npm run sim            # Balancing-Bot über mehrere Seeds (-- --sloppy = schwacher Spieler, --nocraft / --noshop), meldet erreichte Erfolge
+npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank, Akt 2)
+npm run sim            # Balancing-Bot über mehrere Seeds durch beide Akte (-- --sloppy = schwacher Spieler, --act1, --nocraft / --noshop), meldet Tode je Ebene und Erfolge
 npm run tune           # Schwierigkeit: normaler + nachlässiger Bot unter mehreren Einstellungen (-- --cfg='[{"name":"x","dmg":1.1}]')
 npm run judder         # Laufen mit gehaltener Maus: Gleichlauf von Kamera und Held (-- --hz 144 --jitter 2 --floor 2 --trace)
 ```
@@ -81,15 +81,15 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Aufträge der Chronistin: Kette · Fortschritt/Belohnung · Dialog · Tracker | `data/quests.ts` · `game/quests.ts` · `app/hubFlow.ts` (`chronicler`) · `ui/hud.ts`, `ui/journal.ts` |
 | Held: Bewegung/Absichten · Aktionen/Fertigkeiten | `game/heroSystem.ts` · `game/heroActions.ts` |
 | Heldenaufstieg: Freischaltstufen · Talente (Daten · Lernen) · Glutrunen (Daten · Finden · Wirkung) · Heldenbuch (T) · Texte | `data/skills.ts` (`SKILL_UNLOCK`) · `data/talents.ts` · `game/talents.ts` · `data/runes.ts` · `game/runes.ts` · `game/runeEffects.ts` · `ui/heroBook.ts` · `i18n/deHero.ts` |
-| Gegner-KI · Boss | `game/enemySystem.ts` · `game/boss.ts` |
+| Gegner-KI · Boss Akt 1 (Grubenvogt) · Boss Akt 2 (Wachsheilige) · Geschosse, Gefahrenzonen, Wachs | `game/enemySystem.ts` · `game/boss.ts` · `game/saint.ts` · `game/projectiles.ts` |
 | Glut, Licht, Schattenbrut | `game/glutSystem.ts` |
 | Beute, Funken, Tränke | `game/lootSystem.ts` |
 | Formeln & Startwerte · Gegner- und Bosswerte (Schwierigkeit, ENTSCHEIDUNGEN 53) | `data/balance.ts`, `combat/damage.ts` · `data/enemies.ts` |
-| Ebenen: Zonen, Größen, Wegpunkte, Raum-Themen-Gewichte | `data/floors.ts` |
-| Dungeon-Erzeugung · Raum-Themen (Säulen, Mittelstücke) · Kleindeko | `world/dungeonGen.ts` · `world/rooms.ts` · `world/decor.ts` |
+| Ebenen: Zonen, Akte (`actOf`, `actStart`), Größen, Wegpunkte, Raum-Themen-Gewichte | `data/floors.ts` |
+| Dungeon-Erzeugung · Raum-Themen (Säulen, Mittelstücke) · Kleindeko · Kathedrale (Räume, Säulen, Bänke, Fenster) · Layout-Typen | `world/dungeonGen.ts` · `world/rooms.ts` · `world/decor.ts` · `world/cathedral.ts` · `world/layout.ts` |
 | Level-Darstellung, Wand-Ausblendung · Deko-Mesh und Raumlichter · Zonen-Farben | `render/levelView.ts` · `render/decorMesh.ts` · `render/zoneLook.ts` |
-| Deko-Modelle (Stollen) · (Raum-Themen) | `art/models/props.ts` · `art/models/roomProps.ts` |
-| Screenshot-Szenen (Räume: `room-*`, Heldenaufstieg, Handwerk) | `app/scenarios.ts`, `app/roomScenarios.ts`, `app/heroScenarios.ts`, `app/craftScenarios.ts` |
+| Deko-Modelle (Stollen) · (Raum-Themen) · (Kathedrale) · Kathedralen-Gegner · Marmor/Quader-Texturen | `art/models/props.ts` · `art/models/roomProps.ts` · `art/models/cathedralProps.ts` · `art/models/cathedralEnemies.ts` · `art/cathedralTextures.ts` |
+| Screenshot-Szenen (Räume: `room-*`, Heldenaufstieg, Handwerk, Kathedrale: `room-nave` …, `cathedral`, `saint`) · Galerie (`?scene=gallery`, Akt 2: `&act=2`, Shot `gallery2`) | `app/scenarios.ts`, `app/roomScenarios.ts`, `app/heroScenarios.ts`, `app/craftScenarios.ts`, `app/cathedralScenarios.ts` · `app/gallery.ts` |
 | Effekte aus Ereignissen | `render/fx.ts` |
 | Frame-Orchestrierung, Lichter · Kamera (fest auf dem Helden) | `render/gameView.ts` · `render/cameraRig.ts` |
 | Eingabe → Absichten | `app/controller.ts` |

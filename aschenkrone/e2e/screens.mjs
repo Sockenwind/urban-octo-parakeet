@@ -30,7 +30,7 @@ await page.evaluate(() => {
   const g = window.__app.game;
   g.mode = 'victory';
   g.stats.time = 3725;
-  g.bus.emit('victory', {});
+  g.bus.emit('victory', { act: 1 });
 });
 await page.waitForSelector('.victory-screen.show');
 await page.waitForTimeout(900);

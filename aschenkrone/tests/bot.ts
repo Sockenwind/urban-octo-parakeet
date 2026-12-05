@@ -1,4 +1,5 @@
 import { Game } from '../src/game/game';
+import { actOf, actStart } from '../src/data/floors';
 import type { Enemy } from '../src/game/entities';
 import { equipFromInventory } from '../src/items/inventory';
 import { deliverPages } from '../src/game/journal';
@@ -130,8 +131,10 @@ function visitTown(g: Game, visit: number, econ: BotEconomy, craft: boolean): vo
 export function botRun(
   seed: number,
   maxMinutes = 40,
-  opts: { skills?: boolean; potionAt?: number; quests?: boolean; talents?: boolean; shop?: boolean; craft?: boolean; onGame?: (g: Game) => void } = {},
+  opts: { skills?: boolean; potionAt?: number; quests?: boolean; talents?: boolean; shop?: boolean; craft?: boolean; acts?: 1 | 2; onGame?: (g: Game) => void } = {},
 ) {
+  /** play on into the cathedral after the pit warden (act 2) */
+  const acts = opts.acts ?? 1;
   const skills = opts.skills ?? true;
   const shop = opts.shop ?? false;
   const craft = shop && (opts.craft ?? false);
@@ -172,8 +175,22 @@ export function botRun(
   let dmgTaken = 0;
   g.bus.on('potion', () => potions++);
   g.bus.on('heroHurt', (e) => (dmgTaken += e.amount));
-  while (g.mode !== 'victory' && steps < maxMinutes * 3600) {
+  /** sim seconds when each act ended */
+  const actTimes: number[] = [];
+  while (steps < maxMinutes * 3600) {
     const h = g.hero;
+    if (g.mode === 'victory') {
+      actTimes.push(steps / 60);
+      if (actOf(g.floor) >= acts) break;
+      // down the marble stairs: the settlement first, then the first waypoint of the cathedral
+      floorTimes.push((steps - floorStart) / 60);
+      levels.push(h.level);
+      floorStart = steps;
+      exits++;
+      if (shop) visitTown(g, exits, econ, craft);
+      g.startFloor(actStart(2));
+      continue;
+    }
     if (g.mode === 'dead') {
       g.respawn();
       continue;
@@ -223,7 +240,14 @@ export function botRun(
       const drop = g.drops.find((d) => dist(d.x, d.y) < 12 && h.inventory.includes(null));
       const brazier = g.objects.find((o) => o.kind === 'brazier' && !o.active && !o.arena && objDist(o.x, o.y) < 14);
       const chest = g.objects.find((o) => (o.kind === 'chest' || (quests && o.kind === 'page')) && !o.active && objDist(o.x, o.y) < 14);
-      if (target && bd < 14) g.setIntent({ kind: 'attack', targetId: target.id, held: true });
+      // the wax saint: when the arena braziers are out and wax creeps in, a player relights the nearest one
+      const boss = g.bossId ? g.enemyById(g.bossId) : null;
+      const relight =
+        boss?.alive && boss.boss?.awake && boss.def.id === 'wachsheilige' && boss.boss.phase > 1
+          ? g.objects.filter((o) => o.kind === 'brazier' && o.arena && !o.active).sort((a, b) => objDist(a.x, a.y) - objDist(b.x, b.y))[0]
+          : undefined;
+      if (relight && (g.hazards.some((z) => z.kind === 'wax') || !target || bd > 3)) g.setIntent({ kind: 'interact', objId: relight.id });
+      else if (target && bd < 14) g.setIntent({ kind: 'attack', targetId: target.id, held: true });
       else if (drop) g.setIntent({ kind: 'pickup', dropId: drop.id });
       else if (brazier) g.setIntent({ kind: 'interact', objId: brazier.id });
       else if (chest) g.setIntent({ kind: 'interact', objId: chest.id });
@@ -243,6 +267,6 @@ export function botRun(
     steps++;
     minHp = Math.min(minHp, g.hero.hp / g.hero.stats.maxHp);
   }
-  return { g, minutes: steps / 3600, floorTimes, levels, exits, minHp, potions, dmgTaken, econ };
+  return { g, minutes: steps / 3600, floorTimes, levels, exits, minHp, potions, dmgTaken, econ, actTimes, won: g.mode === 'victory' && actOf(g.floor) >= acts };
 }
 

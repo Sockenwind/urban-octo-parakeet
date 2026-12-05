@@ -1,4 +1,4 @@
-import { GLUT, glutState, lightRadius } from '../data/balance';
+import { GLUT, glutState, lightRadius, shadowLevelForFloor } from '../data/balance';
 import { T } from '../i18n/de';
 import { circleFree } from '../world/collision';
 import type { Game } from './game';
@@ -52,7 +52,7 @@ export function updateGlut(g: Game, dt: number): void {
     const x = h.x + Math.sin(a) * r;
     const y = h.y + Math.cos(a) * r;
     if (!circleFree(g.map, x, y, 0.35) || g.inBrazierLight(x, y)) continue;
-    const e = g.spawnEnemy('schattenbrut', x, y, Math.max(1, 1 + 3 * (g.floor - 1)));
+    const e = g.spawnEnemy('schattenbrut', x, y, Math.max(1, shadowLevelForFloor(g.floor)));
     e.state = 'spawn';
     e.spawnT = 0.7;
     e.facing = Math.atan2(h.x - x, h.y - y);

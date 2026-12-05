@@ -142,6 +142,11 @@ export function enemyLevelForFloor(floor: number): number {
   return floor <= 6 ? 1 + 2 * (floor - 1) : 11 + (floor - 6);
 }
 
+/** Shadow brood (the lantern gone dark): three levels a floor in act 1 (1…16), then five above the floor's enemies. */
+export function shadowLevelForFloor(floor: number): number {
+  return floor <= 6 ? 1 + 3 * (floor - 1) : enemyLevelForFloor(floor) + 5;
+}
+
 export function lightRadius(glut: number, glutMax: number, bonus = 0): number {
   const ratio = glutMax > 0 ? Math.max(0, Math.min(1, glut / glutMax)) : 0;
   return Math.max(2, GLUT.radiusMin + GLUT.radiusSpan * ratio + bonus);
