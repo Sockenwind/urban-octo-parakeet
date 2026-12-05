@@ -1,5 +1,5 @@
 import { dist } from '../core/math';
-import { ECONOMY, GLUT, HERO, LOOT, shardPile } from '../data/balance';
+import { ECONOMY, GLUT, HERO, LOOT, enemyLevelForFloor, shardPile } from '../data/balance';
 import { generateItem, rollRarity } from '../items/itemGen';
 import { addToInventory } from '../items/inventory';
 import type { Item, Rarity } from '../items/types';
@@ -69,12 +69,13 @@ export function openChest(g: Game, o: WorldObject): void {
   o.t = 0;
   const rng = g.rng.loot;
   const n = rng.int(LOOT.chestItems[0], LOOT.chestItems[1]);
-  const ilvl = 1 + 3 * (g.floor - 1);
+  // a chest is one level ahead of the floor's enemies (KONZEPT: iLvl = level of the enemy or chest)
+  const ilvl = enemyLevelForFloor(g.floor) + 1;
   for (let i = 0; i < n; i++) {
     const r: Rarity = rollRarity(rng, g.lootWeights(), i === 0 ? 'magic' : 'common');
     dropItem(g, generateItem(rng, ilvl, { rarity: r }), o.x, o.y);
   }
-  if (rng.chance(0.5)) spawnPickup(g, 'potion', o.x, o.y);
+  if (rng.chance(LOOT.chestPotionChance)) spawnPickup(g, 'potion', o.x, o.y);
   dropShards(g, ECONOMY.chestPiles, ilvl, o.x, o.y, 1.5);
   g.bus.emit('chestOpen', { id: o.id, x: o.x, y: o.y });
 }

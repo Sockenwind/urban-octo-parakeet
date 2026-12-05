@@ -1,5 +1,5 @@
 import { itemIcon } from '../art/icons';
-import { ECONOMY, HERO } from '../data/balance';
+import { HERO, potionPrice } from '../data/balance';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
 import { buyPrice, type VendorId } from '../items/shop';
@@ -40,7 +40,6 @@ export class ShopPanel {
     this.el.style.display = 'block';
     this.el.querySelector('h3')!.textContent = T.shop[vendor];
     this.potionBtn.style.display = vendor === 'hedda' ? 'block' : 'none';
-    this.potionBtn.innerHTML = `${T.shop.potion} <span class="price">${T.shop.price(ECONOMY.potion)}</span>`;
     this.sig = '';
     this.update();
   }
@@ -57,11 +56,13 @@ export class ShopPanel {
     if (!this.open || !g) return;
     const h = g.hero;
     const stock = g.shop[this.vendor];
-    const sig = `${this.vendor}|${h.shards}|${h.potions}|${stock.map((i) => i?.uid ?? 0).join(',')}`;
+    const sig = `${this.vendor}|${h.shards}|${h.potions}|${h.level}|${stock.map((i) => i?.uid ?? 0).join(',')}`;
     if (sig === this.sig) return;
     this.sig = sig;
     this.shardsEl.innerHTML = `<span class="shard-icon"></span>${T.shardsAmount(h.shards)}`;
-    this.potionBtn.disabled = h.shards < ECONOMY.potion || h.potions >= HERO.potionsMax;
+    const potion = potionPrice(h.level);
+    this.potionBtn.innerHTML = `${T.shop.potion} <span class="price">${T.shop.price(potion)}</span>`;
+    this.potionBtn.disabled = h.shards < potion || h.potions >= HERO.potionsMax;
     this.grid.innerHTML = '';
     stock.forEach((it, i) => {
       const d = document.createElement('div');

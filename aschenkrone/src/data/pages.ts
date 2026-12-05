@@ -23,8 +23,8 @@ export const LETTER_PAGES: readonly number[] = [4, 7];
 
 /** What the Chronicler gives for a page: shards by depth, XP as a share of the hero's next level. */
 export const PAGE_REWARD = {
-  shardsBase: 20,
-  shardsPerFloor: 10,
+  shardsBase: 10,
+  shardsPerFloor: 5,
   /** share of `xpToNext(level)` per page */
   xpShare: 0.12,
 } as const;

@@ -38,8 +38,8 @@ describe('the Chronicler’s tasks', () => {
     expect(events).toEqual(['ready:ersteSchicht']);
     const shards = g.hero.shards;
     const r = turnInQuest(g)!;
-    expect(r.shards).toBe(30);
-    expect(g.hero.shards).toBe(shards + 30);
+    expect(r.shards).toBe(20);
+    expect(g.hero.shards).toBe(shards + 20);
     expect(currentQuest(g.progress)?.id).toBe('verloreneWorte');
 
     // 2: two pages handed in (pages handed in before count too)

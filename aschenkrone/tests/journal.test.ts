@@ -57,7 +57,7 @@ describe('journal pages', () => {
     const xp = g.hero.xp;
     const r = deliverPages(g);
     expect(r.pages).toEqual([0, 5]);
-    expect(r.shards).toBe(30 + 50);
+    expect(r.shards).toBe(15 + 25);
     expect(g.hero.shards).toBe(shards + r.shards);
     expect(g.hero.xp + (g.hero.level > 1 ? 1e9 : 0)).toBeGreaterThan(xp);
     expect(undelivered(g.progress)).toEqual([]);

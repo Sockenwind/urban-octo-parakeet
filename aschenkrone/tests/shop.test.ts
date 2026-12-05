@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Rng } from '../src/core/rng';
-import { ECONOMY, HERO } from '../src/data/balance';
+import { ECONOMY, HERO, potionPrice } from '../src/data/balance';
 import { Hero } from '../src/game/entities';
 import { Game } from '../src/game/game';
 import { generateItem } from '../src/items/itemGen';
@@ -43,8 +43,12 @@ describe('traders', () => {
     expect(buyPotion(h)).toBe('ok');
     expect(buyPotion(h)).toBe('potionsFull');
     h.potions = 0;
-    h.shards = ECONOMY.potion - 1;
+    h.shards = potionPrice(h.level) - 1;
     expect(buyPotion(h)).toBe('shards');
+    h.shards += 1;
+    expect(buyPotion(h)).toBe('ok');
+    expect(h.shards).toBe(0);
+    expect(potionPrice(10)).toBeGreaterThan(potionPrice(1));
   });
 
   it('the settlement rolls the same wares for the same visit', () => {

@@ -35,12 +35,12 @@ export interface QuestDef {
 }
 
 export const QUESTS: readonly QuestDef[] = [
-  { id: 'ersteSchicht', goal: { kind: 'reachFloor', floor: 2 }, reward: { shards: 30, xpShare: 0.5 } },
-  { id: 'verloreneWorte', goal: { kind: 'pages', count: 2 }, reward: { shards: 60, xpShare: 0.4, rune: true } },
-  { id: 'kerzenLoeschen', goal: { kind: 'kill', enemy: 'kerzenmoench', count: 12 }, reward: { shards: 90, xpShare: 0.5, item: 'rare', rune: true } },
-  { id: 'tieferHinab', goal: { kind: 'reachFloor', floor: 5 }, reward: { shards: 110, xpShare: 0.5, rune: true } },
-  { id: 'gezeichnete', goal: { kind: 'elites', count: 4 }, reward: { shards: 150, xpShare: 0.6, item: 'rare', rune: true } },
-  { id: 'grubenvogt', goal: { kind: 'boss' }, reward: { shards: 250, xpShare: 0.5 } },
+  { id: 'ersteSchicht', goal: { kind: 'reachFloor', floor: 2 }, reward: { shards: 20, xpShare: 0.5 } },
+  { id: 'verloreneWorte', goal: { kind: 'pages', count: 2 }, reward: { shards: 35, xpShare: 0.4, rune: true } },
+  { id: 'kerzenLoeschen', goal: { kind: 'kill', enemy: 'kerzenmoench', count: 12 }, reward: { shards: 50, xpShare: 0.5, item: 'rare', rune: true } },
+  { id: 'tieferHinab', goal: { kind: 'reachFloor', floor: 5 }, reward: { shards: 60, xpShare: 0.5, rune: true } },
+  { id: 'gezeichnete', goal: { kind: 'elites', count: 4 }, reward: { shards: 80, xpShare: 0.6, item: 'rare', rune: true } },
+  { id: 'grubenvogt', goal: { kind: 'boss' }, reward: { shards: 120, xpShare: 0.5 } },
 ];
 
 /** How far a goal has to go (1 for yes/no goals). */

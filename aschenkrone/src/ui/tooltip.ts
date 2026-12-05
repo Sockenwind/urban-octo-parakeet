@@ -58,7 +58,7 @@ export function itemHtml(item: Item, hero: Hero | null, equipped = false, extra 
   if (hero && !equipped) {
     const cur = hero.equipment[item.slot];
     if (cur !== item) {
-      const after = computeStats(hero.level, { ...hero.equipment, [item.slot]: item });
+      const after = computeStats(hero.level, { ...hero.equipment, [item.slot]: item }, hero.talents);
       const diffs = statDiffs(hero.stats, after);
       if (diffs.length) {
         lines.push(`<div class="tt-sep"></div><div class="tt-cmp-title">${T.compare}${cur ? ` (${cur.name})` : ''}</div>`);

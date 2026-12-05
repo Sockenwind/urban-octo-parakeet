@@ -1,5 +1,5 @@
 import type { Rng } from '../core/rng';
-import { ECONOMY, HERO } from '../data/balance';
+import { ECONOMY, HERO, potionPrice } from '../data/balance';
 import type { Hero } from '../game/entities';
 import { generateItem, rollRarity } from './itemGen';
 import { addToInventory } from './inventory';
@@ -55,8 +55,9 @@ export function sellItem(h: Hero, i: number): number {
 
 export function buyPotion(h: Hero): TradeResult {
   if (h.potions >= HERO.potionsMax) return 'potionsFull';
-  if (h.shards < ECONOMY.potion) return 'shards';
-  h.shards -= ECONOMY.potion;
+  const price = potionPrice(h.level);
+  if (h.shards < price) return 'shards';
+  h.shards -= price;
   h.potions++;
   return 'ok';
 }

@@ -69,33 +69,43 @@ export const COMBAT = {
 
 export const LOOT = {
   normalChance: 0.12,
-  potionChance: 0.08,
+  /** potions are scarce enough that buying them is a decision (V5) */
+  potionChance: 0.04,
+  chestPotionChance: 0.35,
   eliteItems: 2,
   chestItems: [2, 3] as const,
   bossItems: 4,
-  rarityWeights: { common: 55, magic: 30, rare: 12, unique: 3 } as Record<Rarity, number>,
+  /** the concept's weights (V5): about 2–3 glutgeschmiedete per act incl. the boss lantern */
+  rarityWeights: { common: 60, magic: 30, rare: 9, unique: 1 } as Record<Rarity, number>,
 } as const;
 
 /** Currency "Splitter": drops, chests and the traders in Letzte Flamme. */
 export const ECONOMY = {
   /** chance that a normal enemy drops a pile of shards */
-  dropChance: 0.4,
+  dropChance: 0.25,
   /** shards per pile before level scaling */
   pile: [1, 3] as const,
   perLevel: 0.25,
-  elitePiles: 3,
-  bossPiles: 6,
-  chestPiles: 2,
-  /** what traders pay per item (before item level scaling) */
-  sell: { common: 4, magic: 12, rare: 30, unique: 80 } as Record<Rarity, number>,
+  elitePiles: 2,
+  bossPiles: 4,
+  chestPiles: 1,
+  /** what traders pay per item (before item level scaling) – low, so that salvaging at the smith is a real choice */
+  sell: { common: 2, magic: 6, rare: 15, unique: 40 } as Record<Rarity, number>,
   sellPerIlvl: 0.15,
   /** traders sell for this multiple of what they pay */
-  buyMult: 4,
-  potion: 25,
+  buyMult: 8,
+  /** a potion costs potionBase + potionPerLevel × hero level */
+  potionBase: 30,
+  potionPerLevel: 4,
   stock: { hedda: 8, oswin: 4 },
   heddaWeights: { common: 40, magic: 45, rare: 15, unique: 0 } as Record<Rarity, number>,
   oswinWeights: { common: 0, magic: 60, rare: 40, unique: 0 } as Record<Rarity, number>,
 } as const;
+
+/** What Hedda asks for a healing potion: grows with the hero, so potions stay a decision. */
+export function potionPrice(level: number): number {
+  return ECONOMY.potionBase + ECONOMY.potionPerLevel * Math.max(1, level);
+}
 
 export function shardPile(level: number, roll: number): number {
   return Math.max(1, Math.round(roll * (1 + ECONOMY.perLevel * (level - 1))));
