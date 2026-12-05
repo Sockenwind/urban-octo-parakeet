@@ -19,6 +19,7 @@ import {
 } from '../art/models/props';
 import { floorTextures } from '../art/textures';
 import { BASE_BY_ID } from '../data/bases';
+import { ENEMIES, type EnemyTypeId } from '../data/enemies';
 import type { WeaponKind } from '../items/types';
 import { buildEnemyRig } from '../render/actorViews';
 import { poseEnemy, poseHero } from '../render/anim';
@@ -26,6 +27,7 @@ import { CameraRig } from '../render/cameraRig';
 import { RenderCore } from '../render/renderer';
 import { T } from '../i18n/de';
 import { buildIconSheet } from '../ui/iconSheet';
+import { runModelSheet } from './modelSheet';
 
 interface Exhibit {
   obj: THREE.Object3D;
@@ -43,6 +45,8 @@ export function runGallery(cfg: AppConfig, canvas: HTMLCanvasElement): void {
   const params = new URLSearchParams(location.search);
   if (params.has('weapons')) return runWeaponSheet(canvas);
   const shot = !!cfg.shot || params.has('still');
+  const model = params.get('model');
+  if (model && model in ENEMIES) return runModelSheet(canvas, model as EnemyTypeId, shot);
   const core = new RenderCore(canvas, 'high', { preserve: shot });
   const scene = core.scene;
   scene.fog = null;

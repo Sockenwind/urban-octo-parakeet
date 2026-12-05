@@ -1,5 +1,5 @@
 // Renders deterministic screenshot scenes into ./shots for visual review.
-// Usage: npm run shots [-- name1 name2 ...]
+// Usage: npm run shots [-- name1 name2 ...]; model-<enemy type> shows one figure from several sides
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { startServer } from './server.mjs';
@@ -20,7 +20,7 @@ for (const name of names) {
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(String(e)));
-  const q = name === 'gallery' ? '?scene=gallery&still=1' : name === 'weapons' ? '?scene=gallery&weapons=1' : `?shot=${name}`;
+  const q = name === 'gallery' ? '?scene=gallery&still=1' : name === 'weapons' ? '?scene=gallery&weapons=1' : name.startsWith('model-') ? `?scene=gallery&still=1&model=${name.slice(6)}` : `?shot=${name}`;
   const t0 = Date.now();
   try {
     await page.goto(url + q);
