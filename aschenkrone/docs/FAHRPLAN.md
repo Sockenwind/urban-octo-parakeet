@@ -23,6 +23,7 @@ Grundlage: [`KONZEPT.md`](KONZEPT.md), Abschnitt 16. Stand: Phase 0 (Prototyp) i
 | Punkt | Gemeldet | Hinweise |
 |---|---|---|
 | **Spieltest der Schwierigkeit (V7, V8)** | Dezember 2026 | Werte stammen aus dem Bot (ENTSCHEIDUNGEN 53, 64). Ist es für Menschen zu hart oder zu leicht, zuerst `ENEMIES[*].dmg` (Grundschaden) bzw. `SCALING.dmg` ändern und mit `npm run tune` gegenprüfen. Akt 2 zusätzlich: `enemyLevelForFloor`, `SAINT` (Wachsheilige). |
+| **Droprate insgesamt etwas zu hoch** | Dezember 2026 (Spieltest) | Vorgemerkt, noch nicht geändert. Stellschrauben in `data/balance.ts`: `LOOT.normalChance` (0,12 je normalem Gegner), `LOOT.eliteItems` (2), `LOOT.chestItems` (2–3), `LOOT.bossItems` (4); Splitter über `ECONOMY.dropChance`. Vor dem Ändern klären, ob auch Splitter und Tränke gemeint sind. Danach mit `npm run sim` prüfen, dass Ausrüstung und Schmiede-Material für beide Akte reichen. |
 
 ## Phase 1 – Vertical Slice „Akt 1“ (Ziel: Demo-tauglich)
 
