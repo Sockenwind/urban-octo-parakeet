@@ -1,6 +1,8 @@
 import { Game } from '../src/game/game';
 import type { Enemy } from '../src/game/entities';
 import { equipFromInventory } from '../src/items/inventory';
+import { deliverPages } from '../src/game/journal';
+import { acceptQuest, turnInQuest } from '../src/game/quests';
 import type { Item } from '../src/items/types';
 
 /** How the bot rates gear: like a player, item level beats a flashy name after a few floors. */
@@ -10,11 +12,21 @@ function botScore(it: Item): number {
 }
 
 /** A simple bot: kill the nearest enemy, light braziers, pick up loot, equip upgrades, then take the lift. */
-export function botRun(seed: number, maxMinutes = 40, opts: { skills?: boolean; potionAt?: number; onGame?: (g: Game) => void } = {}) {
+export function botRun(seed: number, maxMinutes = 40, opts: { skills?: boolean; potionAt?: number; quests?: boolean; onGame?: (g: Game) => void } = {}) {
   const skills = opts.skills ?? true;
   const potionAt = opts.potionAt ?? 0.45;
+  const quests = opts.quests ?? false;
   const g = new Game(seed);
   opts.onGame?.(g);
+  if (quests) {
+    // like a player who walks back to the Chronicler whenever something is due (the trips themselves are not timed)
+    acceptQuest(g);
+    g.bus.on('questReady', () => {
+      turnInQuest(g);
+      acceptQuest(g);
+    });
+    g.bus.on('pageFound', () => deliverPages(g));
+  }
   g.startFloor(1);
   let exits = 0;
   let deeper = false;
@@ -56,6 +68,12 @@ export function botRun(seed: number, maxMinutes = 40, opts: { skills?: boolean; 
           g.recomputeStats();
         }
       });
+      // like a player who sells at the traders: keep room for loot by dropping what will never be worn
+      if (h.inventory.filter((it) => !it).length < 4)
+        h.inventory.forEach((it, i) => {
+          const cur = it && h.equipment[it.slot];
+          if (it && cur && botScore(it) <= botScore(cur)) h.inventory[i] = null;
+        });
       if (h.hp < h.stats.maxHp * potionAt) g.drinkPotion();
       const dist = (x: number, y: number) => {
         const f = g.flow.distAt(x, y);
@@ -73,7 +91,7 @@ export function botRun(seed: number, maxMinutes = 40, opts: { skills?: boolean; 
       }
       const drop = g.drops.find((d) => dist(d.x, d.y) < 12 && h.inventory.includes(null));
       const brazier = g.objects.find((o) => o.kind === 'brazier' && !o.active && !o.arena && dist(o.x, o.y) < 14);
-      const chest = g.objects.find((o) => o.kind === 'chest' && !o.active && dist(o.x, o.y) < 14);
+      const chest = g.objects.find((o) => (o.kind === 'chest' || (quests && o.kind === 'page')) && !o.active && dist(o.x, o.y) < 14);
       if (target && bd < 14) g.setIntent({ kind: 'attack', targetId: target.id, held: true });
       else if (drop) g.setIntent({ kind: 'pickup', dropId: drop.id });
       else if (brazier) g.setIntent({ kind: 'interact', objId: brazier.id });

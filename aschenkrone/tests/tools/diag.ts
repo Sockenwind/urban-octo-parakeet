@@ -3,6 +3,7 @@ import { botRun } from '../bot';
 const seed = Number(process.argv[2] ?? 99);
 let last = '';
 botRun(seed, 40, {
+  quests: !process.argv.includes('--noquests'),
   onGame: (g) => {
     g.bus.on('heroHurt', (e) => {
       const src = (e as { source?: number }).source;

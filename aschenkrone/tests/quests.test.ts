@@ -72,7 +72,7 @@ describe('the Chronicler’s tasks', () => {
     next(g);
 
     // 5: elites
-    for (let i = 0; i < 6; i++) death(g, 'aschling', true);
+    for (let i = 0; i < 4; i++) death(g, 'aschling', true);
     next(g);
 
     // 6: the pit warden

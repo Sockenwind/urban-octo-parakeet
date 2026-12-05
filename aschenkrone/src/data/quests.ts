@@ -37,7 +37,7 @@ export const QUESTS: readonly QuestDef[] = [
   { id: 'verloreneWorte', goal: { kind: 'pages', count: 2 }, reward: { shards: 60, xpShare: 0.4 } },
   { id: 'kerzenLoeschen', goal: { kind: 'kill', enemy: 'kerzenmoench', count: 12 }, reward: { shards: 90, xpShare: 0.5, item: 'rare' } },
   { id: 'tieferHinab', goal: { kind: 'reachFloor', floor: 5 }, reward: { shards: 110, xpShare: 0.5 } },
-  { id: 'gezeichnete', goal: { kind: 'elites', count: 6 }, reward: { shards: 150, xpShare: 0.6, item: 'rare' } },
+  { id: 'gezeichnete', goal: { kind: 'elites', count: 4 }, reward: { shards: 150, xpShare: 0.6, item: 'rare' } },
   { id: 'grubenvogt', goal: { kind: 'boss' }, reward: { shards: 250, xpShare: 0.5 } },
 ];
 

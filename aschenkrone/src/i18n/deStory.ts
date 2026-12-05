@@ -97,9 +97,9 @@ export const QUEST_TEXTS = {
   },
   gezeichnete: {
     name: 'Die Gezeichneten',
-    offer: 'Manche Toten kehren stärker zurück – von der Glut gezeichnet. Solange sie wandern, kommt keiner sicher hinab. Strecke sechs Gezeichnete nieder.',
-    goal: 'Besiege sechs Elitegegner.',
-    done: 'Sechs Gezeichnete. Brann wird davon hören wollen, Hedda von ihren Splittern. Und das hier gehört jetzt dir.',
+    offer: 'Manche Toten kehren stärker zurück – von der Glut gezeichnet. Solange sie wandern, kommt keiner sicher hinab. Strecke vier Gezeichnete nieder.',
+    goal: 'Besiege vier Elitegegner.',
+    done: 'Vier Gezeichnete. Brann wird davon hören wollen, Hedda von ihren Splittern. Und das hier gehört jetzt dir.',
   },
   grubenvogt: {
     name: 'Der Grubenvogt',
