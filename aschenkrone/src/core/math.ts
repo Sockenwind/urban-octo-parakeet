@@ -30,6 +30,9 @@ export function normAngle(a: number): number {
 }
 export const angleDiff = (a: number, b: number) => normAngle(b - a);
 
+/** Interpolate along the shorter way round. */
+export const lerpAngle = (a: number, b: number, t: number) => a + angleDiff(a, b) * t;
+
 export function approachAngle(cur: number, target: number, maxStep: number): number {
   const d = angleDiff(cur, target);
   if (Math.abs(d) <= maxStep) return target;

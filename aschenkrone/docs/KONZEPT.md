@@ -600,7 +600,7 @@ aschenkrone/
 
 ### 14.5 Kamera
 
-PerspectiveCamera mit 35° Sichtfeld, fest aus 45° Gierwinkel und ~55° Neigung, Abstand 20 m (Mausrad 15–26 m), weiches Nachführen mit leichtem Vorlauf in Laufrichtung.
+PerspectiveCamera mit 35° Sichtfeld, fest aus 45° Gierwinkel und ~55° Neigung, Abstand 20 m (Mausrad 15–26 m), fest auf den Helden (interpolierte Position) ausgerichtet – ohne Vorlauf und Nachführen (Spieltest: die Kamera „justierte nach“, siehe ENTSCHEIDUNGEN 47).
 
 ### 14.6 Performance-Budget
 
@@ -675,7 +675,7 @@ Gegner haben im Prototyp keine Rüstung, nur Leben.
 | Truhe | 2–3 Gegenstände |
 | Grubenvogt | 4 Gegenstände: Vogtslaterne garantiert, mindestens 1 seltener |
 
-**Seltenheitsgewichte:** 60 / 30 / 9 / 1 (Gewöhnlich / Magisch / Selten / Glutgeschmiedet); **im Prototyp 55 / 30 / 12 / 3**, damit glutgeschmiedete Beute im 15-Minuten-Lauf vorkommt.
+**Seltenheitsgewichte:** 63 / 33 / 3 / 1 (Gewöhnlich / Magisch / Selten / Glutgeschmiedet), ursprünglich 60 / 30 / 9 / 1 (siehe ENTSCHEIDUNGEN 48); **im Prototyp 55 / 30 / 12 / 3**, damit glutgeschmiedete Beute im 15-Minuten-Lauf vorkommt.
 
 ### 15.5 Erwarteter Verlauf (Prototyp)
 

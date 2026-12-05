@@ -143,7 +143,7 @@ export function runGallery(cfg: AppConfig, canvas: HTMLCanvasElement): void {
     ex.forEach((e, i) => {
       const rot = shot ? Math.PI / 4 - 0.5 : Math.PI / 4 + Math.sin(t * 0.4 + i) * 0.9;
       e.obj.rotation.y = rot;
-      if (e.kind === 'hero' && e.rig) poseHero(e.rig, { action: null, p: 0, moving: false, stride: 0, time: t, hurt: 0, dead: false, deadT: 0 });
+      if (e.kind === 'hero' && e.rig) poseHero(e.rig, { action: null, p: 0, walk: 0, stride: 0, time: t, hurt: 0, dead: false, deadT: 0 });
       if (e.kind === 'enemy' && e.rig)
         poseEnemy(e.rig, {
           type: e.type as never,
@@ -234,7 +234,7 @@ function runWeaponSheet(canvas: HTMLCanvasElement): void {
       // profile view: the knight faces screen-right
       rig.root.rotation.y = side ? Math.PI / 2 : (3 * Math.PI) / 4;
       scene.add(rig.root);
-      poseHero(rig, { action: p < 0 ? null : 'attack', p: Math.max(0, p), moving: false, stride: 0, time: 0, hurt: 0, dead: false, deadT: 0 });
+      poseHero(rig, { action: p < 0 ? null : 'attack', p: Math.max(0, p), walk: 0, stride: 0, time: 0, hurt: 0, dead: false, deadT: 0 });
       const label = document.createElement('div');
       label.className = 'gallery-label';
       label.textContent = `${T.bases[base as keyof typeof T.bases]} · ${name}`;

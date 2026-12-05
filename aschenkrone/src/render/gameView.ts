@@ -29,6 +29,8 @@ export interface Hover {
 const tc = new THREE.Color();
 const tv = new THREE.Vector3();
 const tv2 = new THREE.Vector3();
+const tv3 = new THREE.Vector3();
+const LANTERN_FULL = new THREE.Color(0xffc27a);
 
 export class GameView {
   readonly core: RenderCore;
@@ -49,8 +51,6 @@ export class GameView {
   showFlow = false;
   private darkSmooth = 0;
   private time = 0;
-  private lastHX = 0;
-  private lastHY = 0;
   private emitAcc = 0;
 
   constructor(canvas: HTMLCanvasElement, quality: Quality, opts: { preserve?: boolean } = {}) {
@@ -91,8 +91,6 @@ export class GameView {
     this.core.scene.add(this.level.group);
     this.actors.clear();
     this.cam.snap(g.hero.x, g.hero.y);
-    this.lastHX = g.hero.x;
-    this.lastHY = g.hero.y;
   }
 
   /** Render one frame. `alpha` interpolates between the last two simulation steps. */
@@ -103,7 +101,7 @@ export class GameView {
     const t = this.time;
     const h = g.hero;
     const A = this.actors;
-    A.syncHero(g, alpha, t);
+    A.syncHero(g, alpha, t, dt);
     A.syncEnemies(g, alpha, t, dt, this.hover.enemy);
     const hx = A.heroX;
     const hy = A.heroY;
@@ -116,7 +114,7 @@ export class GameView {
     const lp = A.heroLanternPos(tv);
     const ratio = Math.max(0, Math.min(1, h.glut / h.stats.glutMax));
     const flick = 1 + Math.sin(t * 13.1) * 0.04 + Math.sin(t * 7.3) * 0.05 + (ratio < 0.25 ? Math.sin(t * 31) * 0.08 : 0);
-    tc.setHex(PAL.emberDeep).lerp(new THREE.Color(0xffc27a), Math.min(1, ratio * 1.3));
+    tc.setHex(PAL.emberDeep).lerp(LANTERN_FULL, Math.min(1, ratio * 1.3));
     if (!h.dead) {
       // the lantern hangs at the belt, but the light sits a bit above and towards the camera
       // so the knight himself stays readable from the top-down view
@@ -154,7 +152,7 @@ export class GameView {
       } else if (v.type === 'grubenvogt') {
         const e = g.enemyById(v.id);
         if (!e?.alive || !e.boss?.awake) continue;
-        const cp = A.socketPos(v.rig, 'core', new THREE.Vector3());
+        const cp = A.socketPos(v.rig, 'core', tv3);
         pool.add({ x: cp.x, y: cp.y, z: cp.z, color: 0xff7a2a, intensity: e.boss.caged ? 10 : 22, distance: 7, priority: 6 });
       }
     }
@@ -188,7 +186,6 @@ export class GameView {
       if (!e?.alive) continue;
       for (const p of A.flameSockets(v)) glow.push(p.x, p.y, p.z, 0.3 + Math.sin(t * 17 + p.x) * 0.04, 1.1, 0.5, 0.18, 1);
     }
-    for (const o of g.objects) if (o.kind === 'rune' && !o.active) pool.add({ x: o.x, y: 1.6, z: o.y, color: 0xff8a30, intensity: 3, distance: 3.5, priority: 4 });
     for (const p of g.projectiles) {
       if (!p.alive) continue;
       glow.push(lerp(p.px, p.x, alpha), 1.2, lerp(p.py, p.y, alpha), 0.9, 2.5, 1.1, 0.35, 1);
@@ -253,11 +250,7 @@ export class GameView {
     this.loot.update(g.drops, t, this.hover.drop);
 
     // ---- camera & grade
-    const vx = (hx - this.lastHX) / Math.max(dt, 1e-3);
-    const vy = (hy - this.lastHY) / Math.max(dt, 1e-3);
-    this.lastHX = hx;
-    this.lastHY = hy;
-    this.cam.update(dt, hx, hy, Math.max(-8, Math.min(8, vx)), Math.max(-8, Math.min(8, vy)));
+    this.cam.update(dt, hx, hy);
     if (this.level.setHole) this.updateHole(hx, hy);
     const darkTarget = g.glutState === 'finsternis' ? 1 : g.glutState === 'daemmer' ? 0.55 : 0;
     this.darkSmooth += (darkTarget - this.darkSmooth) * (1 - Math.exp(-2 * dt));

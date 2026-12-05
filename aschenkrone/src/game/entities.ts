@@ -57,6 +57,8 @@ export class Hero {
   px = 0;
   py = 0;
   facing = 0;
+  /** facing at the start of the last step (rendering interpolates) */
+  pfacing = 0;
   radius = 0.4;
   level = 1;
   xp = 0;
@@ -130,6 +132,7 @@ export class Enemy {
   vx = 0;
   vy = 0;
   facing = 0;
+  pfacing = 0;
   hp = 1;
   maxHp = 1;
   level = 1;

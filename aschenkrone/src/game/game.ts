@@ -289,19 +289,16 @@ export class Game {
 
   // ---------------------------------------------------------------- simulation
 
-  step(dt: number): void {
-    if (this.hitstop > 0) {
-      this.hitstop -= dt;
-      return;
-    }
-    this.time += dt;
-    if (this.mode === 'play') this.stats.time += dt;
+  /** Start of a step: the current state becomes the "previous" one the renderer interpolates from. */
+  private settle(): void {
     const h = this.hero;
     h.px = h.x;
     h.py = h.y;
+    h.pfacing = h.facing;
     for (const e of this.enemies) {
       e.px = e.x;
       e.py = e.y;
+      e.pfacing = e.facing;
     }
     for (const p of this.projectiles) {
       p.px = p.x;
@@ -311,8 +308,21 @@ export class Game {
       p.px = p.x;
       p.py = p.y;
     }
+  }
+
+  step(dt: number): void {
+    // during hitstop everything stands still – also for the interpolation, or figures would jitter between two steps
+    this.settle();
+    if (this.hitstop > 0) {
+      this.hitstop -= dt;
+      return;
+    }
+    this.time += dt;
+    if (this.mode === 'play') this.stats.time += dt;
+    const h = this.hero;
+    // the enemies' flow field: not needed in the settlement
     const tile = Math.floor(h.y) * this.map.w + Math.floor(h.x);
-    if (tile !== this.flowTile) {
+    if (tile !== this.flowTile && !this.layout.hub) {
       this.flowTile = tile;
       this.flow.update(Math.floor(h.x), Math.floor(h.y), 40);
     }

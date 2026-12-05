@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import type { Rig } from '../art/kit';
 import type { EnemyTypeId } from '../data/enemies';
+import { lerp } from '../core/math';
 
 type Key = [number, number];
 
@@ -34,7 +35,8 @@ export function resetPose(rig: Rig): void {
 export interface HeroPose {
   action: string | null;
   p: number;
-  moving: boolean;
+  /** walk pose weight: 0 standing, 1 walking (blended by the caller) */
+  walk: number;
   stride: number;
   time: number;
   hurt: number;
@@ -60,16 +62,17 @@ export function poseHero(rig: Rig, s: HeroPose): void {
   armR.rotation.z = 0.12;
   armL.rotation.x = -0.35;
   armL.rotation.z = -0.15;
-  if (s.moving && !s.action) {
+  const w = s.action ? 0 : s.walk;
+  if (w > 0.001) {
     const ph = (s.stride / 1.6) * Math.PI * 2;
     const sn = Math.sin(ph);
-    legL.rotation.x = sn * 0.62;
-    legR.rotation.x = -sn * 0.62;
-    armR.rotation.x = -0.3 - sn * 0.3;
-    armL.rotation.x = -0.4 + sn * 0.25;
-    body.position.y = by + Math.abs(Math.cos(ph)) * 0.05 - 0.02;
-    body.rotation.x = 0.12;
-    body.rotation.y = sn * 0.08;
+    legL.rotation.x = sn * 0.62 * w;
+    legR.rotation.x = -sn * 0.62 * w;
+    armR.rotation.x = lerp(armR.rotation.x, -0.3 - sn * 0.3, w);
+    armL.rotation.x = lerp(armL.rotation.x, -0.4 + sn * 0.25, w);
+    body.position.y = lerp(body.position.y, by + Math.abs(Math.cos(ph)) * 0.05 - 0.02, w);
+    body.rotation.x = lerp(0.04, 0.12, w);
+    body.rotation.y = sn * 0.08 * w;
   }
   const p = s.p;
   switch (s.action) {

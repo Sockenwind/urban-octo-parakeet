@@ -3,14 +3,16 @@ import * as THREE from 'three';
 const YAW = Math.PI / 4;
 const PITCH = (55 * Math.PI) / 180;
 
-/** Fixed-angle follow camera with trauma shake and zoom. */
+/**
+ * Fixed-angle camera locked onto the hero (as usual in the genre), with trauma shake and zoom.
+ * No look-ahead or smoothing: both made the camera drift after every change of direction or stop ("readjusting").
+ */
 export class CameraRig {
   readonly target = new THREE.Vector3();
   distance = 20;
   desired = 20;
   trauma = 0;
   punch = 0;
-  private lead = new THREE.Vector2();
   private t = 0;
   private ray = new THREE.Raycaster();
   private plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -28,17 +30,14 @@ export class CameraRig {
 
   snap(x: number, y: number): void {
     this.target.set(x, 0, y);
-    this.lead.set(0, 0);
     this.apply(0);
   }
 
-  update(dt: number, x: number, y: number, vx: number, vy: number): void {
+  /** Follow the (interpolated) hero position exactly. */
+  update(dt: number, x: number, y: number): void {
     this.t += dt;
-    const k = 1 - Math.exp(-8 * dt);
-    this.lead.x += (vx * 0.18 - this.lead.x) * (1 - Math.exp(-3 * dt));
-    this.lead.y += (vy * 0.18 - this.lead.y) * (1 - Math.exp(-3 * dt));
-    this.target.x += (x + this.lead.x - this.target.x) * k;
-    this.target.z += (y + this.lead.y - this.target.z) * k;
+    this.target.x = x;
+    this.target.z = y;
     this.distance += (this.desired - this.distance) * (1 - Math.exp(-6 * dt));
     this.trauma = Math.max(0, this.trauma - dt * 1.5);
     this.punch = Math.max(0, this.punch - dt * 2.5);

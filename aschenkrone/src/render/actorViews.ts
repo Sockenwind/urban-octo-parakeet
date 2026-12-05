@@ -4,7 +4,7 @@ import { buildGrubenvogt } from '../art/models/boss';
 import { buildAschling, buildKerzenmoench, buildSalzgraeber, buildSchattenbrut } from '../art/models/enemies';
 import { buildHero } from '../art/models/hero';
 import { buildWeaponGeometry } from '../art/models/weapons';
-import { lerp } from '../core/math';
+import { lerp, lerpAngle } from '../core/math';
 import { BASE_BY_ID } from '../data/bases';
 import type { EnemyTypeId } from '../data/enemies';
 import type { Enemy } from '../game/entities';
@@ -49,6 +49,10 @@ export class ActorViews {
   private pool = new Map<EnemyTypeId, Rig[]>();
   heroX = 0;
   heroY = 0;
+  /** walk pose weight 0..1 and stride distance, both from what is shown */
+  private walk = 0;
+  private stride = 0;
+  private readonly seen = new Set<number>();
 
   constructor() {
     this.hero = buildHero();
@@ -93,13 +97,20 @@ export class ActorViews {
     return out.setFromMatrixPosition(s.matrixWorld);
   }
 
-  syncHero(g: Game, alpha: number, time: number): void {
+  syncHero(g: Game, alpha: number, time: number, dt: number): void {
     const h = g.hero;
     const rig = this.hero;
-    this.heroX = lerp(h.px, h.x, alpha);
-    this.heroY = lerp(h.py, h.y, alpha);
-    rig.root.position.set(this.heroX, 0, this.heroY);
-    rig.root.rotation.y = h.facing;
+    const x = lerp(h.px, h.x, alpha);
+    const y = lerp(h.py, h.y, alpha);
+    // the stride phase follows the distance actually shown (smooth at any refresh rate; jumps such as travel don't count)
+    const moved = Math.hypot(x - this.heroX, y - this.heroY);
+    if (moved < 0.5) this.stride += moved;
+    this.heroX = x;
+    this.heroY = y;
+    rig.root.position.set(x, 0, y);
+    rig.root.rotation.y = lerpAngle(h.pfacing, h.facing, alpha);
+    // walking blends in and out, so a single step without movement (repath, a corner) doesn't make the legs twitch
+    this.walk += ((h.moving ? 1 : 0) - this.walk) * (1 - Math.exp(-14 * dt));
     // weapon model follows the equipped item
     const w = h.equipment.weapon;
     const key = w ? `${w.base}:${w.rarity}` : 'none';
@@ -122,8 +133,8 @@ export class ActorViews {
     poseHero(rig, {
       action: a ? a.kind : null,
       p: a ? Math.min(1, a.t / a.dur) : 0,
-      moving: h.moving,
-      stride: h.stride,
+      walk: this.walk,
+      stride: this.stride,
       time,
       hurt: h.hurtFlash,
       dead: h.dead,
@@ -136,7 +147,8 @@ export class ActorViews {
   }
 
   syncEnemies(g: Game, alpha: number, time: number, dt: number, hoverId: number): void {
-    const seen = new Set<number>();
+    const seen = this.seen;
+    seen.clear();
     for (const e of g.enemies) {
       if (!e.alive && e.deadT > 1.5) continue;
       seen.add(e.id);
@@ -164,7 +176,7 @@ export class ActorViews {
     if (far) return;
     rig.root.position.x = v.x;
     rig.root.position.z = v.y;
-    rig.root.rotation.y = e.facing;
+    rig.root.rotation.y = lerpAngle(e.pfacing, e.facing, alpha);
     const scale = (rig.root.userData.baseScale ?? 1) * (e.elite ? 1.15 : 1);
     rig.root.scale.setScalar(scale);
     poseEnemy(rig, {

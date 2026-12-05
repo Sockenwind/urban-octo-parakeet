@@ -35,7 +35,9 @@ export class RenderCore {
     opts: { preserve?: boolean } = {},
   ) {
     this.quality = quality;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
+    // no MSAA on the canvas: every frame goes through the composer's render targets, the canvas only gets the final
+    // full-screen quad, so multisampling there cost fill rate (on HiDPI screens a lot) without smoothing any edge
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -56,7 +58,8 @@ export class RenderCore {
 
   setQuality(q: Quality): void {
     this.quality = q;
-    const pr = Math.min(window.devicePixelRatio || 1, q === 'high' ? 2 : 1);
+    // HiDPI: 1.5× is barely softer than 2× under bloom and grain, but needs ~45 % fewer pixels per pass
+    const pr = Math.min(window.devicePixelRatio || 1, q === 'high' ? 1.5 : 1);
     this.renderer.setPixelRatio(pr);
     this.composer.setPixelRatio(pr);
     this.bloom.enabled = q === 'high';

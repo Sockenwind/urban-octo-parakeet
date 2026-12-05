@@ -117,6 +117,7 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `node e2e/potion.mjs` | Regressionstest: Q trinkt einen Trank, egal wo die Maus steht (nach `npm run build`) |
 | `npm run check:assets` | prüft: keine Asset-Dateien, keine externen URLs |
 | `npm run sim [-- --sloppy]` | Balancing-Simulation über mehrere Seeds. Der Bot kauft nach jeder Ebene ein und schmiedet gierig um (schlimmster Fall); `--noshop`, `--nocraft`, `--notalents` schalten das ab |
+| `npm run judder [-- --hz 144]` | Läuft mit gehaltener Maus durch die Siedlung (oder `--floor N`) und misst, wie gleichmäßig Kamera und Held bei einer Bildwiederholrate laufen (`--jitter` ms Schwankung, `--trace` je Frame) |
 | `npm run render:intro` | Intro als MP4 rendern (`media/aschenkrone-intro.mp4`) |
 | `node e2e/intro.mjs` | Test: Intro erscheint beim ersten Start, lässt sich überspringen, wird gemerkt |
 | `node e2e/save.mjs` | Test: Speichern, Neuladen, Fortsetzen (in der Siedlung), Neues Spiel mit Rückfrage |

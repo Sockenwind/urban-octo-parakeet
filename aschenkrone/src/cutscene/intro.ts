@@ -419,7 +419,7 @@ export class Intro {
     }
     h.root.position.copy(this.heroPos);
     h.root.rotation.y = facing;
-    poseHero(h, { action: null, p: 0, moving, stride: this.heroStride, time: t, hurt: 0, dead: false, deadT: 0 });
+    poseHero(h, { action: null, p: 0, walk: moving ? 1 : 0, stride: this.heroStride, time: t, hurt: 0, dead: false, deadT: 0 });
     // the soul lantern ignites
     this.lanternGlow = t < K.ignite ? 0.05 : Math.min(1, this.lanternGlow + dt * 3);
     h.material.userData.u.uGlow.value = this.lanternGlow;

@@ -24,6 +24,7 @@ npm run shots          # alle Screenshot-Szenen nach shots/ (oder: npm run shots
 npm run smoke          # Headless-Smoke-Test (Start, Eingaben, Audio, Förderkorb)
 npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Trank)
 npm run sim            # Balancing-Bot über mehrere Seeds (-- --sloppy = schwacher Spieler, --nocraft / --noshop)
+npm run judder         # Laufen mit gehaltener Maus: Gleichlauf von Kamera und Held (-- --hz 144 --jitter 2 --floor 2 --trace)
 ```
 
 Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos: Performance über `shots/bench.json` (`calls`, `cpuMsPerFrame`) beurteilen.
@@ -88,7 +89,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Deko-Modelle (Stollen) · (Raum-Themen) | `art/models/props.ts` · `art/models/roomProps.ts` |
 | Screenshot-Szenen (Räume: `room-*`, Heldenaufstieg, Handwerk) | `app/scenarios.ts`, `app/roomScenarios.ts`, `app/heroScenarios.ts`, `app/craftScenarios.ts` |
 | Effekte aus Ereignissen | `render/fx.ts` |
-| Frame-Orchestrierung, Lichter | `render/gameView.ts` |
+| Frame-Orchestrierung, Lichter · Kamera (fest auf dem Helden) | `render/gameView.ts` · `render/cameraRig.ts` |
 | Eingabe → Absichten | `app/controller.ts` |
 | Klänge | `audio/recipes.ts`, `audio/gameAudio.ts` |
 | Intro (Zeitleiste, Kamera, Sets, Soundtrack) | `cutscene/introScript.ts`, `cutscene/intro.ts`, `cutscene/village.ts`, `cutscene/mineSet.ts`, `cutscene/terrain.ts`, `cutscene/introAudio.ts` |

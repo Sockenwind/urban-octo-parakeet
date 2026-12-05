@@ -75,8 +75,11 @@ export const LOOT = {
   eliteItems: 2,
   chestItems: [2, 3] as const,
   bossItems: 4,
-  /** the concept's weights (V5): about 2–3 glutgeschmiedete per act incl. the boss lantern */
-  rarityWeights: { common: 60, magic: 30, rare: 9, unique: 1 } as Record<Rarity, number>,
+  /**
+   * About 4–7 rare (yellow) items per act incl. the boss's guaranteed one, 1–3 glutgeschmiedete incl. the boss lantern.
+   * Rare was 9 (concept): with elites and chests rolling "at least magic" that made 9–15 yellow items per act (playtest: far too many).
+   */
+  rarityWeights: { common: 63, magic: 33, rare: 3, unique: 1 } as Record<Rarity, number>,
 } as const;
 
 /** Currency "Splitter": drops, chests and the traders in Letzte Flamme. */
