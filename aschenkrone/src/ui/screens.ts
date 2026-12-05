@@ -49,7 +49,10 @@ export class Screens {
    * Title screen. Without a save a click anywhere starts; with a save there are
    * "continue" (also a click anywhere) and "new game" (asks once for confirmation).
    */
-  title(opts: { summary?: string }, onStart: (choice: 'start' | 'continue' | 'new' | 'intro') => void): void {
+  title(
+    opts: { summary?: string; achievements?: { label: string; list: (onBack: () => void) => HTMLElement } },
+    onStart: (choice: 'start' | 'continue' | 'new' | 'intro') => void,
+  ): void {
     const hasSave = !!opts.summary;
     const d = this.show(
       'title',
@@ -66,7 +69,10 @@ export class Screens {
            : `<p class="pulse">${T.clickToStart}</p>`
        }
        <div class="controls-mini">${T.controls.slice(0, 6).map(([k, v]) => `<span><b>${k}</b> ${v}</span>`).join('')}</div>
-       <button class="btn intro-btn">${T.intro.replay}</button>`,
+       <div class="title-extra">
+         <button class="btn intro-btn">${T.intro.replay}</button>
+         ${opts.achievements ? `<button class="btn ach-btn">${opts.achievements.label}</button>` : ''}
+       </div>`,
     );
     let done = false;
     const go = (choice: 'start' | 'continue' | 'new' | 'intro') => {
@@ -83,6 +89,11 @@ export class Screens {
       });
     };
     btn('.intro-btn', () => go('intro'));
+    btn('.ach-btn', () => {
+      if (!opts.achievements || d.querySelector('.ach-list')) return;
+      const list = opts.achievements.list(() => list.remove());
+      d.appendChild(list);
+    });
     btn('.continue-btn', () => go('continue'));
     let confirm = false;
     btn('.new-btn', (b) => {
@@ -91,7 +102,7 @@ export class Screens {
       b.textContent = T.titleMenu.confirmNew;
       b.classList.add('warn');
     });
-    d.addEventListener('click', () => go(hasSave ? 'continue' : 'start'));
+    d.addEventListener('click', () => !d.querySelector('.ach-list') && go(hasSave ? 'continue' : 'start'));
   }
 
   death(onRespawn: () => void): void {
@@ -105,7 +116,7 @@ export class Screens {
     });
   }
 
-  victory(g: Game, onNewRun: () => void): void {
+  victory(g: Game, onNewRun: () => void, achievements?: string): void {
     const best = g.stats.best;
     const bestHtml = best ? `<span style="color:${hex(RARITY_COLOR[best.rarity])}">${best.name}</span>` : '–';
     const d = this.show(
@@ -117,7 +128,9 @@ export class Screens {
          <tr><td>${T.victory.level}</td><td>${g.hero.level}</td></tr>
          <tr><td>${T.victory.deaths}</td><td>${g.stats.deaths}</td></tr>
          <tr><td>${T.victory.best}</td><td>${bestHtml}</td></tr>
+         ${achievements ? `<tr><td>${T.victory.achievements}</td><td>${achievements}</td></tr>` : ''}
        </table>
+       <div class="act-end"><b>${T.victory.actEnd}</b><span>${T.victory.actNext}</span></div>
        <button class="btn">${T.victory.button}</button>`,
     );
     d.querySelector('button')!.addEventListener('click', () => {
@@ -126,8 +139,8 @@ export class Screens {
     });
   }
 
-  pause(content: HTMLElement): void {
-    const d = this.show('pause', `<h1>${T.pause.title}</h1>`);
+  pause(content: HTMLElement, title: string = T.pause.title): void {
+    const d = this.show('pause', `<h1>${title}</h1>`);
     d.appendChild(content);
   }
 

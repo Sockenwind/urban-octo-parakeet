@@ -354,6 +354,9 @@ export class Game {
     h.deadT = 0;
     h.hp = h.stats.maxHp;
     h.glut = Math.max(h.glut, HERO.respawnGlut);
+    // the brazier tops the potions up like when it was lit – otherwise a death at the boss (who heals) with empty
+    // flasks only leads to the next one (ENTSCHEIDUNGEN 53)
+    h.potions = Math.max(h.potions, HERO.potionsBrazier);
     h.action = null;
     h.path = [];
     h.invulnT = 2;

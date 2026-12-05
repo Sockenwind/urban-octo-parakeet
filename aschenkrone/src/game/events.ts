@@ -7,6 +7,7 @@ import type { SkillId } from '../data/skills';
 import type { RuneId, RuneSkill } from '../data/runes';
 import type { TalentId } from '../data/talents';
 import type { FittingId } from '../data/fittings';
+import type { AchievementId } from '../data/achievements';
 
 export type FailReason = 'glut' | 'cooldown' | 'potions' | 'potionsFull' | 'hpFull' | 'inventory' | 'shards' | 'locked' | 'materials';
 
@@ -83,4 +84,6 @@ export interface GameEvents {
   fittingSet: { fitting: FittingId };
   /** Letzte Bastion saved the knight from a deadly hit */
   bastion: { x: number; y: number };
+  /** a profile achievement was unlocked (game/achievements.ts) */
+  achievement: { id: AchievementId };
 }

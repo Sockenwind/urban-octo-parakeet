@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Rng } from '../src/core/rng';
-import { COMBAT, armorReduction, xpToNext } from '../src/data/balance';
+import { COMBAT, HERO, armorReduction, xpToNext } from '../src/data/balance';
+import { BOSS } from '../src/data/enemies';
 import { mitigate, rollHeroHit } from '../src/combat/damage';
 import { Game } from '../src/game/game';
 import { computeStats } from '../src/items/stats';
@@ -94,10 +95,21 @@ describe('combat simulation', () => {
     for (let i = 0; i < 600 && !h.dead; i++) g.step(1 / 60);
     expect(h.dead).toBe(true);
     expect(g.mode).toBe('dead');
+    h.potions = 0;
     g.respawn();
     expect(h.dead).toBe(false);
     expect(h.hp).toBe(h.stats.maxHp);
     expect(g.mode).toBe('play');
+    // the brazier tops the flasks up (no death spiral at the boss, who heals fully)
+    expect(h.potions).toBe(HERO.potionsBrazier);
+    h.potions = HERO.potionsMax;
+    g.respawn();
+    expect(h.potions).toBe(HERO.potionsMax);
+  });
+
+  it("the pit warden's telegraphed stomp and charge hit harder than his hammer", () => {
+    expect(BOSS.stompMult).toBeGreaterThan(1);
+    expect(BOSS.chargeMult).toBeGreaterThan(BOSS.stompMult);
   });
 
   it('a whole floor can be cleared by a simulated hero without errors', () => {

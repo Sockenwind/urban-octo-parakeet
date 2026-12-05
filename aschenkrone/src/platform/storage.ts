@@ -58,6 +58,8 @@ export const KEYS = {
   volumes: 'aschenkrone.volumes.v1',
   quality: 'aschenkrone.quality',
   introSeen: 'aschenkrone.introSeen',
+  /** profile-wide, survives a new game (Steam: achievements and stats of the account) */
+  achievements: 'aschenkrone.achievements.v1',
 } as const;
 
 let store: KeyValueStore = new BrowserStore();

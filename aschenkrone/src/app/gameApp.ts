@@ -17,6 +17,9 @@ import { applyPortal, applySave, type SaveData } from '../game/save';
 import { HubFlow } from './hubFlow';
 import { KEYS, storage } from '../platform/storage';
 import { fmtTime } from '../ui/screens';
+import { AchievementStore } from './achievementStore';
+import { buildAchievementList } from '../ui/achievements';
+import { ACHIEVEMENTS } from '../data/achievements';
 
 export class GameApp {
   game: Game;
@@ -32,6 +35,8 @@ export class GameApp {
   intro: Intro | null = null;
   private skipIntro: (() => void) | null = null;
   readonly slot: SaveSlot;
+  /** profile-wide achievements (persisted like the save game, i.e. not for debug/test starts) */
+  readonly achievements: AchievementStore;
   private loaded: SaveData | null = null;
   private brokenSave = false;
   private readonly hubFlow: HubFlow;
@@ -52,11 +57,13 @@ export class GameApp {
     this.ui = new Ui(document.getElementById('ui')!, this.view, {
       onRespawn: () => this.game.respawn(),
       onHome: () => this.travel(T.ascend, () => this.game.startHub('lift')),
+      achievements: () => `${this.achievements.ach.count} / ${ACHIEVEMENTS.length}`,
     });
     this.hubFlow = new HubFlow(this.ui, this);
     if (cfg.debug) this.ui.enableDebug();
     // debug/test starts (?seed, ?floor, ?debug) neither load nor overwrite the save game
     this.slot = new SaveSlot(cfg.seed === null && cfg.floor === null && !cfg.debug);
+    this.achievements = new AchievementStore(this.slot.enabled);
     const loaded = this.slot.load();
     this.loaded = loaded.data;
     this.brokenSave = loaded.broken;
@@ -66,6 +73,7 @@ export class GameApp {
     this.game = this.createGame(seed, this.loaded ? null : cfg.floor, this.loaded ?? undefined);
     const flush = () => {
       if (this.started) this.slot.write(this.game);
+      if (this.achievements.ach.dirty) this.achievements.write();
     };
     window.addEventListener('pagehide', flush);
     document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
@@ -83,10 +91,13 @@ export class GameApp {
     if (floor) g.startFloor(floor);
     else g.startHub();
     if (save) applyPortal(g, save);
+    // first, so that the victory screen already counts the achievements the pit warden unlocks
+    this.achievements.ach.attach(g);
     this.view.attach(g);
     this.ui.attach(g);
     this.gameAudio.attach(g);
     this.hubFlow.bind(g);
+    g.bus.on('achievement', () => this.achievements.write());
     // autosave: right away at milestones, otherwise a few seconds after changes
     const now = () => this.started && this.game === g && this.slot.write(g);
     const later = () => this.game === g && this.slot.markDirty();
@@ -131,7 +142,8 @@ export class GameApp {
     this.loop.start();
     const s = this.loaded;
     const summary = s ? T.titleMenu.summary(s.hero.level, T.titleMenu.depth(s.progress.maxFloor), fmtTime(s.stats.time)) : undefined;
-    this.ui.screens.title({ summary }, async (choice) => {
+    const achievements = { label: this.achLabel(), list: (back: () => void) => buildAchievementList(this.achievements.ach, back) };
+    this.ui.screens.title({ summary, achievements }, async (choice) => {
       // audio needs the click as user gesture; wait briefly so the intro starts with sound
       await Promise.race([this.audio.start().catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]);
       if (choice === 'new' && this.loaded) {
@@ -202,6 +214,10 @@ export class GameApp {
           storage().set(KEYS.quality, q);
         },
         resume: () => this.togglePause(),
+        achievements: {
+          label: this.achLabel(),
+          open: () => this.ui.screens.pause(buildAchievementList(this.achievements.ach, () => this.reopenPause()), T.achievements.title),
+        },
         restart: () => {
           this.paused = false;
           this.ui.screens.hide();
@@ -209,6 +225,17 @@ export class GameApp {
         },
       }),
     );
+  }
+
+  private achLabel(): string {
+    return T.achievements.button(this.achievements.ach.count, ACHIEVEMENTS.length);
+  }
+
+  /** Back from the achievement list to the pause menu. */
+  private reopenPause(): void {
+    this.paused = false;
+    this.ui.screens.hide();
+    this.togglePause();
   }
 
   /** Render a frame and read back the centre pixel (used by the smoke test). */
@@ -271,6 +298,7 @@ export class GameApp {
     this.ui.update(dt);
     this.gameAudio.tick(g, dt, { active: this.started, paused: this.paused });
     if (this.started && !this.paused) this.slot.tick(dt, g);
+    this.achievements.tick(dt);
     inp.endFrame();
   }
 }

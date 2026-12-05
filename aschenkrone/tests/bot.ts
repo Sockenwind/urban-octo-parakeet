@@ -214,9 +214,15 @@ export function botRun(
           target = e;
         }
       }
+      // braziers and chests stand on blocked tiles: measure the way to the nearest free tile next to them
+      const objDist = (x: number, y: number) => {
+        let best = dist(x, y);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) best = Math.min(best, dist(x + dx, y + dy) + 1);
+        return best;
+      };
       const drop = g.drops.find((d) => dist(d.x, d.y) < 12 && h.inventory.includes(null));
-      const brazier = g.objects.find((o) => o.kind === 'brazier' && !o.active && !o.arena && dist(o.x, o.y) < 14);
-      const chest = g.objects.find((o) => (o.kind === 'chest' || (quests && o.kind === 'page')) && !o.active && dist(o.x, o.y) < 14);
+      const brazier = g.objects.find((o) => o.kind === 'brazier' && !o.active && !o.arena && objDist(o.x, o.y) < 14);
+      const chest = g.objects.find((o) => (o.kind === 'chest' || (quests && o.kind === 'page')) && !o.active && objDist(o.x, o.y) < 14);
       if (target && bd < 14) g.setIntent({ kind: 'attack', targetId: target.id, held: true });
       else if (drop) g.setIntent({ kind: 'pickup', dropId: drop.id });
       else if (brazier) g.setIntent({ kind: 'interact', objId: brazier.id });

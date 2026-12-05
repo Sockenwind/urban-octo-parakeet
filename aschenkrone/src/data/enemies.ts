@@ -41,11 +41,13 @@ export interface EnemyDef {
   height: number;
 }
 
+// V7: all damage about ×1.75 and the pit warden 1.5× life against the earlier values – the bot no longer needed
+// potions at all (ENTSCHEIDUNGEN 53).
 export const ENEMIES: Record<EnemyTypeId, EnemyDef> = {
   aschling: {
     id: 'aschling',
     hp: 18,
-    dmg: 4,
+    dmg: 7,
     speed: 4.2,
     radius: 0.35,
     xp: 6,
@@ -60,7 +62,7 @@ export const ENEMIES: Record<EnemyTypeId, EnemyDef> = {
   salzgraeber: {
     id: 'salzgraeber',
     hp: 45,
-    dmg: 9,
+    dmg: 15.5,
     speed: 3.0,
     radius: 0.45,
     xp: 14,
@@ -83,7 +85,7 @@ export const ENEMIES: Record<EnemyTypeId, EnemyDef> = {
   kerzenmoench: {
     id: 'kerzenmoench',
     hp: 30,
-    dmg: 7,
+    dmg: 12,
     speed: 2.6,
     radius: 0.4,
     xp: 16,
@@ -98,7 +100,7 @@ export const ENEMIES: Record<EnemyTypeId, EnemyDef> = {
   schattenbrut: {
     id: 'schattenbrut',
     hp: 25,
-    dmg: 6,
+    dmg: 10.5,
     speed: 5.0,
     radius: 0.35,
     xp: 4,
@@ -112,9 +114,9 @@ export const ENEMIES: Record<EnemyTypeId, EnemyDef> = {
   },
   grubenvogt: {
     id: 'grubenvogt',
-    hp: 1400,
+    hp: 2100,
     hpLevel: 7,
-    dmg: 22,
+    dmg: 38,
     speed: 2.4,
     radius: 1.1,
     xp: 400,
@@ -137,8 +139,13 @@ export const ENEMIES: Record<EnemyTypeId, EnemyDef> = {
 };
 
 export const BOSS = {
-  stompDmg: 30,
-  chargeDmg: 35,
+  /**
+   * Stomp and charge as multiples of the hammer's damage (which grows with the boss's level). They were a flat
+   * 30 / 35 – fine for the level-7 boss of the prototype, but on floor 6 the telegraphed attacks had become the
+   * weakest ones (ENTSCHEIDUNGEN 53).
+   */
+  stompMult: 1.1,
+  chargeMult: 1.25,
   stompRadius: 5,
   stompWindup: 1.2,
   chargeWindup: 1.0,

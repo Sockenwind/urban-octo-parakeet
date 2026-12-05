@@ -242,6 +242,17 @@ export const SOUNDS: Record<string, SoundDef> = {
       bell(c, out, 1046, 0.5, 1.4, 0.4);
     },
   },
+  /** an achievement: three bells rising in D (A4 – D5 – A5), like the music's bells */
+  achievement: {
+    dur: 2.4,
+    gain: 0.4,
+    wet: 0.5,
+    recipe: (c, out) => {
+      bell(c, out, 440, 0.45, 1.2, 0);
+      bell(c, out, 587.3, 0.45, 1.3, 0.16);
+      bell(c, out, 880, 0.5, 1.8, 0.32);
+    },
+  },
   brazier: {
     dur: 1.2,
     gain: 0.2,

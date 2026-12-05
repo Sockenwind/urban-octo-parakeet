@@ -18,6 +18,7 @@ import { LampPanel } from './lamp';
 import { NameLabels } from './nameLabels';
 import { JournalPanel } from './journal';
 import { UnlockCard } from './unlockCard';
+import { AchievementToast } from './achievements';
 import { HeroBook } from './heroBook';
 import { RUNE_BY_ID } from '../data/runes';
 import { SKILL_UNLOCK } from '../data/skills';
@@ -28,6 +29,8 @@ export interface UiCallbacks {
   onRespawn?: () => void;
   /** Victory screen: back to the settlement. */
   onHome?: () => void;
+  /** "n / m" for the victory screen */
+  achievements?: () => string;
 }
 
 /** Root of the HTML/CSS user interface on top of the canvas. */
@@ -42,6 +45,7 @@ export class Ui {
   readonly charSheet = new CharSheet();
   readonly journal = new JournalPanel();
   readonly unlock = new UnlockCard();
+  readonly achToast = new AchievementToast();
   readonly heroBook = new HeroBook();
   readonly labels = new LootLabels((id) => {
     if (this.game && this.game.mode === 'play') this.game.setIntent({ kind: 'pickup', dropId: id });
@@ -72,7 +76,7 @@ export class Ui {
     this.root = root;
     root.innerHTML = '';
     this.shop.notify = this.inventory.notify = this.heroBook.notify = this.forge.notify = this.lamp.notify = (t) => this.messages.show(t);
-    root.append(this.labels.el, this.names.el, this.minimap.el, this.hud.top, this.numbers.el, this.hud.el, this.unlock.el, this.inventory.el, this.charSheet.el, this.journal.el, this.shop.el, this.forge.el, this.lamp.el, this.heroBook.el, this.dialog.el, this.messages.el, this.screens.el, this.tooltip.el);
+    root.append(this.labels.el, this.names.el, this.minimap.el, this.hud.top, this.numbers.el, this.hud.el, this.unlock.el, this.inventory.el, this.charSheet.el, this.journal.el, this.shop.el, this.forge.el, this.lamp.el, this.heroBook.el, this.dialog.el, this.messages.el, this.screens.el, this.achToast.el, this.tooltip.el);
   }
 
   /** Overlays that take all input (keys too). The conversation box counts: its answers use the number keys. */
@@ -170,7 +174,7 @@ export class Ui {
           if (g.mode === 'dead') this.screens.death(() => this.cb.onRespawn?.());
         }, 1400);
       }),
-      on('victory', () => this.screens.victory(g, () => this.cb.onHome?.())),
+      on('victory', () => this.screens.victory(g, () => this.cb.onHome?.(), this.cb.achievements?.())),
       on('shards', (e) => this.numbers.spawn(e.x, e.y, 1.4, T.shardsGain(e.amount), 'shards')),
       on('floorStart', (e) => {
         this.dialog.hide();
@@ -192,6 +196,7 @@ export class Ui {
         this.messages.show(e.active ? R.nowActive : R.stored);
       }),
       on('talentReset', () => this.messages.show(T.heroBook.resetDone)),
+      on('achievement', (e) => this.achToast.show(e.id)),
       on('skillUnlocked', (e) => {
         this.unlock.show(e.skill);
         this.hud.flash(e.skill);
@@ -279,5 +284,7 @@ export class Ui {
     this.numbers.update(dt, v.cam, v.core.width, v.core.height);
     this.messages.update(dt);
     this.unlock.update(dt);
+    this.achToast.update(dt);
+    this.achToast.el.classList.toggle('low', this.screens.kind !== 'none');
   }
 }

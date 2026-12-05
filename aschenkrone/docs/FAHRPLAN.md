@@ -22,7 +22,8 @@ Grundlage: [`KONZEPT.md`](KONZEPT.md), Abschnitt 16. Stand: Phase 0 (Prototyp) i
 
 | Punkt | Gemeldet | Hinweise |
 |---|---|---|
-| **Intro: Schrift abgeschnitten** | Dezember 2026, beim Ansehen des Intros | Prüfen: Titel „ASCHENKRONE“ mit großem Buchstabenabstand in schmalen Fenstern; Untertitel und Überspringen-Hinweis bei niedriger Fensterhöhe (Letterbox 11vh); Steam-Deck-Format 1280×800 (L3). Stills in mehreren Größen rendern: `node e2e/render-intro.mjs --width 900 --height 600 --stills 5,20,50.5`. |
+| **Spieltest der Schwierigkeit (V7)** | Dezember 2026 | Werte stammen aus dem Bot (ENTSCHEIDUNGEN 53). Ist es für Menschen zu hart oder zu leicht, zuerst `ENEMIES[*].dmg` (Grundschaden) bzw. `SCALING.dmg` ändern und mit `npm run tune` gegenprüfen. |
+| **Oswins Waren: zu viele gelbe?** | Dezember 2026, bei „gelbe Gegenstände zu häufig“ | Die Beute ist angepasst (ENTSCHEIDUNGEN 48). Oswin bietet weiterhin 40 % seltene Waren an (`ECONOMY.oswinWeights`); bei Bedarf senken. |
 
 ## Phase 1 – Vertical Slice „Akt 1“ (Ziel: Demo-tauglich)
 
@@ -34,7 +35,7 @@ Grundlage: [`KONZEPT.md`](KONZEPT.md), Abschnitt 16. Stand: Phase 0 (Prototyp) i
 | ✅ **V4 Heldenaufstieg: Glutrunen & Talentbaum** | Fertigkeiten nach Stufe, 3 Runen pro Fertigkeit (gefunden, nicht gekauft), Talentbaum Aschenritter (3 Zweige à 8 Knoten, ein Punkt pro Stufe), Heldenbuch (T), Umlernen bei der Chronistin, datengetrieben | Jede Rune verändert sichtbar das Spiel; Tests für Werte-Aggregation — *Tests für Freischaltung, Talentregeln, Werte, Runen, Spielstand v4; Simulation weiter ohne Tode (ENTSCHEIDUNGEN 34–39)* |
 | ✅ **V5 Schmiedin & Lampenmacher** | Zerlegen → Asche/Glutkerne, Affix umschmieden, Laternen-Upgrades | Crafting-Schleife funktioniert und ist balanciert — *zuerst die Wirtschaft gestrafft (Tränke teurer, halb so viele Splitter, Seltenheiten nach Konzept). Umschmieden: eine Eigenschaft je Gegenstand, Werte nie über der Gegenstandsstufe, steigende Kosten. Fassungen als Abwägung. Gieriger Schmiede-Bot: Schaden ±0, Zähigkeit ca. +10 %, schwache Läufe werden besser, starke nicht (ENTSCHEIDUNGEN 40–46)* |
 | ✅ **V6 Musik & Atmosphäre** | generative Musik (phrygisch d, Kampfschicht), Hub-Atmosphäre | Musik reagiert auf Kampf/Ruhe; Lautstärkeregler — *Flächen, Glocken und Akkordfolge je Ort (Siedlung, Mine, Grubenvogt), Trommeln und Puls nach Zahl der jagenden Gegner, dünner in der Finsternis. Siedlung: offener Wind, großes Feuer nach Entfernung, Branns Amboss im Takt seiner Animation. Eigener Musikregler, Hall je Bus. Tests: Tonart und Muster (Unit), Pegel, Ortswechsel, Trommeln, Regler (`e2e/music.mjs`); ENTSCHEIDUNGEN 50–52* |
-| **V7 Erfolge, Balancing, Feinschliff** | lokale Erfolge (L5), Balancing per Bot, Spieltests, Bugfixes | Akt 1 ist als **Steam-Demo** vorzeigbar |
+| ✅ **V7 Erfolge, Balancing, Feinschliff** | lokale Erfolge (L5), Balancing per Bot, Spieltests, Bugfixes | Akt 1 ist als **Steam-Demo** vorzeigbar — *27 Erfolge im Profil (Einblendung, Liste im Pausenmenü und auf dem Titel), Schwierigkeit deutlich erhöht (Gegnerschaden ×1,75 auf Ebene 1 bis ×2,7 auf Ebene 6, stärkere Elites und Grubenvogt, Tränke beim Wiederbeleben), Bot-Fehler bei Glutschalen und Truhen behoben, Schrift in kleinen Fenstern, Siegbildschirm als Ende von Akt 1; Tests: Erfolge (Unit, `e2e/achievements.mjs`), Layout (`e2e/layout.mjs`); ENTSCHEIDUNGEN 53–57. **Offen: Spieltest der neuen Schwierigkeit durch Menschen.*** |
 
 ## Phase 2 – Breite
 

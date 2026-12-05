@@ -2,6 +2,7 @@ import { PAGE_COUNT } from '../data/pages';
 import { PAGE_TEXTS, QUEST_TEXTS } from './deStory';
 import { HERO_BOOK, TALENT_TEXTS } from './deHero';
 import { FITTING_NAMES, FIT_FX, FORGE, LAMP, MATERIAL_NAMES, costText, gainText } from './deCraft';
+import { ACHIEVEMENT_TEXTS, ACHIEVEMENT_UI } from './deAchievements';
 
 /** All player-facing texts. */
 export const T = {
@@ -215,6 +216,10 @@ export const T = {
     level: 'Stufe',
     best: 'Beste Beute',
     deaths: 'Tode',
+    achievements: 'Erfolge',
+    /** the end of act 1 – of the demo, until act 2 exists */
+    actEnd: 'Ende von Akt 1 · Die Salzminen',
+    actNext: 'Akt 2 – die Versunkene Sonnenkathedrale – folgt. Bis dahin: Letzte Flamme hält ihr Feuer für dich am Brennen.',
     button: 'Zurück nach Letzte Flamme',
   },
   pause: {
@@ -312,6 +317,7 @@ export const T = {
   },
   talents: TALENT_TEXTS,
   heroBook: HERO_BOOK,
+  achievements: { ...ACHIEVEMENT_UI, list: ACHIEVEMENT_TEXTS },
   craft: { forge: FORGE, lamp: LAMP, materials: MATERIAL_NAMES, fittings: FITTING_NAMES, fitFx: FIT_FX, cost: costText, gain: gainText },
   skillLocked: (n: number) => `Noch nicht erlernt – ab Stufe ${n}.`,
   skillLockShort: (n: number) => `Stufe ${n}`,

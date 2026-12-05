@@ -45,12 +45,16 @@ export const GLUT = {
   lichtfresserRadius: 5,
 } as const;
 
+/**
+ * Enemy growth per level and the elite multipliers. V7 (harder): +15 % damage per level (was 10 %),
+ * elites 3.5× life and 1.65× damage (were 3 / 1.5) – see ENTSCHEIDUNGEN 53.
+ */
 export const SCALING = {
   hp: 1.15,
-  dmg: 1.1,
+  dmg: 1.15,
   xp: 1.1,
-  eliteHp: 3,
-  eliteDmg: 1.5,
+  eliteHp: 3.5,
+  eliteDmg: 1.65,
   eliteXp: 4,
 } as const;
 

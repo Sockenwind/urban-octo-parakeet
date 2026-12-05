@@ -10,8 +10,9 @@ Das Spiel wird erst fertig gebaut und soll danach auf Steam erscheinen. Für **j
 - Persistentes nur über `src/platform/storage.ts`, nie direkt über `localStorage`.
 - Eingaben als Aktionen; nichts darf nur per Hover erreichbar sein (Gamepad kommt später).
 - UI muss bei 1280×800 (Steam Deck) lesbar sein.
-- Alle Texte in `i18n/de.ts` (lange Geschichtstexte in `i18n/deStory.ts`, Talente und Runen in `i18n/deHero.ts`, Schmiede und Fassungen in `i18n/deCraft.ts`, eingebunden in `T`).
-- Erfolge als Daten, ausgelöst über Ereignisse.
+- Alle Texte in `i18n/de.ts` (lange Geschichtstexte in `i18n/deStory.ts`, Talente und Runen in `i18n/deHero.ts`, Schmiede und Fassungen in `i18n/deCraft.ts`, Erfolge in `i18n/deAchievements.ts`, eingebunden in `T`).
+- Erfolge als Daten (`data/achievements.ts`), ausgelöst über Ereignisse; IDs nie umbenennen.
+- Neue Texte und Fenster auch bei kleinen Fenstern prüfen (`node e2e/layout.mjs`).
 
 Der nächste offene Meilenstein steht in `docs/FAHRPLAN.md`.
 
@@ -22,8 +23,9 @@ npm run dev            # Entwicklungsserver
 npm run check          # typecheck + test + build + check:assets  → vor jedem Commit grün
 npm run shots          # alle Screenshot-Szenen nach shots/ (oder: npm run shots -- combat boss)
 npm run smoke          # Headless-Smoke-Test (Start, Eingaben, Audio, Förderkorb)
-npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Trank)
-npm run sim            # Balancing-Bot über mehrere Seeds (-- --sloppy = schwacher Spieler, --nocraft / --noshop)
+npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank)
+npm run sim            # Balancing-Bot über mehrere Seeds (-- --sloppy = schwacher Spieler, --nocraft / --noshop), meldet erreichte Erfolge
+npm run tune           # Schwierigkeit: normaler + nachlässiger Bot unter mehreren Einstellungen (-- --cfg='[{"name":"x","dmg":1.1}]')
 npm run judder         # Laufen mit gehaltener Maus: Gleichlauf von Kamera und Held (-- --hz 144 --jitter 2 --floor 2 --trace)
 ```
 
@@ -82,7 +84,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Gegner-KI · Boss | `game/enemySystem.ts` · `game/boss.ts` |
 | Glut, Licht, Schattenbrut | `game/glutSystem.ts` |
 | Beute, Funken, Tränke | `game/lootSystem.ts` |
-| Formeln & Startwerte | `data/balance.ts`, `combat/damage.ts` |
+| Formeln & Startwerte · Gegner- und Bosswerte (Schwierigkeit, ENTSCHEIDUNGEN 53) | `data/balance.ts`, `combat/damage.ts` · `data/enemies.ts` |
 | Ebenen: Zonen, Größen, Wegpunkte, Raum-Themen-Gewichte | `data/floors.ts` |
 | Dungeon-Erzeugung · Raum-Themen (Säulen, Mittelstücke) · Kleindeko | `world/dungeonGen.ts` · `world/rooms.ts` · `world/decor.ts` |
 | Level-Darstellung, Wand-Ausblendung · Deko-Mesh und Raumlichter · Zonen-Farben | `render/levelView.ts` · `render/decorMesh.ts` · `render/zoneLook.ts` |
@@ -92,5 +94,6 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Frame-Orchestrierung, Lichter · Kamera (fest auf dem Helden) | `render/gameView.ts` · `render/cameraRig.ts` |
 | Eingabe → Absichten | `app/controller.ts` |
 | Klänge · Mixer · Ereignis-Bindung | `audio/recipes.ts` · `audio/engine.ts` · `audio/gameAudio.ts` |
+| Erfolge: Daten · Zähler aus `game.bus` · Profilspeicher · Einblendung und Liste · Texte | `data/achievements.ts` · `game/achievements.ts` · `app/achievementStore.ts` · `ui/achievements.ts` · `i18n/deAchievements.ts` |
 | Musik: Tonart, Akkordfolgen, Rhythmus, Spannung (Daten) · Erzeugung · Spannung aus dem Spiel · Atmosphäre je Ort · Offline-Pegel und Hörproben | `data/music.ts` · `audio/music.ts` · `game/tension.ts` · `audio/ambience.ts` · `audio/preview.ts` |
 | Intro (Zeitleiste, Kamera, Sets, Soundtrack) | `cutscene/introScript.ts`, `cutscene/intro.ts`, `cutscene/village.ts`, `cutscene/mineSet.ts`, `cutscene/terrain.ts`, `cutscene/introAudio.ts` |

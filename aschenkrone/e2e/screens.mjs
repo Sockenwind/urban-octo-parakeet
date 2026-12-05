@@ -1,4 +1,4 @@
-// Ad-hoc captures of the menu screens (title, pause, death) into ./shots.
+// Ad-hoc captures of the menu screens (title, pause, death, victory = end of act 1) into ./shots.
 import { chromium } from 'playwright';
 import { startServer } from './server.mjs';
 
@@ -24,6 +24,17 @@ await page.evaluate(() => {
 await page.waitForFunction(() => document.querySelector('.death-screen.show'), null, { timeout: 20000 });
 await page.waitForTimeout(900);
 await page.screenshot({ path: 'shots/screen-death.png' });
+await page.click('.death-screen .btn');
+await page.waitForTimeout(600);
+await page.evaluate(() => {
+  const g = window.__app.game;
+  g.mode = 'victory';
+  g.stats.time = 3725;
+  g.bus.emit('victory', {});
+});
+await page.waitForSelector('.victory-screen.show');
+await page.waitForTimeout(900);
+await page.screenshot({ path: 'shots/screen-victory.png' });
 console.log('✓ screens captured');
 await browser.close();
 await close();

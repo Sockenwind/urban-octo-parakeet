@@ -9,6 +9,8 @@ export interface PauseActions {
   setQuality: (q: Quality) => void;
   resume: () => void;
   restart: () => void;
+  /** "Erfolge (n/m)" */
+  achievements: { label: string; open: () => void };
 }
 
 /** Content of the pause screen: volume sliders, quality, controls, buttons. */
@@ -36,7 +38,7 @@ export function buildPauseMenu(a: PauseActions): HTMLElement {
         <table class="ctl">${T.controls.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>
       </div>
     </div>
-    <div class="buttons"><button class="btn resume">${T.pause.resume}</button><button class="btn restart">${T.pause.restart}</button></div>`;
+    <div class="buttons"><button class="btn resume">${T.pause.resume}</button><button class="btn ach-btn">${a.achievements.label}</button><button class="btn restart">${T.pause.restart}</button></div>`;
   d.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((inp) =>
     inp.addEventListener('input', () => a.setVolume(inp.dataset.k as keyof Volumes, Number(inp.value) / 100)),
   );
@@ -49,5 +51,6 @@ export function buildPauseMenu(a: PauseActions): HTMLElement {
   );
   d.querySelector('.resume')!.addEventListener('click', () => a.resume());
   d.querySelector('.restart')!.addEventListener('click', () => a.restart());
+  d.querySelector('.ach-btn')!.addEventListener('click', () => a.achievements.open());
   return d;
 }

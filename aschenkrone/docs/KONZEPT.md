@@ -643,15 +643,17 @@ Mittel: InstancedMesh für Boden, Wände und Requisiten; Figuren mit ≤ 6 Meshe
 
 | Gegner | Leben | Schaden | Angriffstakt | Tempo | Reichweite | XP |
 |---|---|---|---|---|---|---|
-| Aschling | 18 | 4 | 1,0 s | 4,2 m/s | 1,2 m | 6 |
-| Salzgräber | 45 | 9 (Hieb mit 0,7 s Vorlauf) | 2,0 s | 3,0 m/s | 1,8 m | 14 |
-| Kerzenmönch | 30 | 7 (Projektil 9 m/s) | 2,2 s | 2,6 m/s | 10 m | 16 |
-| Schattenbrut | 25 | 6 | 1,2 s | 5,0 m/s | 1,2 m | 4 |
-| Grubenvogt | 1400 (fest) | 22 / Stampfen 30 / Ansturm 35 | – | 2,4 m/s (P3: 3,1) | – | 400 |
+| Aschling | 18 | 7 | 1,0 s | 4,2 m/s | 1,2 m | 6 |
+| Salzgräber | 45 | 15,5 (Hieb mit 0,7 s Vorlauf) | 2,0 s | 3,0 m/s | 1,8 m | 14 |
+| Kerzenmönch | 30 | 12 (Projektil 9 m/s) | 2,2 s | 2,6 m/s | 10 m | 16 |
+| Schattenbrut | 25 | 10,5 | 1,2 s | 5,0 m/s | 1,2 m | 4 |
+| Grubenvogt | 2100 bei Stufe 7 | 38 / Stampfen ×1,1 / Ansturm ×1,25 | – | 2,4 m/s (P3: 3,1) | – | 400 |
 
-**Skalierung:** Gegnerstufe = 1 + 3 · (Ebene − 1), also 1 / 4 / 7.
-Leben × 1,15^(Stufe−1) · Schaden × 1,10^(Stufe−1) · XP × 1,10^(Stufe−1).
-**Elites:** Leben ×3, Schaden ×1,5, XP ×4.
+Schaden seit V7 etwa ×1,75 gegenüber dem ursprünglichen Konzept (4 / 9 / 7 / 6 / 22, Boss 1400 Leben, Stampfen und Ansturm fest 30 / 35), siehe ENTSCHEIDUNGEN 53.
+
+**Skalierung:** Gegnerstufe = 1 + 2 · (Ebene − 1), also 1 / 3 / 5 / 7 / 9 / 11 (Prototyp mit drei Ebenen: 1 + 3 · (Ebene − 1)).
+Leben × 1,15^(Stufe−1) · Schaden × 1,15^(Stufe−1) (bis V6: 1,10) · XP × 1,10^(Stufe−1).
+**Elites:** Leben ×3,5, Schaden ×1,65, XP ×4 (bis V6: ×3 / ×1,5).
 
 ### 15.3 Formeln
 

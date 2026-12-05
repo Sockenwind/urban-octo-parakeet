@@ -54,11 +54,16 @@ Das Spiel speichert automatisch: beim Betreten einer Ebene oder der Siedlung, be
 
 Die Musik entsteht während des Spiels, per WebAudio, in phrygisch d: langsame Flächen folgen einer Akkordfolge je Ort, darüber einzelne Glockentöne, manchmal eine kurze absteigende Figur. In der Siedlung klingt sie wärmer (B- und F-Dur), in der Mine dunkler (der Halbton d–es), beim Grubenvogt drängender (96 statt 80 Schläge pro Minute, Akkordwechsel alle sechs Sekunden, metallische Schläge). Jagen Gegner den Helden, blenden Trommeln und ein tiefer Puls ein, je mehr Gegner, desto lauter; nach dem Kampf klingen sie in einigen Sekunden aus. Erlischt die Laterne, wird die Musik dünn und dunkel, und der Herzschlag tritt nach vorn. Im Pausenmenü hat die Musik einen eigenen Regler.
 
+## Erfolge
+
+27 Erfolge, etwa *Erste Asche*, *Zeichenbrecher* (zehn Elitegegner), *Im Dunkeln* (25 Gegner in völliger Finsternis), *Josts Tagebuch* (alle Seiten in einem Spiel), *Volles Runenbuch*, *Unversehrt* (der Grubenvogt ohne einen Tod im Spiel) oder *Eilige Schicht* (unter 45 Minuten). Ein Erfolg ist verborgen. Wird einer freigeschaltet, erscheint oben rechts eine Karte mit Glockenklang. Die Liste mit Fortschritt öffnet sich im Pausenmenü und auf dem Titelbildschirm über „Erfolge“. Erfolge gehören zum Profil, nicht zum Spielstand: Ein neues Spiel behält sie. Ein Durchgang durch Akt 1 schaltet etwa zwei Drittel frei.
+
 ## Die Mine
 
 - **Sechs Ebenen in drei Zonen:** obere Stollen (1–2), Salzkavernen (3–4), tiefe Sohle (5–6, Halle des Grubenvogts). Jede Zone hat eigene Farben und eigene Raumarten: Lager, Lager der Hauer, Kapelle, Kristallgrotte, Lorenhalle, Beinhaus, Säulenhalle, eingestürzte Kammer.
 - **Tagebuchseiten:** zwölf Seiten, zwei je Ebene. Pro Besuch liegt höchstens eine auf der Ebene, meist in einer abgelegenen Sackgasse (auf der Karte ein heller Punkt). Beim Aufheben wird sie vorgelesen, danach steht sie im **Tagebuch (J)**.
 - Jede Fahrt hinab erzeugt neue Ebenen, die zweite Seite einer Ebene findet man also beim nächsten Besuch.
+- **Schwierigkeit:** Die Gegner werden mit jeder Ebene deutlich gefährlicher, Elites und der Grubenvogt besonders. Ohne Heiltränke kommt man nicht durch, Händler und Schmiede lohnen sich. Wer stirbt, steht an der letzten Glutschale wieder auf; sie füllt die Tränke auf 3 auf. Der Grubenvogt heilt sich dann allerdings vollständig. Nach seinem Sieg endet Akt 1, das Spiel geht in der Siedlung weiter.
 
 ## Heldenaufstieg
 
@@ -121,7 +126,8 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `npm run smoke` | Smoke-Test im Headless-Browser: Start, 10 s Eingaben, Audio-Pegel, Förderkorb |
 | `node e2e/potion.mjs` | Regressionstest: Q trinkt einen Trank, egal wo die Maus steht (nach `npm run build`) |
 | `npm run check:assets` | prüft: keine Asset-Dateien, keine externen URLs |
-| `npm run sim [-- --sloppy]` | Balancing-Simulation über mehrere Seeds. Der Bot kauft nach jeder Ebene ein und schmiedet gierig um (schlimmster Fall); `--noshop`, `--nocraft`, `--notalents` schalten das ab |
+| `npm run sim [-- --sloppy]` | Balancing-Simulation über mehrere Seeds. Der Bot kauft nach jeder Ebene ein und schmiedet gierig um (schlimmster Fall); `--noshop`, `--nocraft`, `--notalents` schalten das ab. Am Ende jedes Laufs: die erreichten Erfolge |
+| `npm run tune [-- --cfg='[…]']` | Schwierigkeit ausprobieren: normaler und nachlässiger Bot über sechs Seeds mit mehreren Einstellungen (Gegnerschaden, Leben, Skalierung, Boss, Auftrags-Erfahrung), Ausgabe: Siege, Tode je Ebene, Tränke, Bosskampfdauer |
 | `npm run judder [-- --hz 144]` | Läuft mit gehaltener Maus durch die Siedlung (oder `--floor N`) und misst, wie gleichmäßig Kamera und Held bei einer Bildwiederholrate laufen (`--jitter` ms Schwankung, `--trace` je Frame) |
 | `npm run render:intro` | Intro als MP4 rendern (`media/aschenkrone-intro.mp4`) |
 | `node e2e/intro.mjs` | Test: Intro erscheint beim ersten Start, lässt sich überspringen, wird gemerkt |
@@ -131,7 +137,9 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `node e2e/herobook.mjs` | Test: gesperrte Fertigkeiten, Heldenbuch (T), Talent lernen, Glutrune setzen, Umlernen bei der Chronistin |
 | `node e2e/forge.mjs` | Test: Branns Esse (Amboss per Rechtsklick, Umschmieden mit Auswahl, Zerlegen) und Oswins Fassungen |
 | `node e2e/music.mjs [--samples]` | Test: Pegel jeder Stimmung, Siedlung → Mine, Trommeln bei jagenden Gegnern und danach aus, Musikregler. `--samples` schreibt Hörproben (MP3, mit ffmpeg) nach `shots/` |
-| `npm run e2e` | Build und alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Trank) |
+| `node e2e/achievements.mjs` | Test: Erfolge auf dem Titel und im Pausenmenü, Einblendung beim ersten Kill, Speicherung im Profil über ein Neuladen hinweg |
+| `node e2e/layout.mjs` | Test: Titel, Intro-Titel und Knöpfe passen ins Fenster (Telefon hoch und quer, Steam Deck) |
+| `npm run e2e` | Build und alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank) |
 | `npm run check` | Typprüfung + Tests + Build + Asset-Prüfung |
 
 Für `shots` und `smoke` braucht Playwright einen Chromium (`npx playwright install chromium`, falls noch keiner installiert ist).
@@ -143,7 +151,7 @@ src/
 ├─ main.ts        Einstieg: Spiel, Galerie (?scene) oder Screenshot-Szene (?shot)
 ├─ core/          fester Zeitschritt, Eingabe, seeded RNG (sfc32), Event-Bus, Heap, Mathe
 ├─ world/         Dungeon-Generator (BSP-Räume, Gänge, Höhlen), Siedlungskarte, Requisiten, A*, Flussfeld, Kollision, Fog of War
-├─ game/          Spielzustand: Held, Gegner-KI, Boss, Glut/Licht, Beute, Projektile – kein three.js
+├─ game/          Spielzustand: Held, Gegner-KI, Boss, Glut/Licht, Beute, Projektile, Erfolge – kein three.js
 ├─ combat/        Schadensformeln
 ├─ items/         Gegenstandsgenerator, Werte-Aggregation, Inventar, Handel, Schmiede-Regeln
 ├─ data/          Tabellen: Gegner, Fertigkeiten, Basisgegenstände, Affixe, Glutgeschmiedete, Ebenen, Balancing
@@ -152,7 +160,7 @@ src/
 ├─ audio/         Klangrezepte (WebAudio), Mixer, generative Musik, Atmosphäre je Ort, Ereignis-Bindung
 ├─ cutscene/      Intro: Sets (Himmel, Berge, Dorf, Mine), Regie, Untertitel, Soundtrack
 ├─ ui/            HUD, Inventar, Tooltips, Charakter, Minikarte, Bildschirme, Schadenszahlen, Gespräche, Händler, Esse, Werkbank
-└─ i18n/          alle sichtbaren Texte (de.ts; Geschichte in deStory.ts, Talente/Runen in deHero.ts, Schmiede/Fassungen in deCraft.ts)
+└─ i18n/          alle sichtbaren Texte (de.ts; Geschichte in deStory.ts, Talente/Runen in deHero.ts, Schmiede/Fassungen in deCraft.ts, Erfolge in deAchievements.ts)
 ```
 
 **Prinzipien**
@@ -192,8 +200,10 @@ src/
 
 **Musik:** Tonleiter, Akkorde, Akkordfolge, Klangfarbe, Glocken und Tempo je Ort, das Trommelmuster und wie stark Gegner die Spannung treiben, stehen in `data/music.ts`. Neue Akkorde müssen in phrygisch d liegen (ein Test prüft das). Den Klang selbst erzeugt `audio/music.ts`, die Atmosphäre je Ort `audio/ambience.ts`.
 
+**Erfolg:** Eintrag in `ACHIEVEMENTS` (`data/achievements.ts`: Statistik und Ziel, optional verborgen) und Text in `ACHIEVEMENT_TEXTS` (`i18n/deAchievements.ts`). Eine neue Statistik braucht einen `StatId` und eine Zeile in `Achievements.attach` (`game/achievements.ts`), die sie aus einem `game.bus`-Ereignis speist. IDs nie umbenennen: Der Steam-Build ordnet sie den Steam-Errungenschaften zu.
+
 **Glutrune:** Eintrag in `RUNES` (`data/runes.ts`), Zahlen in `RUNE_PARAMS`, Text in `RUNE_TEXTS` (`i18n/deHero.ts`) und die Wirkung in `game/runeEffects.ts` (`hasRune(h, '…')`). Wann eine Fertigkeit verfügbar wird, steht in `SKILL_UNLOCK` (`data/skills.ts`).
 
 ## Stand
 
-Alle sechs Meilensteine des Prototyp-Auftrags sind umgesetzt. Den Stand der Abnahmekriterien und die bekannten Grenzen beschreibt [`docs/ABNAHME.md`](docs/ABNAHME.md), Abweichungen vom Konzept [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md). Danach kamen hinzu: Intro, Spielstände (V1), die Siedlung Letzte Flamme mit Händlern, Splittern und Wegpunkten (V2), der vollständige Akt 1 mit sechs Ebenen, Raumarten, Tagebuchseiten und Aufträgen (V3), der Heldenaufstieg mit Fertigkeiten nach Stufe, Talentbaum und Glutrunen (V4) Schmiedin und Lampenmacher mit straffer Wirtschaft (V5) und generative Musik mit Kampfschicht und eigener Atmosphäre in der Siedlung (V6). Den weiteren Weg beschreibt [`docs/FAHRPLAN.md`](docs/FAHRPLAN.md). Noch nicht enthalten: weitere Klassen, Gamepad.
+Alle sechs Meilensteine des Prototyp-Auftrags sind umgesetzt. Den Stand der Abnahmekriterien und die bekannten Grenzen beschreibt [`docs/ABNAHME.md`](docs/ABNAHME.md), Abweichungen vom Konzept [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md). Danach kamen hinzu: Intro, Spielstände (V1), die Siedlung Letzte Flamme mit Händlern, Splittern und Wegpunkten (V2), der vollständige Akt 1 mit sechs Ebenen, Raumarten, Tagebuchseiten und Aufträgen (V3), der Heldenaufstieg mit Fertigkeiten nach Stufe, Talentbaum und Glutrunen (V4) Schmiedin und Lampenmacher mit straffer Wirtschaft (V5), generative Musik mit Kampfschicht und eigener Atmosphäre in der Siedlung (V6) sowie Erfolge, eine deutlich höhere Schwierigkeit und das Ende von Akt 1 als Demo-Abschluss (V7). Damit ist Phase 1 (Akt 1 als Steam-Demo) abgeschlossen; offen ist der Spieltest der neuen Schwierigkeit. Den weiteren Weg beschreibt [`docs/FAHRPLAN.md`](docs/FAHRPLAN.md). Noch nicht enthalten: weitere Klassen, Gamepad.
