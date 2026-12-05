@@ -3,6 +3,8 @@ import type { NpcId } from '../data/hub';
 import { LETTER_PAGES, PAGE_COUNT } from '../data/pages';
 import { deliverPages, undelivered } from '../game/journal';
 import { acceptQuest, currentQuest, questComplete, turnInQuest } from '../game/quests';
+import { resetTalents } from '../game/talents';
+import { respecCost, spentPoints } from '../data/talents';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
 import type { DialogOption } from '../ui/dialog';
@@ -136,6 +138,23 @@ export class HubFlow {
           }),
       });
     opts.push({ label: n.ask, keep: true, action: () => this.ui.dialog.say(n.lore[this.lore++ % n.lore.length]) });
+    if (spentPoints(g.hero.talents) > 0) {
+      const H = T.heroBook;
+      const cost = respecCost(g.hero.level);
+      opts.push({
+        label: H.resetOffer(cost),
+        action: () =>
+          this.ui.dialog.show({
+            name: n.name,
+            title: n.title,
+            text: H.resetConfirm,
+            options: [
+              { label: H.resetYes, action: () => (resetTalents(g) ? this.ui.toggleHeroBook(true, 'talents') : this.chronicler(g)) },
+              { label: H.resetNo, action: () => this.chronicler(g) },
+            ],
+          }),
+      });
+    }
     opts.push({ label: T.farewell, action: () => {} });
     const fallback = q && qt && p.quest.accepted && !questComplete(p) ? Q.pendingLine(qt.goal) : n.byZone[floorDef(p.maxFloor).zone];
     this.ui.dialog.show({ name: n.name, title: n.title, text: text ?? fallback, options: opts });

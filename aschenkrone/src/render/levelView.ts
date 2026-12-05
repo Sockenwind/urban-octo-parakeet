@@ -3,7 +3,7 @@ import type { Rig } from '../art/kit';
 import { valueNoise } from '../art/noise';
 import { PAL } from '../art/palette';
 import { floorTextures, wallTextures } from '../art/textures';
-import { buildBrazier, buildChest, buildLift, buildPage } from '../art/models/props';
+import { buildBrazier, buildChest, buildLift, buildPage, buildRune } from '../art/models/props';
 import { buildDecorMesh } from './decorMesh';
 import { floorDef } from '../data/floors';
 import type { FloorLayout } from '../world/dungeonGen';
@@ -98,8 +98,14 @@ export class LevelView implements LevelLike {
     if (decor.mesh) this.group.add(decor.mesh);
     this.flames.push(...decor.flames);
     this.roomLights = decor.lights;
+    this.objects = objects;
     for (const o of objects) this.addObject(o);
+    this.seen = objects.length;
   }
+
+  /** The floor's objects (runes are added while playing). */
+  private objects: WorldObject[];
+  private seen = 0;
 
   private buildFloor(map: TileMap): void {
     const N = map.w;
@@ -220,6 +226,9 @@ export class LevelView implements LevelLike {
     else if (o.kind === 'page') {
       rig = buildPage();
       v.sheets = rig.joints.sheets;
+    } else if (o.kind === 'rune') {
+      rig = buildRune();
+      v.sheets = rig.joints.stone;
     } else if (o.kind === 'chest') {
       rig = buildChest();
       v.lid = rig.joints.lid;
@@ -245,6 +254,7 @@ export class LevelView implements LevelLike {
   }
 
   update(dt: number, time: number, heroX: number, heroY: number, hoverObj: number): void {
+    while (this.seen < this.objects.length) this.addObject(this.objects[this.seen++]);
     this.hx = heroX;
     this.hy = heroY;
     // wall cutaway
@@ -293,6 +303,11 @@ export class LevelView implements LevelLike {
       } else if (o.kind === 'chest' && v.lid) {
         const target = o.active ? -1.9 : 0;
         v.lid.rotation.x += (target - v.lid.rotation.x) * (1 - Math.exp(-8 * dt));
+      } else if (o.kind === 'rune' && v.sheets) {
+        v.rig.root.visible = !o.active;
+        v.sheets.position.y = 0.62 + Math.sin(time * 2 + o.id) * 0.06;
+        v.sheets.rotation.y += dt * 1.2;
+        u.uGlow.value = 0.75 + Math.sin(time * 3.1 + o.id) * 0.25;
       } else if (o.kind === 'page' && v.sheets) {
         v.sheets.visible = !o.active;
         u.uGlow.value = 0.7 + Math.sin(time * 2.2 + o.id) * 0.3;

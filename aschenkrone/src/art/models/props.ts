@@ -111,6 +111,18 @@ export function buildPage(): Rig {
   return b.build(makeFigureMaterial({ metalness: 0 }), 0.3);
 }
 
+/** Glutrune on the ground: a dark shard with a glowing vein, hovering over a scorched ring. Joint 'stone' bobs and turns. */
+export function buildRune(): Rig {
+  const b = new FigureBuilder();
+  b.joint('stone', 'root', [0, 0.62, 0]);
+  b.add('root', cyl(0.3, 0.36, 0.05, 7), PAL.charcoal, { pos: [0, 0.025, 0] });
+  b.add('root', torus(0.3, 0.02, 3, 14), PAL.emberDeep, { pos: [0, 0.055, 0], rot: [Math.PI / 2, 0, 0], glow: 0.12 });
+  b.add('stone', octa(0.25), PAL.stoneDark, { scale: [0.75, 1.55, 0.75] });
+  b.add('stone', torus(0.19, 0.02, 3, 7), PAL.emberDeep, { rot: [Math.PI / 2, 0, 0], glow: 0.6 });
+  b.add('stone', box(0.02, 0.32, 0.21), PAL.ember, { pos: [0, 0.02, 0], rot: [0, 0.4, 0], glow: 0.7 });
+  return b.build(makeFigureMaterial({ metalness: 0.1 }), 0.4);
+}
+
 // ---------- static decor geometries (merged into one level mesh)
 
 const staticCache = new Map<string, THREE.BufferGeometry>();

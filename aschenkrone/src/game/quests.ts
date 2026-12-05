@@ -7,6 +7,7 @@ import type { Game, Progress } from './game';
 import { dropItem } from './lootSystem';
 import { undelivered } from './journal';
 import { addXp } from './progression';
+import { grantRune } from './runes';
 
 // The Chronicler's task chain: progress from game events, accepted and handed in at her lectern.
 
@@ -77,6 +78,7 @@ export function turnInQuest(g: Game): QuestRewardResult | null {
     g.noteItem(item);
     if (!addToInventory(h, item)) dropItem(g, item, h.x, h.y);
   }
+  if (r.rune) grantRune(g);
   p.quest = { index: p.quest.index + 1, accepted: false, count: 0, ready: false };
   g.bus.emit('questDone', { id: q.id, shards: r.shards, xp, item: item?.name ?? null });
   return { shards: r.shards, xp, item };

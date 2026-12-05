@@ -3,7 +3,7 @@ import { Rng } from '../core/rng';
 import { dist } from '../core/math';
 import { HERO, LOOT, SCALING, enemyLevelForFloor, type GlutState } from '../data/balance';
 import { ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
-import { FLOORS, waypointsUpTo } from '../data/floors';
+import { FLOORS, waypointsUpTo, type ZoneId } from '../data/floors';
 import type { SkillId } from '../data/skills';
 import { generateItem, itemScore, startLantern, startWeapon } from '../items/itemGen';
 import type { TradeResult, VendorId } from '../items/shop';
@@ -56,6 +56,8 @@ export interface Progress {
   delivered: number[];
   /** the Chronicler's task chain */
   quest: QuestState;
+  /** zones whose first elite already left a Glutrune */
+  runeZones: ZoneId[];
 }
 
 /** A lit brazier the hero returned to the settlement from (the lift can bring them back there). */
@@ -101,17 +103,17 @@ export class Game {
   bossId = 0;
   victoryT = -1;
   stats = { kills: 0, deaths: 0, time: 0, best: null as Item | null };
-  progress: Progress = { maxFloor: 1, bossKilled: false, descent: 0, hubVisits: 0, pages: [], delivered: [], quest: { ...NEW_QUEST_STATE } };
+  progress: Progress = { maxFloor: 1, bossKilled: false, descent: 0, hubVisits: 0, pages: [], delivered: [], quest: { ...NEW_QUEST_STATE }, runeZones: [] };
   portal: Portal | null = null;
   /** wares of the traders, rolled anew on every visit to the settlement */
   shop: Record<VendorId, (Item | null)[]> = { hedda: [], oswin: [] };
-  readonly rng: { ai: Rng; loot: Rng; combat: Rng; spawn: Rng };
+  readonly rng: { ai: Rng; loot: Rng; combat: Rng; spawn: Rng; rune: Rng };
   private ids = 1;
 
   constructor(seed: number) {
     this.seed = seed >>> 0;
     const base = new Rng(this.seed);
-    this.rng = { ai: base.fork('ai'), loot: base.fork('loot'), combat: base.fork('combat'), spawn: base.fork('spawn') };
+    this.rng = { ai: base.fork('ai'), loot: base.fork('loot'), combat: base.fork('combat'), spawn: base.fork('spawn'), rune: base.fork('rune') };
     const h = this.hero;
     h.equipment.weapon = startWeapon();
     h.equipment.lantern = startLantern();
@@ -138,7 +140,7 @@ export class Game {
   recomputeStats(): void {
     const h = this.hero;
     const prevMax = h.stats?.maxHp ?? 0;
-    h.stats = computeStats(h.level, h.equipment);
+    h.stats = computeStats(h.level, h.equipment, h.talents);
     if (prevMax > 0 && h.stats.maxHp !== prevMax) h.hp = Math.max(1, Math.round((h.hp / prevMax) * h.stats.maxHp));
     h.hp = Math.min(h.hp, h.stats.maxHp);
     h.glut = Math.min(h.glut, h.stats.glutMax);

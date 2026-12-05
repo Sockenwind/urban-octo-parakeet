@@ -7,6 +7,8 @@ import type { Game } from './game';
 import { canInteract } from './entities';
 import { pickupDrop } from './lootSystem';
 import { progressAction, startAction, tryStartSkill } from './heroActions';
+import { collectRunes } from './runes';
+import { KEYSTONE_PARAMS } from '../data/talents';
 
 export { usePotion, radialHit } from './heroActions';
 
@@ -24,6 +26,10 @@ export function updateHero(g: Game, dt: number): void {
   h.potionCd = Math.max(0, h.potionCd - dt);
   h.hurtFlash = Math.max(0, h.hurtFlash - dt);
   h.wachtCd = Math.max(0, h.wachtCd - dt);
+  h.bastionCd = Math.max(0, h.bastionCd - dt);
+  h.frenzyT = Math.max(0, h.frenzyT - dt);
+  h.rageT = Math.max(0, h.rageT - dt);
+  h.ashShieldT = Math.max(0, h.ashShieldT - dt);
   if (g.mode !== 'play') {
     h.moving = false;
     return;
@@ -33,7 +39,9 @@ export function updateHero(g: Game, dt: number): void {
   let regen = h.stats.lifeRegen;
   if (g.time - h.lastHurt > HERO.regenDelay && g.glutState !== 'finsternis') regen += h.stats.maxHp * HERO.regenPct;
   if (g.glutState === 'finsternis') regen = h.stats.lifeRegen * 0.5;
+  if (h.stats.keystones.has('eiserneWacht') && h.hp < h.stats.maxHp * KEYSTONE_PARAMS.wachtBelow) regen += h.stats.maxHp * KEYSTONE_PARAMS.wachtRegenPct;
   h.hp = Math.min(h.stats.maxHp, h.hp + regen * dt);
+  collectRunes(g);
 
   if (g.queued && g.time - g.queued.t > COMBAT.inputBuffer) g.queued = null;
   h.moving = false;

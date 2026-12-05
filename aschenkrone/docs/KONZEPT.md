@@ -181,13 +181,14 @@ Laternen sind eigene Gegenstände mit eigenen Eigenschaften, z. B.:
 
 ### 6.3 Fortschritt (Gesamtspiel)
 
-- **Stufen 1–50** (Prototyp: 1–10). Jede Stufe erhöht Leben und Rüstung automatisch und gibt einen Fertigkeitspunkt.
+- **Stufen 1–50** (Prototyp: 1–10). Jede Stufe erhöht Leben und Rüstung automatisch und gibt einen Talentpunkt.
+- **Fertigkeiten nach Stufe:** Glutschlag und Ausweichrolle ab Stufe 1, Flammenwirbel ab 2, Schildsturm ab 4, Aschenschrei ab 6, Glutnova ab 8.
 - **Keine manuelle Attributverteilung.** Grundwerte wachsen mit der Stufe, alles Weitere kommt von der Ausrüstung. Build-Entscheidungen liegen bei Fertigkeiten, Runen und Beute – das hält die Oberfläche schlank.
-- **Glutrunen:** Jede aktive Fertigkeit hat drei Runen, von denen eine aktiv ist. Beispiel Flammenwirbel:
+- **Glutrunen:** Jede aktive Fertigkeit hat drei Runen, von denen eine aktiv ist. Runen werden gefunden (Aufträge, erste Elite jeder Zone, Boss, seltene Elitebeute) und kostenlos gewechselt. Beispiel Flammenwirbel:
   - *Sog* – zieht Gegner zur Mitte
   - *Feuerspur* – hinterlässt 3 s lang brennenden Boden
   - *Ascheschild* – +5 % Rüstung je getroffenem Gegner für 4 s
-- **Talentbaum:** drei Zweige à 8 Knoten pro Klasse (Aschenritter: *Bollwerk*, *Flamme*, *Zorn*).
+- **Talentbaum:** drei Zweige à 8 Knoten pro Klasse (Aschenritter: *Bollwerk*, *Flamme*, *Zorn*), je vier Reihen zu zwei Talenten. Reihen öffnen sich mit 3 / 6 / 9 Punkten im Zweig, die unterste Reihe sind Schlusssteine (ein Rang). 60 Ränge gegen 49 Punkte: Auch auf Stufe 50 bleibt eine Wahl. Umlernen bei der Chronistin gegen Splitter.
 
 ---
 

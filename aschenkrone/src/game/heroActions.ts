@@ -1,6 +1,6 @@
 import { angleTo, dist, inCone } from '../core/math';
 import { GLUT, HERO } from '../data/balance';
-import { SKILLS, SKILL_PARAMS, type SkillId } from '../data/skills';
+import { SKILLS, SKILL_PARAMS, skillUnlocked, type SkillId } from '../data/skills';
 import { avgWeapon, rollHeroHit } from '../combat/damage';
 import { moveCircle } from '../world/collision';
 import { clearLine } from '../world/pathfinding';
@@ -9,15 +9,18 @@ import type { Game } from './game';
 import { damageEnemy, killEnemy } from './combat';
 import { openChest } from './lootSystem';
 import { takePage } from './journal';
+import { takeRune } from './runes';
+import { chargeAfter, chargeImpact, chargeTrail, heroDamageBuff, heroSpeedBuff, novaAfter, novaShape, novaUse, shoutAfter, shoutEnemy, whirlAfter, whirlBefore } from './runeEffects';
 
 // ------------------------------------------------------------------ actions
 
 export function startAction(g: Game, kind: HeroActionKind, tx: number, ty: number, targetId: number, data = 0): HeroAction {
   const h = g.hero;
   const s = h.stats;
+  const atk = s.atkTime / heroSpeedBuff(g);
   const spec: Record<HeroActionKind, [number, number, number]> = {
-    attack: [s.atkTime, 0.45, 0.62],
-    whirl: [SKILL_PARAMS.whirlDuration * Math.min(1, s.atkTime / 0.55 + 0.25), 0.4, 0.72],
+    attack: [atk, 0.45, 0.62],
+    whirl: [SKILL_PARAMS.whirlDuration * Math.min(1, atk / 0.55 + 0.25), 0.4, 0.72],
     charge: [0.2, 0, 0.9],
     shout: [SKILL_PARAMS.shoutDuration, 0.3, 0.7],
     nova: [SKILL_PARAMS.novaDuration, 0.45, 0.75],
@@ -44,6 +47,10 @@ function costOf(g: Game, id: SkillId): number {
 export function tryStartSkill(g: Game, q: QueuedSkill): boolean {
   const h = g.hero;
   const def = SKILLS[q.id];
+  if (!skillUnlocked(q.id, h.level)) {
+    if (g.time - q.t < 0.02) g.bus.emit('fail', { reason: 'locked', skill: q.id });
+    return false;
+  }
   if (h.cooldowns[q.id] > 0) {
     if (g.time - q.t < 0.02) g.bus.emit('fail', { reason: 'cooldown' });
     return false;
@@ -70,7 +77,7 @@ export function tryStartSkill(g: Game, q: QueuedSkill): boolean {
       return true;
     case 'schildsturm': {
       h.glut -= cost;
-      h.cooldowns.schildsturm = def.cooldown;
+      h.cooldowns.schildsturm = h.stats.chargeCd;
       const d = Math.min(SKILL_PARAMS.chargeRange, Math.max(1.5, dist(h.x, h.y, tx, ty)));
       const a = startAction(g, 'charge', tx, ty, target?.alive ? target.id : 0, d);
       a.dur = d / SKILL_PARAMS.chargeSpeed + 0.22;
@@ -83,9 +90,9 @@ export function tryStartSkill(g: Game, q: QueuedSkill): boolean {
       startAction(g, 'shout', tx, ty, 0);
       return true;
     case 'glutnova': {
-      const used = h.glut;
-      h.glut = 0;
-      h.cooldowns.glutnova = def.cooldown;
+      const used = novaUse(g);
+      h.glut = Math.max(0, h.glut - used);
+      h.cooldowns.glutnova = h.stats.novaCd;
       startAction(g, 'nova', tx, ty, 0, used);
       return true;
     }
@@ -117,7 +124,7 @@ export function usePotion(g: Game): void {
   }
   h.potions--;
   h.potionCd = HERO.potionCooldown;
-  h.hp = Math.min(h.stats.maxHp, h.hp + h.stats.maxHp * HERO.potionHeal);
+  h.hp = Math.min(h.stats.maxHp, h.hp + h.stats.maxHp * h.stats.potionHeal);
   g.bus.emit('potion', {});
 }
 
@@ -137,6 +144,7 @@ export function progressAction(g: Game, dt: number): void {
         h.x = np.x;
         h.y = np.y;
         h.stride += moved;
+        chargeTrail(g, moved);
         a.data -= step;
         let contact = moved < step * 0.3;
         for (const e of g.enemies) {
@@ -181,7 +189,8 @@ export function progressAction(g: Game, dt: number): void {
 }
 
 function enemyCtx(e: Enemy) {
-  return { inLight: e.inLight, vulnerable: e.status.vulnT > 0, exposed: !!e.boss && !e.boss.caged };
+  const st = e.status;
+  return { inLight: e.inLight, vulnerable: st.vulnT > 0, exposed: !!e.boss && !e.boss.caged, burning: st.burnT > 0, stunned: st.stunT > 0, hpFrac: e.hp / e.maxHp };
 }
 
 function fireAction(g: Game, a: HeroAction): void {
@@ -203,7 +212,7 @@ function fireAction(g: Game, a: HeroAction): void {
       g.bus.emit('swing', { kind: 'attack', x: h.x, y: h.y, facing: h.facing });
       const lodern = g.glutState === 'lodern';
       for (const e of hits) {
-        const roll = rollHeroHit(rng, s, kohlen ? 1.8 : 1, enemyCtx(e), { addFirePct: lodern ? GLUT.lodernFire : 0, weaponHit: true });
+        const roll = rollHeroHit(rng, s, (kohlen ? 1.8 : 1) * heroDamageBuff(g), enemyCtx(e), { addFirePct: lodern ? GLUT.lodernFire : 0, weaponHit: true });
         damageEnemy(g, e, roll.amount, roll.crit, {
           dirX: e.x - h.x,
           dirY: e.y - h.y,
@@ -229,20 +238,27 @@ function fireAction(g: Game, a: HeroAction): void {
     }
     case 'whirl': {
       const burnDps = (avgWeapon(s) * 0.4) / SKILL_PARAMS.whirlBurnTime;
-      radialHit(g, h.x, h.y, SKILLS.flammenwirbel.radius, SKILLS.flammenwirbel.mult, 0.7, true, burnDps, SKILL_PARAMS.whirlBurnTime * s.burnDurMult);
-      g.bus.emit('whirl', { x: h.x, y: h.y, radius: SKILLS.flammenwirbel.radius });
+      const r = s.whirlRadius;
+      whirlBefore(g, r);
+      const n = radialHit(g, h.x, h.y, r, s.whirlMult, 0.7, true, burnDps, SKILL_PARAMS.whirlBurnTime * s.burnDurMult);
+      whirlAfter(g, r, n);
+      g.bus.emit('whirl', { x: h.x, y: h.y, radius: r });
       break;
     }
     case 'shout': {
-      h.shoutT = SKILL_PARAMS.shoutArmorTime;
+      h.shoutT = s.shoutTime;
       const r = SKILLS.aschenschrei.radius;
       const glocke = s.uniques.has('grubenglocke');
+      let n = 0;
       for (const e of g.enemies) {
         if (!e.alive || dist(h.x, h.y, e.x, e.y) > r + e.def.radius) continue;
         e.status.vulnT = SKILL_PARAMS.shoutVuln;
         if (e.state === 'idle') e.state = 'chase';
+        shoutEnemy(g, e);
+        n++;
         if (glocke && e.def.behavior === 'shadow') killEnemy(g, e);
       }
+      shoutAfter(g, n);
       if (glocke) h.glut = Math.min(s.glutMax, h.glut + 20);
       g.bus.emit('shout', { x: h.x, y: h.y, radius: r });
       g.bus.emit('shake', { amount: 0.2 });
@@ -250,9 +266,10 @@ function fireAction(g: Game, a: HeroAction): void {
     }
     case 'nova': {
       const used = a.data;
-      const r = SKILLS.glutnova.radius;
-      radialHit(g, h.x, h.y, r, SKILLS.glutnova.mult * used, 1.3, true);
-      g.bus.emit('nova', { x: h.x, y: h.y, radius: r, power: used / 100 });
+      const nova = novaShape(g, SKILLS.glutnova.radius);
+      radialHit(g, h.x, h.y, nova.radius, nova.perGlut * used, 1.3, true, nova.burnDps, nova.burnT);
+      novaAfter(g, used);
+      g.bus.emit('nova', { x: h.x, y: h.y, radius: nova.radius, power: used / 100 });
       g.bus.emit('shake', { amount: 0.6 });
       break;
     }
@@ -272,6 +289,8 @@ function fireAction(g: Game, a: HeroAction): void {
         openChest(g, o);
       } else if (o.kind === 'page' && !o.active) {
         takePage(g, o);
+      } else if (o.kind === 'rune' && !o.active) {
+        takeRune(g, o);
       } else if (o.kind === 'exit') {
         g.bus.emit('liftUse', { hub: g.inHub });
       } else if (o.kind === 'npc' && o.npc) {
@@ -288,13 +307,17 @@ function fireCharge(g: Game): void {
   const h = g.hero;
   const s = h.stats;
   const rng = g.rng.combat;
+  const imp = chargeImpact(g);
+  let n = 0;
   for (const e of g.enemies) {
-    if (!e.alive || dist(h.x, h.y, e.x, e.y) > SKILLS.schildsturm.radius + e.def.radius) continue;
-    const roll = rollHeroHit(rng, s, SKILLS.schildsturm.mult, enemyCtx(e), { weaponHit: true });
-    damageEnemy(g, e, roll.amount, roll.crit, { dirX: e.x - h.x, dirY: e.y - h.y, knock: 1.0, stun: SKILL_PARAMS.chargeStun, fire: roll.fire });
+    if (!e.alive || dist(h.x, h.y, e.x, e.y) > imp.radius + e.def.radius) continue;
+    const roll = rollHeroHit(rng, s, SKILLS.schildsturm.mult * imp.mult * heroDamageBuff(g), enemyCtx(e), { weaponHit: true });
+    damageEnemy(g, e, roll.amount, roll.crit, { dirX: e.x - h.x, dirY: e.y - h.y, knock: 1.0, stun: s.chargeStun, fire: roll.fire });
+    n++;
   }
+  chargeAfter(g, n);
   g.bus.emit('chargeEnd', { x: h.x, y: h.y });
-  g.bus.emit('shake', { amount: 0.25 });
+  g.bus.emit('shake', { amount: imp.mult > 1 ? 0.4 : 0.25 });
 }
 
 /** Hit every enemy within radius r around (x, y). */
@@ -305,7 +328,7 @@ export function radialHit(g: Game, x: number, y: number, r: number, mult: number
   for (const e of g.enemies) {
     if (!e.alive || dist(x, y, e.x, e.y) > r + e.def.radius) continue;
     if (!clearLine(g.map, x, y, e.x, e.y, 0)) continue;
-    const roll = rollHeroHit(rng, s, mult, enemyCtx(e), { weaponHit: false });
+    const roll = rollHeroHit(rng, s, mult * heroDamageBuff(g), enemyCtx(e), { weaponHit: false });
     damageEnemy(g, e, roll.amount, roll.crit, { dirX: e.x - x, dirY: e.y - y, knock, fire, burnDps, burnT, fx: fire ? 'fire' : undefined });
     n++;
   }

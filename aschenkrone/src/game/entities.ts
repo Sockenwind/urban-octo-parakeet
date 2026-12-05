@@ -1,6 +1,8 @@
 import type { EliteAffixId, EnemyDef } from '../data/enemies';
 import type { NpcId } from '../data/hub';
 import type { SkillId } from '../data/skills';
+import type { TalentRanks } from '../data/talents';
+import type { RuneId, RuneSkill } from '../data/runes';
 import type { Item, Slot } from '../items/types';
 import type { HeroStats } from '../items/stats';
 
@@ -26,6 +28,8 @@ export interface HeroAction {
   cancelAt: number;
   tx: number;
   ty: number;
+  /** metres charged since the last patch of fire (Glutfährte) */
+  trail?: number;
   targetId: number;
   data: number;
 }
@@ -75,6 +79,20 @@ export class Hero {
   hurtFlash = 0;
   wachtCd = 0;
   splinterCount = 0;
+  /** learned talent ranks */
+  talents: TalentRanks = {};
+  /** Glutrunen found (rune book) and the active one per skill */
+  runesFound: RuneId[] = [];
+  runes: Partial<Record<RuneSkill, RuneId>> = {};
+  /** Letzte Bastion ready again in … s */
+  bastionCd = 0;
+  /** Blutrausch: faster attacks for … s */
+  frenzyT = 0;
+  /** Kampfruf: more damage for … s */
+  rageT = 0;
+  /** Ascheschild: extra armor (share) for `ashShieldT` s */
+  ashShield = 0;
+  ashShieldT = 0;
   moving = false;
   dead = false;
   deadT = 0;
@@ -158,7 +176,7 @@ export interface Projectile {
   alive: boolean;
 }
 
-export type ObjectKind = 'brazier' | 'chest' | 'exit' | 'npc' | 'page';
+export type ObjectKind = 'brazier' | 'chest' | 'exit' | 'npc' | 'page' | 'rune';
 
 export interface WorldObject {
   id: number;
@@ -177,12 +195,14 @@ export interface WorldObject {
   rot?: number;
   /** journal page id (kind 'page'); `active` = picked up */
   page?: number;
+  /** Glutrune lying on the ground (kind 'rune'); `active` = picked up */
+  rune?: RuneId;
 }
 
 /** Can the hero use this object right now? (Lit braziers lead back to the settlement, except in the arena.) */
 export function canInteract(o: WorldObject): boolean {
   if (o.kind === 'brazier') return !o.active || !o.arena;
-  if (o.kind === 'chest' || o.kind === 'page') return !o.active;
+  if (o.kind === 'chest' || o.kind === 'page' || o.kind === 'rune') return !o.active;
   return true;
 }
 

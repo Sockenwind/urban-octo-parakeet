@@ -2,7 +2,7 @@
 
 Spielbarer Prototyp eines düsteren Action-RPGs für den Browser. **Code, 3D-Modelle, Texturen, Icons und Sound entstehen vollständig zur Laufzeit im Code.** Es gibt keine einzige Bild-, Audio-, Modell- oder Schriftdatei.
 
-Das Spiel beginnt in der Bergsiedlung **Letzte Flamme**: Händlerin, Schmiedin, Lampenmacher und Chronistin, in der Mitte die große Feuerschale. Der Förderkorb führt hinab in sechs prozedural erzeugte Ebenen der Salzminen (obere Stollen, Salzkavernen, tiefe Sohle) und zum Bosskampf gegen den Grubenvogt. Unterwegs liegen die Tagebuchseiten des verschollenen Hauers Jost, und die Chronistin vergibt Aufträge. Die Kernmechanik heißt **Glut = Mana = Licht**: Jede Fertigkeit verbraucht Glut und lässt die Laterne dunkler brennen. Im Dunkeln sieht man von den Gegnern nur noch die Augen, und es kommt Schattenbrut.
+Das Spiel beginnt in der Bergsiedlung **Letzte Flamme**: Händlerin, Schmiedin, Lampenmacher und Chronistin, in der Mitte die große Feuerschale. Der Förderkorb führt hinab in sechs prozedural erzeugte Ebenen der Salzminen (obere Stollen, Salzkavernen, tiefe Sohle) und zum Bosskampf gegen den Grubenvogt. Unterwegs liegen die Tagebuchseiten des verschollenen Hauers Jost, und die Chronistin vergibt Aufträge. Der Aschenritter lernt seine Fertigkeiten Stufe um Stufe, verteilt Talentpunkte in drei Zweigen und findet Glutrunen, die seine Fertigkeiten verändern. Die Kernmechanik heißt **Glut = Mana = Licht**: Jede Fertigkeit verbraucht Glut und lässt die Laterne dunkler brennen. Im Dunkeln sieht man von den Gegnern nur noch die Augen, und es kommt Schattenbrut.
 
 Konzept: [`docs/KONZEPT.md`](docs/KONZEPT.md) · Auftrag: [`docs/PROTOTYP-PROMPT.md`](docs/PROTOTYP-PROMPT.md) · Abweichungen: [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md)
 
@@ -15,6 +15,8 @@ Konzept: [`docs/KONZEPT.md`](docs/KONZEPT.md) · Auftrag: [`docs/PROTOTYP-PROMPT
 | ![Letzte Flamme](docs/bilder/hub.jpg) | ![Händlerin](docs/bilder/hub-shop.jpg) | ![Gespräch](docs/bilder/hub-talk.jpg) |
 | **Kapelle in den Salzkavernen** | **Tagebuchseite** | **Tagebuch & Aufträge** |
 | ![Kapelle](docs/bilder/room-chapel.jpg) | ![Seite](docs/bilder/page-read.jpg) | ![Tagebuch](docs/bilder/journal.jpg) |
+| **Talentbaum** | **Glutrunen** | **Neue Fertigkeit** |
+| ![Talente](docs/bilder/herobook.jpg) | ![Runen](docs/bilder/herobook-runes.jpg) | ![Freischaltung](docs/bilder/unlock.jpg) |
 
 ## Starten
 
@@ -32,13 +34,13 @@ Statische Version: `npm run build` erzeugt `dist/` mit relativen Pfaden. Der Ord
 
 ## Spielstände
 
-Das Spiel speichert automatisch: beim Betreten einer Ebene oder der Siedlung, beim Entzünden einer Glutschale, bei jedem Stufenaufstieg, einige Sekunden nach Änderungen an Beute, Ausrüstung oder Splittern und beim Verlassen der Seite. Auf dem Titelbildschirm stehen dann „Fortsetzen“ und „Neues Spiel“ (mit Rückfrage). Gespeichert werden Held, Inventar, Ausrüstung, Splitter, erreichte Ebenen, der Rückweg zur Glutschale, gefundene und abgegebene Tagebuchseiten, der Stand der Aufträge und die Statistik. „Fortsetzen“ beginnt immer in der Letzten Flamme. Der Spielstand bleibt auch nach dem Sieg über den Grubenvogt erhalten.
+Das Spiel speichert automatisch: beim Betreten einer Ebene oder der Siedlung, beim Entzünden einer Glutschale, bei jedem Stufenaufstieg, einige Sekunden nach Änderungen an Beute, Ausrüstung oder Splittern und beim Verlassen der Seite. Auf dem Titelbildschirm stehen dann „Fortsetzen“ und „Neues Spiel“ (mit Rückfrage). Gespeichert werden Held, Inventar, Ausrüstung, Talente, Runenbuch, Splitter, erreichte Ebenen, der Rückweg zur Glutschale, gefundene und abgegebene Tagebuchseiten, der Stand der Aufträge und die Statistik. „Fortsetzen“ beginnt immer in der Letzten Flamme. Der Spielstand bleibt auch nach dem Sieg über den Grubenvogt erhalten.
 
 ## Die Letzte Flamme
 
 - **Mutter Hedda** verkauft Ausrüstung und Heiltränke und kauft Beute an (Rechtsklick im Inventar, solange ihr Stand offen ist).
 - **Oswin** verkauft Laternen. **Brann** erzählt von der Mine; Umschmieden folgt später.
-- **Die Chronistin** vergibt eine Kette von sechs Aufträgen (Ebene 2 erreichen, zwei Seiten bringen, zwölf Kerzenmönche, Ebene 5, vier Gezeichnete, der Grubenvogt) und nimmt Tagebuchseiten an. Beides bringt Splitter und Erfahrung, zwei Aufträge zusätzlich einen seltenen Gegenstand. Ein „!“ über ihrem Namen zeigt, dass etwas wartet.
+- **Die Chronistin** vergibt eine Kette von sechs Aufträgen (Ebene 2 erreichen, zwei Seiten bringen, zwölf Kerzenmönche, Ebene 5, vier Gezeichnete, der Grubenvogt) und nimmt Tagebuchseiten an. Beides bringt Splitter und Erfahrung, zwei Aufträge zusätzlich einen seltenen Gegenstand, vier eine Glutrune. Ein „!“ über ihrem Namen zeigt, dass etwas wartet. Gegen Splitter (10 je Stufe) schreibt sie die Geschichte des Helden neu: Alle Talentpunkte werden wieder frei.
 - **Splitter** sind die Währung. Gegner, Elites, der Boss und Truhen lassen sie fallen.
 - Der **Förderkorb** fährt zu den erreichten Wegpunkten (Ebene 1, 3 und 5). An jeder entzündeten Glutschale kann man heimkehren; der Korb bringt einen danach einmal dorthin zurück. Am Ende einer Ebene fragt der Korb: tiefer oder hinauf.
 - In der Siedlung gibt es keine Kämpfe: Leben und Glut sind voll, Tränke werden auf drei aufgefüllt.
@@ -48,6 +50,13 @@ Das Spiel speichert automatisch: beim Betreten einer Ebene oder der Siedlung, be
 - **Sechs Ebenen in drei Zonen:** obere Stollen (1–2), Salzkavernen (3–4), tiefe Sohle (5–6, Halle des Grubenvogts). Jede Zone hat eigene Farben und eigene Raumarten: Lager, Lager der Hauer, Kapelle, Kristallgrotte, Lorenhalle, Beinhaus, Säulenhalle, eingestürzte Kammer.
 - **Tagebuchseiten:** zwölf Seiten, zwei je Ebene. Pro Besuch liegt höchstens eine auf der Ebene, meist in einer abgelegenen Sackgasse (auf der Karte ein heller Punkt). Beim Aufheben wird sie vorgelesen, danach steht sie im **Tagebuch (J)**.
 - Jede Fahrt hinab erzeugt neue Ebenen, die zweite Seite einer Ebene findet man also beim nächsten Besuch.
+
+## Heldenaufstieg
+
+- **Fertigkeiten nach Stufe:** Glutschlag und Ausweichrolle ab Stufe 1, Flammenwirbel ab 2, Schildsturm ab 4, Aschenschrei ab 6, Glutnova ab 8. Gesperrte Felder zeigen ihre Stufe; beim Erlernen erscheint eine Karte über der Leiste.
+- **Talentbaum** (Heldenbuch, **T**): ein Punkt pro Stufe. Drei Zweige – *Bollwerk* (Leben, Rüstung, Schildsturm, Aschenschrei), *Flamme* (Glut, Brand, Flammenwirbel, Glutnova), *Zorn* (Waffenschaden, kritische Treffer, Tempo) – mit je vier Reihen zu zwei Talenten. Eine Reihe öffnet sich mit 3, 6 bzw. 9 Punkten in den Reihen darüber. Ganz unten wartet je Zweig die Wahl zwischen zwei Schlusssteinen, etwa *Letzte Bastion* (ein tödlicher Treffer lässt dich mit 1 Leben stehen) oder *Aschenphönix* (die Glutnova gibt Glut zurück und heilt). Talent wählen, dann „Lernen“. Freie Punkte zeigt ein Hinweis neben der Erfahrungsleiste.
+- **Glutrunen:** drei je Fertigkeit für Flammenwirbel, Schildsturm, Aschenschrei und Glutnova, eine davon aktiv. Beispiele: *Sog* zieht Gegner in den Wirbel, *Erdstoß* vergrößert den Aufprall des Schildsturms, *Gebündelte Glut* halbiert den Verbrauch der Nova. Runen werden gefunden: Die erste Elite jeder Zone und der Grubenvogt lassen immer eine zurück, andere Elites selten, vier Aufträge der Chronistin belohnen mit einer. Eine neue Rune wird aktiv, wenn ihre Fertigkeit noch keine trägt; wechseln lässt sie sich jederzeit kostenlos im Heldenbuch.
+- Das Heldenbuch hält das Spiel an, solange es offen ist.
 
 Technisch läuft alles über `src/platform/storage.ts` (im Browser `localStorage`, später im Desktop-Build eine Datei für Steam Cloud). Testläufe mit `?seed`, `?floor` oder `?debug` laden und überschreiben den Spielstand nicht.
 
@@ -69,6 +78,7 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | Q | Heiltrank |
 | Alt (halten) | Alle Beute-Labels zeigen |
 | I · C · J | Inventar · Charakter · Tagebuch (Aufträge und Seiten) |
+| T | Heldenbuch (Talente und Glutrunen) |
 | Tab | Große Karte |
 | 1 – 9 | Antwort im Gespräch |
 | Esc | Fenster schließen / Pausenmenü |
@@ -88,7 +98,7 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `?intro=0` / `?intro=1` | Intro nie / immer zeigen (Standard: nur beim ersten Start) |
 | `?scene=gallery` | Galerie: alle Modelle und alle Item-Icons nebeneinander |
 | `?scene=gallery&weapons=1` | Waffenhaltung: jede Waffe im Stand, beim Ausholen und im Treffer (`&side=1` Seitenansicht, `&col=0…3` Nahaufnahme einer Waffe) |
-| `?shot=<name>` | deterministische Screenshot-Szene: `dungeon`, `combat`, `dark`, `skills`, `nova`, `loot`, `boss`, `hub`, `hub-forge`, `hub-shop`, `hub-talk`, `hub-lift`, Raumarten `room-storage`, `room-camp`, `room-carts`, `room-chapel`, `room-grotto`, `room-pillars`, `room-ossuary`, `room-collapsed`, Tagebuch `page`, `page-read`, `journal`, `bench` (Entwicklung: `telegraph`, `cutaway`, `hub-hedda`, `hub-chronistin`) |
+| `?shot=<name>` | deterministische Screenshot-Szene: `dungeon`, `combat`, `dark`, `skills`, `nova`, `loot`, `boss`, `hub`, `hub-forge`, `hub-shop`, `hub-talk`, `hub-lift`, Raumarten `room-storage`, `room-camp`, `room-carts`, `room-chapel`, `room-grotto`, `room-pillars`, `room-ossuary`, `room-collapsed`, Tagebuch `page`, `page-read`, `journal`, Heldenaufstieg `herobook`, `herobook-runes`, `rune`, `unlock`, `bench` (Entwicklung: `telegraph`, `cutaway`, `hub-hedda`, `hub-chronistin`) |
 
 ## Befehle
 
@@ -108,7 +118,8 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `node e2e/save.mjs` | Test: Speichern, Neuladen, Fortsetzen (in der Siedlung), Neues Spiel mit Rückfrage |
 | `node e2e/hub.mjs` | Test: Siedlung – Namen anklicken, Gespräch, Kaufen, Verkaufen, Trank, Förderkorb hinab und wieder hinauf |
 | `node e2e/journal.mjs` | Test: Tagebuchseite aufheben und lesen, Tagebuch (J), Abgabe und Aufträge bei der Chronistin |
-| `npm run e2e` | Build und alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Trank) |
+| `node e2e/herobook.mjs` | Test: gesperrte Fertigkeiten, Heldenbuch (T), Talent lernen, Glutrune setzen, Umlernen bei der Chronistin |
+| `npm run e2e` | Build und alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Trank) |
 | `npm run check` | Typprüfung + Tests + Build + Asset-Prüfung |
 
 Für `shots` und `smoke` braucht Playwright einen Chromium (`npx playwright install chromium`, falls noch keiner installiert ist).
@@ -161,6 +172,10 @@ src/
 
 **Tagebuchseite:** Text in `PAGE_TEXTS` (`i18n/deStory.ts`), Anzahl pro Ebene in `data/pages.ts`.
 
+**Talent:** Eintrag in `TALENTS` (`data/talents.ts`: Zweig, Reihe, Ränge, Werte je Rang) und Text in `TALENT_TEXTS` (`i18n/deHero.ts`). Werte, die Gegenstände auch kennen (`StatKey`), wirken sofort; neue Werte-Arten brauchen einen `TalentStat` und eine Zeile in `computeStats` (`items/stats.ts`). Schlusssteine fragen die Systeme mit `stats.keystones.has('…')` ab.
+
+**Glutrune:** Eintrag in `RUNES` (`data/runes.ts`), Zahlen in `RUNE_PARAMS`, Text in `RUNE_TEXTS` (`i18n/deHero.ts`) und die Wirkung in `game/runeEffects.ts` (`hasRune(h, '…')`). Wann eine Fertigkeit verfügbar wird, steht in `SKILL_UNLOCK` (`data/skills.ts`).
+
 ## Stand
 
-Alle sechs Meilensteine des Prototyp-Auftrags sind umgesetzt. Den Stand der Abnahmekriterien und die bekannten Grenzen beschreibt [`docs/ABNAHME.md`](docs/ABNAHME.md), Abweichungen vom Konzept [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md). Danach kamen hinzu: Intro, Spielstände (V1), die Siedlung Letzte Flamme mit Händlern, Splittern und Wegpunkten (V2) und der vollständige Akt 1 mit sechs Ebenen, Raumarten, Tagebuchseiten und Aufträgen (V3). Den weiteren Weg beschreibt [`docs/FAHRPLAN.md`](docs/FAHRPLAN.md). Noch nicht enthalten: weitere Klassen, Talentbaum, Glutrunen, Umschmieden, Musik, Gamepad.
+Alle sechs Meilensteine des Prototyp-Auftrags sind umgesetzt. Den Stand der Abnahmekriterien und die bekannten Grenzen beschreibt [`docs/ABNAHME.md`](docs/ABNAHME.md), Abweichungen vom Konzept [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md). Danach kamen hinzu: Intro, Spielstände (V1), die Siedlung Letzte Flamme mit Händlern, Splittern und Wegpunkten (V2) der vollständige Akt 1 mit sechs Ebenen, Raumarten, Tagebuchseiten und Aufträgen (V3) und der Heldenaufstieg mit Fertigkeiten nach Stufe, Talentbaum und Glutrunen (V4). Den weiteren Weg beschreibt [`docs/FAHRPLAN.md`](docs/FAHRPLAN.md). Noch nicht enthalten: weitere Klassen, Umschmieden, Musik, Gamepad.

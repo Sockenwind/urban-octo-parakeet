@@ -40,3 +40,11 @@ export const SKILL_PARAMS = {
 
 /** Order on the skill bar. */
 export const SKILL_BAR: SkillId[] = ['glutschlag', 'flammenwirbel', 'schildsturm', 'aschenschrei', 'glutnova', 'rolle'];
+
+/** Hero level from which a skill can be used: the knight learns them one after another (KONZEPT 6.3). */
+export const SKILL_UNLOCK: Record<SkillId, number> = { glutschlag: 1, rolle: 1, flammenwirbel: 2, schildsturm: 4, aschenschrei: 6, glutnova: 8 };
+
+export const skillUnlocked = (id: SkillId, level: number): boolean => level >= SKILL_UNLOCK[id];
+
+/** Skills that become usable on reaching exactly this level. */
+export const skillsUnlockedAt = (level: number): SkillId[] => (level > 1 ? SKILL_BAR.filter((id) => SKILL_UNLOCK[id] === level) : []);

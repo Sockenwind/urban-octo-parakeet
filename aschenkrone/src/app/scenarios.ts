@@ -10,6 +10,7 @@ import type { Rarity } from '../items/types';
 import { hubToWorld } from '../world/hubMap';
 import { T } from '../i18n/de';
 import { ROOM_SCENARIOS } from './roomScenarios';
+import { HERO_SCENARIOS } from './heroScenarios';
 
 export interface ShotCtx {
   g: Game;
@@ -65,6 +66,8 @@ export function centreHero(g: Game): void {
 export interface Scenario {
   seed?: number;
   floor?: number;
+  /** hero level (default 8: all skills learned) */
+  level?: number;
   steps?: number;
   setup?: (c: ShotCtx) => void;
   tick?: (c: ShotCtx, i: number) => void;
@@ -98,6 +101,7 @@ function hubSpot(g: Game, x: number, z: number, facing: number): void {
 
 export const SCENARIOS: Record<string, Scenario> = {
   ...ROOM_SCENARIOS,
+  ...HERO_SCENARIOS,
   hub: {
     seed: 3,
     floor: 0,

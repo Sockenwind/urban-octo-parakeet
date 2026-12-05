@@ -15,6 +15,10 @@ import { DialogPanel } from './dialog';
 import { ShopPanel } from './shop';
 import { NameLabels } from './nameLabels';
 import { JournalPanel } from './journal';
+import { UnlockCard } from './unlockCard';
+import { HeroBook } from './heroBook';
+import { RUNE_BY_ID } from '../data/runes';
+import { SKILL_UNLOCK } from '../data/skills';
 import type { VendorId } from '../items/shop';
 import { floorDef } from '../data/floors';
 
@@ -35,6 +39,8 @@ export class Ui {
   readonly inventory = new InventoryPanel(this.tooltip);
   readonly charSheet = new CharSheet();
   readonly journal = new JournalPanel();
+  readonly unlock = new UnlockCard();
+  readonly heroBook = new HeroBook();
   readonly labels = new LootLabels((id) => {
     if (this.game && this.game.mode === 'play') this.game.setIntent({ kind: 'pickup', dropId: id });
   });
@@ -60,13 +66,28 @@ export class Ui {
   ) {
     this.root = root;
     root.innerHTML = '';
-    this.shop.notify = this.inventory.notify = (t) => this.messages.show(t);
-    root.append(this.labels.el, this.names.el, this.minimap.el, this.hud.top, this.numbers.el, this.hud.el, this.inventory.el, this.charSheet.el, this.journal.el, this.shop.el, this.dialog.el, this.messages.el, this.screens.el, this.tooltip.el);
+    this.shop.notify = this.inventory.notify = this.heroBook.notify = (t) => this.messages.show(t);
+    root.append(this.labels.el, this.names.el, this.minimap.el, this.hud.top, this.numbers.el, this.hud.el, this.unlock.el, this.inventory.el, this.charSheet.el, this.journal.el, this.shop.el, this.heroBook.el, this.dialog.el, this.messages.el, this.screens.el, this.tooltip.el);
   }
 
   /** Overlays that take all input (keys too). The conversation box counts: its answers use the number keys. */
   get blocking(): boolean {
-    return this.screens.blocking || this.dialog.open;
+    return this.screens.blocking || this.dialog.open || this.heroBook.open;
+  }
+
+  /** Windows that stop the game while open. */
+  get pausing(): boolean {
+    return this.dialog.open || this.heroBook.open;
+  }
+
+  /** Hero book (T): opens over everything else and pauses the game. */
+  toggleHeroBook(force?: boolean, tab?: 'talents' | 'runes'): void {
+    const on = force ?? !this.heroBook.open;
+    if (on) {
+      this.closeShop();
+      this.tooltip.hide();
+    }
+    this.heroBook.toggle(on, tab);
   }
 
   /** Open a trader: wares on the left, own inventory on the right (right-click sells). */
@@ -92,11 +113,15 @@ export class Ui {
     this.offs = [];
     this.game = g;
     this.inventory.game = g;
+    this.heroBook.game = g;
+    this.heroBook.toggle(false);
     this.shop.game = g;
     this.dialog.hide();
     this.closeShop();
     this.hud.onPotion = () => g.drinkPotion();
+    this.hud.onBook = () => this.toggleHeroBook(true, 'talents');
     this.numbers.clear();
+    this.unlock.hide();
     const on = g.bus.on.bind(g.bus);
     this.offs.push(
       on('hit', (e) => this.numbers.spawn(e.x, e.y, e.z + 0.3, String(e.amount), (e.crit ? 'crit ' : '') + (e.fire ? 'fire' : ''))),
@@ -122,7 +147,20 @@ export class Ui {
         if (!e.arena) this.messages.show(T.brazierLit);
       }),
       on('brazierOut', () => this.messages.show(T.brazierOut, 'warn')),
-      on('levelUp', (e) => this.messages.show(T.levelUp(e.level), 'big')),
+      on('levelUp', (e) => {
+        this.messages.show(T.levelUp(e.level), 'big');
+        this.messages.show(T.heroBook.newPoint);
+      }),
+      on('runeFound', (e) => {
+        const R = T.heroBook.runes;
+        this.messages.show(R.found(R.texts[e.rune].name, T.skills[RUNE_BY_ID[e.rune].skill].name), 'big');
+        this.messages.show(e.active ? R.nowActive : R.stored);
+      }),
+      on('talentReset', () => this.messages.show(T.heroBook.resetDone)),
+      on('skillUnlocked', (e) => {
+        this.unlock.show(e.skill);
+        this.hud.flash(e.skill);
+      }),
       on('pageFound', (e) => {
         this.messages.show(T.pages.found(g.progress.pages.length));
         this.readPage(e.page);
@@ -136,6 +174,10 @@ export class Ui {
         this.messages.show(T.quests.reward(e.shards, e.xp, e.item));
       }),
       on('fail', (e) => {
+        if (e.reason === 'locked') {
+          this.messages.show(T.skillLocked(e.skill ? SKILL_UNLOCK[e.skill] : 1), 'warn');
+          return;
+        }
         const text = { glut: T.notEnoughGlut, cooldown: T.onCooldown, potions: T.noPotions, potionsFull: T.potionsFull, hpFull: T.hpFull, inventory: T.inventoryFull, shards: T.notEnoughShards }[e.reason];
         this.messages.show(text, 'warn');
       }),
@@ -160,6 +202,10 @@ export class Ui {
   closePanels(): boolean {
     if (this.dialog.open) {
       this.dialog.hide();
+      return true;
+    }
+    if (this.heroBook.open) {
+      this.heroBook.toggle(false);
       return true;
     }
     const any = this.inventory.open || this.charSheet.open || this.journal.open || this.shop.open;
@@ -189,10 +235,12 @@ export class Ui {
       this.shop.update();
       this.charSheet.update(g);
       this.journal.update(g);
+      this.heroBook.update(g);
       this.minimap.update(g);
       this.debug?.update(dt, g, v);
     }
     this.numbers.update(dt, v.cam, v.core.width, v.core.height);
     this.messages.update(dt);
+    this.unlock.update(dt);
   }
 }

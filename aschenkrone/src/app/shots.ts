@@ -23,6 +23,10 @@ export async function runShot(cfg: AppConfig, canvas: HTMLCanvasElement): Promis
   }
   const view = new GameView(canvas, cfg.quality, { preserve: true });
   const g = new Game(cfg.seed ?? sc.seed ?? 1);
+  // stills show a hero who has learned every skill unless a scene wants otherwise
+  g.hero.level = sc.level ?? 8;
+  g.recomputeStats();
+  g.hero.hp = g.hero.stats.maxHp;
   if (sc.floor === 0) g.startHub();
   else g.startFloor(sc.floor ?? 1);
   view.attach(g);

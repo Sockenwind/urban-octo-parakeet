@@ -24,6 +24,8 @@ export interface QuestReward {
   xpShare: number;
   /** an item of this rarity (item level of the deepest floor reached) */
   item?: Rarity;
+  /** a Glutrune the hero has not found yet */
+  rune?: boolean;
 }
 
 export interface QuestDef {
@@ -34,10 +36,10 @@ export interface QuestDef {
 
 export const QUESTS: readonly QuestDef[] = [
   { id: 'ersteSchicht', goal: { kind: 'reachFloor', floor: 2 }, reward: { shards: 30, xpShare: 0.5 } },
-  { id: 'verloreneWorte', goal: { kind: 'pages', count: 2 }, reward: { shards: 60, xpShare: 0.4 } },
-  { id: 'kerzenLoeschen', goal: { kind: 'kill', enemy: 'kerzenmoench', count: 12 }, reward: { shards: 90, xpShare: 0.5, item: 'rare' } },
-  { id: 'tieferHinab', goal: { kind: 'reachFloor', floor: 5 }, reward: { shards: 110, xpShare: 0.5 } },
-  { id: 'gezeichnete', goal: { kind: 'elites', count: 4 }, reward: { shards: 150, xpShare: 0.6, item: 'rare' } },
+  { id: 'verloreneWorte', goal: { kind: 'pages', count: 2 }, reward: { shards: 60, xpShare: 0.4, rune: true } },
+  { id: 'kerzenLoeschen', goal: { kind: 'kill', enemy: 'kerzenmoench', count: 12 }, reward: { shards: 90, xpShare: 0.5, item: 'rare', rune: true } },
+  { id: 'tieferHinab', goal: { kind: 'reachFloor', floor: 5 }, reward: { shards: 110, xpShare: 0.5, rune: true } },
+  { id: 'gezeichnete', goal: { kind: 'elites', count: 4 }, reward: { shards: 150, xpShare: 0.6, item: 'rare', rune: true } },
   { id: 'grubenvogt', goal: { kind: 'boss' }, reward: { shards: 250, xpShare: 0.5 } },
 ];
 

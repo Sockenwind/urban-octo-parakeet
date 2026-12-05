@@ -1,12 +1,14 @@
 import { skillIcon } from '../art/icons';
 import { ELITE_COLORS } from '../data/enemies';
 import { HERO, xpToNext } from '../data/balance';
-import { SKILLS, SKILL_BAR, SKILL_PARAMS, type SkillId } from '../data/skills';
+import { SKILLS, SKILL_BAR, SKILL_PARAMS, SKILL_UNLOCK, skillUnlocked, type SkillId } from '../data/skills';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
 import { currentQuest, questComplete, questProgress } from '../game/quests';
 import { floorDef } from '../data/floors';
 import { hex } from '../art/palette';
+import { skillCooldown } from '../items/stats';
+import { freePoints } from '../game/talents';
 
 const VIAL = `
 <svg viewBox="0 0 100 120" class="vial-svg">
@@ -82,6 +84,10 @@ export class Hud {
 
   /** Called when the potion slot is clicked. */
   onPotion: (() => void) | null = null;
+  /** Called when the free-talent-points badge is clicked. */
+  onBook: (() => void) | null = null;
+  private badge!: HTMLDivElement;
+  private badgeShown = -1;
 
   constructor() {
     this.el = document.createElement('div');
@@ -90,7 +96,7 @@ export class Hud {
       <div class="orb life ui-block"><div class="orb-art">${VIAL}</div><div class="orb-text hp"></div><div class="orb-label">${T.hp}</div></div>
       <div class="center">
         <div class="skills"></div>
-        <div class="xp ui-block" title="${T.xp}"><div class="xp-fill"></div><div class="xp-text"></div></div>
+        <div class="xp ui-block" title="${T.xp}"><div class="xp-fill"></div><div class="xp-text"></div><div class="talent-badge ui-block"></div></div>
       </div>
       <div class="orb lantern ui-block"><div class="orb-art">${LANTERN}</div><div class="orb-text glut"></div><div class="orb-label glut-state"></div></div>`;
     this.blood = this.el.querySelector('.blood')!;
@@ -101,6 +107,10 @@ export class Hud {
     this.glutText = this.el.querySelector('.orb-text.glut')!;
     this.xpFill = this.el.querySelector('.xp-fill')!;
     this.xpText = this.el.querySelector('.xp-text')!;
+    this.badge = this.el.querySelector('.talent-badge')!;
+    this.badge.addEventListener('mousedown', (e) => {
+      if (e.button === 0) this.onBook?.();
+    });
     const bar = this.el.querySelector('.skills')!;
     const ids: (SkillId | 'potion')[] = [...SKILL_BAR, 'potion'];
     for (const id of ids) {
@@ -109,7 +119,8 @@ export class Hud {
       el.className = 'slot ui-block';
       const cost = id === 'potion' ? '' : id === 'glutnova' ? T.costAll : SKILLS[id].cost ? T.costGlut(SKILLS[id].cost) : '';
       const cdTxt = id !== 'potion' && SKILLS[id].cooldown ? ' · ' + T.cooldown(SKILLS[id].cooldown) : '';
-      el.innerHTML = `<img src="${skillIcon(id)}" alt=""><div class="cd"></div><div class="key">${info.key}</div><div class="extra"></div>
+      const lock = id === 'potion' || SKILL_UNLOCK[id] <= 1 ? '' : `<div class="lock">${T.skillLockShort(SKILL_UNLOCK[id])}</div>`;
+      el.innerHTML = `<img src="${skillIcon(id)}" alt=""><div class="cd"></div><div class="key">${info.key}</div><div class="extra"></div>${lock}
         <div class="tip"><b>${info.name}</b><span>${cost}${cdTxt}</span><p>${info.desc}</p></div>`;
       bar.appendChild(el);
       this.slots.push({ id, el, cd: el.querySelector('.cd')!, extra: el.querySelector('.extra')! });
@@ -127,6 +138,15 @@ export class Hud {
     this.shardEl = this.top.querySelector('.shard-count')!;
     this.questEl = this.top.querySelector('.quest-track')!;
     this.enemyBar = this.top.querySelector('.enemy-bar')!;
+  }
+
+  /** Let a skill slot glow for a moment (just learned). */
+  flash(id: SkillId): void {
+    const sl = this.slots.find((s) => s.id === id);
+    if (!sl) return;
+    sl.el.classList.remove('fresh');
+    void sl.el.offsetWidth;
+    sl.el.classList.add('fresh');
   }
 
   update(g: Game, hoverEnemy: number, time: number): void {
@@ -163,7 +183,15 @@ export class Hud {
         sl.extra.textContent = `×${h.potions}`;
       } else {
         const def = SKILLS[sl.id];
-        if (def.cooldown) cdFrac = h.cooldowns[sl.id] / def.cooldown;
+        const locked = !skillUnlocked(sl.id, h.level);
+        sl.el.classList.toggle('locked', locked);
+        if (locked) {
+          sl.cd.style.background = 'none';
+          sl.extra.textContent = '';
+          continue;
+        }
+        const cd = skillCooldown(s, sl.id);
+        if (cd) cdFrac = h.cooldowns[sl.id] / cd;
         const cost = sl.id === 'glutnova' ? SKILL_PARAMS.novaMin : Math.round(def.cost * s.glutCostMult);
         disabled = h.glut < cost;
         sl.extra.textContent = h.cooldowns[sl.id] > 0 ? Math.ceil(h.cooldowns[sl.id]).toString() : '';
@@ -175,6 +203,12 @@ export class Hud {
     const need = xpToNext(h.level);
     const xr = h.level >= HERO.maxLevel ? 1 : h.xp / need;
     this.xpFill.style.width = `${(xr * 100).toFixed(1)}%`;
+    const free = freePoints(g);
+    if (free !== this.badgeShown) {
+      this.badgeShown = free;
+      this.badge.textContent = T.heroBook.pointsHint(free);
+      this.badge.style.display = free > 0 ? 'block' : 'none';
+    }
     this.xpText.textContent = `${T.level(h.level)}${h.level < HERO.maxLevel ? ` · ${Math.floor(h.xp)} / ${need}` : ''}`;
     this.floorEl.textContent = g.inHub ? T.hub.name : g.layout.arena ? `${T.floor(g.floor)} · ${T.bossFloor}` : `${T.floor(g.floor)} · ${T.zones[floorDef(g.floor).zone]}`;
     if (h.shards !== this.shardsShown) {

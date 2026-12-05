@@ -3,8 +3,11 @@ import type { GlutState } from '../data/balance';
 import type { Item, Rarity } from '../items/types';
 import type { NpcId } from '../data/hub';
 import type { QuestId } from '../data/quests';
+import type { SkillId } from '../data/skills';
+import type { RuneId, RuneSkill } from '../data/runes';
+import type { TalentId } from '../data/talents';
 
-export type FailReason = 'glut' | 'cooldown' | 'potions' | 'potionsFull' | 'hpFull' | 'inventory' | 'shards';
+export type FailReason = 'glut' | 'cooldown' | 'potions' | 'potionsFull' | 'hpFull' | 'inventory' | 'shards' | 'locked';
 
 export type FxKind = 'ash' | 'blood' | 'wax' | 'shadow' | 'sparks' | 'fire';
 
@@ -19,6 +22,8 @@ export interface GameEvents {
   shout: { x: number; y: number; radius: number };
   chargeEnd: { x: number; y: number };
   levelUp: { level: number; x: number; y: number };
+  /** a skill became usable (level up) */
+  skillUnlocked: { skill: SkillId };
   lootDrop: { dropId: number; rarity: Rarity; x: number; y: number };
   pickup: { item: Item };
   spark: { x: number; y: number };
@@ -48,7 +53,8 @@ export interface GameEvents {
   glutState: { state: GlutState; prev: GlutState };
   enemyAttack: { enemyId: number; type: EnemyTypeId; x: number; y: number };
   footstep: { x: number; y: number };
-  fail: { reason: FailReason };
+  /** `skill`: the skill that could not be used */
+  fail: { reason: FailReason; skill?: SkillId };
   floorStart: { floor: number };
   /** a journal page was picked up (the UI shows it for reading) */
   pageFound: { page: number; x: number; y: number };
@@ -61,4 +67,12 @@ export interface GameEvents {
   questReady: { id: QuestId };
   questDone: { id: QuestId; shards: number; xp: number; item: string | null };
   equip: Record<string, never>;
+  /** a Glutrune went into the rune book (`active`: it is now the skill's rune) */
+  runeFound: { rune: RuneId; active: boolean };
+  runeDrop: { x: number; y: number };
+  runeSet: { skill: RuneSkill; rune: RuneId | null };
+  talentLearned: { id: TalentId; rank: number };
+  talentReset: { cost: number };
+  /** Letzte Bastion saved the knight from a deadly hit */
+  bastion: { x: number; y: number };
 }

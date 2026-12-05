@@ -221,7 +221,7 @@ export class GameApp {
   }
 
   private step(dt: number): void {
-    if (this.paused || !this.started || this.traveling || this.ui.dialog.open) return;
+    if (this.paused || !this.started || this.traveling || this.ui.pausing) return;
     this.game.step(dt);
   }
 
@@ -253,6 +253,7 @@ export class GameApp {
       if (inp.wasPressed('KeyC')) this.ui.toggleLeft('char');
       if (inp.wasPressed('KeyJ')) this.ui.toggleLeft('journal');
     }
+    if (inp.wasPressed('KeyT') && this.started && !this.paused && !this.traveling && !this.ui.dialog.open && !this.ui.screens.blocking) this.ui.toggleHeroBook();
     if (inp.wasPressed('Escape') && this.started && !this.ui.closePanels()) this.togglePause();
     if (inp.wasPressed('Tab')) this.ui.minimap.setBig(!this.ui.minimap.big);
     if (this.cfg.debug) {

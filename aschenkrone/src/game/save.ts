@@ -4,6 +4,9 @@ import { BASE_BY_ID } from '../data/bases';
 import { floorDef } from '../data/floors';
 import { PAGE_COUNT } from '../data/pages';
 import { QUESTS } from '../data/quests';
+import { RUNES, RUNE_BY_ID, RUNE_SKILLS, type RuneId, type RuneSkill } from '../data/runes';
+import { TALENTS, ranksValid, type TalentRanks } from '../data/talents';
+import { ZONES, type ZoneId } from '../data/floors';
 import { NEW_QUEST_STATE, type QuestState } from './quests';
 import { UNIQUES } from '../data/uniques';
 import { reserveUids } from '../items/itemGen';
@@ -12,7 +15,7 @@ import { RARITIES, SLOTS } from '../items/types';
 import type { Game, Portal, Progress } from './game';
 
 /** Bump when the format changes and add a migration in `parseSave`. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export interface SaveData {
   version: number;
@@ -28,6 +31,9 @@ export interface SaveData {
     shards: number;
     inventory: (Item | null)[];
     equipment: Record<Slot, Item | null>;
+    talents: TalentRanks;
+    runesFound: RuneId[];
+    runes: Partial<Record<RuneSkill, RuneId>>;
   };
   progress: Progress;
   portal: Portal | null;
@@ -49,11 +55,18 @@ export function makeSave(g: Game): SaveData {
       shards: h.shards,
       inventory: h.inventory.map((i) => (i ? { ...i } : null)),
       equipment: { ...h.equipment },
+      talents: { ...h.talents },
+      runesFound: [...h.runesFound],
+      runes: { ...h.runes },
     },
-    progress: { ...g.progress, pages: [...g.progress.pages], delivered: [...g.progress.delivered], quest: { ...g.progress.quest } },
+    progress: copyProgress(g.progress),
     portal: g.portal ? { ...g.portal } : null,
     stats: { kills: g.stats.kills, deaths: g.stats.deaths, time: Math.round(g.stats.time), best: g.stats.best },
   };
+}
+
+function copyProgress(p: Progress): Progress {
+  return { ...p, pages: [...p.pages], delivered: [...p.delivered], quest: { ...p.quest }, runeZones: [...p.runeZones] };
 }
 
 const num = (v: unknown, lo: number, hi: number): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
@@ -115,13 +128,47 @@ function questState(v: unknown): QuestState {
   return { index, accepted, count: accepted ? Math.floor(num(q.count, 0, 1e6) ?? 0) : 0, ready: accepted && q.ready === true };
 }
 
+/** Learned talents from untrusted JSON; ranks that do not fit the level or the tree are given back. */
+function talentRanks(v: unknown, level: number): TalentRanks {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const r: TalentRanks = {};
+  for (const d of TALENTS) {
+    const n = num(o[d.id], 1, d.maxRank);
+    if (n !== null && Number.isInteger(n)) r[d.id] = n;
+  }
+  return ranksValid(r, level) ? r : {};
+}
+
+function runeIds(v: unknown): RuneId[] {
+  if (!Array.isArray(v)) return [];
+  const out: RuneId[] = [];
+  for (const x of v) if (typeof x === 'string' && RUNES.some((r) => r.id === x) && !out.includes(x as RuneId)) out.push(x as RuneId);
+  return out;
+}
+
+function activeRunes(v: unknown, found: RuneId[]): Partial<Record<RuneSkill, RuneId>> {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const out: Partial<Record<RuneSkill, RuneId>> = {};
+  for (const skill of RUNE_SKILLS) {
+    const id = o[skill];
+    if (typeof id === 'string' && found.includes(id as RuneId) && RUNE_BY_ID[id as RuneId].skill === skill) out[skill] = id as RuneId;
+  }
+  return out;
+}
+
+function zoneIds(v: unknown): ZoneId[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter((z, i): z is ZoneId => typeof z === 'string' && z in ZONES && v.indexOf(z) === i);
+}
+
 /** Validate (and migrate) a save from untrusted JSON. Returns null if it can't be used. */
 export function parseSave(x: unknown): SaveData | null {
   if (!x || typeof x !== 'object') return null;
   const o = x as Record<string, unknown>;
   // version 1 (V1): no shards, no progress – the floor reached becomes the deepest waypoint
   // version 2 (V2): three floors with the boss on floor 3 – the boss now waits on floor 6, so it counts as alive again
-  if (o.version !== 1 && o.version !== 2 && o.version !== SAVE_VERSION) return null;
+  // version 3 (V3): no talents and Glutrunen yet – every point is free to spend, the rune book is empty
+  if (o.version !== 1 && o.version !== 2 && o.version !== 3 && o.version !== SAVE_VERSION) return null;
   const seed = num(o.seed, 0, 2 ** 32);
   const floor = num(o.floor, 0, 99);
   const h = o.hero as Record<string, unknown> | undefined;
@@ -142,6 +189,7 @@ export function parseSave(x: unknown): SaveData | null {
   const pages = pageIds(pr.pages);
   const maxFloor = floorDef(Math.max(1, num(pr.maxFloor, 1, 99) ?? place)).index;
   const po = o.portal as Record<string, unknown> | null | undefined;
+  const runesFound = runeIds(h.runesFound);
   const pf = po ? num(po.floor, 1, 99) : null;
   const pb = po ? num(po.brazier, 0, 99) : null;
   const pd = po ? num(po.descent, 0, 1e9) : null;
@@ -158,15 +206,19 @@ export function parseSave(x: unknown): SaveData | null {
       shards: Math.floor(num(h.shards, 0, 1e9) ?? 0),
       inventory,
       equipment,
+      talents: talentRanks(h.talents, Math.floor(level)),
+      runesFound,
+      runes: activeRunes(h.runes, runesFound),
     },
     progress: {
       maxFloor: Math.max(maxFloor, place),
-      bossKilled: o.version === SAVE_VERSION && pr.bossKilled === true,
+      bossKilled: (o.version === 3 || o.version === SAVE_VERSION) && pr.bossKilled === true,
       descent: Math.floor(num(pr.descent, 0, 1e9) ?? 0),
       hubVisits: Math.floor(num(pr.hubVisits, 0, 1e9) ?? 0),
       pages,
       delivered: pageIds(pr.delivered).filter((id) => pages.includes(id)),
       quest: questState(pr.quest),
+      runeZones: zoneIds(pr.runeZones),
     },
     portal: pf !== null && pb !== null && pd !== null && pf <= maxFloor ? { floor: floorDef(pf).index, brazier: Math.floor(pb), descent: Math.floor(pd) } : null,
     stats: {
@@ -182,7 +234,10 @@ export function parseSave(x: unknown): SaveData | null {
 export function applySave(g: Game, s: SaveData): void {
   const h = g.hero;
   h.shards = s.hero.shards;
-  g.progress = { ...s.progress, pages: [...s.progress.pages], delivered: [...s.progress.delivered], quest: { ...s.progress.quest } };
+  g.progress = copyProgress(s.progress);
+  h.talents = { ...s.hero.talents };
+  h.runesFound = [...s.hero.runesFound];
+  h.runes = { ...s.hero.runes };
   h.level = s.hero.level;
   h.xp = s.hero.xp;
   h.inventory = s.hero.inventory.slice();

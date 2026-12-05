@@ -1,5 +1,6 @@
 import { PAGE_COUNT } from '../data/pages';
 import { PAGE_TEXTS, QUEST_TEXTS } from './deStory';
+import { HERO_BOOK, TALENT_TEXTS } from './deHero';
 
 /** All player-facing texts. */
 export const T = {
@@ -306,6 +307,12 @@ export const T = {
     rolle: { name: 'Ausweichrolle', key: 'Leer', desc: '4 m Rolle, 0,25 s unverwundbar.' },
     potion: { name: 'Heiltrank', key: 'Q', desc: 'Heilt sofort 40 % des maximalen Lebens.' },
   },
+  talents: TALENT_TEXTS,
+  heroBook: HERO_BOOK,
+  skillLocked: (n: number) => `Noch nicht erlernt – ab Stufe ${n}.`,
+  skillLockShort: (n: number) => `Stufe ${n}`,
+  skillNew: 'Neue Fertigkeit',
+  skillKey: (k: string) => `Taste: ${k}`,
   costGlut: (n: number) => `${n} Glut`,
   costAll: 'alle Glut',
   cooldown: (s: number) => `${s} s Abklingzeit`,

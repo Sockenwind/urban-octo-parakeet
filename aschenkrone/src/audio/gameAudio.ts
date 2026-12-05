@@ -62,6 +62,12 @@ export class GameAudio {
     on('brazierOut', () => this.a.play('shadow', { gain: 0.8, pitch: 0.7 }));
     on('chestOpen', (e) => play('chest', e.x, e.y));
     on('pageFound', () => this.a.play('page'));
+    on('runeDrop', (e) => play('lootUnique', e.x, e.y, { pitch: 0.8 }));
+    on('runeFound', () => this.a.play('levelUp', { pitch: 1.25, gain: 0.8 }));
+    on('runeSet', () => this.a.play('pickup', { pitch: 0.8 }));
+    on('talentLearned', () => this.a.play('lootMagic', { pitch: 1.1, gain: 0.7 }));
+    on('talentReset', () => this.a.play('page', { pitch: 0.8 }));
+    on('bastion', () => this.a.play('shout', { pitch: 1.3 }));
     on('pagesDelivered', () => this.a.play('lootRare', { pitch: 0.8 }));
     on('questReady', () => this.a.play('lootMagic', { pitch: 0.75 }));
     on('questDone', () => this.a.play('lootRare', { pitch: 0.9 }));

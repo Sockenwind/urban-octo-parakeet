@@ -1,6 +1,8 @@
 import { HERO } from '../data/balance';
 import { AFFIX_BY_ID } from '../data/affixes';
 import { BASE_BY_ID } from '../data/bases';
+import { SKILLS, SKILL_PARAMS, type SkillId } from '../data/skills';
+import { sumTalents, type Keystone, type TalentRanks, type TalentStat } from '../data/talents';
 import type { Item, Slot, StatKey, UniqueEffect, WeaponKind } from './types';
 
 export interface HeroStats {
@@ -28,6 +30,24 @@ export interface HeroStats {
   dmgVsBlinded: number;
   dmgVsDark: number;
   uniques: Set<UniqueEffect>;
+  // ---- from talents
+  /** share of maximum life a potion heals */
+  potionHeal: number;
+  dmgTakenMult: number;
+  burnDmgMult: number;
+  /** extra damage against vulnerable or stunned enemies */
+  dmgVsVuln: number;
+  chargeCd: number;
+  chargeStun: number;
+  /** Aschenschrei: armor bonus and its duration */
+  shoutArmor: number;
+  shoutTime: number;
+  whirlRadius: number;
+  whirlMult: number;
+  /** Glutnova: weapon damage per glut point */
+  novaMult: number;
+  novaCd: number;
+  keystones: Set<Keystone>;
 }
 
 export function sumAffixes(equipment: Record<Slot, Item | null>): Record<StatKey, number> {
@@ -43,9 +63,11 @@ export function sumAffixes(equipment: Record<Slot, Item | null>): Record<StatKey
   return s;
 }
 
-export function computeStats(level: number, equipment: Record<Slot, Item | null>): HeroStats {
+export function computeStats(level: number, equipment: Record<Slot, Item | null>, talents: TalentRanks = {}): HeroStats {
   const a = sumAffixes(equipment);
-  const g = (k: StatKey) => a[k] ?? 0;
+  const tal = sumTalents(talents);
+  const t = (k: TalentStat) => tal.stats[k] ?? 0;
+  const g = (k: StatKey) => (a[k] ?? 0) + t(k);
   const uniques = new Set<UniqueEffect>();
   let itemArmor = 0;
   let baseGlut = 0;
@@ -62,8 +84,8 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
   if (uniques.has('vogtslaterne')) lightBonus += 2;
   if (uniques.has('stillerMond')) lightBonus -= 2;
   return {
-    maxHp: HERO.hp + HERO.hpPerLevel * (level - 1) + g('life'),
-    armor: HERO.armor + HERO.armorPerLevel * (level - 1) + itemArmor + g('armorFlat'),
+    maxHp: Math.round((HERO.hp + HERO.hpPerLevel * (level - 1) + g('life')) * (1 + t('lifePct') / 100)),
+    armor: Math.round((HERO.armor + HERO.armorPerLevel * (level - 1) + itemArmor + g('armorFlat')) * (1 + t('armorPct') / 100)),
     dmgMin: w?.dmgMin ?? 2,
     dmgMax: w?.dmgMax ?? 4,
     dmgPct: g('dmgPct') / 100,
@@ -86,7 +108,27 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
     dmgVsBlinded: g('dmgVsBlinded') / 100,
     dmgVsDark: g('dmgVsDark') / 100,
     uniques,
+    potionHeal: HERO.potionHeal + t('potionHealPct') / 100,
+    dmgTakenMult: Math.max(0.5, 1 - t('dmgTakenPct') / 100),
+    burnDmgMult: 1 + t('burnDmgPct') / 100,
+    dmgVsVuln: t('dmgVsVuln') / 100,
+    chargeCd: Math.max(1, SKILLS.schildsturm.cooldown - t('chargeCd')),
+    chargeStun: SKILL_PARAMS.chargeStun + t('chargeStun'),
+    shoutArmor: SKILL_PARAMS.shoutArmor + t('shoutArmorPct') / 100,
+    shoutTime: SKILL_PARAMS.shoutArmorTime + t('shoutTime'),
+    whirlRadius: SKILLS.flammenwirbel.radius + t('whirlRadius'),
+    whirlMult: SKILLS.flammenwirbel.mult * (1 + t('whirlDmgPct') / 100),
+    novaMult: SKILLS.glutnova.mult * (1 + t('novaDmgPct') / 100),
+    novaCd: Math.max(4, SKILLS.glutnova.cooldown - t('novaCd')),
+    keystones: tal.keystones,
   };
+}
+
+/** Cooldown of a skill with the hero's talents. */
+export function skillCooldown(s: HeroStats, id: SkillId): number {
+  if (id === 'schildsturm') return s.chargeCd;
+  if (id === 'glutnova') return s.novaCd;
+  return SKILLS[id].cooldown;
 }
 
 /** Average damage per second of the basic attack (for the character sheet). */

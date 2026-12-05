@@ -132,6 +132,23 @@ export class Fx {
       this.addLight(e.x, 2.5, e.y, PAL.flame, 25, 10, 1.4);
       this.cam.punch = 0.7;
     });
+    on('runeDrop', (e) => {
+      P.emit({ x: e.x, y: 0.6, z: e.y, up: 5, spread: 1.5, grav: 2, life: 1.1, size: 0.14, color: PAL.emberLight, intensity: 5, count: 36 });
+      this.addLight(e.x, 1.4, e.y, PAL.ember, 20, 7, 1);
+    });
+    on('runeFound', () => {
+      const h = g.hero;
+      for (let i = 0; i < 40; i++) P.emit({ x: h.x, y: 0.3 + Math.random() * 1.8, z: h.y, up: 3, spread: 0.9, grav: -1.5, life: 1.0, size: 0.1, color: PAL.ember, intensity: 4, count: 1, jitter: 0.8 });
+      this.addLight(h.x, 2, h.y, PAL.ember, 18, 7, 0.9);
+    });
+    on('bastion', (e) => {
+      for (let i = 0; i < 36; i++) {
+        const a = (i / 36) * Math.PI * 2;
+        P.emit({ x: e.x, y: 1, z: e.y, vx: Math.sin(a) * 6, vz: Math.cos(a) * 6, up: 0.5, life: 0.6, size: 0.3, sizeEnd: 0.05, color: PAL.steelLight, intensity: 3, count: 1, drag: 3 });
+      }
+      this.addLight(e.x, 2, e.y, 0xcfd6ff, 24, 8, 0.8);
+      this.cam.punch = 0.8;
+    });
     on('brazierLit', (e) => {
       P.emit({ x: e.x, y: 1.1, z: e.y, up: 5, spread: 2.5, grav: 3, life: 1.0, size: 0.12, color: PAL.ember, intensity: 4, count: 40 });
       this.addLight(e.x, 1.5, e.y, PAL.emberLight, 18, 9, 0.8);

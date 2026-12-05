@@ -76,6 +76,8 @@ describe('lantern', () => {
     g.startFloor(1);
     awayFromBraziers(g);
     const h = g.hero;
+    h.level = 8;
+    g.recomputeStats();
     h.glut = 60;
     g.queueSkill('flammenwirbel', h.x + 1, h.y);
     g.step(1 / 60);

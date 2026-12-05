@@ -7,6 +7,8 @@ import type { FxKind } from './events';
 import type { Game } from './game';
 import { addXp } from './progression';
 import { onEnemyKilled } from './lootSystem';
+import { runeOnKill } from './runes';
+import { KEYSTONE_PARAMS } from '../data/talents';
 
 export interface DamageOpts {
   dirX?: number;
@@ -44,7 +46,7 @@ export function damageEnemy(g: Game, e: Enemy, amount: number, crit: boolean, o:
     e.vy += ((o.dirY ?? 0) / l) * v;
   }
   if (o.burnDps && o.burnT) {
-    e.status.burnDps = Math.max(e.status.burnDps, o.burnDps);
+    e.status.burnDps = Math.max(e.status.burnDps, o.burnDps * h.stats.burnDmgMult);
     e.status.burnT = Math.max(e.status.burnT, o.burnT);
   }
   if (o.stun && e.def.behavior !== 'boss') {
@@ -87,6 +89,8 @@ export function killEnemy(g: Game, e: Enemy): void {
   g.stats.kills++;
   addXp(g, e.xp * (g.glutState === 'finsternis' ? GLUT.darkXp : 1));
   onEnemyKilled(g, e);
+  runeOnKill(g, e);
+  if (g.hero.stats.keystones.has('blutrausch')) g.hero.frenzyT = KEYSTONE_PARAMS.rauschTime;
   g.bus.emit('death', { enemyId: e.id, type: e.def.id, x: e.x, y: e.y, elite: !!e.elite, fx: e.def.fx });
   if (e.boss) {
     g.victoryT = 3.5;
@@ -100,13 +104,21 @@ export function hurtHero(g: Game, raw: number, attackerLevel: number, srcX?: num
   const h = g.hero;
   if (h.dead || h.invulnT > 0 || g.mode !== 'play') return 0;
   if (g.god) return 0;
-  const armor = h.stats.armor * (h.shoutT > 0 ? 1.2 : 1);
-  const dmg = mitigate(raw, armor, attackerLevel);
+  const s = h.stats;
+  let armorMult = 1 + (h.shoutT > 0 ? s.shoutArmor : 0) + (h.ashShieldT > 0 ? h.ashShield : 0);
+  if (s.keystones.has('eiserneWacht') && h.hp < s.maxHp * KEYSTONE_PARAMS.wachtBelow) armorMult += KEYSTONE_PARAMS.wachtArmor;
+  const dmg = Math.max(1, Math.round(mitigate(raw, s.armor * armorMult, attackerLevel) * s.dmgTakenMult));
   h.hp -= dmg;
   h.lastHurt = g.time;
   h.hurtFlash = 0.25;
   g.bus.emit('heroHurt', { amount: dmg, x: srcX ?? h.x, y: srcY ?? h.y });
   g.bus.emit('shake', { amount: Math.min(0.35, 0.08 + dmg / h.stats.maxHp) });
+  if (h.hp <= 0 && s.keystones.has('letzteBastion') && h.bastionCd <= 0) {
+    h.hp = 1;
+    h.invulnT = KEYSTONE_PARAMS.bastionInvuln;
+    h.bastionCd = KEYSTONE_PARAMS.bastionCooldown;
+    g.bus.emit('bastion', { x: h.x, y: h.y });
+  }
   if (h.hp <= 0) {
     h.hp = 0;
     h.dead = true;

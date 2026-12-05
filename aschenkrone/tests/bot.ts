@@ -4,6 +4,16 @@ import { equipFromInventory } from '../src/items/inventory';
 import { deliverPages } from '../src/game/journal';
 import { acceptQuest, turnInQuest } from '../src/game/quests';
 import type { Item } from '../src/items/types';
+import { skillUnlocked } from '../src/data/skills';
+import type { TalentId } from '../src/data/talents';
+import { learnTalent } from '../src/game/talents';
+
+/** How the bot spends talent points: damage first, then life, then the Zorn keystone (repeated ids = ranks). */
+const PLAN: TalentId[] = ['wucht', 'zaeheHaut', 'wucht', 'zaeheHaut', 'wucht', 'raserei', 'raserei', 'raserei', 'blutdurst', 'blutdurst', 'blutdurst', 'todesstoss', 'zaeheHaut', 'eisenhaut', 'eisenhaut', 'eisenhaut', 'falkenauge', 'falkenauge', 'falkenauge'];
+
+function spendPoints(g: Game): void {
+  for (const id of PLAN) learnTalent(g, id);
+}
 
 /** How the bot rates gear: like a player, item level beats a flashy name after a few floors. */
 function botScore(it: Item): number {
@@ -12,8 +22,9 @@ function botScore(it: Item): number {
 }
 
 /** A simple bot: kill the nearest enemy, light braziers, pick up loot, equip upgrades, then take the lift. */
-export function botRun(seed: number, maxMinutes = 40, opts: { skills?: boolean; potionAt?: number; quests?: boolean; onGame?: (g: Game) => void } = {}) {
+export function botRun(seed: number, maxMinutes = 40, opts: { skills?: boolean; potionAt?: number; quests?: boolean; talents?: boolean; onGame?: (g: Game) => void } = {}) {
   const skills = opts.skills ?? true;
+  const talents = opts.talents ?? true;
   const potionAt = opts.potionAt ?? 0.45;
   const quests = opts.quests ?? false;
   const g = new Game(seed);
@@ -27,6 +38,7 @@ export function botRun(seed: number, maxMinutes = 40, opts: { skills?: boolean; 
     });
     g.bus.on('pageFound', () => deliverPages(g));
   }
+  if (talents) g.bus.on('levelUp', () => spendPoints(g));
   g.startFloor(1);
   let exits = 0;
   let deeper = false;
@@ -102,9 +114,10 @@ export function botRun(seed: number, maxMinutes = 40, opts: { skills?: boolean; 
         if (exit) g.setIntent({ kind: 'interact', objId: exit.id });
       }
       if (skills && target && bd < 4) {
-        if (h.glut > 60) g.queueSkill('flammenwirbel', h.x, h.y, target.id);
-        if (h.glut > 85 && h.cooldowns.glutnova <= 0) g.queueSkill('glutnova', h.x, h.y, target.id);
-        if (h.cooldowns.aschenschrei <= 0 && h.glut > 30) g.queueSkill('aschenschrei', h.x, h.y, target.id);
+        const can = (id: Parameters<typeof skillUnlocked>[0]) => skillUnlocked(id, h.level);
+        if (h.glut > 60 && can('flammenwirbel')) g.queueSkill('flammenwirbel', h.x, h.y, target.id);
+        if (h.glut > 85 && h.cooldowns.glutnova <= 0 && can('glutnova')) g.queueSkill('glutnova', h.x, h.y, target.id);
+        if (h.cooldowns.aschenschrei <= 0 && h.glut > 30 && can('aschenschrei')) g.queueSkill('aschenschrei', h.x, h.y, target.id);
       }
     }
     g.step(dt);

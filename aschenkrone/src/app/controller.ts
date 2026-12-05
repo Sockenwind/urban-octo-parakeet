@@ -71,7 +71,7 @@ export class Controller {
     let bo = 48 * 48;
     for (const o of g.objects) {
       if (!canInteract(o)) continue;
-      v.cam.project(o.x, o.kind === 'exit' ? 1.2 : o.kind === 'npc' ? 1.1 : o.kind === 'page' ? 0.2 : 0.7, o.y, w, h, pt);
+      v.cam.project(o.x, o.kind === 'exit' ? 1.2 : o.kind === 'npc' ? 1.1 : o.kind === 'page' ? 0.2 : o.kind === 'rune' ? 0.6 : 0.7, o.y, w, h, pt);
       const dd = (pt.x - inp.mouseX) ** 2 + (pt.y - inp.mouseY) ** 2;
       if (dd < bo) {
         bo = dd;

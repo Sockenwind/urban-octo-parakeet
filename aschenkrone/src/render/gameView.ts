@@ -137,6 +137,7 @@ export class GameView {
         }
       }
     }
+    for (const o of g.objects) if (o.kind === 'rune' && !o.active) pool.add({ x: o.x, y: 1.6, z: o.y, color: 0xff8a30, intensity: 3, distance: 3.5, priority: 4 });
     for (const p of g.projectiles) {
       if (!p.alive) continue;
       const x = lerp(p.px, p.x, alpha);
@@ -173,6 +174,7 @@ export class GameView {
       if (o.kind === 'brazier' && o.active) glow.push(o.x, 1.3, o.y, 1.7, 0.8, 0.32, 0.09, 1);
       if (o.kind === 'exit' && !g.inHub) glow.push(o.x + 0.42, 1.75, o.y + 0.42, 0.9, 1.2, 0.5, 0.15, 1);
       if (o.kind === 'page' && !o.active) glow.push(o.x, 0.25, o.y, 0.55 + Math.sin(t * 2.2 + o.id) * 0.12, 0.9, 0.75, 0.45, 1);
+      if (o.kind === 'rune' && !o.active) glow.push(o.x, 0.66, o.y, 0.42 + Math.sin(t * 3.1 + o.id) * 0.08, 1.0, 0.45, 0.12, 1);
     }
     this.level.glows?.(glow, t);
     for (const f of this.level.flames) {
@@ -186,6 +188,7 @@ export class GameView {
       if (!e?.alive) continue;
       for (const p of A.flameSockets(v)) glow.push(p.x, p.y, p.z, 0.3 + Math.sin(t * 17 + p.x) * 0.04, 1.1, 0.5, 0.18, 1);
     }
+    for (const o of g.objects) if (o.kind === 'rune' && !o.active) pool.add({ x: o.x, y: 1.6, z: o.y, color: 0xff8a30, intensity: 3, distance: 3.5, priority: 4 });
     for (const p of g.projectiles) {
       if (!p.alive) continue;
       glow.push(lerp(p.px, p.x, alpha), 1.2, lerp(p.py, p.y, alpha), 0.9, 2.5, 1.1, 0.35, 1);
