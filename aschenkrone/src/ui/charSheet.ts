@@ -38,6 +38,7 @@ export class CharSheet {
       [C.attackTime, `${n(s.atkTime, 2)} s`],
       [C.armor, String(s.armor)],
       [C.reduction, `${n(red)} %`],
+      [C.block, `${n(s.block * 100)} %`],
       [C.crit, `${n(s.critChance * 100)} %`],
       [C.critDmg, `${n(s.critMult * 100)} %`],
       [C.glutMax, String(s.glutMax)],

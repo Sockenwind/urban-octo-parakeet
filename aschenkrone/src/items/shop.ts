@@ -18,7 +18,7 @@ export function buyPrice(it: Item): number {
   return sellPrice(it) * ECONOMY.buyMult;
 }
 
-const HEDDA_SLOTS: Slot[] = ['weapon', 'helm', 'chest', 'boots', 'ring'];
+const HEDDA_SLOTS: Slot[] = ['weapon', 'shield', 'helm', 'chest', 'boots', 'ring'];
 
 /** Fresh wares for one visit to the settlement. */
 export function rollStock(rng: Rng, vendor: VendorId, level: number): Item[] {

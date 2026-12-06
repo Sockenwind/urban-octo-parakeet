@@ -17,7 +17,7 @@ export interface TalentText {
 export const TALENT_TEXTS = {
   zaeheHaut: { name: 'Zähe Haut', text: (v) => `+${v.lifePct} % maximales Leben` },
   eisenhaut: { name: 'Eisenhaut', text: (v) => `+${v.armorPct} % Rüstung` },
-  sturmbrecher: { name: 'Sturmbrecher', text: (v) => `Schildsturm: −${v.chargeCd} s Abklingzeit, betäubt ${n1(v.chargeStun)} s länger` },
+  sturmbrecher: { name: 'Sturmbrecher', text: (v) => `Schildsturm: −${v.chargeCd} s Abklingzeit, betäubt mit Schild ${n1(v.chargeStun)} s länger` },
   feldscher: { name: 'Feldscher', text: (v) => `Heiltränke heilen zusätzlich ${v.potionHealPct} % des Lebens` },
   aschenmantel: { name: 'Aschenmantel', text: (v) => `Aschenschrei: +${v.shoutArmorPct} % Rüstung zusätzlich, hält ${v.shoutTime} s länger` },
   standhaft: { name: 'Standhaft', text: (v) => `−${v.dmgTakenPct} % erlittener Schaden` },

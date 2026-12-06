@@ -171,6 +171,7 @@ export class Ui {
         const h = g.hero;
         this.numbers.spawn(h.x, h.y, 2.0, String(e.amount), 'hurt');
       }),
+      on('heroBlock', () => this.numbers.spawn(g.hero.x, g.hero.y, 2.0, T.blocked, 'block')),
       on('message', (e) => this.messages.show(e.text, e.kind ?? 'info')),
       on('heroDeath', () => {
         setTimeout(() => {

@@ -234,10 +234,10 @@ function strike(g: Game, e: Enemy, a: AttackDef): void {
   }
   const reach = (a.telegraph?.size ?? a.range) + h.radius;
   if (a.telegraph?.shape === 'circle') {
-    // the bell's peal: everything around, stunned if it lands
+    // the bell's peal: everything around, stunned if it lands – a sound wave, no shield stops it
     g.bus.emit('bellPeal', { x: e.x, y: e.y, radius: a.telegraph.size });
     g.bus.emit('shake', { amount: 0.35 });
-    if (dist(e.x, e.y, h.x, h.y) <= reach && hurtHero(g, e.dmg * a.dmgMult, e.level, e.x, e.y) > 0 && a.stun) stunHero(g, a.stun);
+    if (dist(e.x, e.y, h.x, h.y) <= reach && hurtHero(g, e.dmg * a.dmgMult, e.level, e.x, e.y, true) > 0 && a.stun) stunHero(g, a.stun);
     return;
   }
   const half = a.telegraph?.shape === 'cone' ? ((a.telegraph.width / 2) * Math.PI) / 180 : 0.9;

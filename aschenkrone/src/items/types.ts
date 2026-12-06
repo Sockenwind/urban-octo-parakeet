@@ -1,7 +1,7 @@
 import type { FittingId } from '../data/fittings';
 
-export type Slot = 'weapon' | 'helm' | 'chest' | 'boots' | 'ring' | 'lantern';
-export const SLOTS: readonly Slot[] = ['weapon', 'helm', 'chest', 'boots', 'ring', 'lantern'];
+export type Slot = 'weapon' | 'shield' | 'helm' | 'chest' | 'boots' | 'ring' | 'lantern';
+export const SLOTS: readonly Slot[] = ['weapon', 'shield', 'helm', 'chest', 'boots', 'ring', 'lantern'];
 
 export type Rarity = 'common' | 'magic' | 'rare' | 'unique';
 export const RARITIES: readonly Rarity[] = ['common', 'magic', 'rare', 'unique'];
@@ -23,11 +23,13 @@ export type StatKey =
   | 'moveSpeedPct'
   | 'lifeRegen'
   | 'dmgVsBlinded'
-  | 'dmgVsDark';
+  | 'dmgVsDark'
+  | 'blockPct';
 
 export type WeaponKind = 'shortsword' | 'axe' | 'mace' | 'hammer';
+export type ShieldKind = 'round' | 'kite' | 'tower';
 export type Gender = 'm' | 'f' | 'n' | 'pl';
-export type IconKind = WeaponKind | 'helm' | 'pothelm' | 'chest' | 'mail' | 'plate' | 'boots' | 'ironboots' | 'ring' | 'lantern' | 'potion';
+export type IconKind = WeaponKind | ShieldKind | 'helm' | 'pothelm' | 'chest' | 'mail' | 'plate' | 'boots' | 'ironboots' | 'ring' | 'lantern' | 'potion';
 
 export interface WeaponStats {
   kind: WeaponKind;
@@ -37,6 +39,14 @@ export interface WeaponStats {
   reach: number;
   coneDeg: number;
   knock: number;
+  /** needs both hands: no shield with it */
+  twoHanded?: boolean;
+}
+
+export interface ShieldStats {
+  kind: ShieldKind;
+  /** chance to block a hit, in percent */
+  block: number;
 }
 
 export interface BaseDef {
@@ -46,6 +56,7 @@ export interface BaseDef {
   /** Minimum item level at which this base can drop. */
   minLevel: number;
   weapon?: WeaponStats;
+  shield?: ShieldStats;
   armor?: number;
   glutMax?: number;
   icon: IconKind;
@@ -96,6 +107,8 @@ export interface Item {
   dmgMin?: number;
   dmgMax?: number;
   armor?: number;
+  /** block chance of a shield, in percent */
+  block?: number;
   glutMax?: number;
   /** Seed for the procedural icon. */
   seed: number;

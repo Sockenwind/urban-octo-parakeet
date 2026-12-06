@@ -412,6 +412,17 @@ export const SOUNDS: Record<string, SoundDef> = {
       chain(noise(c, 0.2, r), filter(c, 'highpass', 3500, 0.7), env(c, 0.6, 0.001, 0.15), out);
     },
   },
+  /** A blow caught on the shield: a dull knock on wood with a short ring of its iron rim */
+  block: {
+    dur: 0.5,
+    gain: 0.55,
+    wet: 0.15,
+    recipe: (c, out, r) => {
+      chain(noise(c, 0.12, r), filter(c, 'lowpass', 900, 1.2), env(c, 1, 0.001, 0.07), out);
+      bell(c, out, 640 + r() * 80, 0.22, 0.25);
+      bell(c, out, 1530 + r() * 120, 0.08, 0.12);
+    },
+  },
   /** Brann's hammer on the anvil: a bright, inharmonic ring with a hard click */
   anvil: {
     dur: 0.9,

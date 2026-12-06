@@ -4,6 +4,7 @@ import { fittingFxHtml } from './lamp';
 import { BASE_BY_ID } from '../data/bases';
 import type { Hero } from '../game/entities';
 import { T } from '../i18n/de';
+import { isTwoHanded } from '../items/inventory';
 import { computeStats, estimateDps, type HeroStats } from '../items/stats';
 import type { Item } from '../items/types';
 
@@ -17,21 +18,13 @@ interface Diff {
   invert?: boolean;
 }
 
+/** The comparison sums up what changes, in the few values that matter most – the affixes are listed above it. */
 function statDiffs(a: HeroStats, b: HeroStats): Diff[] {
   const out: Diff[] = [
     { label: T.charStats.dps, v: estimateDps(b) - estimateDps(a), digits: 1, unit: '' },
     { label: T.charStats.life, v: b.maxHp - a.maxHp, digits: 0, unit: '' },
     { label: T.charStats.armor, v: b.armor - a.armor, digits: 0, unit: '' },
-    { label: T.charStats.crit, v: (b.critChance - a.critChance) * 100, digits: 0, unit: ' %' },
-    { label: T.charStats.critDmg, v: (b.critMult - a.critMult) * 100, digits: 0, unit: ' %' },
-    { label: T.charStats.glutMax, v: b.glutMax - a.glutMax, digits: 0, unit: '' },
-    { label: T.charStats.light, v: b.lightBonus - a.lightBonus, digits: 0, unit: ' m' },
-    { label: T.charStats.move, v: ((b.moveSpeed - a.moveSpeed) / a.moveSpeed) * 100, digits: 0, unit: ' %' },
-    { label: T.charStats.leech, v: (b.leech - a.leech) * 100, digits: 0, unit: ' %' },
-    { label: T.charStats.regen, v: b.lifeRegen - a.lifeRegen, digits: 0, unit: '' },
-    { label: T.charStats.fire, v: b.fireFlat - a.fireFlat, digits: 0, unit: '' },
-    { label: T.charStats.glutPerHit, v: b.glutPerHit - a.glutPerHit, digits: 0, unit: '' },
-    { label: T.charStats.cost, v: (b.glutCostMult - a.glutCostMult) * 100, digits: 0, unit: ' %', invert: true },
+    { label: T.charStats.block, v: (b.block - a.block) * 100, digits: 0, unit: ' %' },
   ];
   return out.filter((d) => Math.abs(d.v) >= (d.digits ? 0.05 : 0.5));
 }
@@ -44,7 +37,9 @@ export function itemHtml(item: Item, hero: Hero | null, equipped = false, extra 
   if (base.weapon && item.dmgMin !== undefined) {
     lines.push(`<div class="tt-base">${T.weaponDamage(item.dmgMin, item.dmgMax!)}</div>`);
     lines.push(`<div class="tt-base dim">${T.swingTime(base.weapon.swing)}</div>`);
+    if (base.weapon.twoHanded) lines.push(`<div class="tt-base dim">${T.twoHanded}</div>`);
   }
+  if (item.block) lines.push(`<div class="tt-base">${T.blockValue(item.block)}</div>`);
   if (item.armor) lines.push(`<div class="tt-base">${T.armorValue(item.armor)}</div>`);
   if (item.glutMax) lines.push(`<div class="tt-base">${T.baseGlut(item.glutMax)}</div>`);
   if (item.affixes.length) {
@@ -60,8 +55,10 @@ export function itemHtml(item: Item, hero: Hero | null, equipped = false, extra 
   lines.push(`<div class="tt-ilvl">${T.itemLevel(item.ilvl)}</div>`);
   if (hero && !equipped) {
     const cur = hero.equipment[item.slot];
-    if (cur !== item) {
-      const after = computeStats(hero.level, { ...hero.equipment, [item.slot]: item }, hero.talents);
+    if (item.slot === 'shield' && isTwoHanded(hero.equipment.weapon)) lines.push(`<div class="tt-sep"></div><div class="tt-cmp down">${T.notBesideTwoHanded}</div>`);
+    else if (cur !== item) {
+      // a two-handed weapon takes the shield off
+      const after = computeStats(hero.level, { ...hero.equipment, [item.slot]: item, ...(isTwoHanded(item) ? { shield: null } : {}) }, hero.talents);
       const diffs = statDiffs(hero.stats, after);
       if (diffs.length) {
         lines.push(`<div class="tt-sep"></div><div class="tt-cmp-title">${T.compare}${cur ? ` (${cur.name})` : ''}</div>`);

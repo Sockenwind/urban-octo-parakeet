@@ -77,6 +77,14 @@ Die Musik entsteht während des Spiels, per WebAudio, in phrygisch d: langsame F
 
 Technisch läuft alles über `src/platform/storage.ts` (im Browser `localStorage`, später im Desktop-Build eine Datei für Steam Cloud). Testläufe mit `?seed`, `?floor` oder `?debug` laden und überschreiben den Spielstand nicht.
 
+## Beute und Ausrüstung
+
+- **Seltenheiten:** gewöhnlich (weiß), magisch (blau, meist eine Eigenschaft, selten zwei, ein Viertel schwächer als auf seltenen), selten (gelb, 3–4 volle Eigenschaften), glutgeschmiedet (Unikate mit eigener Wirkung). Ab Gegenstandsstufe 12 gibt es eine vierte, stärkere Affixstufe.
+- **Menge:** Ein normaler Gegner lässt in etwa jedem zwanzigsten Fall Ausrüstung fallen, Elites einen Gegenstand, Truhen ein bis zwei, Bosse drei. Je Akt sind das etwa 60 Gegenstände, davon rund 28 blaue und 5 gelbe, dazu etwa 10 Heiltränke und 590 (Akt 1) bzw. 1000 Splitter (Akt 2).
+- **Schilde:** eigener Platz neben der Waffe. Holzschild, Grubenschild (Drachenschild), Eisenschild (Turmschild) und in Akt 2 Chor- und Reliquienschild. Ein Block hält einen Treffer ganz ab (12–18 %, mit *des Bollwerks* mehr, höchstens 40 %). Bodeneffekte wie Wachs, Stampfer und Ansturm des Grubenvogts, Wachsguss und Kerzenregen der Wachsheiligen und der Glockenschlag lassen sich nicht blocken. Der Ritter beginnt mit dem *Gesplitterten Holzschild*. *Schildsturm* betäubt nur mit Schild.
+- **Einhand oder Zweihand:** Die Hämmer brauchen beide Hände. Wer einen anlegt, legt den Schild ins Inventar; ein Schild neben einem Hammer wird abgelehnt. Der Hammer bringt etwas mehr Schaden pro Sekunde, Reichweite und einen breiteren Schlag, die Einhandwaffe den Schild. Fertigkeiten richten sich nach dem Schaden pro Sekunde der Waffe, nicht nach der Wucht eines Schlags: Ein langsamer Hammer trifft mit dem Grundangriff härter, mit Fertigkeiten nicht.
+- **Tooltip:** Der Vergleich mit dem angelegten Gegenstand zeigt nur Schaden pro Sekunde, Leben, Rüstung und Blockchance.
+
 ## Intro
 
 Beim ersten Start läuft nach dem Titelbildschirm ein etwa 54 Sekunden langes Intro: der Sturz der Sonne, die Siedlung Letzte Flamme, die Aschlinge in der Tiefe und der Laternenträger, dessen Laterne am großen Feuer entflammt. Es ist in Echtzeit mit den Modellen, Lichtern und Partikeln des Spiels inszeniert, der Soundtrack wird per WebAudio synthetisiert. Klick, Esc, Leertaste oder Enter überspringen es. Auf dem Titelbildschirm lässt es sich mit „Intro ansehen“ erneut abspielen.
@@ -143,7 +151,8 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `node e2e/achievements.mjs` | Test: Erfolge auf dem Titel und im Pausenmenü, Einblendung beim ersten Kill, Speicherung im Profil über ein Neuladen hinweg |
 | `node e2e/layout.mjs` | Test: Titel, Intro-Titel und Knöpfe passen ins Fenster (Telefon hoch und quer, Steam Deck) |
 | `node e2e/act2.mjs` | Test: Sieg über den Grubenvogt führt hinab zur Sonnenkathedrale (Ebene 7), Sieg über die Wachsheilige beendet Akt 2, Tagebuch mit beiden Akten |
-| `npm run e2e` | Build und alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank, Akt 2) |
+| `node e2e/shield.mjs` | Test: Startschild blockt, ein Zweihandhammer legt den Schild ins Inventar, ein Schild daneben wird abgelehnt, Tooltips und Charakterbogen zeigen es |
+| `npm run e2e` | Build und alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank, Akt 2, Schild) |
 | `npm run check` | Typprüfung + Tests + Build + Asset-Prüfung |
 
 Für `shots` und `smoke` braucht Playwright einen Chromium (`npx playwright install chromium`, falls noch keiner installiert ist).
@@ -210,4 +219,4 @@ src/
 
 ## Stand
 
-Alle sechs Meilensteine des Prototyp-Auftrags sind umgesetzt. Den Stand der Abnahmekriterien und die bekannten Grenzen beschreibt [`docs/ABNAHME.md`](docs/ABNAHME.md), Abweichungen vom Konzept [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md). Danach kamen hinzu: Intro, Spielstände (V1), die Siedlung Letzte Flamme mit Händlern, Splittern und Wegpunkten (V2), der vollständige Akt 1 mit sechs Ebenen, Raumarten, Tagebuchseiten und Aufträgen (V3), der Heldenaufstieg mit Fertigkeiten nach Stufe, Talentbaum und Glutrunen (V4) Schmiedin und Lampenmacher mit straffer Wirtschaft (V5), generative Musik mit Kampfschicht und eigener Atmosphäre in der Siedlung (V6) sowie Erfolge, eine deutlich höhere Schwierigkeit und das Ende von Akt 1 als Demo-Abschluss (V7). Damit ist Phase 1 (Akt 1 als Steam-Demo) abgeschlossen; offen ist der Spieltest der neuen Schwierigkeit. Den weiteren Weg beschreibt [`docs/FAHRPLAN.md`](docs/FAHRPLAN.md). Noch nicht enthalten: weitere Klassen, Gamepad.
+Alle sechs Meilensteine des Prototyp-Auftrags sind umgesetzt. Den Stand der Abnahmekriterien und die bekannten Grenzen beschreibt [`docs/ABNAHME.md`](docs/ABNAHME.md), Abweichungen vom Konzept [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md). Danach kamen hinzu: Intro, Spielstände (V1), die Siedlung Letzte Flamme mit Händlern, Splittern und Wegpunkten (V2), der vollständige Akt 1 mit sechs Ebenen, Raumarten, Tagebuchseiten und Aufträgen (V3), der Heldenaufstieg mit Fertigkeiten nach Stufe, Talentbaum und Glutrunen (V4) Schmiedin und Lampenmacher mit straffer Wirtschaft (V5), generative Musik mit Kampfschicht und eigener Atmosphäre in der Siedlung (V6) sowie Erfolge, eine deutlich höhere Schwierigkeit und das Ende von Akt 1 als Demo-Abschluss (V7). Damit ist Phase 1 (Akt 1 als Steam-Demo) abgeschlossen. In Phase 2 folgten Akt 2, die versunkene Sonnenkathedrale mit der Wachsheiligen (V8), und nach dem ersten Spieltest Schilde für Einhandwaffen, halb so viel Beute und schwächere blaue Gegenstände. Offen ist der Spieltest der Schwierigkeit durch Menschen. Den weiteren Weg beschreibt [`docs/FAHRPLAN.md`](docs/FAHRPLAN.md). Noch nicht enthalten: weitere Klassen, Gamepad.

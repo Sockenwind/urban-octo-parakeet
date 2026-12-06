@@ -28,20 +28,20 @@ describe('damage formulas', () => {
   });
 
   it('hero hits respect weapon range, crits and the light bonus', () => {
-    const s = computeStats(1, { weapon: startWeapon(), lantern: startLantern(), helm: null, chest: null, boots: null, ring: null });
+    const s = computeStats(1, { weapon: startWeapon(), shield: null, lantern: startLantern(), helm: null, chest: null, boots: null, ring: null });
     const rng = new Rng(3);
     let crits = 0;
     let sumLight = 0;
     let sumDark = 0;
     for (let i = 0; i < 4000; i++) {
-      const a = rollHeroHit(rng, s, 1, { inLight: false, vulnerable: false, exposed: false });
+      const a = rollHeroHit(rng, s, 1, { inLight: false, vulnerable: false, exposed: false }, { basic: true });
       if (a.crit) crits++;
       else {
         expect(a.amount).toBeGreaterThanOrEqual(5);
         expect(a.amount).toBeLessThanOrEqual(9);
         sumDark += a.amount;
       }
-      const b = rollHeroHit(rng, s, 1, { inLight: true, vulnerable: false, exposed: false });
+      const b = rollHeroHit(rng, s, 1, { inLight: true, vulnerable: false, exposed: false }, { basic: true });
       if (!b.crit) sumLight += b.amount;
     }
     expect(crits / 4000).toBeGreaterThan(0.03);

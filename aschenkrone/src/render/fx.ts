@@ -203,6 +203,13 @@ export class Fx {
     on('spark', (e) => {
       P.emit({ x: e.x, y: 0.9, z: e.y, up: 1, spread: 1, life: 0.25, size: 0.25, sizeEnd: 0.05, color: PAL.emberLight, intensity: 4, count: 2 });
     });
+    // a blow caught on the shield: sparks fly off on the side it came from
+    on('heroBlock', (e) => {
+      const d = Math.hypot(e.srcX - e.x, e.srcY - e.y) || 1;
+      const x = e.x + ((e.srcX - e.x) / d) * 0.45;
+      const z = e.y + ((e.srcY - e.y) / d) * 0.45;
+      P.emit({ x, y: 1.0, z, vx: ((e.srcX - e.x) / d) * 2, vz: ((e.srcY - e.y) / d) * 2, up: 1.6, spread: 2.2, grav: 8, life: 0.35, size: 0.07, color: PAL.emberLight, intensity: 4, count: 10 });
+    });
     on('heroHurt', (e) => {
       const h = g.hero;
       P.emit({ x: h.x, y: 1.2, z: h.y, vx: (h.x - e.x) * 1.2, vz: (h.y - e.y) * 1.2, up: 2, spread: 2, grav: 9, life: 0.5, size: 0.1, color: PAL.blood, add: false, count: 6 });

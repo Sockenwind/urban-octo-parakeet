@@ -78,14 +78,16 @@ export function runGallery(cfg: AppConfig, canvas: HTMLCanvasElement): void {
     ex.push({ obj: o, label, x, z, h, rig, kind, type });
   };
 
-  const weapons: [WeaponKind, string, 'common' | 'magic' | 'rare' | 'unique'][] = [
-    ['shortsword', 'kurzschwert', 'common'],
-    ['axe', 'axt', 'magic'],
-    ['mace', 'streitkolben', 'rare'],
-    ['hammer', 'zweihandhammer', 'unique'],
+  // one-handed weapons with the three kinds of shield; the two-handed hammer leaves the arm bare
+  const weapons: [WeaponKind, string, 'common' | 'magic' | 'rare' | 'unique', string | null][] = [
+    ['shortsword', 'kurzschwert', 'common', 'holzschild'],
+    ['axe', 'axt', 'magic', 'grubenschild'],
+    ['mace', 'streitkolben', 'rare', 'eisenschild'],
+    ['hammer', 'zweihandhammer', 'unique', null],
   ];
-  weapons.forEach(([kind, base, rarity], i) => {
-    const rig = buildHero();
+  weapons.forEach(([kind, base, rarity, sh], i) => {
+    const sb = sh ? BASE_BY_ID[sh] : null;
+    const rig = buildHero(sb?.shield ? { kind: sb.shield.kind, tint: sb.tint, rarity } : null);
     rig.root.rotation.order = 'YXZ';
     const w = new THREE.Mesh(buildWeaponGeometry({ kind, tint: BASE_BY_ID[base].tint, rarity }), rig.material);
     w.rotation.x = Math.PI / 2 - 0.75;
@@ -236,7 +238,7 @@ function runWeaponSheet(canvas: HTMLCanvasElement): void {
   const items: { rig: Rig; p: number; label: HTMLDivElement; x: number; z: number }[] = [];
   kinds.forEach(([kind, base], col) => {
     phases.forEach(([name, p], row) => {
-      const rig = buildHero();
+      const rig = buildHero(kind === 'hammer' ? null : undefined);
       rig.root.rotation.order = 'YXZ';
       const w = new THREE.Mesh(buildWeaponGeometry({ kind, tint: BASE_BY_ID[base].tint, rarity: 'rare' }), rig.material);
       w.rotation.x = Math.PI / 2 - 0.75;

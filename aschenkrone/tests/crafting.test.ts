@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Rng } from '../src/core/rng';
-import { AFFIX_BY_ID, tierForLevel, tierRange } from '../src/data/affixes';
+import { AFFIX_BY_ID, affixRange, tierForLevel } from '../src/data/affixes';
 import { reforgeCost, SALVAGE } from '../src/data/crafting';
 import { FITTINGS, FIT_GOOD, type FitStat } from '../src/data/fittings';
 import { bulkCount, finishReforge, salvage, salvageBulk, setFitting, startReforge } from '../src/game/crafting';
@@ -53,7 +53,7 @@ describe("Brann's forge", () => {
       const tier = tierForLevel(it.ilvl);
       for (const a of rollOffers(rng, it, i, 2)) {
         const def = AFFIX_BY_ID[a.id];
-        const [lo, hi] = tierRange(def, tier);
+        const [lo, hi] = affixRange(def, tier, it.rarity);
         expect(a.value).toBeGreaterThanOrEqual(lo);
         expect(a.value).toBeLessThanOrEqual(hi);
         expect(def.slots).toContain(it.slot);

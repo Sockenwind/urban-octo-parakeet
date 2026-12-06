@@ -19,6 +19,11 @@ export const SKILLS: Record<SkillId, SkillDef> = {
 };
 
 export const SKILL_PARAMS = {
+  /**
+   * Skills hit with the weapon's damage per second times this swing time (s): a slow two-hander hits harder
+   * with every swing, but its skills only as hard as its damage per second (ENTSCHEIDUNGEN 65).
+   */
+  skillSwing: 0.7,
   whirlBurnMult: 0.4,
   whirlBurnTime: 3,
   whirlDuration: 0.5,

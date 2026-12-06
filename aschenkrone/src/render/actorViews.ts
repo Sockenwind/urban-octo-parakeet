@@ -4,6 +4,7 @@ import { buildGrubenvogt } from '../art/models/boss';
 import { buildAschling, buildKerzenmoench, buildSalzgraeber, buildSchattenbrut } from '../art/models/enemies';
 import { buildGlasengel, buildGlockentraeger, buildWachsgeweihter, buildWachsheilige } from '../art/models/cathedralEnemies';
 import { buildHero } from '../art/models/hero';
+import { buildShieldGeometry } from '../art/models/shields';
 import { buildWeaponGeometry } from '../art/models/weapons';
 import { lerp, lerpAngle } from '../core/math';
 import { BASE_BY_ID } from '../data/bases';
@@ -50,6 +51,8 @@ export class ActorViews {
   readonly hero: Rig;
   private weapon: THREE.Mesh | null = null;
   private weaponKey = '';
+  private shield: THREE.Mesh | null = null;
+  private shieldKey = '';
   readonly enemies = new Map<number, EnemyView>();
   private pool = new Map<EnemyTypeId, Rig[]>();
   heroX = 0;
@@ -60,7 +63,7 @@ export class ActorViews {
   private readonly seen = new Set<number>();
 
   constructor() {
-    this.hero = buildHero();
+    this.hero = buildHero(null);
     this.hero.root.rotation.order = 'YXZ';
     this.group.add(this.hero.root);
   }
@@ -132,6 +135,22 @@ export class ActorViews {
         this.weapon = new THREE.Mesh(geo, rig.material);
         this.weapon.rotation.x = Math.PI / 2 - 0.75;
         rig.sockets.hand.add(this.weapon);
+      }
+    }
+    // shield model follows the equipped shield (none beside a two-handed weapon)
+    const sh = h.equipment.shield;
+    const skey = sh ? `${sh.base}:${sh.rarity}` : 'none';
+    if (skey !== this.shieldKey) {
+      this.shieldKey = skey;
+      if (this.shield) {
+        this.shield.removeFromParent();
+        this.shield.geometry.dispose();
+        this.shield = null;
+      }
+      const sb = sh ? BASE_BY_ID[sh.base] : undefined;
+      if (sh && sb?.shield) {
+        this.shield = new THREE.Mesh(buildShieldGeometry({ kind: sb.shield.kind, tint: sb.tint, rarity: sh.rarity }), rig.material);
+        rig.sockets.shield.add(this.shield);
       }
     }
     const a = h.action;

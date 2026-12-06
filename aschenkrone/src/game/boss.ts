@@ -153,7 +153,7 @@ export function updateBoss(g: Game, e: Enemy, dt: number): void {
         g.bus.emit('bossStomp', { x: e.x + Math.sin(e.facing) * 2.6, y: e.y + Math.cos(e.facing) * 2.6, radius: 2 });
         g.bus.emit('shake', { amount: 0.45 });
       } else if (b.move === 'stomp') {
-        if (d <= BOSS.stompRadius + h.radius) hurtHero(g, e.dmg * BOSS.stompMult, e.level, e.x, e.y);
+        if (d <= BOSS.stompRadius + h.radius) hurtHero(g, e.dmg * BOSS.stompMult, e.level, e.x, e.y, true);
         g.bus.emit('bossStomp', { x: e.x, y: e.y, radius: BOSS.stompRadius });
         g.bus.emit('shake', { amount: 0.55 });
       } else if (b.move === 'charge') {
@@ -176,7 +176,7 @@ export function updateBoss(g: Game, e: Enemy, dt: number): void {
       e.moving = true;
       b.chargeLeft -= step;
       if (distToSegment(h.x, h.y, sx, sy, e.x, e.y) < e.def.radius + h.radius + 0.2 && e.phaseT < 5) {
-        if (hurtHero(g, e.dmg * BOSS.chargeMult, e.level, e.x, e.y) > 0) e.phaseT = 5;
+        if (hurtHero(g, e.dmg * BOSS.chargeMult, e.level, e.x, e.y, true) > 0) e.phaseT = 5;
       }
       if (dist(sx, sy, e.x, e.y) < step * 0.4) {
         b.chargeLeft = 0;

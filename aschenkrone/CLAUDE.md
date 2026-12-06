@@ -23,7 +23,7 @@ npm run dev            # Entwicklungsserver
 npm run check          # typecheck + test + build + check:assets  → vor jedem Commit grün
 npm run shots          # alle Screenshot-Szenen nach shots/ (oder: npm run shots -- combat boss)
 npm run smoke          # Headless-Smoke-Test (Start, Eingaben, Audio, Förderkorb)
-npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank, Akt 2)
+npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank, Akt 2, Schild)
 npm run sim            # Balancing-Bot über mehrere Seeds durch beide Akte (-- --sloppy = schwacher Spieler, --act1, --nocraft / --noshop), meldet Tode je Ebene und Erfolge
 npm run tune           # Schwierigkeit: normaler + nachlässiger Bot unter mehreren Einstellungen (-- --cfg='[{"name":"x","dmg":1.1}]')
 npm run judder         # Laufen mit gehaltener Maus: Gleichlauf von Kamera und Held (-- --hz 144 --jitter 2 --floor 2 --trace)
@@ -48,7 +48,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 ## Art-Regeln (Kurzfassung von KONZEPT 12)
 
 - Stil „Gotisches Low-Poly mit Glut“: Grundkörper mit 5–8 Segmenten, Flat Shading, Farben nur aus `art/palette.ts`. Leuchtende Teile bekommen `glow` am Bauteil.
-- Figuren über `FigureBuilder` (`art/kit.ts`): Teile pro Gelenk, ≤ 6 Meshes pro Figur, Rig `{ root, joints, sockets }`, Animation prozedural in `render/anim.ts`.
+- Figuren über `FigureBuilder` (`art/kit.ts`): Teile pro Gelenk, ≤ 6 Meshes pro Figur (Ausnahme: der Held mit Waffe und Schild hat 7, ENTSCHEIDUNGEN 65), Rig `{ root, joints, sockets }`, Animation prozedural in `render/anim.ts`.
 - Waffen (`art/models/weapons.ts`): Griff im Ursprung, Klinge/Schaft entlang +z, Schneide bzw. Schlagfläche nach −y. Prüfen mit `?scene=gallery&weapons=1&side=1&col=<0-3>`. Der Held ist gespiegelt (`scale.x = -1`), damit die Waffe in der rechten Hand liegt.
 - Lesbarkeit: Held immer auffindbar. Gegner an der Silhouette erkennbar. Glut-Orange ist Akzent (≤ ~15 % sehr helle Fläche). Im erkundeten Bereich kein reines Schwarz. Gefahr = Rot (`PAL.danger`) mit Füllanimation.
 - Bloom-Fallen: Helle Materialien plus additive Effekte brennen aus. Treffer-Blitz ist relativ zur Materialfarbe (`uFlash`), Lichtsprites sparsam einsetzen.
@@ -84,7 +84,8 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Gegner-KI · Boss Akt 1 (Grubenvogt) · Boss Akt 2 (Wachsheilige) · Geschosse, Gefahrenzonen, Wachs | `game/enemySystem.ts` · `game/boss.ts` · `game/saint.ts` · `game/projectiles.ts` |
 | Glut, Licht, Schattenbrut | `game/glutSystem.ts` |
 | Beute, Funken, Tränke | `game/lootSystem.ts` |
-| Formeln & Startwerte · Gegner- und Bosswerte (Schwierigkeit, ENTSCHEIDUNGEN 53) | `data/balance.ts`, `combat/damage.ts` · `data/enemies.ts` |
+| Gegenstände: Grundtypen (auch Schilde) · Affixe (blau schwächer: `affixRange`) · Erzeugung · Anlegen (Zweihand sperrt den Schild) · Werte (Block, `skillMult`) · Schild-Modelle · Tooltip-Vergleich | `data/bases.ts` · `data/affixes.ts` · `items/itemGen.ts` · `items/inventory.ts` · `items/stats.ts` · `art/models/shields.ts` · `ui/tooltip.ts` |
+| Formeln & Startwerte, Beutemengen (`LOOT`, `ECONOMY`, ENTSCHEIDUNGEN 66) · Gegner- und Bosswerte (Schwierigkeit, ENTSCHEIDUNGEN 53) | `data/balance.ts`, `combat/damage.ts` · `data/enemies.ts` |
 | Ebenen: Zonen, Akte (`actOf`, `actStart`), Größen, Wegpunkte, Raum-Themen-Gewichte | `data/floors.ts` |
 | Dungeon-Erzeugung · Raum-Themen (Säulen, Mittelstücke) · Kleindeko · Kathedrale (Räume, Säulen, Bänke, Fenster) · Layout-Typen | `world/dungeonGen.ts` · `world/rooms.ts` · `world/decor.ts` · `world/cathedral.ts` · `world/layout.ts` |
 | Level-Darstellung, Wand-Ausblendung · Deko-Mesh und Raumlichter · Zonen-Farben | `render/levelView.ts` · `render/decorMesh.ts` · `render/zoneLook.ts` |

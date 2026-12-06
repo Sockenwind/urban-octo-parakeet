@@ -101,12 +101,19 @@ export function killEnemy(g: Game, e: Enemy): void {
   }
 }
 
-/** Damage the hero; returns the damage actually taken. */
-export function hurtHero(g: Game, raw: number, attackerLevel: number, srcX?: number, srcY?: number): number {
+/**
+ * Damage the hero; returns the damage actually taken. A shield may block blows and missiles; ground effects,
+ * stomps, charges and falling wax get past it (`unblockable`).
+ */
+export function hurtHero(g: Game, raw: number, attackerLevel: number, srcX?: number, srcY?: number, unblockable = false): number {
   const h = g.hero;
   if (h.dead || h.invulnT > 0 || g.mode !== 'play') return 0;
   if (g.god) return 0;
   const s = h.stats;
+  if (!unblockable && s.block > 0 && g.rng.combat.chance(s.block)) {
+    g.bus.emit('heroBlock', { x: h.x, y: h.y, srcX: srcX ?? h.x, srcY: srcY ?? h.y });
+    return 0;
+  }
   let armorMult = 1 + (h.shoutT > 0 ? s.shoutArmor : 0) + (h.ashShieldT > 0 ? h.ashShield : 0);
   if (s.keystones.has('eiserneWacht') && h.hp < s.maxHp * KEYSTONE_PARAMS.wachtBelow) armorMult += KEYSTONE_PARAMS.wachtArmor;
   const dmg = Math.max(1, Math.round(mitigate(raw, s.armor * armorMult, attackerLevel) * s.dmgTakenMult));

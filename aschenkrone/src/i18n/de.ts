@@ -278,6 +278,7 @@ export const T = {
   compare: 'Im Vergleich',
   slots: {
     weapon: 'Waffe',
+    shield: 'Schild',
     helm: 'Helm',
     chest: 'Brust',
     boots: 'Stiefel',
@@ -294,6 +295,9 @@ export const T = {
   weaponDamage: (a: number, b: number) => `${a}–${b} Schaden`,
   swingTime: (s: number) => `${s.toFixed(2).replace('.', ',')} s pro Schlag`,
   armorValue: (a: number) => `${a} Rüstung`,
+  blockValue: (a: number) => `${a} % Blockchance`,
+  twoHanded: 'Zweihändig – kein Schild daneben',
+  notBesideTwoHanded: 'Nicht neben einer Zweihandwaffe',
   baseGlut: (a: number) => `+${a} maximale Glut`,
   charStats: {
     level: 'Stufe',
@@ -303,6 +307,7 @@ export const T = {
     attackTime: 'Schlagdauer',
     armor: 'Rüstung',
     reduction: 'Schadensreduktion',
+    block: 'Blockchance',
     crit: 'Kritische Trefferchance',
     critDmg: 'Kritischer Schaden',
     glutMax: 'Maximale Glut',
@@ -336,7 +341,7 @@ export const T = {
   skills: {
     glutschlag: { name: 'Glutschlag', key: 'LMT', desc: '100 % Waffenschaden im Kegel. Jeder Treffer gibt +3 Glut (max. +9).' },
     flammenwirbel: { name: 'Flammenwirbel', key: 'RMT', desc: 'Drehangriff: 180 % Waffenschaden im Umkreis von 3 m, setzt in Brand.' },
-    schildsturm: { name: 'Schildsturm', key: '1', desc: 'Ansturm bis 8 m: 120 % Waffenschaden, betäubt 1 s.' },
+    schildsturm: { name: 'Schildsturm', key: '1', desc: 'Ansturm bis 8 m: 120 % Waffenschaden. Mit Schild betäubt er 1 s.' },
     aschenschrei: { name: 'Aschenschrei', key: '2', desc: 'Gegner im Umkreis von 7 m sind 6 s verwundbar (+25 % Schaden). +20 % Rüstung.' },
     glutnova: { name: 'Glutnova', key: '3', desc: 'Verbraucht alle Glut (min. 30): 4 % Waffenschaden je Glutpunkt im Umkreis von 6 m.' },
     rolle: { name: 'Ausweichrolle', key: 'Leer', desc: '4 m Rolle, 0,25 s unverwundbar.' },
@@ -376,8 +381,19 @@ export const T = {
     chorharnisch: 'Chorharnisch',
     pilgerstiefel: 'Pilgerstiefel',
     sonnenlaterne: 'Sonnenlaterne',
+    holzschild: 'Holzschild',
+    grubenschild: 'Grubenschild',
+    eisenschild: 'Eisenschild',
+    chorschild: 'Chorschild',
+    reliquienschild: 'Reliquienschild',
   },
   startWeapon: 'Rostiges Kurzschwert',
+  startShield: 'Gesplitterter Holzschild',
+  blocked: 'Geblockt',
+  equipProblem: {
+    hands: 'Eine Zweihandwaffe lässt keine Hand für den Schild frei.',
+    full: 'Kein Platz im Inventar für den Schild.',
+  },
   startLantern: 'Verbeulte Grubenlampe',
   affixes: {
     geschaerft: { stem: 'Geschärft', text: (v: number) => `+${v} % Waffenschaden` },
@@ -397,6 +413,7 @@ export const T = {
     wacht: { stem: 'der Wacht', text: (v: number) => `+${v} Leben pro Sekunde` },
     lichtbringer: { stem: 'des Lichtbringers', text: (v: number) => `+${v} % Schaden gegen geblendete Gegner` },
     nacht: { stem: 'der Nacht', text: (v: number) => `+${v} % Schaden gegen Gegner im Dunkeln` },
+    bollwerk: { stem: 'des Bollwerks', text: (v: number) => `+${v} % Blockchance` },
   },
   uniques: {
     vogtslaterne: { name: 'Vogtslaterne', text: 'Glut verfällt nicht mehr. Lichtradius +2 m.' },

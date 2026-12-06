@@ -1,5 +1,5 @@
 import type { Rng } from '../core/rng';
-import { AFFIXES, tierForLevel, tierRange } from '../data/affixes';
+import { AFFIXES, affixRange, tierForLevel } from '../data/affixes';
 import { armorScale, weaponScale } from '../data/balance';
 import { BASES, BASE_BY_ID } from '../data/bases';
 import { BOSS_ONLY, UNIQUES } from '../data/uniques';
@@ -15,7 +15,7 @@ export function reserveUids(maxUsed: number): void {
   uidCounter = Math.max(uidCounter, Math.floor(maxUsed) + 1);
 }
 
-const SLOT_WEIGHT: Record<Slot, number> = { weapon: 26, helm: 15, chest: 15, boots: 15, ring: 14, lantern: 15 };
+const SLOT_WEIGHT: Record<Slot, number> = { weapon: 26, shield: 12, helm: 15, chest: 15, boots: 15, ring: 14, lantern: 15 };
 
 export const AFFIX_COUNT: Record<Rarity, [number, number]> = {
   common: [0, 0],
@@ -23,6 +23,8 @@ export const AFFIX_COUNT: Record<Rarity, [number, number]> = {
   rare: [3, 4],
   unique: [3, 3],
 };
+/** Most blue items carry a single affix; only this share gets a second one (ENTSCHEIDUNGEN 66). */
+export const MAGIC_SECOND_AFFIX = 0.25;
 
 export function rollRarity(rng: Rng, weights: Record<Rarity, number>, minRarity: Rarity = 'common'): Rarity {
   const min = RARITIES.indexOf(minRarity);
@@ -46,7 +48,8 @@ function pickBase(rng: Rng, ilvl: number, slot?: Slot): BaseDef {
   return rng.pick(eligible.length ? eligible : BASES.filter((b) => b.slot === s));
 }
 
-function rollAffixes(rng: Rng, slot: Slot, ilvl: number, count: number, maxPerKind: number): ItemAffix[] {
+function rollAffixes(rng: Rng, slot: Slot, ilvl: number, count: number, rarity: Rarity): ItemAffix[] {
+  const maxPerKind = rarity === 'magic' ? 1 : 3;
   const pool: AffixDef[] = rng.shuffle(AFFIXES.filter((a) => a.slots.includes(slot)));
   const out: ItemAffix[] = [];
   let pre = 0;
@@ -56,7 +59,7 @@ function rollAffixes(rng: Rng, slot: Slot, ilvl: number, count: number, maxPerKi
     if (out.length >= count) break;
     if (a.kind === 'prefix' && pre >= maxPerKind) continue;
     if (a.kind === 'suffix' && suf >= maxPerKind) continue;
-    const [lo, hi] = tierRange(a, tier);
+    const [lo, hi] = affixRange(a, tier, rarity);
     out.push({ id: a.id, value: rng.int(lo, hi), tier });
     if (a.kind === 'prefix') pre++;
     else suf++;
@@ -99,8 +102,8 @@ export function generateItem(rng: Rng, ilvl: number, opts: GenOpts = {}): Item {
     base = opts.base ? BASE_BY_ID[opts.base] : pickBase(rng, ilvl, opts.slot);
   }
   const [cmin, cmax] = AFFIX_COUNT[rarity];
-  const count = rng.int(cmin, cmax);
-  const affixes = count ? rollAffixes(rng, base.slot, ilvl, count, rarity === 'magic' ? 1 : 3) : [];
+  const count = rarity === 'magic' ? (rng.chance(MAGIC_SECOND_AFFIX) ? 2 : 1) : rng.int(cmin, cmax);
+  const affixes = count ? rollAffixes(rng, base.slot, ilvl, count, rarity) : [];
   const item: Item = {
     uid: nextUid(),
     base: base.id,
@@ -118,6 +121,7 @@ export function generateItem(rng: Rng, ilvl: number, opts: GenOpts = {}): Item {
     item.dmgMax = Math.max(item.dmgMin + 1, Math.round(base.weapon.max * sc));
   }
   if (base.armor) item.armor = Math.round(base.armor * armorScale(ilvl));
+  if (base.shield) item.block = base.shield.block;
   if (base.glutMax !== undefined) item.glutMax = base.glutMax;
   item.name =
     rarity === 'unique'
@@ -143,6 +147,10 @@ export function startWeapon(): Item {
     dmgMax: 9,
     seed: 17,
   };
+}
+
+export function startShield(): Item {
+  return { uid: nextUid(), base: 'holzschild', slot: 'shield', rarity: 'common', ilvl: 1, name: T.startShield, affixes: [], armor: 3, block: 12, seed: 29 };
 }
 
 export function startLantern(): Item {

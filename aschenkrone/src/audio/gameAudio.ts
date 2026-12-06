@@ -113,6 +113,7 @@ export class GameAudio {
     on('projectileBounce', (e) => play('glass', e.x, e.y, { pitch: 1.3, gain: 0.6 }));
     on('bellPeal', (e) => play('peal', e.x, e.y));
     on('heroHurt', () => this.a.play('hurt', { gain: 0.8 }));
+    on('heroBlock', (e) => play('block', e.x, e.y, { pitch: 0.9 + Math.random() * 0.2 }));
     on('heroDeath', () => this.a.play('roar', { pitch: 1.4, gain: 0.5 }));
     on('shadowSpawn', (e) => play('shadow', e.x, e.y, { gain: 0.8 }));
     on('enemyAttack', (e) => {

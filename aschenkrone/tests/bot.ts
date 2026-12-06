@@ -1,7 +1,7 @@
 import { Game } from '../src/game/game';
 import { actOf, actStart } from '../src/data/floors';
 import type { Enemy } from '../src/game/entities';
-import { equipFromInventory } from '../src/items/inventory';
+import { equipFromInventory, isTwoHanded } from '../src/items/inventory';
 import { deliverPages } from '../src/game/journal';
 import { acceptQuest, turnInQuest } from '../src/game/quests';
 import type { Item } from '../src/items/types';
@@ -119,6 +119,7 @@ function visitTown(g: Game, visit: number, econ: BotEconomy, craft: boolean): vo
   stock.forEach((it, i) => {
     const cur = h.equipment[it.slot];
     const price = buyPrice(it);
+    if (it.slot === 'shield' && isTwoHanded(h.equipment.weapon)) return;
     if ((cur && botScore(it) <= botScore(cur) + 5) || h.shards - price < 2 * potionPrice(h.level)) return;
     if (buyItem(h, stock, i) === 'ok') {
       econ.gearBought++;
@@ -209,9 +210,10 @@ export function botRun(
       h.inventory.forEach((it, i) => {
         if (!it) return;
         const cur = h.equipment[it.slot];
-        if (!cur || botScore(it) > botScore(cur)) {
-          equipFromInventory(h, i);
-          g.recomputeStats();
+        // a two-handed weapon costs the shield: it has to beat both (the shield counts half)
+        const shield = isTwoHanded(it) && h.equipment.shield ? botScore(h.equipment.shield) * 0.5 : 0;
+        if (!cur || botScore(it) > botScore(cur) + shield) {
+          if (equipFromInventory(h, i)) g.recomputeStats();
         }
       });
       // keep room for loot: what will never be worn goes (sold or salvaged, as if carried to the settlement)

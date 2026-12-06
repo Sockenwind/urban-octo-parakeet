@@ -1,5 +1,5 @@
 import type { Rng } from '../core/rng';
-import { AFFIXES, AFFIX_BY_ID, tierForLevel, tierRange } from '../data/affixes';
+import { AFFIXES, AFFIX_BY_ID, affixRange, tierForLevel } from '../data/affixes';
 import { BASE_BY_ID } from '../data/bases';
 import { SALVAGE, type Materials } from '../data/crafting';
 import { magicName } from './itemGen';
@@ -33,7 +33,7 @@ export function rollOffers(rng: Rng, it: Item, index: number, n: number): ItemAf
     .shuffle(offerPool(it, index))
     .slice(0, n)
     .map((a) => {
-      const [lo, hi] = tierRange(a, tier);
+      const [lo, hi] = affixRange(a, tier, it.rarity);
       return { id: a.id, value: rng.int(lo, hi), tier };
     });
 }

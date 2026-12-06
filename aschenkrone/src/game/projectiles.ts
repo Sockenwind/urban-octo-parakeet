@@ -55,7 +55,7 @@ export function updateProjectiles(g: Game, dt: number): void {
     if (z.tick > 0) continue;
     z.tick = 0.5;
     if (z.faction === 'enemy') {
-      if (!h.dead && dist(z.x, z.y, h.x, h.y) < z.r + h.radius * 0.5) hurtHero(g, z.dps * 0.5, z.level, z.x, z.y);
+      if (!h.dead && dist(z.x, z.y, h.x, h.y) < z.r + h.radius * 0.5) hurtHero(g, z.dps * 0.5, z.level, z.x, z.y, true);
     } else {
       for (const e of g.enemies) {
         if (!e.alive || dist(z.x, z.y, e.x, e.y) > z.r + e.def.radius) continue;

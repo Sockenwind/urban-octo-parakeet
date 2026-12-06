@@ -5,7 +5,7 @@ import { HERO, LOOT, SCALING, enemyLevelForFloor, type GlutState } from '../data
 import { ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
 import { FLOORS, waypointsUpTo, type ZoneId } from '../data/floors';
 import type { SkillId } from '../data/skills';
-import { generateItem, itemScore, startLantern, startWeapon } from '../items/itemGen';
+import { generateItem, itemScore, startLantern, startShield, startWeapon } from '../items/itemGen';
 import type { TradeResult, VendorId } from '../items/shop';
 import { endAct, enterFloor, enterHub } from './places';
 import { buyPotionFrom, buyWare, sellFromInventory } from './trading';
@@ -122,6 +122,7 @@ export class Game {
     this.rng = { ai: base.fork('ai'), loot: base.fork('loot'), combat: base.fork('combat'), spawn: base.fork('spawn'), rune: base.fork('rune'), forge: base.fork('forge') };
     const h = this.hero;
     h.equipment.weapon = startWeapon();
+    h.equipment.shield = startShield();
     h.equipment.lantern = startLantern();
     this.recomputeStats();
     h.hp = h.stats.maxHp;

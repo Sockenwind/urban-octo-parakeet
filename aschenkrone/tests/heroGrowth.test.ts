@@ -135,12 +135,13 @@ describe('talents', () => {
     learn(g, 'eisenhaut', 3);
     learn(g, 'standhaft', 3);
     learn(g, 'letzteBastion', 1);
-    hurtHero(g, 99999, 1);
+    // (unblockable: the start shield must not catch it)
+    hurtHero(g, 99999, 1, undefined, undefined, true);
     expect(g.hero.dead).toBe(false);
     expect(g.hero.hp).toBe(1);
     expect(g.hero.invulnT).toBeGreaterThan(0);
     g.hero.invulnT = 0;
-    hurtHero(g, 99999, 1);
+    hurtHero(g, 99999, 1, undefined, undefined, true);
     expect(g.hero.dead).toBe(true);
   });
 });

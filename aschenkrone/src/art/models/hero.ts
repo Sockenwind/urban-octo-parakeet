@@ -1,12 +1,14 @@
+import * as THREE from 'three';
 import { makeFigureMaterial } from '../figureMaterial';
 import { FigureBuilder, box, cone, cyl, sphere, type Rig } from '../kit';
 import { PAL } from '../palette';
+import { DEFAULT_SHIELD, buildShieldGeometry, type ShieldLook } from './shields';
 
 const CAPE = 0x4a1616;
 const TABARD = 0x5a1c18;
 
-/** The Aschenritter: plate, shield, cape and the soul-lantern on the belt. Faces +z. */
-export function buildHero(): Rig {
+/** The Aschenritter: plate, shield, cape and the soul-lantern on the belt. Faces +z. `shield: null` leaves the arm bare. */
+export function buildHero(shield: ShieldLook | null = DEFAULT_SHIELD): Rig {
   const b = new FigureBuilder();
   b.joint('body', 'root', [0, 0.95, 0]);
   b.joint('legL', 'root', [-0.13, 0.95, 0]);
@@ -56,11 +58,8 @@ export function buildHero(): Rig {
     b.add(arm, box(0.145, 0.28, 0.155), PAL.iron, { pos: [0, -0.48, 0] });
     b.add(arm, box(0.1, 0.1, 0.12), PAL.leather, { pos: [0, -0.66, 0.01] });
   }
-  // shield on the left forearm
-  b.add('armL', cyl(0.3, 0.3, 0.05, 6), PAL.iron, { pos: [-0.12, -0.45, 0.06], rot: [0, 0, Math.PI / 2] });
-  b.add('armL', cyl(0.26, 0.26, 0.06, 6), PAL.woodLight, { pos: [-0.135, -0.45, 0.06], rot: [0, 0, Math.PI / 2] });
-  b.add('armL', sphere(0.07, 5, 3), PAL.brass, { pos: [-0.17, -0.45, 0.06] });
-  b.add('armL', box(0.02, 0.4, 0.06), PAL.ember, { pos: [-0.168, -0.45, 0.06], glow: 0.5 });
+  // the shield hangs on the left forearm – its own mesh, so it can change or go (two-handed weapons)
+  b.socket('shield', 'armL', [-0.12, -0.45, 0.06]);
   b.socket('hand', 'armR', [0, -0.66, 0.03]);
 
   const rig = b.build(makeFigureMaterial({ metalness: 0.35, roughness: 0.6 }), 1.95);
@@ -68,5 +67,6 @@ export function buildHero(): Rig {
   // LEFT side. Mirroring puts the weapon in the right hand and the shield on the left arm;
   // poses and the weapon socket are mirrored with it.
   rig.root.scale.x = -1;
+  if (shield) rig.sockets.shield.add(new THREE.Mesh(buildShieldGeometry(shield), rig.material));
   return rig;
 }

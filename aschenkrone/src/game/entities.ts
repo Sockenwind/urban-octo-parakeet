@@ -74,7 +74,7 @@ export class Hero {
   materials: Materials = noMaterials();
   stats!: HeroStats;
   inventory: (Item | null)[] = new Array(40).fill(null);
-  equipment: Record<Slot, Item | null> = { weapon: null, helm: null, chest: null, boots: null, ring: null, lantern: null };
+  equipment: Record<Slot, Item | null> = { weapon: null, shield: null, helm: null, chest: null, boots: null, ring: null, lantern: null };
   action: HeroAction | null = null;
   path: { x: number; y: number }[] = [];
   pathGoal: { x: number; y: number } | null = null;

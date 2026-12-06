@@ -236,6 +236,36 @@ function drawItem(ctx: Ctx, kind: IconKind, tint: number, rarity: Rarity, rnd: (
       poly(ctx, [[16, 52], [48, 52], [44, 58], [20, 58]], shade(tint, 1.1));
       break;
     }
+    case 'round':
+    case 'kite':
+    case 'tower': {
+      // face first (wood or plate in the base colour), then rim, bands and boss
+      const iron = 0x55585c;
+      const outline =
+        kind === 'round'
+          ? Array.from({ length: 6 }, (_, i) => [32 + Math.sin((i / 6) * Math.PI * 2) * 25, 33 - Math.cos((i / 6) * Math.PI * 2) * 25])
+          : kind === 'kite'
+            ? [[32, 6], [52, 12], [50, 34], [32, 60], [14, 34], [12, 12]]
+            : [[14, 6], [50, 6], [50, 56], [32, 60], [14, 56]];
+      poly(ctx, outline, shade(iron, 1));
+      const inner = outline.map(([x, y]) => [32 + (x - 32) * 0.84, 33 + (y - 33) * 0.86]);
+      poly(ctx, inner, kind === 'round' ? shade(tint, 1.05) : metalGrad(ctx, 12, 8, 52, 58, tint), 'rgba(0,0,0,0.4)');
+      if (kind === 'round') for (const x of [24, 32, 40]) poly(ctx, [[x - 0.6, 13], [x + 0.6, 13], [x + 0.6, 53], [x - 0.6, 53]], shade(tint, 0.7), 'rgba(0,0,0,0)');
+      if (kind !== 'round') poly(ctx, [[14, 20], [50, 20], [50, 24], [14, 24]], shade(iron, 1.2));
+      if (kind === 'tower') poly(ctx, [[16, 44], [48, 44], [48, 48], [16, 48]], shade(iron, 1.2));
+      ctx.beginPath();
+      ctx.arc(32, kind === 'kite' ? 22 : 33, 5, 0, Math.PI * 2);
+      ctx.fillStyle = shade(brass, 1.15);
+      ctx.fill();
+      ctx.stroke();
+      inlay(ctx, rarity, () => {
+        ctx.beginPath();
+        ctx.moveTo(32, kind === 'kite' ? 30 : 40);
+        ctx.lineTo(32, kind === 'round' ? 52 : 54);
+        ctx.stroke();
+      });
+      break;
+    }
     case 'potion':
       break;
   }

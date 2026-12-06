@@ -20,6 +20,8 @@ export const HERO = {
   radius: 0.4,
   maxLevel: 50,
   respawnGlut: 50,
+  /** most a shield can block, however many affixes stack up */
+  blockCap: 0.4,
 } as const;
 
 export const GLUT = {
@@ -71,30 +73,35 @@ export const COMBAT = {
   inputBuffer: 0.15,
 } as const;
 
+/**
+ * Loot was cut to about half (playtest: "far too much of everything", ENTSCHEIDUNGEN 66): before, the bot found
+ * ~120 items, ~14 potions and 940 (act 1) / 1730 (act 2) shards per act.
+ */
 export const LOOT = {
-  normalChance: 0.12,
+  normalChance: 0.05,
   /** potions are scarce enough that buying them is a decision (V5) */
-  potionChance: 0.04,
-  chestPotionChance: 0.35,
-  eliteItems: 2,
-  chestItems: [2, 3] as const,
-  bossItems: 4,
+  potionChance: 0.02,
+  chestPotionChance: 0.2,
+  eliteItems: 1,
+  chestItems: [1, 2] as const,
+  bossItems: 3,
   /**
    * About 4–7 rare (yellow) items per act incl. the boss's guaranteed one, 1–3 glutgeschmiedete incl. the boss lantern.
    * Rare was 9 (concept): with elites and chests rolling "at least magic" that made 9–15 yellow items per act (playtest: far too many).
+   * Since the loot cut (half as many drops) rare weighs 5 instead of 3, so the yellow finds stay about where they were.
    */
-  rarityWeights: { common: 63, magic: 33, rare: 3, unique: 1 } as Record<Rarity, number>,
+  rarityWeights: { common: 63, magic: 31, rare: 5, unique: 1 } as Record<Rarity, number>,
 } as const;
 
 /** Currency "Splitter": drops, chests and the traders in Letzte Flamme. */
 export const ECONOMY = {
   /** chance that a normal enemy drops a pile of shards */
-  dropChance: 0.25,
+  dropChance: 0.15,
   /** shards per pile before level scaling */
   pile: [1, 3] as const,
   perLevel: 0.25,
-  elitePiles: 2,
-  bossPiles: 4,
+  elitePiles: 1,
+  bossPiles: 3,
   chestPiles: 1,
   /** what traders pay per item (before item level scaling) – low, so that salvaging at the smith is a real choice */
   sell: { common: 2, magic: 6, rare: 15, unique: 40 } as Record<Rarity, number>,

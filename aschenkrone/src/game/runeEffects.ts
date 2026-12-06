@@ -2,7 +2,7 @@ import { dist } from '../core/math';
 import { RUNE_PARAMS as R } from '../data/runes';
 import { KEYSTONE_PARAMS } from '../data/talents';
 import { SKILLS, SKILL_PARAMS } from '../data/skills';
-import { avgWeapon } from '../combat/damage';
+import { skillWeapon } from '../combat/damage';
 import type { Enemy } from './entities';
 import type { Game } from './game';
 import { hasRune } from './runes';
@@ -13,7 +13,7 @@ import { hasRune } from './runes';
 /** Burning ground of the hero (damages enemies standing in it). */
 function fireGround(g: Game, x: number, y: number, r: number, dpsShare: number, ttl: number): void {
   const h = g.hero;
-  g.hazards.push({ id: g.newId(), x, y, r, dps: avgWeapon(h.stats) * dpsShare, ttl, maxTtl: ttl, faction: 'hero', tick: 0, level: h.level });
+  g.hazards.push({ id: g.newId(), x, y, r, dps: skillWeapon(h.stats) * dpsShare, ttl, maxTtl: ttl, faction: 'hero', tick: 0, level: h.level });
 }
 
 /** Extra damage factor of the hero right now (Kampfruf). */
@@ -102,7 +102,7 @@ export function novaShape(g: Game, r: number): { radius: number; perGlut: number
   return {
     radius: hasRune(h, 'flaechenbrand') ? R.flaecheRadius : r,
     perGlut: s.novaMult * (hasRune(h, 'buendel') ? R.buendelMult : 1),
-    burnDps: hasRune(h, 'sonnenfeuer') ? avgWeapon(s) * R.sonneDps : 0,
+    burnDps: hasRune(h, 'sonnenfeuer') ? skillWeapon(s) * R.sonneDps : 0,
     burnT: hasRune(h, 'sonnenfeuer') ? R.sonneTime * s.burnDurMult : 0,
   };
 }

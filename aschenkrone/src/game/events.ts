@@ -57,6 +57,8 @@ export interface GameEvents {
   /** a bell bearer slammed his bell down */
   bellPeal: { x: number; y: number; radius: number };
   heroStunned: { x: number; y: number; t: number };
+  /** a shield caught a blow or missile coming from (srcX, srcY) */
+  heroBlock: { x: number; y: number; srcX: number; srcY: number };
   /** the wax saint's attacks: a cone of molten wax, a candle crashing down, a wax pool melting away */
   waxPour: { x: number; y: number; angle: number; size: number };
   candleFall: { x: number; y: number; radius: number };

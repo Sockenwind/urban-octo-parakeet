@@ -1,7 +1,7 @@
 import { angleTo, dist, inCone } from '../core/math';
 import { GLUT, HERO } from '../data/balance';
 import { SKILLS, SKILL_PARAMS, skillUnlocked, type SkillId } from '../data/skills';
-import { avgWeapon, rollHeroHit } from '../combat/damage';
+import { avgWeapon, rollHeroHit, skillWeapon } from '../combat/damage';
 import { moveCircle } from '../world/collision';
 import { clearLine } from '../world/pathfinding';
 import type { Enemy, HeroAction, HeroActionKind, QueuedSkill } from './entities';
@@ -174,7 +174,7 @@ export function progressAction(g: Game, dt: number): void {
         if (a.data > 0.6) {
           a.data = 0;
           const s = h.stats;
-          g.hazards.push({ id: g.newId(), x: h.x, y: h.y, r: 0.9, dps: avgWeapon(s) * 0.4, ttl: 3, maxTtl: 3, faction: 'hero', tick: 0, level: h.level });
+          g.hazards.push({ id: g.newId(), x: h.x, y: h.y, r: 0.9, dps: skillWeapon(s) * 0.4, ttl: 3, maxTtl: 3, faction: 'hero', tick: 0, level: h.level });
         }
       }
       break;
@@ -212,7 +212,7 @@ function fireAction(g: Game, a: HeroAction): void {
       g.bus.emit('swing', { kind: 'attack', x: h.x, y: h.y, facing: h.facing });
       const lodern = g.glutState === 'lodern';
       for (const e of hits) {
-        const roll = rollHeroHit(rng, s, (kohlen ? 1.8 : 1) * heroDamageBuff(g), enemyCtx(e), { addFirePct: lodern ? GLUT.lodernFire : 0, weaponHit: true });
+        const roll = rollHeroHit(rng, s, (kohlen ? 1.8 : 1) * heroDamageBuff(g), enemyCtx(e), { addFirePct: lodern ? GLUT.lodernFire : 0, weaponHit: true, basic: true });
         damageEnemy(g, e, roll.amount, roll.crit, {
           dirX: e.x - h.x,
           dirY: e.y - h.y,
@@ -237,7 +237,7 @@ function fireAction(g: Game, a: HeroAction): void {
       break;
     }
     case 'whirl': {
-      const burnDps = (avgWeapon(s) * 0.4) / SKILL_PARAMS.whirlBurnTime;
+      const burnDps = (skillWeapon(s) * 0.4) / SKILL_PARAMS.whirlBurnTime;
       const r = s.whirlRadius;
       whirlBefore(g, r);
       const n = radialHit(g, h.x, h.y, r, s.whirlMult, 0.7, true, burnDps, SKILL_PARAMS.whirlBurnTime * s.burnDurMult);

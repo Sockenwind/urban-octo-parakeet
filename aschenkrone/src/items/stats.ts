@@ -17,6 +17,12 @@ export interface HeroStats {
   coneDeg: number;
   knock: number;
   weaponKind: WeaponKind | null;
+  /** factor on weapon damage for skills: damage per second instead of damage per swing (SKILL_PARAMS.skillSwing) */
+  skillMult: number;
+  /** a shield is worn: it can block hits, and Schildsturm stuns */
+  shield: boolean;
+  /** chance to block a hit (0..HERO.blockCap) */
+  block: number;
   critChance: number;
   critMult: number;
   glutMax: number;
@@ -79,11 +85,13 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
   const uniques = new Set<UniqueEffect>();
   let itemArmor = 0;
   let baseGlut = 0;
+  let baseBlock = 0;
   for (const it of Object.values(equipment)) {
     if (!it) continue;
     if (it.unique) uniques.add(it.unique);
     itemArmor += it.armor ?? 0;
     baseGlut += it.glutMax ?? 0;
+    baseBlock += it.block ?? 0;
   }
   const w = equipment.weapon;
   const wb = w ? BASE_BY_ID[w.base]?.weapon : undefined;
@@ -104,6 +112,9 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
     coneDeg: wb?.coneDeg ?? 110,
     knock: wb?.knock ?? 0.25,
     weaponKind: wb?.kind ?? null,
+    skillMult: SKILL_PARAMS.skillSwing / swing,
+    shield: !!equipment.shield,
+    block: equipment.shield ? Math.min(HERO.blockCap, (baseBlock + g('blockPct')) / 100) : 0,
     critChance: HERO.critChance + g('critChance') / 100,
     critMult: HERO.critMult + g('critDmg') / 100,
     glutMax: HERO.glutMax + baseGlut + g('glutMax') + f('glutMax'),
@@ -128,7 +139,8 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
     burnDmgMult: (1 + t('burnDmgPct') / 100) * (uniques.has('heiligenschein') ? 1.4 : 1),
     dmgVsVuln: t('dmgVsVuln') / 100,
     chargeCd: Math.max(1, SKILLS.schildsturm.cooldown - t('chargeCd')),
-    chargeStun: SKILL_PARAMS.chargeStun + t('chargeStun'),
+    // without a shield Schildsturm is a shoulder charge: same damage, no stun
+    chargeStun: equipment.shield ? SKILL_PARAMS.chargeStun + t('chargeStun') : 0,
     shoutArmor: SKILL_PARAMS.shoutArmor + t('shoutArmorPct') / 100,
     shoutTime: SKILL_PARAMS.shoutArmorTime + t('shoutTime'),
     whirlRadius: SKILLS.flammenwirbel.radius + t('whirlRadius'),

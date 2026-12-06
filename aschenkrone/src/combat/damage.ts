@@ -21,10 +21,13 @@ export interface HitRoll {
   fire: boolean;
 }
 
-/** Roll the damage of one hero hit. `mult` is the skill's weapon multiplier. */
-export function rollHeroHit(rng: Rng, s: HeroStats, mult: number, ctx: HitContext, extra: { addFirePct?: number; weaponHit?: boolean } = {}): HitRoll {
+/**
+ * Roll the damage of one hero hit. `mult` is the skill's weapon multiplier. Everything but the basic attack
+ * (`basic`) scales with the weapon's damage per second (`skillMult`), not with how hard a single swing lands.
+ */
+export function rollHeroHit(rng: Rng, s: HeroStats, mult: number, ctx: HitContext, extra: { addFirePct?: number; weaponHit?: boolean; basic?: boolean } = {}): HitRoll {
   const roll = rng.range(s.dmgMin, s.dmgMax + 0.999);
-  let base = Math.floor(roll) * mult * (1 + s.dmgPct);
+  let base = Math.floor(roll) * mult * (1 + s.dmgPct) * (extra.basic ? 1 : s.skillMult);
   let fire = false;
   if (extra.addFirePct) {
     base *= 1 + extra.addFirePct;
@@ -56,4 +59,9 @@ export function mitigate(raw: number, armor: number, attackerLevel: number): num
 
 export function avgWeapon(s: HeroStats): number {
   return ((s.dmgMin + s.dmgMax) / 2) * (1 + s.dmgPct);
+}
+
+/** Average weapon damage of a skill hit (burns, trails): damage per second × SKILL_PARAMS.skillSwing. */
+export function skillWeapon(s: HeroStats): number {
+  return avgWeapon(s) * s.skillMult;
 }

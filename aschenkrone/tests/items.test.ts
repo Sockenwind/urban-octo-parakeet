@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Rng } from '../src/core/rng';
-import { AFFIXES, AFFIX_BY_ID, tierForLevel, tierRange } from '../src/data/affixes';
+import { AFFIXES, AFFIX_BY_ID, affixRange, tierForLevel, tierRange } from '../src/data/affixes';
 import { BASE_BY_ID } from '../src/data/bases';
 import { UNIQUES } from '../src/data/uniques';
 import { weaponScale } from '../src/data/balance';
@@ -28,7 +28,7 @@ describe('item generator', () => {
         const def = AFFIX_BY_ID[a.id];
         expect(def.slots).toContain(it.slot);
         expect(a.tier).toBe(tierForLevel(ilvl));
-        const [mn, mx] = tierRange(def, a.tier);
+        const [mn, mx] = affixRange(def, a.tier, rarity);
         expect(a.value).toBeGreaterThanOrEqual(mn);
         expect(a.value).toBeLessThanOrEqual(mx);
       }
@@ -71,7 +71,7 @@ describe('item generator', () => {
       const it = generateItem(rng, 5, { unique: u.id });
       expect(it.base).toBe(u.base);
       expect(it.rarity).toBe('unique');
-      expect(computeStats(1, { weapon: null, helm: null, chest: null, boots: null, ring: null, lantern: null, [it.slot]: it }).uniques.has(u.id)).toBe(true);
+      expect(computeStats(1, { weapon: null, shield: null, helm: null, chest: null, boots: null, ring: null, lantern: null, [it.slot]: it }).uniques.has(u.id)).toBe(true);
     }
   });
 

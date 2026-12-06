@@ -27,6 +27,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07060a; col
 .dmg.crit { color: #ff8a1a; font-size: 26px; letter-spacing: 0.02em; }
 .dmg.crit::after { content: '!'; }
 .dmg.hurt { color: #ff4a3a; font-size: 18px; }
+.dmg.block { color: #c8b48a; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; }
 .msg-layer { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .msg { font-size: 17px; color: var(--parch); text-shadow: 0 0 6px #000, 0 0 2px #000; transition: opacity 0.8s; letter-spacing: 0.03em; }
 .msg.warn { color: #ffb08a; }
@@ -159,7 +160,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07060a; col
 .eq-helm { left: 152px; top: 0; }
 .eq-chest { left: 152px; top: 66px; }
 .eq-boots { left: 152px; top: 132px; }
-.eq-weapon { left: 64px; top: 66px; }
+.eq-weapon { left: 64px; top: 46px; }
+.eq-shield { left: 64px; top: 112px; }
 .eq-ring { left: 240px; top: 46px; }
 .eq-lantern { left: 240px; top: 112px; }
 .grid { display: grid; grid-template-columns: repeat(8, 40px); gap: 3px; justify-content: center; }

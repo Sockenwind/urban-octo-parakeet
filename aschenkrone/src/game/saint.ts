@@ -45,7 +45,7 @@ function strike(g: Game, e: Enemy): void {
   if (b.move === 'pour') {
     clearTelegraph(g, e);
     const t = e.def.attack.telegraph!;
-    if (inCone(e.x, e.y, e.facing, ((t.width / 2) * Math.PI) / 180, t.size, h.x, h.y, h.radius)) hurtHero(g, e.dmg * SAINT.pourMult, e.level, e.x, e.y);
+    if (inCone(e.x, e.y, e.facing, ((t.width / 2) * Math.PI) / 180, t.size, h.x, h.y, h.radius)) hurtHero(g, e.dmg * SAINT.pourMult, e.level, e.x, e.y, true);
     g.bus.emit('waxPour', { x: e.x, y: e.y, angle: e.facing, size: t.size });
     // from the second phase on the poured wax stays on the floor
     if (b.phase >= 2) addWax(g, e, e.x + Math.sin(e.facing) * t.size * 0.7, e.y + Math.cos(e.facing) * t.size * 0.7, 15);
@@ -56,7 +56,7 @@ function strike(g: Game, e: Enemy): void {
   for (const t of g.telegraphs) {
     if (t.ownerId !== e.id || t.shape !== 'circle') continue;
     g.bus.emit('candleFall', { x: t.x, y: t.y, radius: t.size });
-    if (!hit && dist(t.x, t.y, h.x, h.y) <= t.size + h.radius) hit = hurtHero(g, e.dmg * SAINT.rainMult, e.level, t.x, t.y) > 0;
+    if (!hit && dist(t.x, t.y, h.x, h.y) <= t.size + h.radius) hit = hurtHero(g, e.dmg * SAINT.rainMult, e.level, t.x, t.y, true) > 0;
   }
   g.telegraphs = g.telegraphs.filter((t) => t.ownerId !== e.id);
   e.telegraphId = 0;

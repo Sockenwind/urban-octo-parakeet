@@ -11,13 +11,14 @@ import { NEW_QUEST_STATE, type QuestState } from './quests';
 import { UNIQUES } from '../data/uniques';
 import { FITTING_BY_ID, type FittingId } from '../data/fittings';
 import { noMaterials, type Materials } from '../data/crafting';
-import { reserveUids } from '../items/itemGen';
+import { isTwoHanded } from '../items/inventory';
+import { reserveUids, startShield } from '../items/itemGen';
 import type { Item, ItemAffix, Rarity, Slot } from '../items/types';
 import { RARITIES, SLOTS } from '../items/types';
 import type { Game, Portal, Progress } from './game';
 
 /** Bump when the format changes and add a migration in `parseSave`. */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export interface SaveData {
   version: number;
@@ -108,6 +109,7 @@ export function validateItem(x: unknown): Item | null {
   }
   const armor = num(o.armor, 0, 10000);
   if (armor !== null) item.armor = armor;
+  if (base.shield) item.block = num(o.block, 0, 100) ?? base.shield.block;
   const glutMax = num(o.glutMax, 0, 1000);
   if (glutMax !== null) item.glutMax = glutMax;
   const forged = num(o.forged, 0, affixes.length - 1);
@@ -188,6 +190,7 @@ export function parseSave(x: unknown): SaveData | null {
   // version 3 (V3): no talents and Glutrunen yet – every point is free to spend, the rune book is empty
   // version 4 (V4): no materials, no reforged items, no lantern fittings yet
   // version 5 (V5–V7): only act 1 – a slain pit warden unlocks the first waypoint of the cathedral
+  // version 6 (V8): no shield slot – the knight always carried one, so a one-handed fighter gets the old wooden shield
   if (typeof o.version !== 'number' || !Number.isInteger(o.version) || o.version < 1 || o.version > SAVE_VERSION) return null;
   const seed = num(o.seed, 0, 2 ** 32);
   const floor = num(o.floor, 0, 99);
@@ -202,6 +205,12 @@ export function parseSave(x: unknown): SaveData | null {
   for (const s of SLOTS) {
     const it = eq[s] ? validateItem(eq[s]) : null;
     equipment[s] = it && it.slot === s ? it : null;
+  }
+  if (equipment.shield && isTwoHanded(equipment.weapon)) equipment.shield = null;
+  if (o.version < 7 && !equipment.shield && !isTwoHanded(equipment.weapon)) {
+    // a uid of its own, above every loaded item's
+    const top = Math.max(0, ...[...inventory, ...Object.values(equipment)].map((it) => it?.uid ?? 0));
+    equipment.shield = { ...startShield(), uid: top + 1 };
   }
   const st = (o.stats ?? {}) as Record<string, unknown>;
   const pr = (o.progress ?? {}) as Record<string, unknown>;

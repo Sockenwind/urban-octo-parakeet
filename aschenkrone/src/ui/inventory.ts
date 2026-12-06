@@ -1,7 +1,7 @@
 import { itemIcon } from '../art/icons';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
-import { equipFromInventory, moveInInventory, unequip } from '../items/inventory';
+import { equipFromInventory, equipProblem, moveInInventory, unequip } from '../items/inventory';
 import type { Item, Slot } from '../items/types';
 import { SLOTS } from '../items/types';
 import { sellPrice } from '../items/shop';
@@ -97,7 +97,7 @@ export class InventoryPanel {
         if (it && n > 0) this.notify(T.shop.sold(it.name, n));
         return;
       }
-      if (src.kind === 'inv') equipFromInventory(g.hero, src.i);
+      if (src.kind === 'inv') this.equip(src.i);
       else unequip(g.hero, src.slot);
       this.changed();
     });
@@ -135,16 +135,25 @@ export class InventoryPanel {
       else {
         const target = h.inventory[to];
         if (!target) unequip(h, src.slot, to);
-        else if (target.slot === src.slot) equipFromInventory(h, to);
+        else if (target.slot === src.slot) this.equip(to);
       }
     } else if (el.dataset.slot) {
       const slot = el.dataset.slot as Slot;
       if (src.kind === 'inv') {
         const it = h.inventory[src.i];
-        if (it && it.slot === slot) equipFromInventory(h, src.i);
+        if (it && it.slot === slot) this.equip(src.i);
       }
     }
     this.changed();
+  }
+
+  /** Equip from the bag, or say why not (a shield beside a two-handed weapon, no room for the shield). */
+  private equip(i: number): void {
+    const h = this.game!.hero;
+    const it = h.inventory[i];
+    const problem = it ? equipProblem(h, it) : null;
+    if (problem) this.notify(T.equipProblem[problem]);
+    else equipFromInventory(h, i);
   }
 
   private changed(): void {
