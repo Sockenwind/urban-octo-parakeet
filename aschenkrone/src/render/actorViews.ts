@@ -232,7 +232,8 @@ export class ActorViews {
     u.uDissolve.value = !e.alive ? Math.max(0, Math.min(1, (e.deadT - 0.45) / 0.9)) : 0;
     if (e.boss) {
       const door = rig.joints.cageDoor;
-      if (door) door.visible = e.boss.caged;
+      // the door is a bone of the skinned body: shrinking it to nothing hides its bars
+      if (door) door.scale.setScalar(e.boss.caged ? 1 : 1e-3);
       u.uGlow.value = 1 + (e.boss.caged ? 0 : 0.5 + Math.sin(time * 8) * 0.3);
     }
   }

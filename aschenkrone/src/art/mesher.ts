@@ -207,7 +207,7 @@ class Heap {
  * distance to the original face planes stays below `tol`², so flat plates end as a few large facets and creases stay.
  * Collapses that would open, pinch or fold the surface or leave a needle are skipped: the mesh stays closed.
  */
-export function decimate(vp: number[], tris: number[], tol: number): { vp: number[]; tris: number[] } {
+export function decimate(vp: number[], tris: number[], tol: number, pinned?: Uint8Array): { vp: number[]; tris: number[] } {
   const nv = vp.length / 3;
   const nt = tris.length / 3;
   const P = Float64Array.from(vp);
@@ -298,9 +298,11 @@ export function decimate(vp: number[], tris: number[], tol: number): { vp: numbe
   const evb: number[] = [];
   const heap = new Heap();
   const limit = tol * tol;
+  // a pinned vertex (on the edge of a painted area) stays where it is: an edge to it may only collapse onto it
+  const pin = pinned ? Uint8Array.from(pinned) : new Uint8Array(nv);
   const pushEdge = (a: number, b: number) => {
     const c = candidates(a, b);
-    if (c > limit) return;
+    if (c > limit || (pin[a] && pin[b])) return;
     heap.push(c, ea.length);
     ea.push(a);
     eb.push(b);
@@ -337,7 +339,9 @@ export function decimate(vp: number[], tris: number[], tol: number): { vp: numbe
     candidates(a, b);
     let pick = -1;
     let pickErr = Infinity;
-    for (let j = 0; j < order.length; j += 2) if (order[j] <= limit && order[j] < pickErr && fits(a, b, order[j + 1], shared)) [pick, pickErr] = [order[j + 1], order[j]];
+    const only = pin[a] ? 0 : pin[b] ? 3 : -1;
+    for (let j = 0; j < order.length; j += 2)
+      if ((only < 0 || order[j + 1] === only) && order[j] <= limit && order[j] < pickErr && fits(a, b, order[j + 1], shared)) [pick, pickErr] = [order[j + 1], order[j]];
     if (pick < 0) {
       refused.add(a * nv + b);
       continue;
@@ -346,6 +350,7 @@ export function decimate(vp: number[], tris: number[], tol: number): { vp: numbe
     P[a * 3 + 1] = cand[pick + 1];
     P[a * 3 + 2] = cand[pick + 2];
     for (let i = 0; i < 10; i++) Q[a * 10 + i] += Q[b * 10 + i];
+    pin[a] |= pin[b];
     for (const t of shared) {
       faceAlive[t] = 0;
       for (let k = 0; k < 3; k++) {

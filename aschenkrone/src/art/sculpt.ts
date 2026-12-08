@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { twinFigureMaterial, type FigureMaterial } from './figureMaterial';
-import { prepare, type PartOpts, type Rig, type V3 } from './kit';
+import { cone as coneGeo, prepare, type PartOpts, type Rig, type V3 } from './kit';
 import { decimate, surfaceNets } from './mesher';
 import { shadeFaces, type Paint } from './shading';
-import { len3, smax, smin, type Field, type Vec } from './sdf';
+import { cone, len3, smax, smin, type Field, type Vec } from './sdf';
 
 export type { Paint };
 
@@ -110,6 +110,29 @@ export class SculptFigure {
     return this;
   }
 
+  /** A hard spike (claw, horn, tooth) on one joint from its base `a` to its tip `b`, in figure space. */
+  spike(joint: string, a: Vec, b: Vec, r: number, color: number, o: { sides?: number; glow?: number } = {}): this {
+    const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const len = d.length();
+    const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.normalize()));
+    const w = this.world(joint);
+    const pos: V3 = [(a[0] + b[0]) / 2 - w[0], (a[1] + b[1]) / 2 - w[1], (a[2] + b[2]) / 2 - w[2]];
+    return this.part(joint, coneGeo(r, len, o.sides ?? 4), color, { pos, rot: [e.x, e.y, e.z], glow: o.glow });
+  }
+
+  /**
+   * A glowing crack: the points are carried along `dir` onto the surface of `F` (a part's shapes), a groove of half
+   * width `w` is cut there and its faces take `color` with `glow`.
+   */
+  seam(bone: string, F: Field, pts: Vec[], dir: Vec, w: number, color: number, glow: number): this {
+    const on = pts.map((p) => onSurface(F, p, dir, w * 0.4));
+    for (let i = 1; i < on.length; i++) {
+      this.cut(cone(on[i - 1], on[i], w, w), { bone, blend: w * 0.5 });
+      this.paint(cone(on[i - 1], on[i], w * 1.3, w * 1.3), color, glow);
+    }
+    return this;
+  }
+
   socket(name: string, joint: string, pos: V3, rot?: V3): this {
     this.sockets.push({ name, joint, pos, rot });
     return this;
@@ -157,7 +180,7 @@ export class SculptFigure {
     const top = o.max[1];
     const geos = bones.map((b, i) => {
       const net = surfaceNets(fields[i], o.min, o.max, o.cell);
-      const { vp, tris } = o.tol ? decimate(net.vp, net.tris, o.tol) : net;
+      const { vp, tris } = o.tol ? decimate(net.vp, net.tris, o.tol, this.paintEdges(net.vp, net.tris)) : net;
       return this.shade(vp, tris, b, whole, o.cell, top);
     });
     for (const p of this.parts) geos.push(withBone(p.geo, p.bone));
@@ -165,6 +188,23 @@ export class SculptFigure {
     for (const g of geos) g.dispose();
     geo.computeBoundingSphere();
     return geo;
+  }
+
+  /** The vertices where a painted area meets another colour: simplification keeps them, so trims and cracks stay crisp. */
+  private paintEdges(vp: number[], tris: number[]): Uint8Array | undefined {
+    if (!this.paints.length) return undefined;
+    const nv = vp.length / 3;
+    const cls = new Int16Array(nv).fill(-1);
+    for (let v = 0; v < nv; v++)
+      for (let i = 0; i < this.paints.length; i++) if (this.paints[i].f(vp[v * 3], vp[v * 3 + 1], vp[v * 3 + 2]) < 0) cls[v] = i;
+    const pin = new Uint8Array(nv);
+    for (let t = 0; t < tris.length; t += 3)
+      for (let k = 0; k < 3; k++) {
+        const a = tris[t + k];
+        const b = tris[t + ((k + 1) % 3)];
+        if (cls[a] !== cls[b]) pin[a] = pin[b] = 1;
+      }
+    return pin;
   }
 
   private shade(vp: number[], tris: number[], bone: number, F: Field, h: number, top: number): THREE.BufferGeometry {
@@ -212,6 +252,23 @@ export class SculptFigure {
     mesh.boundingSphere.radius *= 1.3;
     return { root, joints, meshes: [mesh], sockets, material, height };
   }
+}
+
+const UP = new THREE.Vector3(0, 1, 0);
+
+/** Where a ray from `p` along `dir` enters `F`, pushed `inset` deeper (a point outside the shape stays where it is). */
+export function onSurface(F: Field, p: Vec, dir: Vec, inset = 0): Vec {
+  const l = len3(dir[0], dir[1], dir[2]);
+  const [dx, dy, dz] = [dir[0] / l, dir[1] / l, dir[2] / l];
+  let t = 0;
+  for (let i = 0; i < 64; i++) {
+    const d = F(p[0] + dx * t, p[1] + dy * t, p[2] + dz * t);
+    if (d < 1e-4) break;
+    t += Math.max(d, 1e-3);
+    if (t > 2) return p;
+  }
+  t += inset;
+  return [p[0] + dx * t, p[1] + dy * t, p[2] + dz * t];
 }
 
 function withBone(geo: THREE.BufferGeometry, bone: number): THREE.BufferGeometry {

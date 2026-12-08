@@ -1,8 +1,11 @@
 import type * as THREE from 'three';
 import type { EnemyTypeId } from '../data/enemies';
 import type { NpcId } from '../data/hub';
+import { ASCHLING, SCHATTENBRUT } from './models/act1Sculpt';
+import { GRUBENVOGT } from './models/grubenvogtSculpt';
 import { HERO } from './models/heroSculpt';
 import { KERZENMOENCH } from './models/monkSculpt';
+import { SALZGRAEBER } from './models/salzgraeberSculpt';
 import type { FigureSpec } from './sculpt';
 
 /**
@@ -13,6 +16,10 @@ export type FigureId = 'hero' | EnemyTypeId | NpcId;
 
 export const SPECS: Partial<Record<FigureId, FigureSpec>> = {
   hero: HERO,
+  aschling: ASCHLING,
+  salzgraeber: SALZGRAEBER,
+  schattenbrut: SCHATTENBRUT,
+  grubenvogt: GRUBENVOGT,
   kerzenmoench: KERZENMOENCH,
 };
 

@@ -184,6 +184,15 @@ export function smax(a: number, b: number, k: number): number {
   return Math.max(a, b) + h * h * k * 0.25;
 }
 
+/** Hard union of several fields (for carrying points onto a surface, not for meshing: it has no bound). */
+export function union(...fs: Field[]): Field {
+  return (x, y, z) => {
+    let d = 1e9;
+    for (const f of fs) d = Math.min(d, f(x, y, z));
+    return d;
+  };
+}
+
 /** Union of several fields with one blend radius. */
 export function blend(k: number, ...fs: Field[]): Field {
   return (x, y, z) => {
