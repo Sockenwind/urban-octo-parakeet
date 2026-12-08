@@ -3,7 +3,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { twinFigureMaterial, type FigureMaterial } from './figureMaterial';
 import { prepare, type PartOpts, type Rig, type V3 } from './kit';
 import { decimate, surfaceNets } from './mesher';
-import { hash3, len3, smax, smin, type Field, type Vec } from './sdf';
+import { shadeFaces, type Paint } from './shading';
+import { len3, smax, smin, type Field, type Vec } from './sdf';
+
+export type { Paint };
 
 /**
  * Sculpted figures: per joint, shapes melt into one closed part (signed distance fields), meshed with surface nets and
@@ -12,7 +15,6 @@ import { hash3, len3, smax, smin, type Field, type Vec } from './sdf';
  * Small hard details (candles, buckles) stay ordinary primitives on one joint. Built once per figure type; rigs share
  * the geometry.
  */
-export type Paint = number | ((x: number, y: number, z: number) => number);
 
 export interface ShapeOpts {
   bone: string;
@@ -48,13 +50,6 @@ export interface MeshOpts {
   /** simplification: how far (m, summed over the merged planes) the surface may move; 0 keeps every facet */
   tol?: number;
 }
-
-const AO: [number, number][] = [
-  [0.05, 0.35],
-  [0.1, 0.3],
-  [0.2, 0.25],
-];
-const col = new THREE.Color();
 
 export class SculptFigure {
   private readonly joints = new Map<string, { parent: string; pos: V3; world: Vec; index: number }>();
@@ -160,94 +155,13 @@ export class SculptFigure {
   }
 
   private shade(vp: number[], tris: number[], bone: number, F: Field, h: number, top: number): THREE.BufferGeometry {
-    const ops = this.ops.filter((op): op is AddOp => !op.cut && op.bone === bone);
-    const nt = tris.length / 3;
-    const pos = new Float32Array(nt * 9);
-    const nor = new Float32Array(nt * 9);
-    const colr = new Float32Array(nt * 9);
-    const glow = new Float32Array(nt * 3);
-    const e = h * 0.6;
-    for (let t = 0; t < nt; t++) {
-      const a = tris[t * 3] * 3;
-      const b = tris[t * 3 + 1] * 3;
-      const c = tris[t * 3 + 2] * 3;
-      const ux = vp[b] - vp[a];
-      const uy = vp[b + 1] - vp[a + 1];
-      const uz = vp[b + 2] - vp[a + 2];
-      const wx = vp[c] - vp[a];
-      const wy = vp[c + 1] - vp[a + 1];
-      const wz = vp[c + 2] - vp[a + 2];
-      let nx = uy * wz - uz * wy;
-      let ny = uz * wx - ux * wz;
-      let nz = ux * wy - uy * wx;
-      const nl = len3(nx, ny, nz) || 1;
-      nx /= nl;
-      ny /= nl;
-      nz /= nl;
-      const cx = vp[a] + (ux + wx) / 3;
-      const cy = vp[a + 1] + (uy + wy) / 3;
-      const cz = vp[a + 2] + (uz + wz) / 3;
-      // the face belongs to the shape its centre lies deepest in
-      let owner = ops[0];
-      let best = 1e9;
-      for (const op of ops) {
-        const bs = op.f.bound;
-        if (bs && len3(cx - bs[0], cy - bs[1], cz - bs[2]) - bs[3] >= best) continue;
-        const v = op.f(cx, cy, cz);
-        if (v < best) {
-          best = v;
-          owner = op;
-        }
-      }
-      let paint: Paint = owner.color;
-      let g = owner.glow;
-      for (const p of this.paints)
-        if (p.f(cx, cy, cz) < 0) {
-          paint = p.color;
-          g = p.glow;
-        }
-      col.setHex(typeof paint === 'number' ? paint : paint(cx, cy, cz));
-      // occlusion: how much of the figure closes in along the (smooth) field normal
-      let gx = F(cx + e, cy, cz) - F(cx - e, cy, cz);
-      let gy = F(cx, cy + e, cz) - F(cx, cy - e, cz);
-      let gz = F(cx, cy, cz + e) - F(cx, cy, cz - e);
-      const gl = len3(gx, gy, gz) || 1;
-      gx /= gl;
-      gy /= gl;
-      gz /= gl;
-      let occ = 0;
-      for (const [s, wt] of AO) occ += (Math.max(0, s - F(cx + gx * s, cy + gy * s, cz + gz * s)) / s) * wt;
-      let k = Math.max(0.38, 1 - occ * 1.3);
-      k *= 0.68 + 0.32 * Math.min(1, Math.max(0, cy / (top * 0.55)));
-      k *= 0.96 + 0.08 * hash3(cx * 13, cy * 13, cz * 13);
-      if (owner.metal && g === 0) {
-        // worn plate: convex edges (positive curvature of the field) catch the light
-        const lap = (F(cx + e, cy, cz) + F(cx - e, cy, cz) + F(cx, cy + e, cz) + F(cx, cy - e, cz) + F(cx, cy, cz + e) + F(cx, cy, cz - e) - 6 * F(cx, cy, cz)) / (e * e);
-        const wear = Math.min(0.45, Math.max(0, lap * 0.016 - 0.15));
-        col.lerp(WHITE, wear * 0.14);
-        k = Math.min(1, k + wear * 0.12);
-      }
-      if (g > 0) k = Math.max(k, 0.85);
-      for (let v = 0; v < 3; v++) {
-        const vi = tris[t * 3 + v] * 3;
-        const ov = t * 9 + v * 3;
-        pos[ov] = vp[vi];
-        pos[ov + 1] = vp[vi + 1];
-        pos[ov + 2] = vp[vi + 2];
-        nor[ov] = nx;
-        nor[ov + 1] = ny;
-        nor[ov + 2] = nz;
-        colr[ov] = col.r * k;
-        colr[ov + 1] = col.g * k;
-        colr[ov + 2] = col.b * k;
-        glow[t * 3 + v] = g;
-      }
-    }
+    const shapes = this.ops.filter((op) => op.bone === bone);
+    const out = shadeFaces(vp, tris, shapes, this.paints, F, h, top);
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(colr, 3));
-    geo.setAttribute('glow', new THREE.BufferAttribute(glow, 1));
+    geo.setAttribute('position', new THREE.BufferAttribute(out.pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(out.nor, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(out.col, 3));
+    geo.setAttribute('glow', new THREE.BufferAttribute(out.glow, 1));
     return withBone(geo, bone);
   }
 
@@ -286,8 +200,6 @@ export class SculptFigure {
     return { root, joints, meshes: [mesh], sockets, material, height };
   }
 }
-
-const WHITE = new THREE.Color(0xffffff);
 
 function withBone(geo: THREE.BufferGeometry, bone: number): THREE.BufferGeometry {
   const n = geo.getAttribute('position').count;

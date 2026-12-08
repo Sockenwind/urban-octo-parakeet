@@ -46,8 +46,8 @@ function sculpt(f: SculptFigure): void {
       [0.55, 0.05, 0.83, 0.17],
       [-0.55, 0.05, 0.83, 0.17],
       [0, 0.15, -1, 0.15],
-      [0.97, -0.26, 0, 0.245],
-      [-0.97, -0.26, 0, 0.245],
+      [0.97, -0.26, 0, 0.26],
+      [-0.97, -0.26, 0, 0.26],
       [0.5, 0.87, 0, 0.2],
       [-0.5, 0.87, 0, 0.2],
       [0, 1, 0, 0.21],
@@ -103,10 +103,10 @@ function sculpt(f: SculptFigure): void {
     const A = { bone: s > 0 ? 'armR' : 'armL' };
     const x = 0.37 * s;
     const heavy = s < 0 ? 1.15 : 1;
-    const out = (d: number, up: number): Vec => [x + s * 0.8 * d, 1.5 + 0.6 * d + up, 0];
-    f.add(prism(out(-0.04, 0.05), out(0.1, 0.05), 0.165 * heavy, 0.07, 7), { ...A, ...plate, color: PAL.steel, blend: 0 });
-    f.add(prism(out(0.0, -0.035), out(0.06, -0.06), 0.16 * heavy, 0.13 * heavy, 7), { ...A, ...plate, color: PAL.iron, blend: 0.008 });
-    f.add(prism(out(0.02, -0.1), out(0.07, -0.13), 0.13 * heavy, 0.1 * heavy, 7), { ...A, ...plate, color: PAL.steel, blend: 0.008 });
+    const out = (d: number, up: number): Vec => [x + s * (0.05 + 0.8 * d), 1.52 + 0.6 * d + up, 0];
+    f.add(prism(out(-0.05, 0.05), out(0.11, 0.05), 0.2 * heavy, 0.08, 7), { ...A, ...plate, color: PAL.steel, blend: 0 });
+    f.add(prism(out(0.0, -0.04), out(0.065, -0.07), 0.195 * heavy, 0.16 * heavy, 7), { ...A, ...plate, color: PAL.iron, blend: 0.008 });
+    f.add(prism(out(0.02, -0.115), out(0.075, -0.15), 0.16 * heavy, 0.12 * heavy, 7), { ...A, ...plate, color: PAL.steel, blend: 0.008 });
     if (s < 0) f.add(hull([x + 0.12, 1.69, 0], [[1, 0.25, 0, 0.012], [-1, -0.25, 0, 0.012], [0, 1, 0, 0.07], [0, -1, 0, 0.07], [0, 0.3, 1, 0.14], [0, 0.3, -1, 0.14]]), { ...A, ...plate, color: PAL.steel, blend: 0.01 });
     f.add(prism([x, 1.47, 0], [x, 1.22, 0], 0.068, 0.06, 6), { ...A, color: PAL.iron, blend: 0.02 });
     f.add(prism([x, 1.235, -0.005], [x, 1.145, -0.005], 0.078, 0.07, 6), { ...A, ...plate, color: PAL.steel, blend: 0 });
@@ -137,7 +137,7 @@ export function buildHeroSculpt(shield: ShieldLook | null = DEFAULT_SHIELD): Rig
   const f = skeleton();
   if (!geometry) {
     sculpt(f);
-    geometry = f.geometry({ cell: 0.026, min: [-0.66, -0.02, -0.5], max: [0.66, 2.06, 0.42], tol: 0.008 });
+    geometry = f.geometry({ cell: 0.02, min: [-0.66, -0.02, -0.5], max: [0.66, 2.06, 0.42], tol: 0.008 });
   }
   const rig = f.rig(geometry, makeFigureMaterial({ metalness: 0.35, roughness: 0.6 }), 1.95);
   rig.root.scale.x = -1;

@@ -34,7 +34,7 @@ describe('sculpted figures', () => {
 
   it('builds hero and Kerzenmönch as one skinned mesh within the triangle budget', () => {
     for (const [rig, budget] of [
-      [buildHeroSculpt(null), 5000],
+      [buildHeroSculpt(null), 6000],
       [buildKerzenmoenchSculpt(), 4000],
     ] as const) {
       expect(rig.meshes).toHaveLength(1);

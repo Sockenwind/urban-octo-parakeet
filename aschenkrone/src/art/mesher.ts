@@ -40,7 +40,7 @@ export function surfaceNets(F: Field, min: Vec, max: Vec, h: number): { vp: numb
   const sol = [0, 0, 0];
   /** Minimises |A x - b|² + λ|x - m|² (A from the plane normals) by Cramer's rule on the 3×3 normal equations. */
   const solveQef = (mx: number, my: number, mz: number): number[] => {
-    const l = 0.08;
+    const l = 0.02;
     const a00 = ata[0] + l;
     const a01 = ata[1];
     const a02 = ata[2];

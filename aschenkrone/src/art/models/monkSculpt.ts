@@ -64,10 +64,13 @@ function sculpt(f: SculptFigure): void {
   f.add(ellipsoid([0.0, 1.58, 0.05], [0.14, 0.05, 0.13], [0.35, 0, 0]), { ...B, color: PAL.waxDeep, blend: 0.04 });
   f.cut(ellipsoid([0, 1.37, 0.35], [0.13, 0.16, 0.14], [0.45, 0, 0]), { bone: 'body', blend: 0.02 });
   // inside: a pale face of melted wax with sunken eyes
-  f.add(ellipsoid([0, 1.37, 0.235], [0.078, 0.1, 0.06], [0.4, 0, 0]), { ...B, color: PAL.waxOld, blend: 0 });
+  // the pale wax catches the candlelight and stays readable in the hood's shadow; the eye holes stay dark
+  f.add(ellipsoid([0, 1.37, 0.235], [0.078, 0.1, 0.06], [0.4, 0, 0]), { ...B, color: PAL.waxOld, glow: 0.14, blend: 0 });
   f.cut(ball([0.032, 1.395, 0.29], 0.022), { bone: 'body', blend: 0.012 });
   f.cut(ball([-0.03, 1.39, 0.288], 0.02), { bone: 'body', blend: 0.012 });
-  f.add(cone([0.01, 1.3, 0.26], [0.02, 1.2, 0.285], 0.02, 0.012), { ...B, color: PAL.waxOld, blend: 0.015 });
+  f.paint(ball([0.032, 1.395, 0.29], 0.03), PAL.charcoal);
+  f.paint(ball([-0.03, 1.39, 0.288], 0.028), PAL.charcoal);
+  f.add(cone([0.01, 1.3, 0.26], [0.02, 1.2, 0.285], 0.02, 0.012), { ...B, color: PAL.waxOld, glow: 0.14, blend: 0.015 });
   // wax running down the hood, over the brim and the shoulders
   drip(f, [0.12, 1.58, 0.08], [0.18, 1.43, 0.15], 0.027);
   drip(f, [-0.1, 1.57, 0.1], [-0.17, 1.38, 0.18], 0.025);

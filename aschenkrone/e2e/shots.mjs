@@ -20,6 +20,11 @@ const GALLERY = {
   'probe-far': '?scene=gallery&still=1&probe=1&far=1',
   'probe-hero': '?scene=gallery&still=1&probe=1&pair=hero',
   'probe-monk': '?scene=gallery&still=1&probe=1&pair=monk',
+  'portrait-hero': '?scene=gallery&still=1&portrait=hero',
+  'portrait-act1': '?scene=gallery&still=1&portrait=aschling,salzgraeber,kerzenmoench,schattenbrut',
+  'portrait-boss': '?scene=gallery&still=1&portrait=grubenvogt,wachsheilige',
+  'portrait-act2': '?scene=gallery&still=1&portrait=wachsgeweihter,glasengel,glockentraeger',
+  'portrait-npcs': '?scene=gallery&still=1&portrait=hedda,brann,oswin,chronistin',
 };
 
 mkdirSync('shots', { recursive: true });
