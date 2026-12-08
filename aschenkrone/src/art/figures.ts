@@ -26,13 +26,9 @@ interface Slot {
 let slots: Slot[] | null = null;
 let broken = false;
 
-export function hasFigure(id: FigureId): boolean {
-  return !!SPECS[id];
-}
-
 /** A new rig of a figure; all rigs of one figure share its geometry. */
 export function buildFigure(id: FigureId): Rig {
-  const spec = SPECS[id]!;
+  const spec = SPECS[id];
   const f = spec.skeleton();
   const rig = f.rig(geometryOf(id), makeFigureMaterial(spec.material), spec.height);
   spec.finish?.(rig);
@@ -68,7 +64,7 @@ function done(id: FigureId, g: THREE.BufferGeometry | null): void {
  * cannot run (then each figure is meshed when first built).
  */
 export function prepareFigures(ids: readonly FigureId[]): Promise<void> {
-  const todo = ids.filter((id) => hasFigure(id) && !cache.has(id));
+  const todo = ids.filter((id) => !cache.has(id));
   if (!todo.length || !start()) return Promise.resolve();
   for (const id of todo) if (!queue.includes(id) && !slots!.some((s) => s.busy === id)) queue.push(id);
   const ready = todo.map((id) => new Promise<void>((resolve) => waiting.set(id, [...(waiting.get(id) ?? []), resolve])));

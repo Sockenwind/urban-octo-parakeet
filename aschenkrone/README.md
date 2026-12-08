@@ -182,14 +182,14 @@ src/
 - **Fester Zeitschritt** (1/60 s), interpoliertes Rendern. Hitstop hält nur die Simulation an.
 - **Deterministisch:** Welt, Gegner, Beute und Kampf haben eigene seeded RNG-Ströme.
 - **Datengetrieben:** Neue Inhalte sind meist nur Tabelleneinträge.
-- **Grafik aus Code:** Modelle bestehen aus Grundkörpern. Pro Gelenk werden sie zu einer Geometrie mit Vertexfarben zusammengeführt (≤ 6 Draw Calls pro Figur). Ein gemeinsames Figurenmaterial liefert Flat Shading, Leuchten pro Vertex, Treffer-Blitz, Dunkelheit und Dissolve. Es gibt genau 8 Punktlichter, die verliehen statt erzeugt werden.
+- **Grafik aus Code:** Figuren sind modelliert: Je Gelenk verschmelzen facettierte Formen (Signed Distance Fields) zu einem geschlossenen Teil, werden vernetzt, vereinfacht und je Fläche schattiert; alle Teile bilden ein `SkinnedMesh` (ein Draw Call pro Figur). Vernetzt wird beim Laden in Workern. Requisiten bestehen aus Grundkörpern, pro Gelenk zu einer Geometrie mit Vertexfarben zusammengeführt. Ein gemeinsames Figurenmaterial liefert Flat Shading, Leuchten pro Vertex, Treffer-Blitz, Dunkelheit und Dissolve. Es gibt genau 8 Punktlichter, die verliehen statt erzeugt werden.
 
 ## Inhalte hinzufügen
 
 **Gegner**
 1. `src/data/enemies.ts`: Eintrag in `ENEMIES` (Werte, Verhalten `melee`/`ranged`/`shadow`, Angriff mit optionalem Telegraph oder Projektil). Typ in `EnemyTypeId` ergänzen.
-2. `src/art/models/enemies.ts`: `buildXyz()` mit `FigureBuilder` (Gelenke `body`, `armL`, `armR`, optional `legL`/`legR`).
-3. `src/render/actorViews.ts`: Builder in `BUILDERS` eintragen. Optional eine Angriffspose in `render/anim.ts`.
+2. Modell als `FigureSpec` in `src/art/models/<name>Sculpt.ts`: Gelenke (`body`, `armL`, `armR`, optional `legL`/`legR`), Formen je Gelenk (`add`, `cut`, `paint`), harte Teile (`part`, `spike`), Gitter (`mesh.cell`, Grenzen), Material und Höhe. Im Register `src/art/figureSpecs.ts` eintragen, in `FIGURE_ORDER` (`art/figures.ts`) einreihen. Optional eine Angriffspose in `render/anim.ts`.
+3. `npm test` prüft Gelenke und Dreiecksbudget (`tests/sculpt.test.ts`); aus der Nähe ansehen mit `?scene=gallery&portrait=<id>&turn=0.3`.
 4. Name in `src/i18n/de.ts` (`T.enemies`). In Rudeln über `packMembers` in `data/enemies.ts` einsetzen.
 5. In der Galerie (`?scene=gallery`) prüfen.
 

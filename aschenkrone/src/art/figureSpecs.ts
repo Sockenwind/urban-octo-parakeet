@@ -17,7 +17,7 @@ import type { FigureSpec } from './sculpt';
  */
 export type FigureId = 'hero' | EnemyTypeId | NpcId;
 
-export const SPECS: Partial<Record<FigureId, FigureSpec>> = {
+export const SPECS: Record<FigureId, FigureSpec> = {
   hero: HERO,
   aschling: ASCHLING,
   salzgraeber: SALZGRAEBER,
@@ -37,7 +37,6 @@ export const SPECS: Partial<Record<FigureId, FigureSpec>> = {
 /** Meshes one figure: the expensive part (about 0.2–1.2 s), done once per figure type. */
 export function sculptGeometry(id: FigureId): THREE.BufferGeometry {
   const spec = SPECS[id];
-  if (!spec) throw new Error(`no sculpted figure ${id}`);
   const f = spec.skeleton();
   spec.sculpt(f);
   return f.geometry(spec.mesh);

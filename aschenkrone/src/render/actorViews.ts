@@ -1,9 +1,6 @@
 import * as THREE from 'three';
-import { buildFigure, buildHero, hasFigure } from '../art/figures';
+import { buildFigure, buildHero } from '../art/figures';
 import type { Rig } from '../art/kit';
-import { buildGrubenvogt } from '../art/models/boss';
-import { buildAschling, buildKerzenmoench, buildSalzgraeber, buildSchattenbrut } from '../art/models/enemies';
-import { buildGlasengel, buildGlockentraeger, buildWachsgeweihter, buildWachsheilige } from '../art/models/cathedralEnemies';
 import { buildShieldGeometry } from '../art/models/shields';
 import { buildWeaponGeometry } from '../art/models/weapons';
 import { lerp, lerpAngle } from '../core/math';
@@ -13,22 +10,10 @@ import type { Enemy } from '../game/entities';
 import type { Game } from '../game/game';
 import { poseEnemy, poseHero } from './anim';
 
-const BUILDERS: Record<EnemyTypeId, () => Rig> = {
-  aschling: buildAschling,
-  salzgraeber: buildSalzgraeber,
-  kerzenmoench: buildKerzenmoench,
-  schattenbrut: buildSchattenbrut,
-  grubenvogt: buildGrubenvogt,
-  wachsgeweihter: buildWachsgeweihter,
-  glasengel: buildGlasengel,
-  glockentraeger: buildGlockentraeger,
-  wachsheilige: buildWachsheilige,
-};
-
 const SCALE: Partial<Record<EnemyTypeId, number>> = { aschling: 1.18 };
 
 export function buildEnemyRig(type: EnemyTypeId): Rig {
-  const r = hasFigure(type) ? buildFigure(type) : BUILDERS[type]();
+  const r = buildFigure(type);
   r.root.rotation.order = 'YXZ';
   r.root.userData.baseScale = SCALE[type] ?? 1;
   return r;

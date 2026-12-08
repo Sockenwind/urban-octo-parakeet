@@ -417,7 +417,7 @@ Endlose Ebenen mit steigender Stufe und stapelbaren Modifikatoren („Glut verf�
 
 ### 12.1 Stil: „Gotisches Low-Poly mit Glut“
 
-Kantige, bewusst handgemachte Formen aus Grundkörpern mit **Flat Shading** und niedriger Segmentzahl (5–8). Die Stimmung entsteht durch **Licht**: fast schwarze Umgebung, warme Lichtinseln, Nebel, Bloom auf allem, was glüht. Vorbild ist die Wirkung von Kerzenlicht in einem Bergwerk, nicht Fotorealismus.
+Kantige, bewusst handgemachte Formen mit **Flat Shading** und niedriger Segmentzahl (5–8): Figuren aus facettierten Formen, die je Gelenk zu einem Stück verschmelzen (modelliert, ENTSCHEIDUNGEN 67), Requisiten aus Grundkörpern. Die Stimmung entsteht durch **Licht**: fast schwarze Umgebung, warme Lichtinseln, Nebel, Bloom auf allem, was glüht. Vorbild ist die Wirkung von Kerzenlicht in einem Bergwerk, nicht Fotorealismus.
 
 ### 12.2 Palette
 
@@ -440,7 +440,8 @@ Kantige, bewusst handgemachte Formen aus Grundkörpern mit **Flat Shading** und 
 
 | Element | Technik |
 |---|---|
-| **Figuren & Requisiten** | three.js-Grundkörper (Box, Cylinder, Cone, Sphere, Lathe, Extrude, Torus) in einer Gelenk-Hierarchie; nach dem Aufbau pro Gelenk zu einer Geometrie zusammengeführt, Farben als Vertexfarben |
+| **Figuren** | Modelliert (`art/sculpt.ts`): je Gelenk Signed Distance Fields (facettierte Prismen, Ebenenkörper, Ellipsoide, weiche Übergänge, Schnitte, Bemalung), vernetzt mit Surface Nets und Dual-Contouring-Ecken, nach Quadriken vereinfacht, je Fläche schattiert (Verdeckung, Bodennähe, abgegriffene Metallkanten); Gefertigtes als harte Grundkörper; ein `SkinnedMesh` je Figur, vernetzt beim Laden in Workern |
+| **Requisiten** | three.js-Grundkörper (Box, Cylinder, Cone, Sphere, Lathe, Extrude, Torus) in einer Gelenk-Hierarchie; nach dem Aufbau pro Gelenk zu einer Geometrie zusammengeführt, Farben als Vertexfarben |
 | **Texturen** | fBm- und Worley-Rauschen in Canvas 2D → `CanvasTexture` (Steinboden mit Fugen, Fels mit Salzadern, Holz, Glutrisse); beim Start erzeugt, kachelbar, gecacht |
 | **Licht & Stimmung** | Lichtpool, Nebel, ACES-Tonemapping, Bloom, Farbkorrektur, Vignette, Filmkorn |
 | **Effekte** | Partikelsystem (instanzierte Quads, additiv), Boden-Decals, Dissolve-Shader, Lichtsäulen (Zylinder mit Verlaufs-Shader), Telegraph-Shader |
@@ -451,33 +452,26 @@ Kantige, bewusst handgemachte Formen aus Grundkörpern mit **Flat Shading** und 
 
 **Requisiten Akt 1:** Glutschale (Lathe-Schale auf Dreifuß), Förderkorb (Holzrahmen, Seil, Korb), Stützbalken, Salzkristall-Cluster (Oktaeder, leicht emissiv), Loren und Schienen, Fässer, Kisten, Truhen, Knochenhaufen, Kerzennischen.
 
-### 12.4 Beispiel: der Held aus Grundkörpern
+### 12.4 Beispiel: eine modellierte Figur
 
 ```ts
-// src/art/models/hero.ts – Skizze, kein fertiger Code
-export function buildHero(): Rig {
-  const root = new THREE.Group();
-  const hip   = joint(root, 0, 0.95, 0);
-  const torso = joint(hip, 0, 0.05, 0);
-  part(torso, cyl(0.30, 0.24, 0.62, 7), C.steel,  [0, 0.32, 0]);                 // Brustpanzer, 7 Segmente = kantig
-  part(torso, sphere(0.2, 6),           C.steel,  [-0.36, 0.58, 0], [1.2, 0.8, 1.2]); // Schulterplatten
-  part(torso, sphere(0.2, 6),           C.steel,  [ 0.36, 0.58, 0], [1.2, 0.8, 1.2]);
-  const head = joint(torso, 0, 0.72, 0);
-  part(head, cyl(0.17, 0.19, 0.30, 6),  C.iron,   [0, 0.15, 0]);                  // Topfhelm
-  part(head, box(0.22, 0.03, 0.02),     C.ember,  [0, 0.17, 0.18]);               // glühender Sehschlitz
-  const lantern = joint(hip, 0.28, -0.05, 0.12);                                   // Laterne am Gürtel
-  part(lantern, box(0.12, 0.16, 0.12),  C.brass);
-  part(lantern, sphere(0.05, 5),        C.ember);                                  // hier hängt das Laternenlicht
-  const legL = joint(hip, -0.13, 0, 0), legR = joint(hip, 0.13, 0, 0);
-  part(legL, box(0.18, 0.9, 0.2), C.leather, [0, -0.45, 0]);
-  part(legR, box(0.18, 0.9, 0.2), C.leather, [0, -0.45, 0]);
-  const armL = joint(torso, -0.42, 0.5, 0), armR = joint(torso, 0.42, 0.5, 0);
-  part(armL, box(0.14, 0.6, 0.14), C.steel, [0, -0.3, 0]);
-  part(armR, box(0.14, 0.6, 0.14), C.steel, [0, -0.3, 0]);
-  const weapon = joint(armR, 0, -0.62, 0.05);                                      // Waffen-Sockel
-  return mergePerJoint({ root, joints: { hip, torso, head, legL, legR, armL, armR },
-                         sockets: { weapon, light: lantern } });
+// Skizze nach art/models/salzgraeberSculpt.ts: Gelenke, dann Formen je Gelenk, harte Teile für Gefertigtes
+function skeleton(): SculptFigure {
+  const f = new SculptFigure();
+  f.joint('body', 'root', [0, 0.95, 0]);
+  f.joint('armR', 'body', [0.3, 0.52, 0]);
+  return f;
 }
+function sculpt(f: SculptFigure): void {
+  const B = { bone: 'body' };
+  f.add(prism([0, 1.12, 0], [0, 1.42, 0.02], 0.12, 0.155, 7, 0.2), { ...B, color: PAL.bone, blend: 0.03 }); // Brustkorb, 7 Facetten
+  f.cut(slab([0, 1.17, 0.17], [0.2, 0.012, 0.05], 0.004), { bone: 'body', blend: 0.006 });                 // Spalt zwischen den Rippen
+  f.paint(ball([0.04, 1.632, 0.125], 0.022), EYE, 2.2);                                                   // Glut in der Augenhöhle
+  f.part('body', cyl(0.18, 0.18, 0.018, 10), PAL.rust, { pos: [0, 0.717, 0.035] });                       // Helmkrempe: hart
+}
+export const SALZGRAEBER: FigureSpec = { skeleton, sculpt, height: 1.75,
+  mesh: { cell: 0.02, min: [-0.45, -0.02, -0.3], max: [0.45, 1.84, 0.92], tol: 0.009 },                 // Gitter und Vereinfachung
+  material: { roughness: 0.85, metalness: 0.05 } };
 ```
 
 ### 12.5 Prozedurale Animation
@@ -614,7 +608,7 @@ PerspectiveCamera mit 35° Sichtfeld, fest aus 45° Gierwinkel und ~55° Neigung
 | JS-Bundle | < 400 KB gzip |
 | Zeit bis spielbar | < 3 s inklusive Textur- und Klangerzeugung |
 
-Mittel: InstancedMesh für Boden, Wände und Requisiten; Figuren mit ≤ 6 Meshes (Teile pro Gelenk zusammengeführt), Material pro Figur geklont (nötig für den Treffer-Blitz, ohne neue Shader). Später: **instanzierte Rigs** – ein InstancedMesh pro Gegnertyp und Gelenk, Gelenkmatrizen auf der CPU berechnet.
+Mittel: InstancedMesh für Boden, Wände und Requisiten; Figuren als ein `SkinnedMesh` (ein Draw Call, Geometrie je Typ geteilt), Material pro Figur geklont (nötig für den Treffer-Blitz, ohne neue Shader). Später: **instanzierte Rigs** – ein InstancedMesh pro Gegnertyp und Gelenk, Gelenkmatrizen auf der CPU berechnet.
 
 ### 14.7 Speichern & Auslieferung
 
