@@ -192,7 +192,7 @@ export class HubView {
 
   private animateNpc(v: NpcView, dt: number, t: number): void {
     const j = v.rig.joints;
-    const rest = (g: THREE.Group) => g.userData.rest as { p: THREE.Vector3; r: THREE.Euler };
+    const rest = (g: THREE.Object3D) => g.userData.rest as { p: THREE.Vector3; r: THREE.Euler };
     for (const g of [j.body, j.head, j.armL, j.armR]) {
       const r = rest(g);
       g.position.copy(r.p);

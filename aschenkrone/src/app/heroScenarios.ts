@@ -2,7 +2,7 @@ import { xpToNext } from '../data/balance';
 import type { Game } from '../game/game';
 import { addXp } from '../game/progression';
 import { dropRune } from '../game/runes';
-import { centreHero, type Scenario } from './scenarios';
+import { centreHero, ring, type Scenario } from './scenarios';
 
 // Screenshot scenes of the hero's growth: hero book (talents, Glutrunen), a rune on the ground,
 // the card of a newly learned skill.
@@ -18,6 +18,18 @@ function bookHero(g: Game): void {
 }
 
 export const HERO_SCENARIOS: Record<string, Scenario> = {
+  // hero and Kerzenmönche close together at game distance (with --figures=probe: the sculpted figures)
+  figures: {
+    seed: 2,
+    floor: 2,
+    steps: 40,
+    setup: ({ g }) => {
+      g.god = true;
+      centreHero(g);
+      g.enemies.forEach((e) => (e.alive = false));
+      ring(g, ['kerzenmoench', 'kerzenmoench', 'aschling'], 2.4).forEach((e) => (e.cooldown = 99));
+    },
+  },
   herobook: {
     seed: 2,
     floor: 1,

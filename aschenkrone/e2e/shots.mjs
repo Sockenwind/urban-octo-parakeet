@@ -1,5 +1,6 @@
 // Renders deterministic screenshot scenes into ./shots for visual review.
-// Usage: npm run shots [-- name1 name2 ...]; model-<enemy type> shows one figure from several sides
+// Usage: npm run shots [-- name1 name2 ...]; model-<enemy type> shows one figure from several sides.
+// --figures=probe renders the scenes with the sculpted probe figures (ENTSCHEIDUNGEN 67) into <name>-probe.png.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { startServer } from './server.mjs';
@@ -10,6 +11,14 @@ const wanted = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 const docs = process.argv.includes('--docs');
 if (docs) mkdirSync('docs/bilder', { recursive: true });
 const names = wanted.length ? wanted : ALL;
+const figures = process.argv.find((a) => a.startsWith('--figures='))?.slice(10);
+const GALLERY = {
+  gallery: '?scene=gallery&still=1',
+  gallery2: '?scene=gallery&still=1&act=2',
+  weapons: '?scene=gallery&weapons=1',
+  probe: '?scene=gallery&still=1&probe=1',
+  'probe-far': '?scene=gallery&still=1&probe=1&far=1',
+};
 
 mkdirSync('shots', { recursive: true });
 const { url, close } = await startServer();
@@ -20,17 +29,18 @@ for (const name of names) {
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(String(e)));
-  const q = name === 'gallery' ? '?scene=gallery&still=1' : name === 'gallery2' ? '?scene=gallery&still=1&act=2' : name === 'weapons' ? '?scene=gallery&weapons=1' : name.startsWith('model-') ? `?scene=gallery&still=1&model=${name.slice(6)}` : `?shot=${name}`;
+  const q = (GALLERY[name] ?? (name.startsWith('model-') ? `?scene=gallery&still=1&model=${name.slice(6)}` : `?shot=${name}`)) + (figures ? `&figures=${figures}` : '');
+  const file = figures ? `${name}-${figures}` : name;
   const t0 = Date.now();
   try {
     await page.goto(url + q);
     await page.waitForFunction(() => window.__shotReady === true, null, { timeout: 180000 });
     const err = await page.evaluate(() => window.__shotError);
     if (err) throw new Error(err);
-    await page.screenshot({ path: `shots/${name}.png` });
-    if (docs) await page.screenshot({ path: `docs/bilder/${name}.jpg`, type: 'jpeg', quality: 82 });
+    await page.screenshot({ path: `shots/${file}.png` });
+    if (docs) await page.screenshot({ path: `docs/bilder/${file}.jpg`, type: 'jpeg', quality: 82 });
     const info = await page.evaluate(() => window.__shotInfo ?? null);
-    if (info) writeFileSync(`shots/${name}.json`, JSON.stringify(info, null, 2));
+    if (info) writeFileSync(`shots/${file}.json`, JSON.stringify(info, null, 2));
     console.log(`✓ ${name} (${((Date.now() - t0) / 1000).toFixed(1)} s)${info ? ' ' + JSON.stringify(info) : ''}`);
   } catch (e) {
     failed++;

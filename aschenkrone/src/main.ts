@@ -11,6 +11,7 @@ async function main(): Promise<void> {
     ui.innerHTML = `<div class="fatal ui-block"><h1>${T.title}</h1><p>${T.noWebgl}</p></div>`;
     return;
   }
+  if (cfg.figures === 'probe') (await import('./render/actorViews')).FIGURES.probe = true;
   if (cfg.scene === 'gallery') {
     const { runGallery } = await import('./app/gallery');
     runGallery(cfg, canvas);

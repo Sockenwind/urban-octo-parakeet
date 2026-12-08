@@ -29,6 +29,7 @@ import { RenderCore } from '../render/renderer';
 import { T } from '../i18n/de';
 import { buildIconSheet } from '../ui/iconSheet';
 import { runModelSheet } from './modelSheet';
+import { runProbeSheet } from './probeSheet';
 
 interface Exhibit {
   obj: THREE.Object3D;
@@ -46,6 +47,7 @@ export function runGallery(cfg: AppConfig, canvas: HTMLCanvasElement): void {
   const params = new URLSearchParams(location.search);
   if (params.has('weapons')) return runWeaponSheet(canvas);
   const shot = !!cfg.shot || params.has('still');
+  if (params.has('probe')) return runProbeSheet(canvas, shot);
   const model = params.get('model');
   if (model && model in ENEMIES) return runModelSheet(canvas, model as EnemyTypeId, shot);
   const core = new RenderCore(canvas, 'high', { preserve: shot });

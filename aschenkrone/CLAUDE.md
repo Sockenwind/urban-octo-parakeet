@@ -48,7 +48,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 ## Art-Regeln (Kurzfassung von KONZEPT 12)
 
 - Stil „Gotisches Low-Poly mit Glut“: Grundkörper mit 5–8 Segmenten, Flat Shading, Farben nur aus `art/palette.ts`. Leuchtende Teile bekommen `glow` am Bauteil.
-- Figuren über `FigureBuilder` (`art/kit.ts`): Teile pro Gelenk, ≤ 6 Meshes pro Figur (Ausnahme: der Held mit Waffe und Schild hat 7, ENTSCHEIDUNGEN 65), Rig `{ root, joints, sockets }`, Animation prozedural in `render/anim.ts`.
+- Figuren über `FigureBuilder` (`art/kit.ts`): Teile pro Gelenk, ≤ 6 Meshes pro Figur (Ausnahme: der Held mit Waffe und Schild hat 7, ENTSCHEIDUNGEN 65), Rig `{ root, joints, sockets }`, Animation prozedural in `render/anim.ts`. In Erprobung: modellierte Figuren (`art/sculpt.ts`, ENTSCHEIDUNGEN 67), Vergleich mit `npm run shots -- probe probe-far`, im Spiel `?figures=probe`.
 - Waffen (`art/models/weapons.ts`): Griff im Ursprung, Klinge/Schaft entlang +z, Schneide bzw. Schlagfläche nach −y. Prüfen mit `?scene=gallery&weapons=1&side=1&col=<0-3>`. Der Held ist gespiegelt (`scale.x = -1`), damit die Waffe in der rechten Hand liegt.
 - Lesbarkeit: Held immer auffindbar. Gegner an der Silhouette erkennbar. Glut-Orange ist Akzent (≤ ~15 % sehr helle Fläche). Im erkundeten Bereich kein reines Schwarz. Gefahr = Rot (`PAL.danger`) mit Füllanimation.
 - Bloom-Fallen: Helle Materialien plus additive Effekte brennen aus. Treffer-Blitz ist relativ zur Materialfarbe (`uFlash`), Lichtsprites sparsam einsetzen.

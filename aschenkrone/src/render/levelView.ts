@@ -64,9 +64,9 @@ export interface LevelLike {
 export interface ObjectView {
   obj: WorldObject;
   rig: Rig;
-  lid?: THREE.Group;
-  wheel?: THREE.Group;
-  sheets?: THREE.Group;
+  lid?: THREE.Object3D;
+  wheel?: THREE.Object3D;
+  sheets?: THREE.Object3D;
 }
 
 export class LevelView implements LevelLike {

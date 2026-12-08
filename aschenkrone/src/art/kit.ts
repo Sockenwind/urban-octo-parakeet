@@ -78,7 +78,7 @@ export function mergeParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry 
 
 export interface Rig {
   root: THREE.Group;
-  joints: Record<string, THREE.Group>;
+  joints: Record<string, THREE.Object3D>;
   meshes: THREE.Mesh[];
   sockets: Record<string, THREE.Object3D>;
   material: FigureMaterial;

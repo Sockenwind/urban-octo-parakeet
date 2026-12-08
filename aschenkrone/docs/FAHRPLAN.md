@@ -23,6 +23,7 @@ Grundlage: [`KONZEPT.md`](KONZEPT.md), Abschnitt 16. Stand: Phase 0 (Prototyp) i
 | Punkt | Gemeldet | Hinweise |
 |---|---|---|
 | **Spieltest der Schwierigkeit (V7, V8, Beute & Schilde)** | Dezember 2026 | Werte stammen aus dem Bot (ENTSCHEIDUNGEN 53, 64, 66). Ist es für Menschen zu hart oder zu leicht, zuerst `ENEMIES[*].dmg` (Grundschaden) bzw. `SCALING.dmg` ändern und mit `npm run tune` gegenprüfen. Akt 2 zusätzlich: `enemyLevelForFloor`, `SAINT` (Wachsheilige). Beute und Blockchance: `LOOT`, `ECONOMY`, `HERO.blockCap`, Schild-Grundtypen in `data/bases.ts`. |
+| **Figuren-Probe: Entscheidung** | Dezember 2026 | Held und Kerzenmönch modelliert (ENTSCHEIDUNGEN 67), Vergleich mit `npm run shots -- probe probe-far` und im Spiel mit `?figures=probe`. Bei Zusage: alle Figuren umstellen (eigener Meilenstein vor V9), Art-Regel in CLAUDE.md und KONZEPT 12 anpassen, Bauzeit verteilen. Bei Absage: `?figures`, `heroSculpt.ts`, `monkSculpt.ts` und den Vergleich wieder entfernen. |
 | **Untertitel „Die Salzminen“ veraltet** | Dezember 2026 | Vorgemerkt, noch nicht geändert. Titelbildschirm und Schlusseinblendung des Intros zeigen `T.subtitle` (`i18n/de.ts`), das Spiel umfasst aber beide Akte. Streichen oder durch einen Untertitel für beide Akte ersetzen; danach Intro-Stills neu rendern. Das Artefakt heißt bereits nur „Aschenkrone“. |
 
 ## Phase 1 – Vertical Slice „Akt 1“ (Ziel: Demo-tauglich)

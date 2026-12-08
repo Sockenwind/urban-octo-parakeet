@@ -10,6 +10,8 @@ export interface AppConfig {
   quality: Quality;
   /** auto: play once on first start; on: always; off: never (tests). */
   intro: 'auto' | 'on' | 'off';
+  /** `?figures=probe`: hero and Kerzenmönch in the sculpted build (probe, ENTSCHEIDUNGEN 67). */
+  figures: 'classic' | 'probe';
 }
 
 export function readConfig(search: string = typeof location !== 'undefined' ? location.search : ''): AppConfig {
@@ -27,5 +29,6 @@ export function readConfig(search: string = typeof location !== 'undefined' ? lo
     shot: p.get('shot'),
     quality: q === 'low' ? 'low' : 'high',
     intro: p.get('intro') === '0' ? 'off' : p.get('intro') === '1' ? 'on' : 'auto',
+    figures: p.get('figures') === 'probe' ? 'probe' : 'classic',
   };
 }

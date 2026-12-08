@@ -17,8 +17,8 @@ export type FigureMaterial = THREE.MeshStandardMaterial & { userData: { u: Figur
  * Extras: per-vertex glow (attribute `glow`), additive emissive (hit flash / hover),
  * darkness (figure turns into a silhouette outside light) and a blocky dissolve.
  */
-export function makeFigureMaterial(opts: { roughness?: number; metalness?: number; transparent?: boolean; opacity?: number } = {}): FigureMaterial {
-  const u: FigureUniforms = {
+export function makeFigureMaterial(opts: { roughness?: number; metalness?: number; transparent?: boolean; opacity?: number; uniforms?: FigureUniforms } = {}): FigureMaterial {
+  const u: FigureUniforms = opts.uniforms ?? {
     uAdd: { value: new THREE.Color(0, 0, 0) },
     uFlash: { value: 0 },
     uDark: { value: 0 },
@@ -78,4 +78,9 @@ export function makeFigureMaterial(opts: { roughness?: number; metalness?: numbe
   };
   m.customProgramCacheKey = () => 'figure-v2' + (m.transparent ? 't' : '');
   return m;
+}
+
+/** A second material with the same settings and the same uniforms (skinned body beside rigid weapon and shield). */
+export function twinFigureMaterial(m: FigureMaterial): FigureMaterial {
+  return makeFigureMaterial({ roughness: m.roughness, metalness: m.metalness, transparent: m.transparent, opacity: m.opacity, uniforms: m.userData.u });
 }
