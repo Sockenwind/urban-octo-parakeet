@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeFigureMaterial, type FigureMaterial } from '../art/figureMaterial';
 import { placed, type Rig } from '../art/kit';
-import { buildNpc, hubProp } from '../art/models/npcs';
+import { buildFigure } from '../art/figures';
+import { hubProp } from '../art/models/npcs';
 import { buildBrazier, buildLift } from '../art/models/props';
 import { valueNoise } from '../art/noise';
 import { PAL } from '../art/palette';
@@ -164,7 +165,7 @@ export class HubView {
       this.group.add(rig.root);
       this.objectViews.set(o.id, { obj: o, rig, wheel: rig.joints.wheel });
     } else if (o.kind === 'npc' && o.npc) {
-      const rig = buildNpc(o.npc);
+      const rig = buildFigure(o.npc);
       rig.root.position.set(o.x, 0, o.y);
       rig.root.rotation.y = o.rot ?? 0;
       this.group.add(rig.root);

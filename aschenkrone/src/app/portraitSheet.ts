@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import type { Rig } from '../art/kit';
-import { buildHero } from '../art/figures';
-import { buildNpc } from '../art/models/npcs';
+import { buildFigure, buildHero } from '../art/figures';
 import { buildWeaponGeometry } from '../art/models/weapons';
 import { floorTextures } from '../art/textures';
 import { BASE_BY_ID } from '../data/bases';
@@ -26,7 +25,7 @@ function makeFigure(id: string): { rig: Rig; label: string } {
     rig.root.scale.setScalar(rig.root.userData.baseScale ?? 1);
     return { rig, label: T.enemies[id as EnemyTypeId] };
   }
-  return { rig: buildNpc(id as NpcId), label: T.npcs[id as NpcId].name };
+  return { rig: buildFigure(id as NpcId), label: T.npcs[id as NpcId].name };
 }
 
 /**

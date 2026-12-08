@@ -6,6 +6,7 @@ import { GLASENGEL, GLOCKENTRAEGER, WACHSGEWEIHTER } from './models/cathedralScu
 import { GRUBENVOGT } from './models/grubenvogtSculpt';
 import { HERO } from './models/heroSculpt';
 import { KERZENMOENCH } from './models/monkSculpt';
+import { BRANN, CHRONISTIN, HEDDA, OSWIN } from './models/npcSculpt';
 import { SALZGRAEBER } from './models/salzgraeberSculpt';
 import { WACHSHEILIGE } from './models/saintSculpt';
 import type { FigureSpec } from './sculpt';
@@ -27,6 +28,10 @@ export const SPECS: Partial<Record<FigureId, FigureSpec>> = {
   glockentraeger: GLOCKENTRAEGER,
   wachsheilige: WACHSHEILIGE,
   kerzenmoench: KERZENMOENCH,
+  hedda: HEDDA,
+  brann: BRANN,
+  oswin: OSWIN,
+  chronistin: CHRONISTIN,
 };
 
 /** Meshes one figure: the expensive part (about 0.2–1.2 s), done once per figure type. */
