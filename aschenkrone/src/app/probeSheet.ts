@@ -29,13 +29,22 @@ const ROW = (hero: boolean): View[] => [
   { label: 'alt · Ausholen', hero, sculpt: false, turn: 0.5, action: true },
 ];
 
+/** `&pair=hero|monk`: before and after side by side, seen from the front at eye level; `&turn=` turns both. */
+function pairViews(hero: boolean, turn: number, action: boolean): View[] {
+  return [
+    { label: 'vorher', hero, sculpt: false, turn, action },
+    { label: 'nachher', hero, sculpt: true, turn, action },
+  ];
+}
+
 /**
  * ?scene=gallery&probe=1 – the sculpted probe figures beside the old ones (`npm run shots -- probe`);
- * `&far=1` shows them at the distance of the game camera.
+ * `&far=1` shows them at the distance of the game camera, `&pair=hero|monk` as a before/after portrait.
  */
 export function runProbeSheet(canvas: HTMLCanvasElement, shot: boolean): void {
   const params = new URLSearchParams(location.search);
   const far = params.has('far');
+  const pair = params.get('pair');
   const core = new RenderCore(canvas, 'high', { preserve: shot });
   const scene = core.scene;
   scene.fog = null;
@@ -54,7 +63,7 @@ export function runProbeSheet(canvas: HTMLCanvasElement, shot: boolean): void {
   cam.distance = cam.desired = far ? 17 : 10.5;
   const ui = document.getElementById('ui')!;
   ui.innerHTML = `<div class="gallery-title">Figuren-Probe · alt und neu</div>`;
-  const views = [...ROW(true), ...ROW(false)];
+  const views = pair ? pairViews(pair === 'hero', Number(params.get('turn') ?? 0.35), params.has('action')) : [...ROW(true), ...ROW(false)];
   const spacing = 1.45;
   const items = views.map((v, i) => {
     const col = i % 6;
@@ -63,14 +72,15 @@ export function runProbeSheet(canvas: HTMLCanvasElement, shot: boolean): void {
     // the camera looks along (-1, -1): a row runs along (1, -1), the hero row stands further back
     const along = (col - 2.5) * spacing;
     const depth = row === 0 ? -1.3 : 1.3;
-    const x = along * Math.SQRT1_2 + depth * Math.SQRT1_2;
-    const z = -along * Math.SQRT1_2 + depth * Math.SQRT1_2;
+    const x = pair ? (i - 0.5) * 1.25 : along * Math.SQRT1_2 + depth * Math.SQRT1_2;
+    const z = pair ? 0 : -along * Math.SQRT1_2 + depth * Math.SQRT1_2;
     rig.root.position.set(x, 0, z);
     rig.root.rotation.order = 'YXZ';
-    rig.root.rotation.y = Math.PI / 4 + v.turn;
+    rig.root.rotation.y = (pair ? 0 : Math.PI / 4) + v.turn;
     scene.add(rig.root);
     const l = new THREE.PointLight(0xffb070, 9, 6, 1.2);
-    l.position.set(x + 1.1, 2.9, z + 1.1);
+    if (pair) l.position.set(x + 0.9, 2.6, z + 1.6);
+    else l.position.set(x + 1.1, 2.9, z + 1.1);
     scene.add(l);
     const label = document.createElement('div');
     label.className = 'gallery-label';
@@ -80,7 +90,8 @@ export function runProbeSheet(canvas: HTMLCanvasElement, shot: boolean): void {
   });
   cam.snap(0, 0);
   core.resize();
-  core.camera.lookAt(0, 0.8, 0);
+  if (pair) core.camera.position.set(0, 1.75, 4.3);
+  core.camera.lookAt(0, pair ? 0.95 : 0.8, 0);
   core.camera.updateMatrixWorld();
   const pt = { x: 0, y: 0, vis: false };
   let t = 0;

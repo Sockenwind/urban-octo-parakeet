@@ -18,6 +18,8 @@ const GALLERY = {
   weapons: '?scene=gallery&weapons=1',
   probe: '?scene=gallery&still=1&probe=1',
   'probe-far': '?scene=gallery&still=1&probe=1&far=1',
+  'probe-hero': '?scene=gallery&still=1&probe=1&pair=hero',
+  'probe-monk': '?scene=gallery&still=1&probe=1&pair=monk',
 };
 
 mkdirSync('shots', { recursive: true });
