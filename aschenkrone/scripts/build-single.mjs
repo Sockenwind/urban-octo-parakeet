@@ -28,6 +28,11 @@ let html = readFileSync(join(out, 'tmp', 'index.html'), 'utf8');
 html = html.replace(/<script type="module"[^>]*src="[^"]*"><\/script>\s*/, '');
 html = html.replace(/<link rel="stylesheet"[^>]*>\s*/g, '');
 html = html.replace('</head>', () => `  <style>\n${style}\n</style>\n  </head>`);
+// a short description for hosts that index the page (the claude.ai artifact search reads this tag)
+const about =
+  'Aschenkrone ist ein Action-Rollenspiel im Browser: Ein Aschenritter steigt mit Laterne, Waffe und Schild durch verfluchte Salzminen und eine versunkene Kathedrale hinab, kämpft gegen Horden und Bosse, sammelt Beute und rüstet sich in einer Siedlung aus. ' +
+  'Düstere Low-Poly-Grafik mit Glut und Kerzenlicht, isometrische Ansicht, Steuerung mit der Maus. Im Stil eines Hack-and-Slay-Dungeon-Crawlers.';
+html = html.replace(/(<title>[^<]*<\/title>)/, (t) => `${t}\n    <meta name="claude:search" content="${about}">`);
 // function replacements: the minified code contains `$&`-like sequences
 html = html.replace('</body>', () => `  <script type="module">\n${code}\n</script>\n  </body>`);
 mkdirSync(out, { recursive: true });
