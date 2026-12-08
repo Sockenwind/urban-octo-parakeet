@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildHeroSculpt } from '../src/art/models/heroSculpt';
-import { buildKerzenmoenchSculpt } from '../src/art/models/monkSculpt';
+import { buildFigure } from '../src/art/figures';
+import { SPECS, type FigureId } from '../src/art/figureSpecs';
 import { decimate, surfaceNets } from '../src/art/mesher';
 import { ball, slab } from '../src/art/sdf';
 
@@ -32,17 +32,17 @@ describe('sculpted figures', () => {
     for (let i = 0; i < low.vp.length; i += 3) expect(Math.abs(f(low.vp[i], low.vp[i + 1], low.vp[i + 2]))).toBeLessThan(0.02);
   });
 
-  it('builds hero and Kerzenmönch as one skinned mesh within the triangle budget', () => {
-    for (const [rig, budget] of [
-      [buildHeroSculpt(null), 6000],
-      [buildKerzenmoenchSculpt(), 4000],
-    ] as const) {
+  // triangles per figure: what a crowd of them may cost (the old builds had 500–2500)
+  const BUDGET: Partial<Record<FigureId, number>> = { hero: 6000, kerzenmoench: 4000 };
+
+  for (const id of Object.keys(SPECS) as FigureId[])
+    it(`builds ${id} as one skinned mesh within the triangle budget`, () => {
+      const rig = buildFigure(id);
       expect(rig.meshes).toHaveLength(1);
       const geo = rig.meshes[0].geometry;
       const n = geo.getAttribute('position').count;
-      expect(n / 3).toBeLessThan(budget);
+      expect(n / 3).toBeLessThan(BUDGET[id] ?? 4000);
       expect(geo.getAttribute('skinIndex').count).toBe(n);
-      expect(rig.joints.armR).toBeDefined();
-    }
-  });
+      expect(rig.joints.body).toBeDefined();
+    });
 });

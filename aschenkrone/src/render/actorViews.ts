@@ -1,11 +1,9 @@
 import * as THREE from 'three';
+import { buildFigure, buildHero, hasFigure } from '../art/figures';
 import type { Rig } from '../art/kit';
 import { buildGrubenvogt } from '../art/models/boss';
 import { buildAschling, buildKerzenmoench, buildSalzgraeber, buildSchattenbrut } from '../art/models/enemies';
 import { buildGlasengel, buildGlockentraeger, buildWachsgeweihter, buildWachsheilige } from '../art/models/cathedralEnemies';
-import { buildHero } from '../art/models/hero';
-import { buildHeroSculpt } from '../art/models/heroSculpt';
-import { buildKerzenmoenchSculpt } from '../art/models/monkSculpt';
 import { buildShieldGeometry } from '../art/models/shields';
 import { buildWeaponGeometry } from '../art/models/weapons';
 import { lerp, lerpAngle } from '../core/math';
@@ -29,11 +27,8 @@ const BUILDERS: Record<EnemyTypeId, () => Rig> = {
 
 const SCALE: Partial<Record<EnemyTypeId, number>> = { aschling: 1.18 };
 
-/** Sculpted probe figures (`?figures=probe`, ENTSCHEIDUNGEN 67): hero and Kerzenmönch in the new build. */
-export const FIGURES = { probe: false };
-
 export function buildEnemyRig(type: EnemyTypeId): Rig {
-  const r = (FIGURES.probe && type === 'kerzenmoench' ? buildKerzenmoenchSculpt : BUILDERS[type])();
+  const r = hasFigure(type) ? buildFigure(type) : BUILDERS[type]();
   r.root.rotation.order = 'YXZ';
   r.root.userData.baseScale = SCALE[type] ?? 1;
   return r;
@@ -68,9 +63,7 @@ export class ActorViews {
   private readonly seen = new Set<number>();
 
   constructor() {
-    this.hero = FIGURES.probe ? buildHeroSculpt(null) : buildHero(null);
-    // the sculpted monk is meshed once at load, not when the first one walks into view
-    if (FIGURES.probe) this.pool.set('kerzenmoench', [buildEnemyRig('kerzenmoench')]);
+    this.hero = buildHero(null);
     this.hero.root.rotation.order = 'YXZ';
     this.group.add(this.hero.root);
   }

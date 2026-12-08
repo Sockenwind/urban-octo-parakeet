@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Rig } from '../art/kit';
-import { buildHero } from '../art/models/hero';
+import { buildHero } from '../art/figures';
 import { buildWeaponGeometry } from '../art/models/weapons';
 import { PAL } from '../art/palette';
 import { BASE_BY_ID } from '../data/bases';

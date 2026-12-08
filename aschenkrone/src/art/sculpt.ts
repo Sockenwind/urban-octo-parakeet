@@ -51,6 +51,19 @@ export interface MeshOpts {
   tol?: number;
 }
 
+/** How a sculpted figure is made: registered in `figureSpecs.ts`, meshed once (in a worker) and shared by its rigs. */
+export interface FigureSpec {
+  /** joints and sockets: the ones `render/anim.ts` moves and attachments hang on */
+  skeleton(): SculptFigure;
+  /** the shapes, on that skeleton */
+  sculpt(f: SculptFigure): void;
+  mesh: MeshOpts;
+  material: { roughness: number; metalness: number; transparent?: boolean; opacity?: number };
+  height: number;
+  /** per rig, after it is built (mirroring, scale) */
+  finish?(rig: Rig): void;
+}
+
 export class SculptFigure {
   private readonly joints = new Map<string, { parent: string; pos: V3; world: Vec; index: number }>();
   private readonly ops: (AddOp | CutOp)[] = [];

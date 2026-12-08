@@ -18,7 +18,7 @@ function bookHero(g: Game): void {
 }
 
 export const HERO_SCENARIOS: Record<string, Scenario> = {
-  // hero and Kerzenmönche close together at game distance (with --figures=probe: the sculpted figures)
+  // hero and Kerzenmönche close together at game distance
   figures: {
     seed: 2,
     floor: 2,

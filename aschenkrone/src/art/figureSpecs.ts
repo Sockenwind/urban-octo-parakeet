@@ -1,0 +1,26 @@
+import type * as THREE from 'three';
+import type { EnemyTypeId } from '../data/enemies';
+import type { NpcId } from '../data/hub';
+import { HERO } from './models/heroSculpt';
+import { KERZENMOENCH } from './models/monkSculpt';
+import type { FigureSpec } from './sculpt';
+
+/**
+ * All sculpted figures. Imported by the main thread and by the meshing worker (`figureWorker.ts`), so nothing here
+ * may touch the DOM or the renderer.
+ */
+export type FigureId = 'hero' | EnemyTypeId | NpcId;
+
+export const SPECS: Partial<Record<FigureId, FigureSpec>> = {
+  hero: HERO,
+  kerzenmoench: KERZENMOENCH,
+};
+
+/** Meshes one figure: the expensive part (about 0.2–1.2 s), done once per figure type. */
+export function sculptGeometry(id: FigureId): THREE.BufferGeometry {
+  const spec = SPECS[id];
+  if (!spec) throw new Error(`no sculpted figure ${id}`);
+  const f = spec.skeleton();
+  spec.sculpt(f);
+  return f.geometry(spec.mesh);
+}

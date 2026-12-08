@@ -1,8 +1,7 @@
 import * as THREE from 'three';
-import { makeFigureMaterial } from '../figureMaterial';
-import { cone as spike, cyl, lathe, type Rig, type V3 } from '../kit';
+import { cone as spike, cyl, lathe, type V3 } from '../kit';
 import { PAL } from '../palette';
-import { SculptFigure } from '../sculpt';
+import { SculptFigure, type FigureSpec } from '../sculpt';
 import { ball, cone, ellipsoid, prism, ring, type Field, type Vec } from '../sdf';
 
 /** Triangle wave 0..1 with period 1 (ragged hems). */
@@ -101,14 +100,11 @@ function sculpt(f: SculptFigure): void {
 
 const sphere5 = () => new THREE.SphereGeometry(0.05, 5, 3);
 
-let geometry: THREE.BufferGeometry | null = null;
-
-/** The Kerzenmönch, sculpted (probe, ENTSCHEIDUNGEN 67). Same joints and sockets as `buildKerzenmoench`. */
-export function buildKerzenmoenchSculpt(): Rig {
-  const f = skeleton();
-  if (!geometry) {
-    sculpt(f);
-    geometry = f.geometry({ cell: 0.03, min: [-0.52, -0.02, -0.52], max: [0.52, 1.9, 0.56], tol: 0.008 });
-  }
-  return f.rig(geometry, makeFigureMaterial({ roughness: 0.95, metalness: 0 }), 1.75);
-}
+/** The Kerzenmönch: candle flames (sockets flame0..2) and an ember bowl in the right hand. */
+export const KERZENMOENCH: FigureSpec = {
+  skeleton,
+  sculpt,
+  mesh: { cell: 0.03, min: [-0.52, -0.02, -0.52], max: [0.52, 1.9, 0.56], tol: 0.008 },
+  material: { roughness: 0.95, metalness: 0 },
+  height: 1.75,
+};

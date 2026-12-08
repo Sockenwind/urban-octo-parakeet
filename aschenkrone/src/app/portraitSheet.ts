@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Rig } from '../art/kit';
-import { buildHero } from '../art/models/hero';
+import { buildHero } from '../art/figures';
 import { buildNpc } from '../art/models/npcs';
 import { buildWeaponGeometry } from '../art/models/weapons';
 import { floorTextures } from '../art/textures';

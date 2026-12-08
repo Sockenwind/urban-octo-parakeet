@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { AppConfig } from '../core/config';
 import type { Rig } from '../art/kit';
-import { buildHero } from '../art/models/hero';
+import { buildHero } from '../art/figures';
 import { buildWeaponGeometry } from '../art/models/weapons';
 import {
   barrelGeometry,
@@ -30,7 +30,6 @@ import { T } from '../i18n/de';
 import { buildIconSheet } from '../ui/iconSheet';
 import { runModelSheet } from './modelSheet';
 import { runPortraitSheet } from './portraitSheet';
-import { runProbeSheet } from './probeSheet';
 
 interface Exhibit {
   obj: THREE.Object3D;
@@ -48,7 +47,6 @@ export function runGallery(cfg: AppConfig, canvas: HTMLCanvasElement): void {
   const params = new URLSearchParams(location.search);
   if (params.has('weapons')) return runWeaponSheet(canvas);
   const shot = !!cfg.shot || params.has('still');
-  if (params.has('probe')) return runProbeSheet(canvas, shot);
   const portrait = params.get('portrait');
   if (portrait) return runPortraitSheet(canvas, portrait.split(','), shot);
   const model = params.get('model');

@@ -1,10 +1,7 @@
-import * as THREE from 'three';
-import { makeFigureMaterial } from '../figureMaterial';
-import { box, cone as spike, sphere, type Rig } from '../kit';
+import { box, cone as spike, sphere } from '../kit';
 import { PAL } from '../palette';
-import { SculptFigure } from '../sculpt';
+import { SculptFigure, type FigureSpec } from '../sculpt';
 import { ellipsoid, hull, prism, ring, slab, type Field, type Vec } from '../sdf';
-import { DEFAULT_SHIELD, buildShieldGeometry, type ShieldLook } from './shields';
 
 const CAPE = 0x4a1616;
 const TABARD = 0x5a1c18;
@@ -130,17 +127,12 @@ function sculpt(f: SculptFigure): void {
   }
 }
 
-let geometry: THREE.BufferGeometry | null = null;
-
-/** The Aschenritter, sculpted (probe, ENTSCHEIDUNGEN 67). Same joints and sockets as `buildHero`. */
-export function buildHeroSculpt(shield: ShieldLook | null = DEFAULT_SHIELD): Rig {
-  const f = skeleton();
-  if (!geometry) {
-    sculpt(f);
-    geometry = f.geometry({ cell: 0.02, min: [-0.66, -0.02, -0.5], max: [0.66, 2.06, 0.42], tol: 0.008 });
-  }
-  const rig = f.rig(geometry, makeFigureMaterial({ metalness: 0.35, roughness: 0.6 }), 1.95);
-  rig.root.scale.x = -1;
-  if (shield) rig.sockets.shield.add(new THREE.Mesh(buildShieldGeometry(shield), rig.material));
-  return rig;
-}
+/** The Aschenritter: shield socket on the left arm, weapon in the right hand, lantern at the belt. */
+export const HERO: FigureSpec = {
+  skeleton,
+  sculpt,
+  mesh: { cell: 0.02, min: [-0.66, -0.02, -0.5], max: [0.66, 2.06, 0.42], tol: 0.008 },
+  material: { metalness: 0.35, roughness: 0.6 },
+  height: 1.95,
+  finish: (rig) => (rig.root.scale.x = -1),
+};
