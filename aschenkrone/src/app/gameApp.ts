@@ -182,17 +182,22 @@ export class GameApp {
     root.classList.add('cinematic');
     const music = this.audio.ctx && this.audio.musicOut() ? scheduleIntroAudio(this.audio.ctx, this.audio.musicOut()!, this.audio.ctx.currentTime + 0.05) : null;
     this.audio.duckAmbience(true);
-    const intro = new Intro(this.view.core, root, {
-      onDone: () => {
-        this.intro = null;
-        this.skipIntro = null;
-        root.classList.remove('cinematic');
-        this.audio.duckAmbience(false);
-        storage().set(KEYS.introSeen, '1');
-        intro.dispose();
-        onDone();
+    const intro = new Intro(
+      this.view.core,
+      root,
+      {
+        onDone: () => {
+          this.intro = null;
+          this.skipIntro = null;
+          root.classList.remove('cinematic');
+          this.audio.duckAmbience(false);
+          storage().set(KEYS.introSeen, '1');
+          intro.dispose();
+          onDone();
+        },
       },
-    });
+      { cls: this.game.hero.cls },
+    );
     this.skipIntro = () => {
       music?.stop();
       intro.finish();

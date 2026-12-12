@@ -49,15 +49,19 @@ export function buildShieldGeometry(look: ShieldLook): THREE.BufferGeometry {
 
 export type PrismLook = { tint: number; rarity: keyof typeof RARITY_COLOR };
 
+/** `c` with every channel scaled by `k`. */
+const shade = (c: number, k: number) => (Math.round(((c >> 16) & 255) * k) << 16) | (Math.round(((c >> 8) & 255) * k) << 8) | Math.round((c & 255) * k);
+
 /** The weaver's prism hovers beside the left forearm (socket `shield`): a three-sided glass rod in a brass cradle. */
 export function buildPrismGeometry(look: PrismLook): THREE.BufferGeometry {
   const b = new FigureBuilder();
   const R = 'root';
-  const glow = look.rarity === 'common' ? 0.6 : look.rarity === 'unique' ? 2 : 1.1;
+  const glow = look.rarity === 'common' ? 0.2 : look.rarity === 'unique' ? 1.2 : 0.55;
   b.add(R, box(0.03, 0.16, 0.08), PAL.leather, { pos: [0.02, 0, 0] });
   b.add(R, cyl(0.035, 0.035, 0.04, 6), PAL.brass, { pos: [-0.06, 0, 0], rot: [0, 0, Math.PI / 2] });
-  b.add(R, cyl(0.1, 0.1, 0.3, 3), look.tint, { pos: [-0.17, 0.02, 0], glow });
-  b.add(R, octa(0.05), look.rarity === 'common' ? PAL.sunlight : RARITY_COLOR[look.rarity], { pos: [-0.17, 0.2, 0], scale: [1, 1.4, 1], glow: glow + 0.4 });
+  // the glass a shade darker than the item's tint: lit by the lantern right beside it, it would read as paper
+  b.add(R, cyl(0.1, 0.1, 0.3, 3), shade(look.tint, 0.5), { pos: [-0.17, 0.02, 0], glow });
+  b.add(R, octa(0.05), look.rarity === 'common' ? PAL.sunlight : RARITY_COLOR[look.rarity], { pos: [-0.17, 0.2, 0], scale: [1, 1.4, 1], glow: glow + 0.3 });
   return b.buildStatic();
 }
 

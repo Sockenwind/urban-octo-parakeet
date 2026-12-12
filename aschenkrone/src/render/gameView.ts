@@ -70,7 +70,7 @@ export class GameView {
     this.ground = new FlatBatch(900, glowTexture(), 'add', 4);
     scene.add(this.shadows.mesh, this.decals.mesh, this.ground.mesh, this.telegraphs.group, this.loot.group, this.actors.group);
     this.fx = new Fx(this.particles, this.decals, this.cam);
-    this.weaver = new WeaverView(this.actors.hero.material);
+    this.weaver = new WeaverView(this.actors.weaverRig.material);
     scene.add(this.weaver.group);
   }
 

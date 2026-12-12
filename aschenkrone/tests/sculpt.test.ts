@@ -33,7 +33,7 @@ describe('sculpted figures', () => {
   });
 
   // triangles per figure: what a crowd of them may cost (the old builds had 500–2500)
-  const BUDGET: Partial<Record<FigureId, number>> = { hero: 6000, salzgraeber: 4500, grubenvogt: 9500, brann: 4500, glockentraeger: 7000, wachsheilige: 10000 };
+  const BUDGET: Partial<Record<FigureId, number>> = { hero: 6000, weberin: 6000, salzgraeber: 4500, grubenvogt: 9500, brann: 4500, glockentraeger: 7000, wachsheilige: 10000 };
 
   for (const id of Object.keys(SPECS) as FigureId[])
     it(`builds ${id} as one skinned mesh within the triangle budget`, () => {

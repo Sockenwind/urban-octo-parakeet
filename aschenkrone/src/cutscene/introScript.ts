@@ -1,3 +1,4 @@
+import type { ClassId } from '../data/classes';
 import { T } from '../i18n/de';
 
 /** Key moments of the intro (seconds). */
@@ -19,16 +20,19 @@ export const INTRO_TIMES = {
 
 const K = INTRO_TIMES;
 
-/** Subtitles: [from, to, text]. */
-export const SUBTITLES: [number, number, string][] = [
-  [0.9, 7.8, T.intro.lines[0]],
-  [8.8, 16.4, T.intro.lines[1]],
-  [K.village + 0.8, K.mine - 0.7, T.intro.lines[2]],
-  [K.mine + 0.7, K.hero - 0.5, T.intro.lines[3]],
-  [K.hero + 0.6, K.ignite - 0.2, T.intro.lines[4]],
-  [K.ignite + 0.6, K.title - 0.3, T.intro.lines[5]],
-  [K.hinab, K.end - 0.8, T.intro.lines[6]],
-];
+/** Subtitles: [from, to, text]; the hero's line depends on the class. */
+export function subtitles(cls: ClassId): [number, number, string][] {
+  const L = T.intro.lines;
+  return [
+    [0.9, 7.8, L[0]],
+    [8.8, 16.4, L[1]],
+    [K.village + 0.8, K.mine - 0.7, L[2]],
+    [K.mine + 0.7, K.hero - 0.5, L[3]],
+    [K.hero + 0.6, K.ignite - 0.2, T.intro.you[cls]],
+    [K.ignite + 0.6, K.title - 0.3, L[4]],
+    [K.hinab, K.end - 0.8, L[5]],
+  ];
+}
 
 /** Cuts that fade through black. */
 export const CUTS = [K.village, K.mine, K.hero];

@@ -24,10 +24,11 @@ export const T = {
       'Vor vierzig Jahren stürzte er. Sein Herz schlug als brennender Stern in die Berge.',
       'Seither herrscht ewige Dämmerung. Was vom Licht blieb, graben wir aus der Tiefe: die Glut.',
       'Doch die Minen wurden zu tief gegraben. Etwas im Kern zieht die Glut zurück – und die Bergleute kehren als Asche wieder.',
-      'Du bist ein Laternenträger.',
       'Deine Laterne ist Licht, Schutz und Waffe zugleich. Jeder Zauber lässt sie dunkler brennen.',
       'Steig hinab.',
     ],
+    /** the line that introduces the hero, per class */
+    you: { ritter: 'Du bist ein Laternenträger.', weberin: 'Du bist eine Laternenträgerin.' },
   },
   loading: 'Die Glut wird entfacht …',
   noWebgl: 'Dein Browser unterstützt kein WebGL2. Aschenkrone benötigt einen aktuellen Chrome, Edge, Firefox oder Safari mit aktivierter Hardwarebeschleunigung.',

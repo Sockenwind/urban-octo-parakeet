@@ -240,7 +240,7 @@ Fertigkeiten treffen wie beim Aschenritter mit dem Schaden pro Sekunde der Waffe
 
 **Gegner.** Glasengel werfen Lichtnadeln zurück (30 % Chance je Treffer), wie in ENTSCHEIDUNGEN 60 vorgemerkt. Sonst gelten alle Gegner und Bosse unverändert; der Bot zeigt, ob Fernkampf Akt 1 oder 2 zu leicht macht.
 
-**Figur.** Modelliert wie alle Figuren: langes, helles Leinengewand mit rußigem Saum, Kapuze, ein Mantel aus gewebten Bahnen mit eingeknüpften Glasperlen, die Seelenlaterne am Gürtel, der Stab mit einer Prismenspitze (hart, aus Glas, wie die Fenster des Glasengels). Animation: Nadeln aus dem Handgelenk, beim Strahl beide Hände am Stab.
+**Figur.** Modelliert wie alle Figuren: langes, helles Leinengewand mit rußigem Saum, Kapuze, ein Mantel aus gewebten Bahnen mit eingeknüpften Glasperlen, die Seelenlaterne am Gürtel, der Stab mit einer Prismenspitze (hart, aus Glas, wie die Fenster des Glasengels). Animation: Nadeln aus dem Handgelenk, beim Strahl beide Hände am Stab. *(Umsetzung: ENTSCHEIDUNGEN 74.)*
 
 **Klassenwahl und Spielstand.** „Neues Spiel“ fragt nach der Klasse (zwei Figuren nebeneinander, je ein Satz, keine Einsteigerhinweise). Spielstand v8 speichert die Klasse, alte Stände werden Aschenritter. Talente, Runen und Fertigkeitsleiste gehören zur Klasse.
 

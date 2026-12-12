@@ -1,16 +1,18 @@
 import * as THREE from 'three';
 import type { Rig } from '../art/kit';
 import { buildHero } from '../art/figures';
+import { buildPrismGeometry } from '../art/models/shields';
 import { buildWeaponGeometry } from '../art/models/weapons';
 import { PAL } from '../art/palette';
 import { BASE_BY_ID } from '../data/bases';
+import type { ClassId } from '../data/classes';
 import { T } from '../i18n/de';
 import { poseEnemy, poseHero } from '../render/anim';
 import { LightPool } from '../render/lightPool';
 import { Particles } from '../render/particles';
 import type { RenderCore } from '../render/renderer';
 import { buildMine, type MineSet } from './mineSet';
-import { CUTS, INTRO_TIMES as K, SUBTITLES } from './introScript';
+import { CUTS, INTRO_TIMES as K, subtitles } from './introScript';
 import { makeRange, makeSky, rangeHeightAt } from './terrain';
 import { buildVillage, type VillageSet } from './village';
 
@@ -102,6 +104,8 @@ export class Intro {
   private village: VillageSet;
   private mine: MineSet;
   private hero: Rig;
+  private readonly weaver: boolean;
+  private readonly subs: [number, number, string][];
   private heart: THREE.Mesh;
   private particles: Particles;
   private pool: LightPool;
@@ -122,7 +126,7 @@ export class Intro {
     private readonly core: RenderCore,
     uiRoot: HTMLElement,
     private readonly hooks: IntroHooks = {},
-    opts: { capture?: boolean } = {},
+    opts: { capture?: boolean; cls?: ClassId } = {},
   ) {
     const s = this.scene;
     s.background = new THREE.Color(0x000000);
@@ -132,11 +136,16 @@ export class Intro {
     this.mine = buildMine();
     this.mine.group.position.set(0, 0, 0);
     s.add(this.village.group, this.mine.group);
-    this.hero = buildHero();
+    // the hero of the chosen class, with the gear it starts with
+    this.weaver = opts.cls === 'weberin';
+    this.subs = subtitles(opts.cls ?? 'ritter');
+    this.hero = buildHero(this.weaver ? null : undefined, opts.cls);
     this.hero.root.rotation.order = 'YXZ';
-    const w = new THREE.Mesh(buildWeaponGeometry({ kind: 'shortsword', tint: BASE_BY_ID.kurzschwert.tint, rarity: 'common' }), this.hero.material);
+    const base = this.weaver ? BASE_BY_ID.weidenrute : BASE_BY_ID.kurzschwert;
+    const w = new THREE.Mesh(buildWeaponGeometry({ kind: base.weapon!.kind, tint: base.tint, rarity: 'common' }), this.hero.material);
     w.rotation.x = Math.PI / 2 - 0.75;
     this.hero.sockets.hand.add(w);
+    if (this.weaver) this.hero.sockets.shield.add(new THREE.Mesh(buildPrismGeometry({ tint: BASE_BY_ID.salzprisma.tint, rarity: 'common' }), this.hero.material));
     s.add(this.hero.root);
     this.heart = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 2.6, 0.9), fog: false }));
     s.add(this.heart);
@@ -283,7 +292,7 @@ export class Intro {
     u.uFade.value = fade;
     u.uHurt.value = 0;
     u.uDark.value = t >= K.mine && t < K.hero ? 0.12 : 0;
-    const line = SUBTITLES.find(([a, b]) => t >= a - 0.1 && t <= b + 0.6);
+    const line = this.subs.find(([a, b]) => t >= a - 0.1 && t <= b + 0.6);
     if (line) {
       const [a, b, text] = line;
       if (this.sub.textContent !== text) this.sub.textContent = text;
@@ -419,7 +428,7 @@ export class Intro {
     }
     h.root.position.copy(this.heroPos);
     h.root.rotation.y = facing;
-    poseHero(h, { action: null, p: 0, walk: moving ? 1 : 0, stride: this.heroStride, time: t, hurt: 0, dead: false, deadT: 0 });
+    poseHero(h, { action: null, p: 0, walk: moving ? 1 : 0, stride: this.heroStride, time: t, hurt: 0, dead: false, deadT: 0, ranged: this.weaver });
     // the soul lantern ignites
     this.lanternGlow = t < K.ignite ? 0.05 : Math.min(1, this.lanternGlow + dt * 3);
     h.material.userData.u.uGlow.value = this.lanternGlow;

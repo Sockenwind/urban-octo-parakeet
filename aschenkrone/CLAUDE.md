@@ -56,7 +56,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 ## Intro-Workflow
 
 - Zeiten und Untertitel stehen in `cutscene/introScript.ts` (Texte in `i18n/de.ts` → `T.intro`). Der Soundtrack in `cutscene/introAudio.ts` liest dieselben Zeiten.
-- Nach Änderungen: `npm run build && node e2e/render-intro.mjs --stills 3,12.5,16,21,30,35,40.5,42,45,50.5` und die JPEGs in `shots/` ansehen. Danach `npm run render:intro` für das Video.
+- Nach Änderungen: `npm run build && node e2e/render-intro.mjs --stills 3,12.5,16,21,30,35,40.5,42,45,50.5` und die JPEGs in `shots/` ansehen (`--class weberin` zeigt die Lichtweberin). Danach `npm run render:intro` für das Video.
 - Tests und Screenshots laufen mit `?intro=0`, sonst blockiert das Intro beim ersten Start.
 - Das Dorf im Intro und die spielbare Siedlung teilen sich `villagePlan()` (`data/hub.ts`). Änderungen dort betreffen beide: Intro-Stills neu rendern.
 
@@ -92,7 +92,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Dungeon-Erzeugung · Raum-Themen (Säulen, Mittelstücke) · Kleindeko · Kathedrale (Räume, Säulen, Bänke, Fenster) · Layout-Typen | `world/dungeonGen.ts` · `world/rooms.ts` · `world/decor.ts` · `world/cathedral.ts` · `world/layout.ts` |
 | Level-Darstellung, Wand-Ausblendung · Deko-Mesh und Raumlichter · Zonen-Farben | `render/levelView.ts` · `render/decorMesh.ts` · `render/zoneLook.ts` |
 | Deko-Modelle (Stollen) · (Raum-Themen) · (Kathedrale) · Marmor/Quader-Texturen | `art/models/props.ts` · `art/models/roomProps.ts` · `art/models/cathedralProps.ts` · `art/cathedralTextures.ts` |
-| Figuren: Register · Modelle (Held, Akt 1, Grubenvogt, Akt 2, Wachsheilige, Siedlung …) · Bauen in Workern · Modellierer (Felder, Vernetzung, Schattierung) | `art/figureSpecs.ts` · `art/models/*Sculpt.ts` · `art/figures.ts`, `art/figureWorker.ts` · `art/sculpt.ts`, `art/sdf.ts`, `art/mesher.ts`, `art/shading.ts` |
+| Figuren: Register · Modelle (Ritter, Weberin `weaverSculpt.ts`, Akt 1, Grubenvogt, Akt 2, Wachsheilige, Siedlung …) · Bauen in Workern · Modellierer (Felder, Vernetzung, Schattierung) | `art/figureSpecs.ts` · `art/models/*Sculpt.ts` · `art/figures.ts`, `art/figureWorker.ts` · `art/sculpt.ts`, `art/sdf.ts`, `art/mesher.ts`, `art/shading.ts` |
 | Screenshot-Szenen (Räume: `room-*`, Heldenaufstieg, Handwerk, Kathedrale: `room-nave` …, `cathedral`, `saint`, Lichtweberin: `weaver-*`) · Galerie (`?scene=gallery`, Akt 2: `&act=2`, Shot `gallery2`) | `app/scenarios.ts`, `app/roomScenarios.ts`, `app/heroScenarios.ts`, `app/craftScenarios.ts`, `app/cathedralScenarios.ts`, `app/weaverScenarios.ts` · `app/gallery.ts` |
 | Effekte aus Ereignissen (Lichtweberin: `render/weaverFx.ts`) · Strahl, kreisende Prismen, Mittagssonne | `render/fx.ts` · `render/weaverView.ts` |
 | Frame-Orchestrierung, Lichter · Kamera (fest auf dem Helden) | `render/gameView.ts` · `render/cameraRig.ts` |

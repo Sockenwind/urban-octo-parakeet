@@ -8,6 +8,7 @@ import { HERO } from './models/heroSculpt';
 import { KERZENMOENCH } from './models/monkSculpt';
 import { BRANN, CHRONISTIN, HEDDA, OSWIN } from './models/npcSculpt';
 import { SALZGRAEBER } from './models/salzgraeberSculpt';
+import { WEAVER } from './models/weaverSculpt';
 import { WACHSHEILIGE } from './models/saintSculpt';
 import type { FigureSpec } from './sculpt';
 
@@ -15,10 +16,11 @@ import type { FigureSpec } from './sculpt';
  * All sculpted figures. Imported by the main thread and by the meshing worker (`figureWorker.ts`), so nothing here
  * may touch the DOM or the renderer.
  */
-export type FigureId = 'hero' | EnemyTypeId | NpcId;
+export type FigureId = 'hero' | 'weberin' | EnemyTypeId | NpcId;
 
 export const SPECS: Record<FigureId, FigureSpec> = {
   hero: HERO,
+  weberin: WEAVER,
   aschling: ASCHLING,
   salzgraeber: SALZGRAEBER,
   schattenbrut: SCHATTENBRUT,
