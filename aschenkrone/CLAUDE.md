@@ -80,7 +80,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Tagebuchseiten: Daten · Fundort · Aufheben/Abgabe · Fenster (J) · Texte | `data/pages.ts` · `world/pageSpot.ts` · `game/journal.ts` · `ui/journal.ts` · `i18n/deStory.ts` |
 | Aufträge der Chronistin: Kette · Fortschritt/Belohnung · Dialog · Tracker | `data/quests.ts` · `game/quests.ts` · `app/hubFlow.ts` (`chronicler`) · `ui/hud.ts`, `ui/journal.ts` |
 | Held: Bewegung/Absichten · Aktionen/Fertigkeiten | `game/heroSystem.ts` · `game/heroActions.ts` |
-| Heldenaufstieg: Freischaltstufen · Talente (Daten · Lernen) · Glutrunen (Daten · Finden · Wirkung) · Heldenbuch (T) · Texte | `data/skills.ts` (`SKILL_UNLOCK`) · `data/talents.ts` · `game/talents.ts` · `data/runes.ts` · `game/runes.ts` · `game/runeEffects.ts` · `ui/heroBook.ts` · `i18n/deHero.ts` |
+| Heldenaufstieg: Freischaltstufen · Talente (Daten · Lernen) · Glutrunen (Daten · Finden · Wirkung) · Heldenbuch (T) · Talent-Zeichen und Zweig-Fenster · Texte | `data/skills.ts` (`SKILL_UNLOCK`) · `data/talents.ts` · `game/talents.ts` · `data/runes.ts` · `game/runes.ts` · `game/runeEffects.ts` · `ui/heroBook.ts` · `art/talentIcons.ts`, `art/talentGlyphs.ts` · `i18n/deHero.ts` |
 | Gegner-KI · Boss Akt 1 (Grubenvogt) · Boss Akt 2 (Wachsheilige) · Geschosse, Gefahrenzonen, Wachs | `game/enemySystem.ts` · `game/boss.ts` · `game/saint.ts` · `game/projectiles.ts` |
 | Glut, Licht, Schattenbrut | `game/glutSystem.ts` |
 | Beute, Funken, Tränke | `game/lootSystem.ts` |

@@ -1,4 +1,5 @@
 import { skillIcon } from '../art/icons';
+import { branchEmblem, talentIcon } from '../art/talentIcons';
 import { RUNE_SKILLS, RUNES, runesOf, type RuneId } from '../data/runes';
 import { SKILL_UNLOCK, skillUnlocked } from '../data/skills';
 import { TALENTS, TALENT_BRANCHES, TALENT_BY_ID, TIER_GATE, canLearn, spentInBranch, tierOpen, type TalentDef, type TalentId, type TalentStat } from '../data/talents';
@@ -14,6 +15,19 @@ function at(d: TalentDef, rank: number): Partial<Record<TalentStat, number>> {
   const v: Partial<Record<TalentStat, number>> = {};
   for (const [k, n] of Object.entries(d.per ?? {}) as [TalentStat, number][]) v[k] = Math.round(n * rank * 100) / 100;
   return v;
+}
+
+/** The rank ring around a talent medallion: one arc per rank, the learned ones lit (SVG, 52 × 52). */
+function rankRing(rank: number, max: number): string {
+  const gap = 0.34;
+  const arcs: string[] = [];
+  for (let i = 0; i < max; i++) {
+    const a0 = -Math.PI / 2 + (i / max) * Math.PI * 2 + gap / 2;
+    const a1 = a0 + (Math.PI * 2) / max - gap;
+    const p = (a: number) => `${(26 + Math.cos(a) * 24).toFixed(2)} ${(26 + Math.sin(a) * 24).toFixed(2)}`;
+    arcs.push(`<path${i < rank ? ' class="on"' : ''} d="M ${p(a0)} A 24 24 0 0 1 ${p(a1)}"/>`);
+  }
+  return `<svg class="tl-ring" viewBox="0 0 52 52" aria-hidden="true">${arcs.join('')}</svg>`;
 }
 
 /** What a talent does at a rank, as text. */
@@ -98,20 +112,24 @@ export class HeroBook {
     const r = g.hero.talents;
     const cols = TALENT_BRANCHES.map((b) => {
       const rows: string[] = [];
+      let lit = 0;
       for (let tier = 0; tier < TIER_GATE.length; tier++) {
         const open = tierOpen(r, b, tier);
+        if (open) lit = tier;
         const nodes = TALENTS.filter((d) => d.branch === b && d.tier === tier)
           .map((d) => {
             const rank = r[d.id] ?? 0;
-            const pips = Array.from({ length: d.maxRank }, (_, i) => `<i${i < rank ? ' class="on"' : ''}></i>`).join('');
             const can = canLearn(r, g.hero.level, d.id) === 'ok';
             const cls = ['tl-node', d.keystone ? 'key' : '', rank > 0 ? 'has' : '', rank >= d.maxRank ? 'max' : '', can ? 'can' : '', d.id === this.selected ? 'sel' : ''].join(' ');
-            return `<button class="${cls}" data-act="talent" data-v="${d.id}"><span>${T.talents[d.id].name}</span><span class="tl-pips">${pips}</span></button>`;
+            const ring = d.keystone ? '' : rankRing(rank, d.maxRank);
+            return `<button class="${cls}" data-act="talent" data-v="${d.id}"><span class="tl-medal"><img src="${talentIcon(d.id)}" alt="">${ring}</span><span class="tl-name">${T.talents[d.id].name}</span></button>`;
           })
           .join('');
-        rows.push(`<div class="tl-row${open ? '' : ' locked'}">${tier > 0 ? `<span class="tl-gate">${TIER_GATE[tier]}</span>` : ''}${nodes}</div>`);
+        const gate = tier > 0 ? `<span class="tl-gate${open ? ' on' : ''}"><i>${TIER_GATE[tier]}</i></span>` : '';
+        rows.push(`<div class="tl-row${open ? ' open' : ' locked'}">${gate}${nodes}</div>`);
       }
-      return `<div class="tl-col b-${b}"><div class="tl-head"><b>${H.branches[b]}</b><small>${H.branchHints[b]}</small><span>${H.spent(spentInBranch(r, b))}</span></div>${rows.join('')}</div>`;
+      const head = `<div class="tl-head"><img class="tl-emblem" src="${branchEmblem(b)}" alt=""><div><b>${H.branches[b]}</b><small>${H.branchHints[b]}</small><span>${H.spent(spentInBranch(r, b))}</span></div></div>`;
+      return `<div class="tl-col b-${b}" style="--lit:${lit}">${head}<div class="tl-trunk">${rows.join('')}</div></div>`;
     }).join('');
     return `<div class="tl-points${free > 0 ? ' some' : ''}">${free > 0 ? H.points(free) : H.noPoints}</div><div class="tl-wrap"><div class="tl-tree">${cols}</div>${this.detailHtml(g)}</div>`;
   }
@@ -128,7 +146,9 @@ export class HeroBook {
     if (check === 'tierLocked') lines.push(`<div class="tl-warn">${H.needs(TIER_GATE[d.tier], H.branches[d.branch])}</div>`);
     else if (check === 'noPoints') lines.push(`<div class="tl-warn">${H.noPoints}</div>`);
     const button = check === 'maxed' ? `<div class="tl-maxed">${H.maxed}</div>` : `<button class="btn tl-learn" data-act="learn"${check === 'ok' ? '' : ' disabled'}>${H.learn}</button>`;
-    return `<div class="tl-detail b-${d.branch}"><div class="tl-dname">${T.talents[d.id].name}</div><div class="tl-dmeta">${H.branches[d.branch]} · ${d.keystone ? H.keystone : H.rank(rank, d.maxRank)}</div>${lines.join('')}${button}</div>`;
+    const medal = `<span class="tl-medal${d.keystone ? ' key' : ''}"><img src="${talentIcon(d.id)}" alt="">${d.keystone ? '' : rankRing(rank, d.maxRank)}</span>`;
+    const title = `<div class="tl-dtitle${rank > 0 ? ' has' : ''}">${medal}<div><div class="tl-dname">${T.talents[d.id].name}</div><div class="tl-dmeta">${H.branches[d.branch]} · ${d.keystone ? H.keystone : H.rank(rank, d.maxRank)}</div></div></div>`;
+    return `<div class="tl-detail b-${d.branch}">${title}${lines.join('')}${button}</div>`;
   }
 
   private runesHtml(g: Game): string {
