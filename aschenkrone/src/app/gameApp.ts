@@ -21,6 +21,7 @@ import { AchievementStore } from './achievementStore';
 import { buildAchievementList } from '../ui/achievements';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { actStart } from '../data/floors';
+import { releaseFigures } from '../art/figures';
 
 export class GameApp {
   game: Game;
@@ -146,8 +147,9 @@ export class GameApp {
     const summary = s ? T.titleMenu.summary(s.hero.level, T.titleMenu.depth(s.progress.maxFloor), fmtTime(s.stats.time)) : undefined;
     const achievements = { label: this.achLabel(), list: (back: () => void) => buildAchievementList(this.achievements.ach, back) };
     this.ui.screens.title({ summary, achievements }, async (choice) => {
-      // audio needs the click as user gesture; wait briefly so the intro starts with sound
-      await Promise.race([this.audio.start().catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]);
+      // audio needs the click as user gesture; wait briefly so the intro starts with sound. Meanwhile the figures
+      // built behind the title get their bodies.
+      await Promise.all([Promise.race([this.audio.start().catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]), releaseFigures()]);
       if (choice === 'new' && this.loaded) {
         this.loaded = null;
         this.newRun();

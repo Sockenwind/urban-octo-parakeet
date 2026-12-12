@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildFigure } from '../src/art/figures';
+import { buildFigure, holdFigures, releaseFigures } from '../src/art/figures';
 import { SPECS, type FigureId } from '../src/art/figureSpecs';
 import { decimate, surfaceNets } from '../src/art/mesher';
 import { ball, slab } from '../src/art/sdf';
@@ -45,4 +45,11 @@ describe('sculpted figures', () => {
       expect(geo.getAttribute('skinIndex').count).toBe(n);
       expect(rig.joints.body).toBeDefined();
     });
+
+  it('builds figures with their body during the hold where no workers run', async () => {
+    holdFigures();
+    const rig = buildFigure('oswin');
+    expect(rig.meshes[0].geometry.getAttribute('position').count).toBeGreaterThan(0);
+    await releaseFigures();
+  });
 });

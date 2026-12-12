@@ -21,7 +21,7 @@ async function main(): Promise<void> {
     runIntroPage(canvas);
     return;
   }
-  const { FIGURE_ORDER, prepareFigures } = await import('./art/figures');
+  const { FIGURE_ORDER, holdFigures, prepareFigures } = await import('./art/figures');
   if (cfg.shot) {
     // shots measure frames: every figure is meshed before the scene starts
     await prepareFigures(FIGURE_ORDER);
@@ -29,9 +29,9 @@ async function main(): Promise<void> {
     await runShot(cfg, canvas);
     return;
   }
-  // the figures are meshed in workers: the ones the settlement shows before the game starts, the rest meanwhile
+  // the figures are meshed in workers; behind the title they may still lack their bodies (the click waits for them)
   void prepareFigures(FIGURE_ORDER);
-  await Promise.race([prepareFigures(['hero', 'hedda', 'brann', 'oswin', 'chronistin']), new Promise((r) => setTimeout(r, 8000))]);
+  holdFigures();
   const { GameApp } = await import('./app/gameApp');
   const app = new GameApp(cfg, canvas);
   (window as unknown as { __app: unknown }).__app = app;

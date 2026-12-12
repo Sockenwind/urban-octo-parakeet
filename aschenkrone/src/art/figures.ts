@@ -4,6 +4,7 @@ import { SPECS, sculptGeometry, type FigureId } from './figureSpecs';
 import type { FigureResult } from './figureWorker';
 import FigureWorker from './figureWorker?worker&inline';
 import type { Rig } from './kit';
+import { setBody } from './sculpt';
 import { DEFAULT_SHIELD, buildShieldGeometry, type ShieldLook } from './models/shields';
 
 export type { FigureId };
@@ -13,7 +14,8 @@ export const FIGURE_ORDER: readonly FigureId[] = ['hero', 'hedda', 'brann', 'osw
 
 /**
  * Sculpted figures at run time. Meshing a figure takes a moment, so `prepareFigures` hands it to a few workers in the
- * order the game will need them; a figure asked for before its worker is done is meshed right here instead.
+ * order the game will need them; a figure asked for before its worker is done is meshed right here instead – except
+ * while `holdFigures` is on (behind the title screen): then its rig starts without a body and gets it from the worker.
  */
 
 const cache = new Map<FigureId, THREE.BufferGeometry>();
@@ -25,14 +27,48 @@ interface Slot {
 }
 let slots: Slot[] | null = null;
 let broken = false;
+let held = false;
+/** Rigs built during the hold that still wait for their body, by figure. */
+const bodiless = new Map<FigureId, THREE.SkinnedMesh[]>();
+/** The body of a rig whose figure is not meshed yet: nothing to draw. */
+const NO_BODY = new THREE.BufferGeometry();
+NO_BODY.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1);
 
 /** A new rig of a figure; all rigs of one figure share its geometry. */
 export function buildFigure(id: FigureId): Rig {
   const spec = SPECS[id];
   const f = spec.skeleton();
-  const rig = f.rig(geometryOf(id), makeFigureMaterial(spec.material), spec.height);
+  const later = held && !cache.has(id) && start();
+  const rig = f.rig(later ? NO_BODY : geometryOf(id), makeFigureMaterial(spec.material), spec.height);
+  if (later) {
+    bodiless.set(id, [...(bodiless.get(id) ?? []), rig.meshes[0] as THREE.SkinnedMesh]);
+    void prepareFigures([id]);
+    // ahead of the figures nobody waits for yet, behind the ones built before
+    const i = queue.indexOf(id);
+    if (i > 0) {
+      queue.splice(i, 1);
+      const j = queue.findIndex((q) => !bodiless.has(q));
+      queue.splice(j < 0 ? queue.length : j, 0, id);
+    }
+  }
   spec.finish?.(rig);
   return rig;
+}
+
+/** From now on, figures that are not meshed yet are built without a body (see above). */
+export function holdFigures(): void {
+  held = true;
+}
+
+/**
+ * Ends the hold and resolves once every rig built during it has its body. After `maxMs` the bodies still missing are
+ * meshed right here.
+ */
+export async function releaseFigures(maxMs = 8000): Promise<void> {
+  held = false;
+  const ids = [...bodiless.keys()];
+  if (ids.length) await Promise.race([prepareFigures(ids), new Promise((r) => setTimeout(r, maxMs))]);
+  for (const id of [...bodiless.keys()]) done(id, null);
 }
 
 /** The Aschenritter, with a shield on the left arm unless `null`. */
@@ -55,6 +91,10 @@ function done(id: FigureId, g: THREE.BufferGeometry | null): void {
   if (g && !cache.has(id)) cache.set(id, g);
   const i = queue.indexOf(id);
   if (i >= 0) queue.splice(i, 1);
+  const rigs = bodiless.get(id);
+  bodiless.delete(id);
+  // without a body from the worker (it failed), the figure is meshed right here
+  for (const mesh of rigs ?? []) setBody(mesh, geometryOf(id));
   for (const cb of waiting.get(id) ?? []) cb();
   waiting.delete(id);
 }

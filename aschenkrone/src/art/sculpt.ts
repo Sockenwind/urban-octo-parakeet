@@ -247,11 +247,16 @@ export class SculptFigure {
     root.add(mesh);
     root.updateMatrixWorld(true);
     mesh.bind(new THREE.Skeleton(bones));
-    // culling uses the rest pose, a little larger for swings
-    mesh.boundingSphere = geo.boundingSphere!.clone();
-    mesh.boundingSphere.radius *= 1.3;
+    setBody(mesh, geo);
     return { root, joints, meshes: [mesh], sockets, material, height };
   }
+}
+
+/** Gives a rig's skinned mesh its (shared) geometry; culling uses the rest pose, a little larger for swings. */
+export function setBody(mesh: THREE.SkinnedMesh, geo: THREE.BufferGeometry): void {
+  mesh.geometry = geo;
+  mesh.boundingSphere = geo.boundingSphere!.clone();
+  mesh.boundingSphere.radius *= 1.3;
 }
 
 const UP = new THREE.Vector3(0, 1, 0);
