@@ -13,6 +13,7 @@ import { ROOM_SCENARIOS } from './roomScenarios';
 import { HERO_SCENARIOS } from './heroScenarios';
 import { CRAFT_SCENARIOS } from './craftScenarios';
 import { CATHEDRAL_SCENARIOS } from './cathedralScenarios';
+import { ELITE_SCENARIOS } from './eliteScenarios';
 
 export interface ShotCtx {
   g: Game;
@@ -106,6 +107,7 @@ export const SCENARIOS: Record<string, Scenario> = {
   ...HERO_SCENARIOS,
   ...CRAFT_SCENARIOS,
   ...CATHEDRAL_SCENARIOS,
+  ...ELITE_SCENARIOS,
   hub: {
     seed: 3,
     floor: 0,

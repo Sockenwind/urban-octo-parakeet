@@ -2,7 +2,7 @@ import { EventBus } from '../core/events';
 import { Rng } from '../core/rng';
 import { dist } from '../core/math';
 import { HERO, LOOT, SCALING, enemyLevelForFloor, type GlutState } from '../data/balance';
-import { ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
+import { ELITE, ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
 import { FLOORS, waypointsUpTo, type ZoneId } from '../data/floors';
 import type { SkillId } from '../data/skills';
 import { generateItem, itemScore, startLantern, startShield, startWeapon } from '../items/itemGen';
@@ -36,6 +36,7 @@ import { updateGlut } from './glutSystem';
 import { updateHero, usePotion } from './heroSystem';
 import { dropItem, updatePickups } from './lootSystem';
 import { updateProjectiles } from './projectiles';
+import { updateElites } from './eliteSystem';
 import { killEnemy } from './combat';
 import { NEW_QUEST_STATE, trackQuests, type QuestState } from './quests';
 
@@ -225,7 +226,10 @@ export class Game {
       e.dmg *= SCALING.eliteDmg;
       e.xp *= SCALING.eliteXp;
       if (elite.includes('flink')) e.speed *= 1.4;
+      if (elite.includes('gepanzert')) e.turn = ELITE.armorTurn;
+      e.scale = 1.15;
       e.summonT = 4;
+      e.bindT = 3;
     }
     e.hp = e.maxHp;
     e.wanderT = this.rng.ai.range(1, 5);
@@ -334,6 +338,7 @@ export class Game {
     updateHero(this, dt);
     updateEnemies(this, dt);
     updateProjectiles(this, dt);
+    updateElites(this, dt);
     updatePickups(this, dt);
     for (const o of this.objects) o.t += dt;
     for (const d of this.drops) d.t += dt;

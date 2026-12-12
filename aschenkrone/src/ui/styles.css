@@ -121,7 +121,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07060a; col
 .enemy-bar .bar { position: relative; height: 12px; background: #140c0a; border: 1px solid var(--gold-dim); box-shadow: 0 0 0 2px #0b0908; }
 .enemy-bar .fill { height: 100%; background: linear-gradient(#b8242a, #5a0a0c); }
 .enemy-bar .marks i { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #e8c27a; box-shadow: 0 0 4px #000; }
-.enemy-bar .affixes { font-size: 13px; margin-top: 4px; text-shadow: 0 0 4px #000; letter-spacing: 0.05em; }
+.enemy-bar .affixes { font-size: 13px; margin-top: 4px; text-shadow: 0 0 4px #000, 0 0 8px #000; letter-spacing: 0.05em; line-height: 1.45; }
+.enemy-bar .affixes i { color: #cbbd9f; font-size: 12px; letter-spacing: 0.02em; }
 .enemy-bar.boss { width: 560px; }
 .enemy-bar.boss .name { font-size: 22px; color: #ffb070; letter-spacing: 0.2em; text-transform: uppercase; }
 .enemy-bar.boss .bar { height: 16px; }

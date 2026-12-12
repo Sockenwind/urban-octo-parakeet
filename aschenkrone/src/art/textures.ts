@@ -225,6 +225,26 @@ export function glowTexture(): THREE.Texture {
   return t;
 }
 
+/** Thin bright ring with a faint inner wash (additive): elite marks and affix reaches on the floor. */
+export function ringTexture(): THREE.Texture {
+  const key = 'ring';
+  if (cache.has(key)) return cache.get(key)!;
+  const S = 128;
+  const [c, ctx] = makeCanvas(S, S);
+  const g = ctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  g.addColorStop(0, 'rgba(255,255,255,0.05)');
+  g.addColorStop(0.7, 'rgba(255,255,255,0.12)');
+  g.addColorStop(0.84, 'rgba(255,255,255,0.55)');
+  g.addColorStop(0.9, 'rgba(255,255,255,1)');
+  g.addColorStop(0.95, 'rgba(255,255,255,0.4)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, S, S);
+  const t = new THREE.CanvasTexture(c);
+  cache.set(key, t);
+  return t;
+}
+
 /** Dark blob for fake shadows under figures. */
 export function blobTexture(): THREE.Texture {
   const key = 'blob';

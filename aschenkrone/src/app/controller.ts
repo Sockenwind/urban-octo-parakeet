@@ -42,7 +42,7 @@ export class Controller {
     for (const ev of v.actors.enemies.values()) {
       const e = g.enemyById(ev.id);
       if (!e || !e.alive || e.state === 'spawn') continue;
-      const hgt = e.def.height * (e.elite ? 1.15 : 1);
+      const hgt = e.def.height * e.scale;
       v.cam.project(ev.x, hgt * 0.5, ev.y, w, h, pt);
       if (!pt.vis) continue;
       const rad = 26 + e.def.radius * 38 + (e.boss ? 40 : 0);

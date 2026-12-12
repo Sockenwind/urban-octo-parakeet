@@ -173,6 +173,7 @@ export class Ui {
       }),
       on('heroBlock', () => this.numbers.spawn(g.hero.x, g.hero.y, 2.0, T.blocked, 'block')),
       on('message', (e) => this.messages.show(e.text, e.kind ?? 'info')),
+      on('eliteAlert', (e) => this.hud.announce(e.enemyId)),
       on('heroDeath', () => {
         setTimeout(() => {
           if (g.mode === 'dead') this.screens.death(() => this.cb.onRespawn?.());

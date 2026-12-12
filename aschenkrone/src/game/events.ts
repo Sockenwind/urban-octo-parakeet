@@ -64,6 +64,16 @@ export interface GameEvents {
   candleFall: { x: number; y: number; radius: number };
   waxMelt: { x: number; y: number };
   shadowSpawn: { x: number; y: number };
+  /** an elite noticed the hero: the enemy bar announces it and its affixes */
+  eliteAlert: { enemyId: number };
+  /** a direct hit glanced off an armored elite's front */
+  armorHit: { x: number; y: number; srcX: number; srcY: number };
+  /** a bursting elite's circle went off */
+  eliteBurst: { x: number; y: number; radius: number };
+  /** a splitting elite fell apart into copies */
+  eliteSplit: { x: number; y: number };
+  /** salt chains closed on the hero */
+  heroBound: { x: number; y: number; t: number };
   glutState: { state: GlutState; prev: GlutState };
   enemyAttack: { enemyId: number; type: EnemyTypeId; x: number; y: number };
   footstep: { x: number; y: number };

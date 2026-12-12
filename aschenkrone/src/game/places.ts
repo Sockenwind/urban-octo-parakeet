@@ -1,6 +1,6 @@
 import { mixSeed, Rng } from '../core/rng';
 import { HERO, enemyLevelForFloor } from '../data/balance';
-import { ELITE_AFFIXES, ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
+import { ELITE, ELITE_AFFIXES, ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
 import { actOf, actStart, floorDef } from '../data/floors';
 import { HUB } from '../data/hub';
 import { rollStock } from '../items/shop';
@@ -50,8 +50,9 @@ export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?
       if (!pos) continue;
       let affixes: EliteAffixId[] | undefined;
       if (m.elite) {
+        // the affixes come in floor by floor (ELITE.from), so each one has a moment to be learned
         const count = n === 1 ? 1 : rng.int(1, 2);
-        affixes = rng.shuffle([...ELITE_AFFIXES]).slice(0, count);
+        affixes = rng.shuffle(ELITE_AFFIXES.filter((a) => ELITE.from[a] <= n)).slice(0, count);
       }
       const e = g.spawnEnemy(m.type, pos.x, pos.y, lvl, affixes);
       e.packId = pi;

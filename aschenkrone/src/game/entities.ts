@@ -102,6 +102,8 @@ export class Hero {
   ashShieldT = 0;
   /** knocked off the feet by a bell's peal: no moving, no skills for … s */
   stunT = 0;
+  /** held by an elite's salt chains: slowed for … s */
+  boundT = 0;
   moving = false;
   dead = false;
   deadT = 0;
@@ -172,6 +174,16 @@ export class Enemy {
   /** Shadow brood: seconds spent inside a brazier's light. */
   burnLight = 0;
   spawnT = 0;
+  /** size against the type's model: elites are larger, the copies of a splitting elite smaller */
+  scale = 1;
+  /** turn speed (armored elites turn slowly, so their back can be reached) */
+  turn = 1;
+  /** the elite has been announced (enemy bar) since it noticed the hero */
+  announced = false;
+  /** fesselnd: seconds until the next chains */
+  bindT = 0;
+  /** inside the ward of a shielding elite (set every frame) */
+  warded = false;
 }
 
 export interface Projectile {
@@ -279,4 +291,13 @@ export interface Telegraph {
   t: number;
   dur: number;
   ownerId: number;
+  /** an elite's delayed blow: resolves once when the circle is full, even if its owner is gone */
+  blast?: EliteBlast;
+}
+
+export interface EliteBlast {
+  kind: 'burst' | 'bind';
+  dmg: number;
+  level: number;
+  done: boolean;
 }

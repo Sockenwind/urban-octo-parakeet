@@ -9,7 +9,7 @@ import { pickupDrop } from './lootSystem';
 import { progressAction, startAction, tryStartSkill } from './heroActions';
 import { collectRunes } from './runes';
 import { KEYSTONE_PARAMS } from '../data/talents';
-import { SAINT } from '../data/enemies';
+import { ELITE, SAINT } from '../data/enemies';
 import { inWax } from './projectiles';
 
 export { usePotion, radialHit } from './heroActions';
@@ -106,6 +106,7 @@ function walkTowards(g: Game, gx: number, gy: number, dt: number, repath = 0.25)
 function followPath(g: Game, dt: number): void {
   const h = g.hero;
   let budget = h.stats.moveSpeed * dt * (g.hazards.length && !h.stats.uniques.has('heiligenschein') && inWax(g, h.x, h.y) ? SAINT.waxSlow : 1);
+  if (h.boundT > 0) budget *= ELITE.bindSlow;
   while (budget > 0 && h.path.length) {
     const p = h.path[0];
     const d = dist(h.x, h.y, p.x, p.y);

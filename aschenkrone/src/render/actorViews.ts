@@ -186,7 +186,7 @@ export class ActorViews {
     rig.root.position.x = v.x;
     rig.root.position.z = v.y;
     rig.root.rotation.y = lerpAngle(e.pfacing, e.facing, alpha);
-    const scale = (rig.root.userData.baseScale ?? 1) * (e.elite ? 1.15 : 1);
+    const scale = (rig.root.userData.baseScale ?? 1) * e.scale;
     rig.root.scale.setScalar(scale);
     poseEnemy(rig, {
       type: e.def.id,

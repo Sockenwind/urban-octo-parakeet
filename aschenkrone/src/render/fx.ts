@@ -7,6 +7,7 @@ import type { CameraRig } from './cameraRig';
 import type { FlatBatch } from './flatBatch';
 import type { LightPool } from './lightPool';
 import type { Particles } from './particles';
+import { bindEliteFx } from './eliteFx';
 
 interface Decal {
   x: number;
@@ -62,6 +63,7 @@ export class Fx {
     this.temps = [];
     const on = <K extends keyof GameEvents>(k: K, f: (e: GameEvents[K]) => void) => this.offs.push(g.bus.on(k, f));
     const P = this.particles;
+    bindEliteFx(on, P, this);
     on('hit', (e) => {
       const n = e.crit ? 14 : 7;
       const col = FX_COLORS[e.fx];

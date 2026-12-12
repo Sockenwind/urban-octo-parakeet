@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import type { Quality } from '../core/config';
 import { lerp } from '../core/math';
 import { ELITE_COLORS } from '../data/enemies';
+import { GLUT } from '../data/balance';
 import { PAL } from '../art/palette';
-import { blobTexture, glowTexture, splatTexture } from '../art/textures';
+import { blobTexture, glowTexture, ringTexture, splatTexture } from '../art/textures';
 import type { Game } from '../game/game';
 import { ActorViews } from './actorViews';
 import { CameraRig } from './cameraRig';
@@ -41,6 +42,8 @@ export class GameView {
   readonly shadows: FlatBatch;
   readonly decals: FlatBatch;
   readonly ground: FlatBatch;
+  /** crisp rings on the floor: elite affixes, their reach, the ward, the hero's chains */
+  readonly rings: FlatBatch;
   readonly telegraphs = new TelegraphView();
   readonly loot = new LootView();
   readonly fx: Fx;
@@ -66,7 +69,8 @@ export class GameView {
     this.shadows = new FlatBatch(256, blobTexture(), 'alpha', 3);
     this.decals = new FlatBatch(160, splatTexture(), 'alpha', 2);
     this.ground = new FlatBatch(900, glowTexture(), 'add', 4);
-    scene.add(this.shadows.mesh, this.decals.mesh, this.ground.mesh, this.telegraphs.group, this.loot.group, this.actors.group);
+    this.rings = new FlatBatch(160, ringTexture(), 'add', 4);
+    scene.add(this.shadows.mesh, this.decals.mesh, this.ground.mesh, this.rings.mesh, this.telegraphs.group, this.loot.group, this.actors.group);
     this.fx = new Fx(this.particles, this.decals, this.cam);
   }
 
@@ -241,15 +245,44 @@ export class GameView {
     this.level.shadows?.(S);
     const G = this.ground;
     G.begin();
+    const R = this.rings;
+    R.begin();
+    // salt chains hold the hero: a pale ring at the feet while bound
+    if (h.boundT > 0 && !h.dead) {
+      tc.setHex(PAL.salt);
+      const k = Math.min(1, h.boundT * 2) * (0.6 + Math.sin(t * 9) * 0.12);
+      R.push(hx, 0.035, hy, 1.7, 1.7, 0, tc.r * k, tc.g * k, tc.b * k, 1);
+    }
     for (const v of A.enemies.values()) {
       const e = g.enemyById(v.id);
       if (!e) continue;
-      const s = e.def.radius * 3 * (e.elite ? 1.15 : 1);
+      const s = e.def.radius * 3 * e.scale;
       S.push(v.x, 0.02, v.y, s, s, 0, 1, 1, 1, e.alive ? 0.75 : Math.max(0, 0.75 - e.deadT));
       if (e.alive && e.elite) {
+        // one ring per affix in its colour, the first outside: the affixes can be read off the floor
+        // out in the dark the marks fade with the figure, so they give nothing away
+        const vis = 1 - v.dark * 0.8;
+        const k = (0.42 + Math.sin(t * 4 + e.id) * 0.08) * vis;
+        for (let i = 0; i < e.elite.length; i++) {
+          tc.setHex(ELITE_COLORS[e.elite[i]]);
+          const d = (2.0 - i * 0.4) * e.scale;
+          R.push(v.x, 0.035, v.y, d, d, 0, tc.r * k, tc.g * k, tc.b * k, 1);
+        }
         tc.setHex(ELITE_COLORS[e.elite[0]]);
-        const k = 0.5 + Math.sin(t * 4 + e.id) * 0.15;
-        G.push(v.x, 0.03, v.y, 2.4, 2.4, 0, tc.r * k, tc.g * k, tc.b * k, 1);
+        G.push(v.x, 0.03, v.y, 2.2, 2.2, 0, tc.r * 0.18 * vis, tc.g * 0.18 * vis, tc.b * 0.18 * vis, 1);
+        // the light eater's reach: a violet ring as wide as its drain (the ring texture's edge lies at 90 %)
+        if (e.state !== 'idle' && e.elite.includes('lichtfresser')) {
+          tc.setHex(ELITE_COLORS.lichtfresser);
+          const d = (GLUT.lichtfresserRadius * 2) / 0.9;
+          R.push(v.x, 0.03, v.y, d, d, 0, tc.r * 0.2, tc.g * 0.2, tc.b * 0.2, 1);
+        }
+      }
+      // under a shielding elite's ward: a small blue ring at the feet
+      if (e.alive && e.warded) {
+        tc.setHex(ELITE_COLORS.schirmend);
+        const k = (0.4 + Math.sin(t * 3 + e.id) * 0.08) * (1 - v.dark * 0.8);
+        const d = e.def.radius * 3 * e.scale;
+        R.push(v.x, 0.035, v.y, d, d, 0, tc.r * k, tc.g * k, tc.b * k, 1);
       }
     }
     for (const z of g.hazards) {
@@ -274,6 +307,7 @@ export class GameView {
     }
     S.end();
     G.end();
+    R.end();
 
     this.telegraphs.update(g.telegraphs, t);
     this.loot.update(g.drops, t, this.hover.drop);

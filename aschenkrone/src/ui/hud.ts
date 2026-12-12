@@ -1,5 +1,5 @@
 import { skillIcon } from '../art/icons';
-import { ELITE_COLORS } from '../data/enemies';
+import { ELITE, ELITE_COLORS } from '../data/enemies';
 import { HERO, xpToNext } from '../data/balance';
 import { SKILLS, SKILL_BAR, SKILL_PARAMS, SKILL_UNLOCK, skillUnlocked, type SkillId } from '../data/skills';
 import type { Game } from '../game/game';
@@ -80,6 +80,13 @@ export class Hud {
   private questEl!: HTMLDivElement;
   private questShown = '';
   private enemyBar!: HTMLDivElement;
+  /** what the enemy bar shows (rewritten only when it changes) */
+  private barKey = '';
+  /** an elite that just noticed the hero: the bar announces it for a few seconds */
+  private focusId = 0;
+  private focusUntil = 0;
+  /** elites that noticed the hero while another one was announced: each gets its turn */
+  private focusQueue: number[] = [];
   private last = '';
 
   /** Called when the potion slot is clicked. */
@@ -221,22 +228,38 @@ export class Hud {
       this.questEl.innerHTML = quest;
       this.questEl.style.display = quest ? 'block' : 'none';
     }
-    // enemy bar: boss when awake, otherwise hovered enemy
+    // enemy bar: the boss when awake, else the hovered enemy, else an elite that just noticed the hero
+    let focus = this.focusId && time < this.focusUntil ? g.enemyById(this.focusId) : undefined;
+    while ((!focus || !focus.alive) && this.focusQueue.length) {
+      this.focusId = this.focusQueue.shift()!;
+      this.focusUntil = time + ELITE.announceTime;
+      focus = g.enemyById(this.focusId);
+    }
     const boss = g.bossId ? g.enemyById(g.bossId) : undefined;
-    const e = boss && boss.alive && boss.boss?.awake ? boss : hoverEnemy ? g.enemyById(hoverEnemy) : undefined;
+    const hovered = hoverEnemy ? g.enemyById(hoverEnemy) : undefined;
+    const e = boss && boss.alive && boss.boss?.awake ? boss : hovered && hovered.alive ? hovered : focus;
     if (!e || !e.alive) {
       this.enemyBar.style.display = 'none';
       return;
     }
     this.enemyBar.style.display = 'block';
-    this.enemyBar.classList.toggle('boss', !!e.boss);
-    this.enemyBar.classList.toggle('elite', !!e.elite);
-    const name = T.enemies[e.def.id] + (e.elite ? ` · ${T.elite}` : '');
-    (this.enemyBar.querySelector('.name') as HTMLElement).textContent = name;
+    const key = `${e.id}`;
+    if (key !== this.barKey) {
+      this.barKey = key;
+      this.enemyBar.classList.toggle('boss', !!e.boss);
+      this.enemyBar.classList.toggle('elite', !!e.elite);
+      (this.enemyBar.querySelector('.name') as HTMLElement).textContent = T.enemies[e.def.id] + (e.elite ? ` · ${T.elite}` : '');
+      (this.enemyBar.querySelector('.marks') as HTMLElement).innerHTML = e.boss ? '<i style="left:60%"></i><i style="left:30%"></i>' : '';
+      // each affix with what it does: the announcement must be readable at a glance
+      (this.enemyBar.querySelector('.affixes') as HTMLElement).innerHTML = e.elite
+        ? e.elite.map((a) => `<div><span style="color:${hex(ELITE_COLORS[a])}">${T.eliteAffix[a]}</span> <i>${T.eliteAffixDesc[a]}</i></div>`).join('')
+        : '';
+    }
     (this.enemyBar.querySelector('.fill') as HTMLElement).style.width = `${((e.hp / e.maxHp) * 100).toFixed(1)}%`;
-    const marks = this.enemyBar.querySelector('.marks') as HTMLElement;
-    marks.innerHTML = e.boss ? '<i style="left:60%"></i><i style="left:30%"></i>' : '';
-    const aff = this.enemyBar.querySelector('.affixes') as HTMLElement;
-    aff.innerHTML = e.elite ? e.elite.map((a) => `<span style="color:${hex(ELITE_COLORS[a])}">${T.eliteAffix[a]}</span>`).join(' · ') : '';
+  }
+
+  /** An elite noticed the hero: show it and its affixes in the enemy bar for a few seconds. */
+  announce(enemyId: number): void {
+    if (this.focusQueue.length < 4) this.focusQueue.push(enemyId);
   }
 }

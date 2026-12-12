@@ -45,7 +45,8 @@ export class FlatBatch {
           float c = cos(aSR.z), s = sin(aSR.z);
           vec2 p = vec2(position.x * aSR.x, position.y * aSR.y);
           vec2 r = vec2(p.x * c - p.y * s, p.x * s + p.y * c);
-          vec3 wp = aCenter + vec3(r.x, 0.0, r.y);
+          // the plane's +y goes to world -z, so the quad faces up (front side, not culled)
+          vec3 wp = aCenter + vec3(r.x, 0.0, -r.y);
           gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
         }
       `,

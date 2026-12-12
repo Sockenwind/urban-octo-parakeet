@@ -9,6 +9,7 @@ import { addXp } from './progression';
 import { onEnemyKilled } from './lootSystem';
 import { runeOnKill } from './runes';
 import { KEYSTONE_PARAMS } from '../data/talents';
+import { eliteTaken, onEliteDeath } from './eliteSystem';
 
 export interface DamageOpts {
   dirX?: number;
@@ -34,6 +35,7 @@ export function alertPack(g: Game, e: Enemy): void {
 
 export function damageEnemy(g: Game, e: Enemy, amount: number, crit: boolean, o: DamageOpts = {}): void {
   if (!e.alive) return;
+  if (e.elite || e.warded) amount *= eliteTaken(g, e, o.direct !== false);
   e.hp -= amount;
   e.hitFlash = 0.09;
   if (o.direct !== false) e.hitT = 0.14;
@@ -94,6 +96,7 @@ export function killEnemy(g: Game, e: Enemy): void {
   runeOnKill(g, e);
   if (g.hero.stats.keystones.has('blutrausch')) g.hero.frenzyT = KEYSTONE_PARAMS.rauschTime;
   g.bus.emit('death', { enemyId: e.id, type: e.def.id, x: e.x, y: e.y, elite: !!e.elite, fx: e.def.fx });
+  onEliteDeath(g, e);
   if (e.boss) {
     g.victoryT = 3.5;
     g.hitstop = COMBAT.hitstopPhase * 2;

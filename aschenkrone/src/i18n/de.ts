@@ -336,6 +336,23 @@ export const T = {
     brennend: 'Brennend',
     lichtfresser: 'Lichtfresser',
     rufend: 'Rufend',
+    gepanzert: 'Gepanzert',
+    spaltend: 'Spaltend',
+    berstend: 'Berstend',
+    fesselnd: 'Fesselnd',
+    schirmend: 'Schirmend',
+  },
+  /** what each elite affix does, shown under the enemy bar */
+  eliteAffixDesc: {
+    flink: 'schneller',
+    brennend: 'hinterlässt Feuer',
+    lichtfresser: 'trinkt deine Glut',
+    rufend: 'ruft Aschlinge',
+    gepanzert: 'halber Schaden von vorn',
+    spaltend: 'zerfällt in zwei',
+    berstend: 'birst nach dem Tod',
+    fesselnd: 'legt dir Ketten an',
+    schirmend: 'schützt die Nahen',
   },
   skills: {
     glutschlag: { name: 'Glutschlag', key: 'LMT', desc: '100 % Waffenschaden im Kegel. Jeder Treffer gibt +3 Glut (max. +9).' },

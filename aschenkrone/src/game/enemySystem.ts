@@ -1,5 +1,4 @@
 import { angleDiff, angleTo, approachAngle, dist, inCone } from '../core/math';
-import { GLUT } from '../data/balance';
 import type { AttackDef } from '../data/enemies';
 import { circleFree, moveCircle } from '../world/collision';
 import { clearLine } from '../world/pathfinding';
@@ -8,6 +7,7 @@ import type { Game } from './game';
 import { alertPack, cancelAttack, damageEnemy, hurtHero, integrateKnockback, stunHero } from './combat';
 import { updateBoss } from './boss';
 import { updateSaint } from './saint';
+import { eliteTick } from './eliteSystem';
 
 export function updateEnemies(g: Game, dt: number): void {
   for (const e of g.enemies) {
@@ -45,7 +45,7 @@ export function updateEnemies(g: Game, dt: number): void {
       if (e.spawnT <= 0) e.state = 'chase';
       continue;
     }
-    eliteEffects(g, e, dt);
+    eliteTick(g, e, dt);
     if (e.def.behavior === 'shadow') shadowLight(g, e, dt);
     if (!e.alive) continue;
     const h = g.hero;
@@ -90,7 +90,7 @@ export function moveEnemy(g: Game, e: Enemy, dx: number, dy: number, speed: numb
   e.stride += dist(e.x, e.y, p.x, p.y);
   e.x = p.x;
   e.y = p.y;
-  e.facing = approachAngle(e.facing, Math.atan2(dx, dy), 10 * dt);
+  e.facing = approachAngle(e.facing, Math.atan2(dx, dy), 10 * dt * e.turn);
   e.moving = true;
 }
 
@@ -111,7 +111,7 @@ function meleeAI(g: Game, e: Enemy, d: number, dt: number): void {
   const h = g.hero;
   const a = e.def.attack;
   if (d <= a.range + h.radius + e.def.radius * 0.4) {
-    e.facing = approachAngle(e.facing, angleTo(e.x, e.y, h.x, h.y), 8 * dt);
+    e.facing = approachAngle(e.facing, angleTo(e.x, e.y, h.x, h.y), 8 * dt * e.turn);
     if (e.cooldown <= 0 && Math.abs(angleDiff(e.facing, angleTo(e.x, e.y, h.x, h.y))) < 0.6) beginAttack(g, e, a);
     return;
   }
@@ -120,7 +120,7 @@ function meleeAI(g: Game, e: Enemy, d: number, dt: number): void {
     const nx = e.x + Math.sin(e.facing) * 0.4;
     const ny = e.y + Math.cos(e.facing) * 0.4;
     if (g.inBrazierLight(nx, ny) && !g.inBrazierLight(e.x, e.y)) {
-      e.facing = approachAngle(e.facing, angleTo(e.x, e.y, h.x, h.y), 6 * dt);
+      e.facing = approachAngle(e.facing, angleTo(e.x, e.y, h.x, h.y), 6 * dt * e.turn);
       return;
     }
   }
@@ -145,7 +145,7 @@ function rangedAI(g: Game, e: Enemy, d: number, dt: number): void {
     chase(g, e, e.speed, dt);
     return;
   }
-  e.facing = approachAngle(e.facing, angleTo(e.x, e.y, h.x, h.y), 6 * dt);
+  e.facing = approachAngle(e.facing, angleTo(e.x, e.y, h.x, h.y), 6 * dt * e.turn);
   if (e.cooldown <= 0) beginAttack(g, e, e.def.attack);
 }
 
@@ -179,7 +179,7 @@ function progressAttack(g: Game, e: Enemy, dt: number, a: AttackDef): void {
   const h = g.hero;
   if (e.phase === 'windup') {
     // telegraphed attacks lock their direction, quick ones track a little
-    if (!a.telegraph) e.facing = approachAngle(e.facing, angleTo(e.x, e.y, h.x, h.y), 3 * dt);
+    if (!a.telegraph) e.facing = approachAngle(e.facing, angleTo(e.x, e.y, h.x, h.y), 3 * dt * e.turn);
     if (e.phaseT >= a.windup) {
       e.phase = 'strike';
       e.phaseT = 0;
@@ -242,37 +242,6 @@ function strike(g: Game, e: Enemy, a: AttackDef): void {
   }
   const half = a.telegraph?.shape === 'cone' ? ((a.telegraph.width / 2) * Math.PI) / 180 : 0.9;
   if (inCone(e.x, e.y, e.facing, half, reach, h.x, h.y, h.radius)) hurtHero(g, e.dmg * a.dmgMult, e.level, e.x, e.y);
-}
-
-function eliteEffects(g: Game, e: Enemy, dt: number): void {
-  if (!e.elite || e.state === 'idle') return;
-  const h = g.hero;
-  if (e.elite.includes('brennend') && e.moving) {
-    e.trailT -= dt;
-    if (e.trailT <= 0) {
-      e.trailT = 0.35;
-      g.hazards.push({ id: g.newId(), x: e.x, y: e.y, r: 0.8, dps: e.dmg * 0.6, ttl: 3, maxTtl: 3, faction: 'enemy', tick: 0, level: e.level });
-    }
-  }
-  if (e.elite.includes('lichtfresser') && dist(e.x, e.y, h.x, h.y) < GLUT.lichtfresserRadius && !h.stats.uniques.has('vogtslaterne')) {
-    h.glut = Math.max(0, h.glut - GLUT.lichtfresserDrain * dt);
-  }
-  if (e.elite.includes('rufend')) {
-    e.summonT -= dt;
-    if (e.summonT <= 0) {
-      e.summonT = 8;
-      const alive = g.enemies.filter((o) => o.alive && o.packId === -100 - e.id).length;
-      for (let i = 0; i < 2 && alive + i < 6; i++) {
-        const p = g.findSpawnPos(e.x, e.y, 1, 2.2, 0.35);
-        if (!p) continue;
-        const s = g.spawnEnemy('aschling', p.x, p.y, e.level);
-        s.packId = -100 - e.id;
-        s.state = 'spawn';
-        s.spawnT = 0.6;
-        g.bus.emit('shadowSpawn', { x: p.x, y: p.y });
-      }
-    }
-  }
 }
 
 function shadowLight(g: Game, e: Enemy, dt: number): void {

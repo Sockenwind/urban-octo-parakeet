@@ -116,6 +116,12 @@ export class GameAudio {
     on('heroBlock', (e) => play('block', e.x, e.y, { pitch: 0.9 + Math.random() * 0.2 }));
     on('heroDeath', () => this.a.play('roar', { pitch: 1.4, gain: 0.5 }));
     on('shadowSpawn', (e) => play('shadow', e.x, e.y, { gain: 0.8 }));
+    // elite affixes: a low bell announces one, armor rings, the burst booms, chains clank
+    on('eliteAlert', () => this.a.play('peal', { pitch: 0.7, gain: 0.45 }));
+    on('armorHit', (e) => play('block', e.x, e.y, { pitch: 0.7 + Math.random() * 0.1, gain: 0.8 }));
+    on('eliteBurst', (e) => play('stomp', e.x, e.y, { pitch: 1.2 }));
+    on('eliteSplit', (e) => play('shadow', e.x, e.y, { pitch: 1.4, gain: 0.8 }));
+    on('heroBound', (e) => play('anvil', e.x, e.y, { pitch: 1.6, gain: 0.6 }));
     on('enemyAttack', (e) => {
       if (e.type === 'salzgraeber') play('charge', e.x, e.y, { gain: 0.4, pitch: 0.7 });
     });
