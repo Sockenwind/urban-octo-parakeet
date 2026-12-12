@@ -66,6 +66,7 @@ Die Musik entsteht während des Spiels, per WebAudio, in phrygisch d: langsame F
 - **Akt 2, die versunkene Sonnenkathedrale:** Vorhalle (7–8), versunkenes Schiff (9–10), Wachschor (11–12, Altar der Wachsheiligen). Gebaute, spiegelsymmetrische Hallen statt Höhlen: Marmor-Schachbrettboden, Quadermauern, Säulenreihen, Bänke vor dem Altar, Sarkophage, leuchtende Buntglasfenster, Wachspfützen. Neue Gegner: *Wachsgeweihte* (Feuer macht sie langsam), *Glasengel* (Splitter prallen von Wänden ab), *Glockenträger* (Glockenschlag betäubt). Die **Wachsheilige** gießt Wachs und lässt Kerzen regnen; ab der zweiten Phase erlöschen die Glutschalen, Wachs kriecht vom Rand herein, und nur entzündete Glutschalen schmelzen es. Beute ab Stufe 12: stärkere Grundtypen und eine vierte Affixstufe.
 - **Tagebuchseiten:** 24 Seiten, zwei je Ebene; das Tagebuch schaltet zwischen den Salzminen und der Kathedrale um. Pro Besuch liegt höchstens eine auf der Ebene, meist in einer abgelegenen Sackgasse (auf der Karte ein heller Punkt). Beim Aufheben wird sie vorgelesen, danach steht sie im **Tagebuch (J)**.
 - Jede Fahrt hinab erzeugt neue Ebenen, die zweite Seite einer Ebene findet man also beim nächsten Besuch.
+- **Elites** tragen ein oder zwei von neun Affixen, die Ebene für Ebene hinzukommen: *Flink* und *Brennend* ab Ebene 1, *Lichtfresser* (saugt Glut), *Rufend* (ruft Aschlinge) und *Gepanzert* (hält Schläge von vorn ab) ab 2, *Spaltend* (zerfällt in Kopien) und *Berstend* (birst nach dem Tod) ab 3, *Fesselnd* (Salzketten verlangsamen) ab 4, *Schirmend* (schützt die Gegner um sich) ab 5. Bemerkt ein Elite den Helden, kündigt die Gegnerleiste seinen Namen und jedes Affix mit seiner Wirkung an; unter ihm liegt ein Ring je Affix in dessen Farbe.
 - **Schwierigkeit:** Die Gegner werden mit jeder Ebene deutlich gefährlicher, Elites und der Grubenvogt besonders. Ohne Heiltränke kommt man nicht durch, Händler und Schmiede lohnen sich. Wer stirbt, steht an der letzten Glutschale wieder auf; sie füllt die Tränke auf 3 auf. Der Grubenvogt heilt sich dann allerdings vollständig. Nach seinem Sieg endet Akt 1: Der Weg hinab zur Kathedrale ist offen, oder es geht zurück in die Siedlung. Akt 2 ist härter als Akt 1.
 
 ## Heldenaufstieg
@@ -83,6 +84,7 @@ Technisch läuft alles über `src/platform/storage.ts` (im Browser `localStorage
 - **Menge:** Ein normaler Gegner lässt in etwa jedem zwanzigsten Fall Ausrüstung fallen, Elites einen Gegenstand, Truhen ein bis zwei, Bosse drei. Je Akt sind das etwa 60 Gegenstände, davon rund 28 blaue und 5 gelbe, dazu etwa 10 Heiltränke und 590 (Akt 1) bzw. 1000 Splitter (Akt 2).
 - **Schilde:** eigener Platz neben der Waffe. Holzschild, Grubenschild (Drachenschild), Eisenschild (Turmschild) und in Akt 2 Chor- und Reliquienschild. Ein Block hält einen Treffer ganz ab (12–18 %, mit *des Bollwerks* mehr, höchstens 40 %). Bodeneffekte wie Wachs, Stampfer und Ansturm des Grubenvogts, Wachsguss und Kerzenregen der Wachsheiligen und der Glockenschlag lassen sich nicht blocken. Der Ritter beginnt mit dem *Gesplitterten Holzschild*. *Schildsturm* betäubt nur mit Schild.
 - **Einhand oder Zweihand:** Die Hämmer brauchen beide Hände. Wer einen anlegt, legt den Schild ins Inventar; ein Schild neben einem Hammer wird abgelehnt. Der Hammer bringt etwas mehr Schaden pro Sekunde, Reichweite und einen breiteren Schlag, die Einhandwaffe den Schild. Fertigkeiten richten sich nach dem Schaden pro Sekunde der Waffe, nicht nach der Wucht eines Schlags: Ein langsamer Hammer trifft mit dem Grundangriff härter, mit Fertigkeiten nicht.
+- **Glutgeschmiedete Gegenstände:** zwanzig Unikate, von denen jedes verändert, *wie* etwas spielt. Beispiele: *Glockenschlag* lässt den Glutschlag im vollen Kreis treffen, aber langsamer; *Der Sonnenweg* schickt eine Glutwelle bis zur nächsten Wand; *Durchbruch* lässt den Schildsturm durch Gegner hindurchbrechen; *Ring der Blutglut* bezahlt die Glutnova mit Leben; *Schattenmantel* lässt Gegner im Dunkeln den Helden übersehen; *Kopfgeldring* belohnt jeden gefallenen Elite. Einer fällt erst, wenn sein Grundtyp fallen könnte; die aus Akt 2 gibt es also erst in der Kathedrale. Vogtslaterne und Schein der Heiligen hinterlassen nur die Bosse.
 - **Tooltip:** Der Vergleich mit dem angelegten Gegenstand zeigt nur Schaden pro Sekunde, Leben, Rüstung und Blockchance.
 
 ## Intro
@@ -173,7 +175,7 @@ src/
 ├─ audio/         Klangrezepte (WebAudio), Mixer, generative Musik, Atmosphäre je Ort, Ereignis-Bindung
 ├─ cutscene/      Intro: Sets (Himmel, Berge, Dorf, Mine), Regie, Untertitel, Soundtrack
 ├─ ui/            HUD, Inventar, Tooltips, Charakter, Minikarte, Bildschirme, Schadenszahlen, Gespräche, Händler, Esse, Werkbank
-└─ i18n/          alle sichtbaren Texte (de.ts; Geschichte in deStory.ts, Talente/Runen in deHero.ts, Schmiede/Fassungen in deCraft.ts, Erfolge in deAchievements.ts)
+└─ i18n/          alle sichtbaren Texte (de.ts; Geschichte in deStory.ts, Talente/Runen in deHero.ts, Schmiede/Fassungen in deCraft.ts, Erfolge in deAchievements.ts, Glutgeschmiedete in deItems.ts)
 ```
 
 **Prinzipien**
@@ -197,7 +199,9 @@ src/
 
 **Basisgegenstand:** Eintrag in `src/data/bases.ts` (Slot, Werte, `icon`, `tint`) und Name in `T.bases`. Neue Icon-Arten zeichnet `art/itemIcons.ts`.
 
-**Glutgeschmiedeter Gegenstand:** Eintrag in `src/data/uniques.ts`, Name und Text in `T.uniques`. Den Effekt in der passenden Systemfunktion abfragen (`stats.uniques.has('…')`, z. B. in `game/heroActions.ts`).
+**Glutgeschmiedeter Gegenstand:** Eintrag in `src/data/uniques.ts` (Grundtyp, Zahlen in `UNIQUE_PARAMS`), Name und Text in `UNIQUE_TEXTS` (`i18n/deItems.ts`). Die Wirkung als Haken in `game/uniqueEffects.ts`, aufgerufen aus der passenden Systemfunktion (`game/heroActions.ts`, `game/combat.ts`); reine Werte in `items/stats.ts`. Ein eigenes Ereignis bekommt seinen Effekt in `render/uniqueFx.ts` und seinen Klang in `audio/gameAudio.ts`.
+
+**Elite-Affix:** Id in `EliteAffixId`, ab welcher Ebene und Zahlen in `ELITE`, Farbe in `ELITE_COLORS` (`data/enemies.ts`); Name und Kurzwirkung in `T.eliteAffix`/`T.eliteAffixDesc`; die Wirkung in `game/eliteSystem.ts`, das Zeichen in `render/eliteFx.ts`.
 
 **Ebene:** `src/data/floors.ts` (Zone, Größe, Rudel-Dichte, Rudel-Mix, Elites, Glutschalen, Truhen, Wegpunkt, `boss`). Raumarten und ihre Gewichte je Zone stehen in `ZONES`, Mittelstücke und Säulen in `world/rooms.ts`, Kleindeko in `world/decor.ts`.
 

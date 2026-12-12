@@ -350,7 +350,7 @@ export const T = {
     brennend: 'hinterlässt Feuer',
     lichtfresser: 'trinkt deine Glut',
     rufend: 'ruft Aschlinge',
-    gepanzert: 'halber Schaden von vorn',
+    gepanzert: 'weniger Schaden von vorn',
     spaltend: 'zerfällt in zwei',
     berstend: 'birst nach dem Tod',
     fesselnd: 'legt dir Ketten an',

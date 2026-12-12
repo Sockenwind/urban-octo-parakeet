@@ -310,7 +310,7 @@ export const ELITE = {
   from: { flink: 1, brennend: 1, lichtfresser: 2, rufend: 2, gepanzert: 2, spaltend: 3, berstend: 3, fesselnd: 4, schirmend: 5 } as Record<EliteAffixId, number>,
   /** gepanzert: direct hits from the front (within this half angle) deal this share; it turns slowly */
   armorArc: (65 * Math.PI) / 180,
-  armorTaken: 0.5,
+  armorTaken: 0.65,
   armorTurn: 0.35,
   /** spaltend: on death it splits into copies with this share of its life, a bit smaller */
   splitCount: 2,
@@ -320,7 +320,7 @@ export const ELITE = {
   /** berstend: after death a circle swells and bursts (multiple of the elite's damage) */
   burstRadius: 2.6,
   burstWindup: 1.3,
-  burstMult: 1.6,
+  burstMult: 1.3,
   /** fesselnd: every few seconds salt chains close around where the hero stands */
   bindEvery: 8,
   bindRange: 11,
@@ -331,7 +331,7 @@ export const ELITE = {
   bindSlow: 0.35,
   /** schirmend: allies this close take less damage while it lives */
   wardRadius: 6,
-  wardTaken: 0.6,
+  wardTaken: 0.75,
   /** how long the enemy bar keeps showing an elite that just noticed the hero */
   announceTime: 4.5,
 } as const;

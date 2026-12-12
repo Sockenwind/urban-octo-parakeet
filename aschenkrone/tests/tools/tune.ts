@@ -1,19 +1,20 @@
 // Difficulty tuning: runs the normal and the sloppy bot over six seeds under several settings at once.
-// Each setting multiplies the current data (enemy damage/life/xp, boss, quest xp) or replaces a SCALING value:
+// Each setting multiplies the current data (enemy damage/life/xp, boss, quest xp) or replaces a SCALING or ELITE value:
 //   npm run tune -- --cfg='[{"name":"base"},{"name":"harder","dmg":1.15,"sdmg":1.16,"bossHp":1.2}]'
 // Prints wins, deaths (and on which floors), potions, lowest life, minutes, levels and boss fight seconds.
 declare const process: { argv: string[] };
 import { botRun } from '../bot';
-import { ENEMIES } from '../../src/data/enemies';
+import { ELITE, ENEMIES } from '../../src/data/enemies';
 import { HERO, SCALING } from '../../src/data/balance';
 import { QUESTS } from '../../src/data/quests';
 
-type Cfg = { name: string; dmg?: number; hp?: number; boss?: number; bossHp?: number; sdmg?: number; eliteDmg?: number; eliteHp?: number; regen?: number; xpq?: number; xp?: number };
+type Cfg = { name: string; dmg?: number; hp?: number; boss?: number; bossHp?: number; sdmg?: number; eliteDmg?: number; eliteHp?: number; regen?: number; xpq?: number; xp?: number; ward?: number; armor?: number; burst?: number; split?: number };
 const W = (o: object) => o as Record<string, number>;
 const orig = {
   enemies: Object.fromEntries(Object.entries(ENEMIES).map(([k, d]) => [k, { dmg: d.dmg, hp: d.hp, xp: d.xp }])),
   scaling: { ...SCALING },
   regen: HERO.regenPct,
+  elite: { ...ELITE },
   xpq: QUESTS.map((q) => q.reward.xpShare),
 };
 function apply(c: Cfg) {
@@ -28,6 +29,11 @@ function apply(c: Cfg) {
   W(SCALING).eliteDmg = c.eliteDmg ?? orig.scaling.eliteDmg;
   W(SCALING).eliteHp = c.eliteHp ?? orig.scaling.eliteHp;
   W(HERO).regenPct = c.regen ?? orig.regen;
+  // elite affixes (ENTSCHEIDUNGEN 70): what the ward lets through, the front armor, the burst, the copies' life
+  W(ELITE).wardTaken = c.ward ?? orig.elite.wardTaken;
+  W(ELITE).armorTaken = c.armor ?? orig.elite.armorTaken;
+  W(ELITE).burstMult = c.burst ?? orig.elite.burstMult;
+  W(ELITE).splitHp = c.split ?? orig.elite.splitHp;
   QUESTS.forEach((q, i) => (W(q.reward).xpShare = orig.xpq[i] * (c.xpq ?? 1)));
 }
 

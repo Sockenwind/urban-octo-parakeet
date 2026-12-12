@@ -219,16 +219,19 @@ Garantierte Beute: die glutgeschmiedete **Vogtslaterne** (→ Abschnitt 8).
 
 ### 7.3 Elites
 
-Elites haben ×3 Leben, ×1,5 Schaden, einen leuchtenden Umriss in Affixfarbe, Namen und Affixe über der Lebensleiste und lassen garantiert mindestens magische Beute fallen.
+Elites haben ×3 Leben, ×1,5 Schaden (im Spiel ×3,5 / ×1,65, ENTSCHEIDUNGEN 53), sind etwas größer, tragen am Boden einen Ring je Affix in dessen Farbe und lassen garantiert mindestens magische Beute fallen. Bemerkt ein Elite den Helden, kündigt die Gegnerleiste es an: Name, darunter jedes Affix mit seiner Wirkung in einem Satz (mehrere Elites nacheinander). Jedes Affix zeigt sich auch in der Welt, sodass man es ohne Leiste erkennt. Die Affixe kommen Ebene für Ebene hinzu, damit jedes einen Moment zum Lernen hat (ENTSCHEIDUNGEN 70).
 
-| Affix | Wirkung |
-|---|---|
-| **Flink** | +40 % Tempo |
-| **Brennend** | hinterlässt eine Feuerspur |
-| **Lichtfresser** | entzieht 2 Glut/s im Umkreis von 5 m |
-| **Rufend** | ruft alle 8 s zwei Aschlinge |
-| **Spaltend** *(später)* | teilt sich beim Tod in zwei kleinere Kopien |
-| **Gepanzert** *(später)* | −50 % Schaden von vorn |
+| Affix | ab Ebene | Wirkung | Zeichen |
+|---|---|---|---|
+| **Flink** | 1 | +40 % Tempo | blauer Ring |
+| **Brennend** | 1 | hinterlässt eine Feuerspur | Feuer am Boden |
+| **Lichtfresser** | 2 | entzieht 2 Glut/s im Umkreis von 5 m | violetter Ring in voller Reichweite |
+| **Rufend** | 2 | ruft alle 8 s zwei Aschlinge | Aschlinge erscheinen |
+| **Gepanzert** | 2 | −35 % Schaden von vorn (Feuer und Bodeneffekte wirken voll), dreht sich langsam | Stahlfunken bei jedem abgelenkten Schlag |
+| **Spaltend** | 3 | zerfällt beim Tod in zwei kleinere Kopien (30 % Leben, 60 % Schaden) | grüne Splitter |
+| **Berstend** | 3 | birst 1,3 s nach dem Tod in 2,6 m Umkreis (×1,3 Schaden, unblockbar) | roter Kreis, der sich füllt |
+| **Fesselnd** | 4 | legt alle 8 s Salzketten auf die Stelle des Helden: wer nach 1,1 s noch darin steht, ist 2,2 s auf 35 % Tempo; die Rolle weicht aus | Kreis, dann Salzring am Helden |
+| **Schirmend** | 5 | Gegner im Umkreis von 6 m erleiden 25 % weniger Schaden (nicht das Elite selbst) | blaue Ringe unter den Geschützten |
 
 ### 7.4 KI
 
@@ -290,7 +293,9 @@ Werte skalieren in Stufen (Tiers) mit der Gegenstandsstufe (iLvl): T1 für iLvl 
 
 **Namen:** Magisch = „[Präfix] [Basis] [Suffix]“ (mit korrekter Deklination: „Glühende Axt“, „Glühendes Kurzschwert“, „Glühender Streitkolben“). Selten = zwei Silben aus Wortlisten („Kohlen|zahn“, „Grabes|ruf“, „Aschen|biss“). Glutgeschmiedet = fester Name.
 
-### 8.4 Glutgeschmiedete Gegenstände (Beispiele)
+### 8.4 Glutgeschmiedete Gegenstände
+
+Jeder glutgeschmiedete Gegenstand verändert, *wie* etwas spielt: eine Fertigkeit, den Umgang mit Licht oder einen Kampf, nicht nur eine Zahl. Zwanzig gibt es (ENTSCHEIDUNGEN 71); einer fällt erst, wenn sein Grundtyp fallen könnte, die aus Akt 2 also erst dort. Die Texte stehen in `i18n/deItems.ts`, die Zahlen in `UNIQUE_PARAMS`.
 
 | Name | Slot | Effekt |
 |---|---|---|
@@ -301,6 +306,19 @@ Werte skalieren in Stufen (Tiers) mit der Gegenstandsstufe (iLvl): T1 für iLvl 
 | **Grubenglocke** | Helm | Aschenschrei sendet zusätzlich eine Glutwelle aus, die Schattenbrut sofort vernichtet und +20 Glut gibt |
 | **Sonnensplitter** | Kurzschwert | Bei Lodern löst jeder dritte Treffer eine kleine Glutnova aus (100 % Waffenschaden, 3 m), ohne Glut zu verbrauchen |
 | **Die letzte Wacht** | Brust | Fällt die Glut auf 0, wird sie einmal pro 60 s sofort auf 50 gesetzt |
+| **Schein der Heiligen** *(Boss-Beute Akt 2)* | Helm | Immun gegen Betäubung und klebendes Wachs; Brand verursacht +40 % Schaden |
+| **Glockenschlag** | Glockenhammer | Glutschlag trifft im vollen Kreis um den Helden, schlägt aber 25 % langsamer |
+| **Der Sonnenweg** | Pilgerklinge | Glutschlag schickt eine Glutwelle 7 m geradeaus (bis zur Wand), die jeden Gegner auf ihrem Weg trifft (60 % Schaden); 4 Glut je Welle |
+| **Spiegel der Kathedrale** | Reliquienschild | Geblockte Nahkampfschläge schlagen zurück: 150 % Waffenschaden als Feuer auf den Angreifer |
+| **Wanderfeuer** | Stiefel | Flammenwirbel trägt den Helden bis zu 4 m auf das Ziel zu und trifft zweimal mit je 70 % |
+| **Durchbruch** | Plattenpanzer | Schildsturm bricht durch Gegner hindurch, trifft jeden auf dem Weg (60 %) und schleudert ihn zur Seite; nur Wände und Bosse halten ihn auf |
+| **Lockruf** | Grubenhelm | Aschenschrei reicht 10 m statt 7 m und reißt alle Gegner zum Helden heran |
+| **Ring der Blutglut** | Ring | Glutnova kostet 20 % Leben statt Glut und wirkt immer wie mit 100 Glut |
+| **Heddas Notlicht** | Laterne | Heiltränke heilen nur halb so viel, füllen aber die Glut und lösen eine Glutnova aus (4 m) |
+| **Schattenmantel** | Lederwams | Gegner im Dunkeln bemerken den Helden nicht, solange er sie nicht angreift; Lichtradius −1 m |
+| **Mittagssonne** | Sonnenlaterne | Bei Lodern brennt jeder Gegner im Licht der Laterne (25 % Waffenschaden/s); Glut verfällt 50 % schneller |
+| **Kopfgeldring** | Ring | Elites und Bosse erleiden +30 % Schaden; fällt ein Elite, füllt sich die Glut und der Held heilt 20 % |
+| **Schattensprung** | Pilgerstiefel | Die Ausweichrolle reicht doppelt so weit, wo sie landet bricht eine kleine Glutnova los (3 m, 80 %); Abklingzeit +2 s |
 
 ### 8.5 Präsentation & Inventar
 
