@@ -2,6 +2,7 @@ import { PAGE_TEXTS, QUEST_TEXTS } from './deStory';
 import { HERO_BOOK, TALENT_TEXTS } from './deHero';
 import { FITTING_NAMES, FIT_FX, FORGE, LAMP, MATERIAL_NAMES, costText, gainText } from './deCraft';
 import { ACHIEVEMENT_TEXTS, ACHIEVEMENT_UI } from './deAchievements';
+import { UNIQUE_TEXTS } from './deItems';
 
 /** All player-facing texts. */
 export const T = {
@@ -47,6 +48,7 @@ export const T = {
   xp: 'Erfahrung',
   inventoryFull: 'Das Inventar ist voll.',
   notEnoughGlut: 'Nicht genug Glut.',
+  notEnoughLife: 'Zu wenig Leben.',
   onCooldown: 'Noch nicht bereit.',
   noPotions: 'Keine Heiltränke mehr.',
   potionsFull: 'Mehr Heiltränke kannst du nicht tragen.',
@@ -431,16 +433,7 @@ export const T = {
     nacht: { stem: 'der Nacht', text: (v: number) => `+${v} % Schaden gegen Gegner im Dunkeln` },
     bollwerk: { stem: 'des Bollwerks', text: (v: number) => `+${v} % Blockchance` },
   },
-  uniques: {
-    vogtslaterne: { name: 'Vogtslaterne', text: 'Glut verfällt nicht mehr. Lichtradius +2 m.' },
-    aschegang: { name: 'Aschegang', text: 'Die Ausweichrolle hinterlässt 3 s lang eine brennende Spur.' },
-    kohlenzahn: { name: 'Kohlenzahn', text: 'Glutschlag kostet 5 Glut statt sie zu erzeugen, verursacht +80 % Schaden und setzt in Brand.' },
-    stillerMond: { name: 'Ring des stillen Mondes', text: 'Gegner außerhalb des Lichts erleiden +40 % Schaden. Lichtradius −2 m.' },
-    grubenglocke: { name: 'Grubenglocke', text: 'Aschenschrei vernichtet Schattenbrut sofort und gibt +20 Glut.' },
-    sonnensplitter: { name: 'Sonnensplitter', text: 'Bei Lodern löst jeder dritte Treffer eine kleine Glutnova aus.' },
-    letzteWacht: { name: 'Die letzte Wacht', text: 'Fällt die Glut auf 0, wird sie einmal pro 60 s auf 50 gesetzt.' },
-    heiligenschein: { name: 'Schein der Heiligen', text: 'Immun gegen Betäubung und klebendes Wachs. Brand verursacht +40 % Schaden.' },
-  },
+  uniques: UNIQUE_TEXTS,
   rareFirst: ['Kohlen', 'Grabes', 'Aschen', 'Salz', 'Schatten', 'Glut', 'Knochen', 'Gruben', 'Wachs', 'Ruß', 'Eisen', 'Toten', 'Stollen', 'Funken'],
   rareSecond: ['zahn', 'ruf', 'biss', 'wacht', 'schwur', 'faust', 'kralle', 'mal', 'bann', 'sang', 'hauch', 'last', 'dorn', 'atem'],
   stats: {

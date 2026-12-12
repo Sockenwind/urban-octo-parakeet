@@ -10,6 +10,10 @@ import { onEnemyKilled } from './lootSystem';
 import { runeOnKill } from './runes';
 import { KEYSTONE_PARAMS } from '../data/talents';
 import { eliteTaken, onEliteDeath } from './eliteSystem';
+import { rollHeroHit, type HitContext } from '../combat/damage';
+import { clearLine } from '../world/pathfinding';
+import { heroDamageBuff } from './runeEffects';
+import { bountyKill, mirrorBlow } from './uniqueEffects';
 
 export interface DamageOpts {
   dirX?: number;
@@ -74,6 +78,35 @@ export function damageEnemy(g: Game, e: Enemy, amount: number, crit: boolean, o:
   if (e.hp <= 0) killEnemy(g, e);
 }
 
+/** What a hero's hit needs to know about its target. */
+export function hitContext(e: Enemy): HitContext {
+  const st = e.status;
+  return {
+    inLight: e.inLight,
+    vulnerable: st.vulnT > 0,
+    exposed: !!e.boss && !e.boss.caged,
+    burning: st.burnT > 0,
+    stunned: st.stunT > 0,
+    hpFrac: e.hp / e.maxHp,
+    elite: !!e.elite || !!e.boss,
+  };
+}
+
+/** Hit every enemy within radius r around (x, y). */
+export function radialHit(g: Game, x: number, y: number, r: number, mult: number, knock: number, fire: boolean, burnDps = 0, burnT = 0): number {
+  const s = g.hero.stats;
+  const rng = g.rng.combat;
+  let n = 0;
+  for (const e of g.enemies) {
+    if (!e.alive || dist(x, y, e.x, e.y) > r + e.def.radius) continue;
+    if (!clearLine(g.map, x, y, e.x, e.y, 0)) continue;
+    const roll = rollHeroHit(rng, s, mult * heroDamageBuff(g), hitContext(e), { weaponHit: false });
+    damageEnemy(g, e, roll.amount, roll.crit, { dirX: e.x - x, dirY: e.y - y, knock, fire, burnDps, burnT, fx: fire ? 'fire' : undefined });
+    n++;
+  }
+  return n;
+}
+
 export function cancelAttack(g: Game, e: Enemy): void {
   e.phase = 'none';
   e.phaseT = 0;
@@ -97,6 +130,7 @@ export function killEnemy(g: Game, e: Enemy): void {
   if (g.hero.stats.keystones.has('blutrausch')) g.hero.frenzyT = KEYSTONE_PARAMS.rauschTime;
   g.bus.emit('death', { enemyId: e.id, type: e.def.id, x: e.x, y: e.y, elite: !!e.elite, fx: e.def.fx });
   onEliteDeath(g, e);
+  bountyKill(g, e);
   if (e.boss) {
     g.victoryT = 3.5;
     g.hitstop = COMBAT.hitstopPhase * 2;
@@ -115,6 +149,7 @@ export function hurtHero(g: Game, raw: number, attackerLevel: number, srcX?: num
   const s = h.stats;
   if (!unblockable && s.block > 0 && g.rng.combat.chance(s.block)) {
     g.bus.emit('heroBlock', { x: h.x, y: h.y, srcX: srcX ?? h.x, srcY: srcY ?? h.y });
+    if (srcX !== undefined && srcY !== undefined) mirrorBlow(g, srcX, srcY);
     return 0;
   }
   let armorMult = 1 + (h.shoutT > 0 ? s.shoutArmor : 0) + (h.ashShieldT > 0 ? h.ashShield : 0);

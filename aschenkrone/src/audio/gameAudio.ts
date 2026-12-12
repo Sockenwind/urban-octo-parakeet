@@ -122,6 +122,12 @@ export class GameAudio {
     on('eliteBurst', (e) => play('stomp', e.x, e.y, { pitch: 1.2 }));
     on('eliteSplit', (e) => play('shadow', e.x, e.y, { pitch: 1.4, gain: 0.8 }));
     on('heroBound', (e) => play('anvil', e.x, e.y, { pitch: 1.6, gain: 0.6 }));
+    // glutgeschmiedete: a bell-struck swing, a rushing wave, a ringing mirror, a dragging call, a bounty's peal
+    on('ringSwing', (e) => play('whirl', e.x, e.y, { pitch: 1.35, gain: 0.45 }));
+    on('glutWave', (e) => play('nova', e.x, e.y, { pitch: 1.7, gain: 0.35 }));
+    on('mirror', (e) => play('anvil', e.x, e.y, { pitch: 1.25, gain: 0.55 }));
+    on('lure', (e) => play('shadow', e.x, e.y, { pitch: 0.6, gain: 0.7 }));
+    on('bounty', () => this.a.play('peal', { pitch: 1.25, gain: 0.5 }));
     on('enemyAttack', (e) => {
       if (e.type === 'salzgraeber') play('charge', e.x, e.y, { gain: 0.4, pitch: 0.7 });
     });

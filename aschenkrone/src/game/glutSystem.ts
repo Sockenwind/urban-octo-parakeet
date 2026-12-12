@@ -2,6 +2,7 @@ import { GLUT, glutState, lightRadius, shadowLevelForFloor } from '../data/balan
 import { T } from '../i18n/de';
 import { circleFree } from '../world/collision';
 import type { Game } from './game';
+import { noonBurn } from './uniqueEffects';
 
 export function updateGlut(g: Game, dt: number): void {
   const h = g.hero;
@@ -31,6 +32,7 @@ export function updateGlut(g: Game, dt: number): void {
   }
 
   for (const e of g.enemies) if (e.alive) e.inLight = g.inLight(e.x, e.y);
+  noonBurn(g, dt);
 
   g.fog.reveal(h.x, h.y, g.lantern + 1.5);
 

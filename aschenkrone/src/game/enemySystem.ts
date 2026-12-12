@@ -51,7 +51,9 @@ export function updateEnemies(g: Game, dt: number): void {
     const h = g.hero;
     const d = dist(e.x, e.y, h.x, h.y);
     if (e.state === 'idle') {
-      if (!h.dead && g.mode === 'play' && d < e.def.aggro && (d < 3 || clearLine(g.map, e.x, e.y, h.x, h.y, 0))) alertPack(g, e);
+      // Schattenmantel: out in the dark they do not notice the knight
+      const cloaked = !e.inLight && h.stats.uniques.has('schattenmantel');
+      if (!h.dead && g.mode === 'play' && !cloaked && d < e.def.aggro && (d < 3 || clearLine(g.map, e.x, e.y, h.x, h.y, 0))) alertPack(g, e);
       else wander(g, e, dt);
       continue;
     }

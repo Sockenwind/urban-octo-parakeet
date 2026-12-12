@@ -94,8 +94,10 @@ export function generateItem(rng: Rng, ilvl: number, opts: GenOpts = {}): Item {
   if (rarity === 'unique' || unique) {
     rarity = 'unique';
     if (!unique) {
-      const pool = UNIQUES.filter((u) => (opts.allowBossUniques || !BOSS_ONLY.includes(u.id)) && (!opts.slot || u.slot === opts.slot));
-      unique = rng.pick(pool.length ? pool : UNIQUES.filter((u) => !BOSS_ONLY.includes(u.id))).id;
+      // a unique drops only once its base could: the act 2 ones stay in act 2
+      const free = UNIQUES.filter((u) => (opts.allowBossUniques || !BOSS_ONLY.includes(u.id)) && BASE_BY_ID[u.base].minLevel <= ilvl);
+      const pool = free.filter((u) => !opts.slot || u.slot === opts.slot);
+      unique = rng.pick(pool.length ? pool : free.length ? free : UNIQUES.filter((u) => !BOSS_ONLY.includes(u.id))).id;
     }
     base = BASE_BY_ID[UNIQUES.find((u) => u.id === unique)!.base];
   } else {

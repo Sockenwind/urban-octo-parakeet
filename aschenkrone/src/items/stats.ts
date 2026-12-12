@@ -5,6 +5,7 @@ import { SKILLS, SKILL_PARAMS, type SkillId } from '../data/skills';
 import { sumTalents, type Keystone, type TalentRanks, type TalentStat } from '../data/talents';
 import { fittingFx, type FitStat, type FittingId } from '../data/fittings';
 import type { Item, Slot, StatKey, UniqueEffect, WeaponKind } from './types';
+import { UNIQUE_PARAMS } from '../data/uniques';
 
 export interface HeroStats {
   maxHp: number;
@@ -101,15 +102,18 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
   let lightBonus = g('lightRadius') + f('light');
   if (uniques.has('vogtslaterne')) lightBonus += 2;
   if (uniques.has('stillerMond')) lightBonus -= 2;
+  if (uniques.has('schattenmantel')) lightBonus += UNIQUE_PARAMS.cloakLight;
+  // Glockenschlag: the basic attack strikes all round, slower
+  const bell = uniques.has('glockenschlag');
   return {
     maxHp: Math.round((HERO.hp + HERO.hpPerLevel * (level - 1) + g('life')) * (1 + t('lifePct') / 100)),
     armor: Math.round((HERO.armor + HERO.armorPerLevel * (level - 1) + itemArmor + g('armorFlat')) * (1 + t('armorPct') / 100)),
     dmgMin: w?.dmgMin ?? 2,
     dmgMax: w?.dmgMax ?? 4,
     dmgPct: g('dmgPct') / 100,
-    atkTime: swing / (1 + g('atkSpeedPct') / 100),
+    atkTime: (swing / (1 + g('atkSpeedPct') / 100)) * (bell ? UNIQUE_PARAMS.bellSlow : 1),
     reach: wb?.reach ?? 1.6,
-    coneDeg: wb?.coneDeg ?? 110,
+    coneDeg: bell ? 360 : (wb?.coneDeg ?? 110),
     knock: wb?.knock ?? 0.25,
     weaponKind: wb?.kind ?? null,
     skillMult: SKILL_PARAMS.skillSwing / swing,
@@ -130,7 +134,7 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
     dmgVsDark: g('dmgVsDark') / 100,
     uniques,
     fitting,
-    decayMult: Math.max(0, 1 + f('decayPct') / 100),
+    decayMult: Math.max(0, 1 + f('decayPct') / 100) * (uniques.has('mittagssonne') ? UNIQUE_PARAMS.noonDecay : 1),
     sparkMult: Math.max(0, 1 + f('sparkPct') / 100),
     brazierMult: Math.max(0, 1 + f('brazierPct') / 100),
     shadowMult: Math.max(0.2, 1 + f('shadowPct') / 100),
@@ -155,6 +159,7 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
 export function skillCooldown(s: HeroStats, id: SkillId): number {
   if (id === 'schildsturm') return s.chargeCd;
   if (id === 'glutnova') return s.novaCd;
+  if (id === 'rolle') return SKILLS.rolle.cooldown + (s.uniques.has('schattensprung') ? UNIQUE_PARAMS.leapCooldown : 0);
   return SKILLS[id].cooldown;
 }
 

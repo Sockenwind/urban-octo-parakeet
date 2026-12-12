@@ -72,7 +72,20 @@ export type UniqueEffect =
   | 'grubenglocke'
   | 'sonnensplitter'
   | 'letzteWacht'
-  | 'heiligenschein';
+  | 'heiligenschein'
+  // V10: each of these changes how a skill, the light or a fight plays (ENTSCHEIDUNGEN 71)
+  | 'glockenschlag'
+  | 'sonnenweg'
+  | 'spiegelschild'
+  | 'wanderfeuer'
+  | 'durchbruch'
+  | 'lockruf'
+  | 'blutglut'
+  | 'notlicht'
+  | 'schattenmantel'
+  | 'mittagssonne'
+  | 'kopfgeld'
+  | 'schattensprung';
 
 export interface AffixDef {
   id: string;

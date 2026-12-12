@@ -12,7 +12,8 @@ import { KEYSTONE_PARAMS } from '../data/talents';
 import { ELITE, SAINT } from '../data/enemies';
 import { inWax } from './projectiles';
 
-export { usePotion, radialHit } from './heroActions';
+export { usePotion } from './heroActions';
+export { radialHit } from './combat';
 
 const TURN_RATE = 16;
 

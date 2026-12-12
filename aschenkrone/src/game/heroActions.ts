@@ -6,7 +6,9 @@ import { moveCircle } from '../world/collision';
 import { clearLine } from '../world/pathfinding';
 import type { Enemy, HeroAction, HeroActionKind, QueuedSkill } from './entities';
 import type { Game } from './game';
-import { damageEnemy, killEnemy } from './combat';
+import { damageEnemy, hitContext, killEnemy, radialHit } from './combat';
+import { afterPotion, afterShout, afterSwing, bloodNova, breakThrough, lure, potionShare, rollLanding, rollReach, shoutRadius, whirlShare, whirlStep, whirlTravel } from './uniqueEffects';
+import { skillCooldown } from '../items/stats';
 import { openChest } from './lootSystem';
 import { takePage } from './journal';
 import { takeRune } from './runes';
@@ -56,7 +58,9 @@ export function tryStartSkill(g: Game, q: QueuedSkill): boolean {
     return false;
   }
   const cost = q.id === 'glutnova' ? SKILL_PARAMS.novaMin : costOf(g, q.id);
-  if (h.glut < cost) {
+  // Ring der Blutglut: the nova is paid with life
+  const blood = q.id === 'glutnova' && h.stats.uniques.has('blutglut');
+  if (!blood && h.glut < cost) {
     if (g.time - q.t < 0.02) g.bus.emit('fail', { reason: 'glut' });
     return false;
   }
@@ -73,7 +77,7 @@ export function tryStartSkill(g: Game, q: QueuedSkill): boolean {
       return true;
     case 'flammenwirbel':
       h.glut -= cost;
-      startAction(g, 'whirl', tx, ty, 0);
+      startAction(g, 'whirl', tx, ty, 0, whirlTravel(g, tx, ty));
       return true;
     case 'schildsturm': {
       h.glut -= cost;
@@ -90,14 +94,19 @@ export function tryStartSkill(g: Game, q: QueuedSkill): boolean {
       startAction(g, 'shout', tx, ty, 0);
       return true;
     case 'glutnova': {
-      const used = novaUse(g);
-      h.glut = Math.max(0, h.glut - used);
+      const paid = bloodNova(g);
+      if (paid === 0) {
+        if (g.time - q.t < 0.02) g.bus.emit('fail', { reason: 'life' });
+        return false;
+      }
+      const used = paid > 0 ? paid : novaUse(g);
+      if (paid < 0) h.glut = Math.max(0, h.glut - used);
       h.cooldowns.glutnova = h.stats.novaCd;
       startAction(g, 'nova', tx, ty, 0, used);
       return true;
     }
     case 'rolle': {
-      h.cooldowns.rolle = def.cooldown;
+      h.cooldowns.rolle = skillCooldown(h.stats, 'rolle');
       h.invulnT = SKILL_PARAMS.rollInvuln;
       startAction(g, 'roll', tx, ty, 0);
       g.bus.emit('swing', { kind: 'roll', x: h.x, y: h.y, facing: h.facing });
@@ -124,8 +133,9 @@ export function usePotion(g: Game): void {
   }
   h.potions--;
   h.potionCd = HERO.potionCooldown;
-  h.hp = Math.min(h.stats.maxHp, h.hp + h.stats.maxHp * h.stats.potionHeal);
+  h.hp = Math.min(h.stats.maxHp, h.hp + h.stats.maxHp * h.stats.potionHeal * potionShare(g));
   g.bus.emit('potion', {});
+  afterPotion(g);
 }
 
 export function progressAction(g: Game, dt: number): void {
@@ -149,7 +159,7 @@ export function progressAction(g: Game, dt: number): void {
         let contact = moved < step * 0.3;
         for (const e of g.enemies) {
           if (!e.alive) continue;
-          if (dist(h.x, h.y, e.x, e.y) < h.radius + e.def.radius + 0.25) contact = true;
+          if (dist(h.x, h.y, e.x, e.y) < h.radius + e.def.radius + 0.25 && !breakThrough(g, e, a)) contact = true;
         }
         if (contact) a.data = 0;
         if (a.data <= 0) {
@@ -163,7 +173,7 @@ export function progressAction(g: Game, dt: number): void {
     case 'roll': {
       const nx = Math.sin(h.facing);
       const ny = Math.cos(h.facing);
-      const speed = SKILL_PARAMS.rollDistance / SKILL_PARAMS.rollDuration;
+      const speed = (SKILL_PARAMS.rollDistance * rollReach(g)) / SKILL_PARAMS.rollDuration;
       const np = moveCircle(g.map, h.x, h.y, nx * speed * dt, ny * speed * dt, h.radius);
       h.stride += dist(h.x, h.y, np.x, np.y);
       h.x = np.x;
@@ -179,18 +189,23 @@ export function progressAction(g: Game, dt: number): void {
       }
       break;
     }
+    case 'whirl':
+      if (!a.fired && p >= a.fireAt) {
+        a.fired = true;
+        fireAction(g, a);
+      }
+      whirlStep(g, a, dt);
+      break;
     default:
       if (!a.fired && p >= a.fireAt) {
         a.fired = true;
         fireAction(g, a);
       }
   }
-  if (h.action && a.t >= a.dur) h.action = null;
-}
-
-function enemyCtx(e: Enemy) {
-  const st = e.status;
-  return { inLight: e.inLight, vulnerable: st.vulnT > 0, exposed: !!e.boss && !e.boss.caged, burning: st.burnT > 0, stunned: st.stunT > 0, hpFrac: e.hp / e.maxHp };
+  if (h.action && a.t >= a.dur) {
+    if (a.kind === 'roll') rollLanding(g);
+    h.action = null;
+  }
 }
 
 function fireAction(g: Game, a: HeroAction): void {
@@ -212,7 +227,7 @@ function fireAction(g: Game, a: HeroAction): void {
       g.bus.emit('swing', { kind: 'attack', x: h.x, y: h.y, facing: h.facing });
       const lodern = g.glutState === 'lodern';
       for (const e of hits) {
-        const roll = rollHeroHit(rng, s, (kohlen ? 1.8 : 1) * heroDamageBuff(g), enemyCtx(e), { addFirePct: lodern ? GLUT.lodernFire : 0, weaponHit: true, basic: true });
+        const roll = rollHeroHit(rng, s, (kohlen ? 1.8 : 1) * heroDamageBuff(g), hitContext(e), { addFirePct: lodern ? GLUT.lodernFire : 0, weaponHit: true, basic: true });
         damageEnemy(g, e, roll.amount, roll.crit, {
           dirX: e.x - h.x,
           dirY: e.y - h.y,
@@ -234,20 +249,21 @@ function fireAction(g: Game, a: HeroAction): void {
           }
         }
       }
+      afterSwing(g);
       break;
     }
     case 'whirl': {
       const burnDps = (skillWeapon(s) * 0.4) / SKILL_PARAMS.whirlBurnTime;
       const r = s.whirlRadius;
       whirlBefore(g, r);
-      const n = radialHit(g, h.x, h.y, r, s.whirlMult, 0.7, true, burnDps, SKILL_PARAMS.whirlBurnTime * s.burnDurMult);
+      const n = radialHit(g, h.x, h.y, r, s.whirlMult * whirlShare(g), 0.7, true, burnDps, SKILL_PARAMS.whirlBurnTime * s.burnDurMult);
       whirlAfter(g, r, n);
       g.bus.emit('whirl', { x: h.x, y: h.y, radius: r });
       break;
     }
     case 'shout': {
       h.shoutT = s.shoutTime;
-      const r = SKILLS.aschenschrei.radius;
+      const r = shoutRadius(g, SKILLS.aschenschrei.radius);
       const glocke = s.uniques.has('grubenglocke');
       let n = 0;
       for (const e of g.enemies) {
@@ -255,10 +271,12 @@ function fireAction(g: Game, a: HeroAction): void {
         e.status.vulnT = SKILL_PARAMS.shoutVuln;
         if (e.state === 'idle') e.state = 'chase';
         shoutEnemy(g, e);
+        lure(g, e);
         n++;
         if (glocke && e.def.behavior === 'shadow') killEnemy(g, e);
       }
       shoutAfter(g, n);
+      afterShout(g, r);
       if (glocke) h.glut = Math.min(s.glutMax, h.glut + 20);
       g.bus.emit('shout', { x: h.x, y: h.y, radius: r });
       g.bus.emit('shake', { amount: 0.2 });
@@ -311,26 +329,11 @@ function fireCharge(g: Game): void {
   let n = 0;
   for (const e of g.enemies) {
     if (!e.alive || dist(h.x, h.y, e.x, e.y) > imp.radius + e.def.radius) continue;
-    const roll = rollHeroHit(rng, s, SKILLS.schildsturm.mult * imp.mult * heroDamageBuff(g), enemyCtx(e), { weaponHit: true });
+    const roll = rollHeroHit(rng, s, SKILLS.schildsturm.mult * imp.mult * heroDamageBuff(g), hitContext(e), { weaponHit: true });
     damageEnemy(g, e, roll.amount, roll.crit, { dirX: e.x - h.x, dirY: e.y - h.y, knock: 1.0, stun: s.chargeStun, fire: roll.fire });
     n++;
   }
   chargeAfter(g, n);
   g.bus.emit('chargeEnd', { x: h.x, y: h.y });
   g.bus.emit('shake', { amount: imp.mult > 1 ? 0.4 : 0.25 });
-}
-
-/** Hit every enemy within radius r around (x, y). */
-export function radialHit(g: Game, x: number, y: number, r: number, mult: number, knock: number, fire: boolean, burnDps = 0, burnT = 0): number {
-  const s = g.hero.stats;
-  const rng = g.rng.combat;
-  let n = 0;
-  for (const e of g.enemies) {
-    if (!e.alive || dist(x, y, e.x, e.y) > r + e.def.radius) continue;
-    if (!clearLine(g.map, x, y, e.x, e.y, 0)) continue;
-    const roll = rollHeroHit(rng, s, mult * heroDamageBuff(g), enemyCtx(e), { weaponHit: false });
-    damageEnemy(g, e, roll.amount, roll.crit, { dirX: e.x - x, dirY: e.y - y, knock, fire, burnDps, burnT, fx: fire ? 'fire' : undefined });
-    n++;
-  }
-  return n;
 }

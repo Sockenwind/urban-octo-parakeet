@@ -33,6 +33,10 @@ export interface HeroAction {
   ty: number;
   /** metres charged since the last patch of fire (Glutfährte) */
   trail?: number;
+  /** Durchbruch: marks the enemies this charge has already gone through */
+  mark?: number;
+  /** Wanderfeuer: the whirl's second hit is done */
+  again?: boolean;
   targetId: number;
   data: number;
 }
@@ -86,6 +90,8 @@ export class Hero {
   hurtFlash = 0;
   wachtCd = 0;
   splinterCount = 0;
+  /** Mittagssonne: seconds until the light sets enemies alight again */
+  noonT = 0;
   /** learned talent ranks */
   talents: TalentRanks = {};
   /** Glutrunen found (rune book) and the active one per skill */
@@ -184,6 +190,8 @@ export class Enemy {
   bindT = 0;
   /** inside the ward of a shielding elite (set every frame) */
   warded = false;
+  /** Durchbruch: the last charge that went through this enemy */
+  breakMark = 0;
 }
 
 export interface Projectile {

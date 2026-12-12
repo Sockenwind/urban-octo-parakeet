@@ -226,7 +226,7 @@ export class Ui {
           this.messages.show(T.skillLocked(e.skill ? SKILL_UNLOCK[e.skill] : 1), 'warn');
           return;
         }
-        const text = { glut: T.notEnoughGlut, cooldown: T.onCooldown, potions: T.noPotions, potionsFull: T.potionsFull, hpFull: T.hpFull, inventory: T.inventoryFull, shards: T.notEnoughShards, materials: T.notEnoughMaterials }[e.reason];
+        const text = { glut: T.notEnoughGlut, life: T.notEnoughLife, cooldown: T.onCooldown, potions: T.noPotions, potionsFull: T.potionsFull, hpFull: T.hpFull, inventory: T.inventoryFull, shards: T.notEnoughShards, materials: T.notEnoughMaterials }[e.reason];
         this.messages.show(text, 'warn');
       }),
     );

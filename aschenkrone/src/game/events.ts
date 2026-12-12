@@ -9,7 +9,7 @@ import type { TalentId } from '../data/talents';
 import type { FittingId } from '../data/fittings';
 import type { AchievementId } from '../data/achievements';
 
-export type FailReason = 'glut' | 'cooldown' | 'potions' | 'potionsFull' | 'hpFull' | 'inventory' | 'shards' | 'locked' | 'materials';
+export type FailReason = 'glut' | 'life' | 'cooldown' | 'potions' | 'potionsFull' | 'hpFull' | 'inventory' | 'shards' | 'locked' | 'materials';
 
 export type FxKind = 'ash' | 'blood' | 'wax' | 'shadow' | 'sparks' | 'fire';
 
@@ -74,6 +74,13 @@ export interface GameEvents {
   eliteSplit: { x: number; y: number };
   /** salt chains closed on the hero */
   heroBound: { x: number; y: number; t: number };
+  /** glutgeschmiedete (V10): Glockenschlag struck all round, Sonnenweg sent a wave, a mirror shield struck back,
+   * Lockruf pulled enemies in, Kopfgeld paid out */
+  ringSwing: { x: number; y: number; radius: number };
+  glutWave: { x: number; y: number; facing: number; length: number };
+  mirror: { x: number; y: number; tx: number; ty: number };
+  lure: { x: number; y: number; radius: number };
+  bounty: { x: number; y: number };
   glutState: { state: GlutState; prev: GlutState };
   enemyAttack: { enemyId: number; type: EnemyTypeId; x: number; y: number };
   footstep: { x: number; y: number };

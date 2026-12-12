@@ -2,6 +2,7 @@ import type { Rng } from '../core/rng';
 import { COMBAT, GLUT, armorReduction } from '../data/balance';
 import { KEYSTONE_PARAMS } from '../data/talents';
 import type { HeroStats } from '../items/stats';
+import { UNIQUE_PARAMS } from '../data/uniques';
 
 export interface HitContext {
   /** Target stands inside light (lantern or brazier) – "geblendet". */
@@ -13,6 +14,8 @@ export interface HitContext {
   stunned?: boolean;
   /** share of life left (Todesstoß) */
   hpFrac?: number;
+  /** an elite or a boss (Kopfgeldring) */
+  elite?: boolean;
 }
 
 export interface HitRoll {
@@ -49,6 +52,7 @@ export function rollHeroHit(rng: Rng, s: HeroStats, mult: number, ctx: HitContex
   if (ctx.burning && s.keystones.has('flammenmeer')) m *= 1 + KEYSTONE_PARAMS.flammenmeerMult;
   if (ctx.hpFrac !== undefined && ctx.hpFrac < KEYSTONE_PARAMS.todesBelow && s.keystones.has('todesstoss')) m *= 1 + KEYSTONE_PARAMS.todesMult;
   if (ctx.exposed) m *= 2;
+  if (ctx.elite && s.uniques.has('kopfgeld')) m *= UNIQUE_PARAMS.bountyMult;
   return { amount: Math.max(1, Math.round(base * m)), crit, fire };
 }
 
