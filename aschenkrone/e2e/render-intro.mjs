@@ -1,7 +1,7 @@
 // Renders the intro cutscene frame by frame (deterministic) and encodes it with ffmpeg.
 //   node e2e/render-intro.mjs                       → media/aschenkrone-intro.mp4 (1280×720, 30 fps, AAC)
 //   node e2e/render-intro.mjs --stills 2,12,20      → shots/intro-<t>.jpg for review
-//   options: --fps 30 --width 1280 --height 720 --out <file> --class weberin (the Lichtweberin as the hero)
+//   options: --fps 30 --width 1280 --height 720 --out <file>
 // Needs `npm run build` first and ffmpeg (with libx264) on the PATH for the video.
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -18,7 +18,6 @@ const width = Number(arg('width', 1280));
 const height = Number(arg('height', 720));
 const out = arg('out', 'media/aschenkrone-intro.mp4');
 const stills = arg('stills', null);
-const cls = arg('class', null);
 
 const { url, close } = await startServer();
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -26,7 +25,7 @@ const page = await browser.newPage({ viewport: { width, height }, deviceScaleFac
 const errors = [];
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('pageerror', (e) => errors.push(String(e)));
-await page.goto(url + '?scene=intro&capture=1' + (cls ? '&class=' + cls : ''));
+await page.goto(url + '?scene=intro&capture=1');
 await page.waitForFunction(() => window.__shotReady === true, null, { timeout: 120000 });
 const duration = await page.evaluate(() => window.__intro.duration);
 

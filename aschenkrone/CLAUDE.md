@@ -24,7 +24,7 @@ npm run check          # typecheck + test + build + check:assets  → vor jedem 
 npm run shots          # alle Screenshot-Szenen nach shots/ (oder: npm run shots -- combat boss)
 npm run smoke          # Headless-Smoke-Test (Start, Eingaben, Audio, Förderkorb)
 npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank, Akt 2, Schild)
-npm run sim            # Balancing-Bot über mehrere Seeds durch beide Akte (-- --weaver = Lichtweberin, --sloppy = schwacher Spieler, --act1, --nocraft / --noshop), meldet Tode je Ebene und Erfolge
+npm run sim            # Balancing-Bot über mehrere Seeds durch beide Akte (-- --sloppy = schwacher Spieler, --act1, --nocraft / --noshop), meldet Tode je Ebene und Erfolge
 npm run tune           # Schwierigkeit: normaler + nachlässiger Bot unter mehreren Einstellungen (-- --cfg='[{"name":"x","dmg":1.1}]')
 npm run judder         # Laufen mit gehaltener Maus: Gleichlauf von Kamera und Held (-- --hz 144 --jitter 2 --floor 2 --trace)
 ```
@@ -56,7 +56,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 ## Intro-Workflow
 
 - Zeiten und Untertitel stehen in `cutscene/introScript.ts` (Texte in `i18n/de.ts` → `T.intro`). Der Soundtrack in `cutscene/introAudio.ts` liest dieselben Zeiten.
-- Nach Änderungen: `npm run build && node e2e/render-intro.mjs --stills 3,12.5,16,21,30,35,40.5,42,45,50.5` und die JPEGs in `shots/` ansehen (`--class weberin` zeigt die Lichtweberin). Danach `npm run render:intro` für das Video.
+- Nach Änderungen: `npm run build && node e2e/render-intro.mjs --stills 3,12.5,16,21,30,35,40.5,42,45,50.5` und die JPEGs in `shots/` ansehen. Danach `npm run render:intro` für das Video.
 - Tests und Screenshots laufen mit `?intro=0`, sonst blockiert das Intro beim ersten Start.
 - Das Dorf im Intro und die spielbare Siedlung teilen sich `villagePlan()` (`data/hub.ts`). Änderungen dort betreffen beide: Intro-Stills neu rendern.
 
@@ -79,25 +79,23 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Spielstand (Format, Migration) | `game/save.ts`, `app/saveSlot.ts` |
 | Tagebuchseiten: Daten · Fundort · Aufheben/Abgabe · Fenster (J) · Texte | `data/pages.ts` · `world/pageSpot.ts` · `game/journal.ts` · `ui/journal.ts` · `i18n/deStory.ts` |
 | Aufträge der Chronistin: Kette · Fortschritt/Belohnung · Dialog · Tracker | `data/quests.ts` · `game/quests.ts` · `app/hubFlow.ts` (`chronicler`) · `ui/hud.ts`, `ui/journal.ts` |
-| Held: Bewegung/Absichten · Aktionen/Fertigkeiten · Fertigkeiten der Lichtweberin (Nadel, Strahl, Sprung, Prismen, Mittagsglut) | `game/heroSystem.ts` · `game/heroActions.ts` · `game/weaverActions.ts` |
-| Klassen: Grundwerte, Fertigkeitsleiste, Lichtmacht · Klassenwahl (Titel) · Texte | `data/classes.ts` · `ui/screens.ts` (`title`) · `i18n/deClasses.ts` |
-| Heldenaufstieg: Freischaltstufen · Talente (Daten · Lernen) · Glutrunen (Daten · Finden · Wirkung) · Heldenbuch (T) · Talent-Zeichen und Zweig-Fenster (Weberin: `weaverGlyphs.ts`) · Texte | `data/skills.ts` (`SKILL_UNLOCK`) · `data/talents.ts` · `game/talents.ts` · `data/runes.ts` · `game/runes.ts` · `game/runeEffects.ts` · `ui/heroBook.ts` · `art/talentIcons.ts`, `art/talentGlyphs.ts` · `i18n/deHero.ts` |
+| Held: Bewegung/Absichten · Aktionen/Fertigkeiten | `game/heroSystem.ts` · `game/heroActions.ts` |
+| Heldenaufstieg: Freischaltstufen · Talente (Daten · Lernen) · Glutrunen (Daten · Finden · Wirkung) · Heldenbuch (T) · Talent-Zeichen und Zweig-Fenster · Texte | `data/skills.ts` (`SKILL_UNLOCK`) · `data/talents.ts` · `game/talents.ts` · `data/runes.ts` · `game/runes.ts` · `game/runeEffects.ts` · `ui/heroBook.ts` · `art/talentIcons.ts`, `art/talentGlyphs.ts` · `i18n/deHero.ts` |
 | Gegner-KI · Boss Akt 1 (Grubenvogt) · Boss Akt 2 (Wachsheilige) · Geschosse, Gefahrenzonen, Wachs | `game/enemySystem.ts` · `game/boss.ts` · `game/saint.ts` · `game/projectiles.ts` |
 | Glut, Licht, Schattenbrut | `game/glutSystem.ts` |
 | Beute, Funken, Tränke | `game/lootSystem.ts` |
-| Gegenstände: Grundtypen (auch Schilde, Ruten, Stäbe, Prismen; `cls` je Klasse) · Affixe (blau schwächer: `affixRange`) · Erzeugung · Anlegen (Zweihand sperrt den Schild, fremde Klasse gesperrt) · Werte (Block, Brechung, `skillMult`) · Schild- und Prisma-Modelle · Symbole (Weberin: `art/weaverIcons.ts`) · Tooltip-Vergleich | `data/bases.ts` · `data/affixes.ts` · `items/itemGen.ts` · `items/inventory.ts` · `items/stats.ts` · `art/models/shields.ts` · `art/itemIcons.ts` · `ui/tooltip.ts` |
-| Balancing-Bot (je Klasse: Talentplan, Fertigkeiten) | `tests/bot.ts` · `tests/botSkills.ts` |
+| Gegenstände: Grundtypen (auch Schilde) · Affixe (blau schwächer: `affixRange`) · Erzeugung · Anlegen (Zweihand sperrt den Schild) · Werte (Block, `skillMult`) · Schild-Modelle · Tooltip-Vergleich | `data/bases.ts` · `data/affixes.ts` · `items/itemGen.ts` · `items/inventory.ts` · `items/stats.ts` · `art/models/shields.ts` · `ui/tooltip.ts` |
 | Formeln & Startwerte, Beutemengen (`LOOT`, `ECONOMY`, ENTSCHEIDUNGEN 66) · Gegner- und Bosswerte (Schwierigkeit, ENTSCHEIDUNGEN 53) | `data/balance.ts`, `combat/damage.ts` · `data/enemies.ts` |
 | Ebenen: Zonen, Akte (`actOf`, `actStart`), Größen, Wegpunkte, Raum-Themen-Gewichte | `data/floors.ts` |
 | Dungeon-Erzeugung · Raum-Themen (Säulen, Mittelstücke) · Kleindeko · Kathedrale (Räume, Säulen, Bänke, Fenster) · Layout-Typen | `world/dungeonGen.ts` · `world/rooms.ts` · `world/decor.ts` · `world/cathedral.ts` · `world/layout.ts` |
 | Level-Darstellung, Wand-Ausblendung · Deko-Mesh und Raumlichter · Zonen-Farben | `render/levelView.ts` · `render/decorMesh.ts` · `render/zoneLook.ts` |
 | Deko-Modelle (Stollen) · (Raum-Themen) · (Kathedrale) · Marmor/Quader-Texturen | `art/models/props.ts` · `art/models/roomProps.ts` · `art/models/cathedralProps.ts` · `art/cathedralTextures.ts` |
-| Figuren: Register · Modelle (Ritter, Weberin `weaverSculpt.ts`, Akt 1, Grubenvogt, Akt 2, Wachsheilige, Siedlung …) · Bauen in Workern · Modellierer (Felder, Vernetzung, Schattierung) | `art/figureSpecs.ts` · `art/models/*Sculpt.ts` · `art/figures.ts`, `art/figureWorker.ts` · `art/sculpt.ts`, `art/sdf.ts`, `art/mesher.ts`, `art/shading.ts` |
-| Screenshot-Szenen (Räume: `room-*`, Heldenaufstieg, Handwerk, Kathedrale: `room-nave` …, `cathedral`, `saint`, Lichtweberin: `weaver-*`) · Galerie (`?scene=gallery`, Akt 2: `&act=2`, Shot `gallery2`) | `app/scenarios.ts`, `app/roomScenarios.ts`, `app/heroScenarios.ts`, `app/craftScenarios.ts`, `app/cathedralScenarios.ts`, `app/weaverScenarios.ts` · `app/gallery.ts` |
-| Effekte aus Ereignissen (Lichtweberin: `render/weaverFx.ts`) · Strahl, kreisende Prismen, Mittagssonne | `render/fx.ts` · `render/weaverView.ts` |
+| Figuren: Register · Modelle (Held, Akt 1, Grubenvogt, Akt 2, Wachsheilige, Siedlung …) · Bauen in Workern · Modellierer (Felder, Vernetzung, Schattierung) | `art/figureSpecs.ts` · `art/models/*Sculpt.ts` · `art/figures.ts`, `art/figureWorker.ts` · `art/sculpt.ts`, `art/sdf.ts`, `art/mesher.ts`, `art/shading.ts` |
+| Screenshot-Szenen (Räume: `room-*`, Heldenaufstieg, Handwerk, Kathedrale: `room-nave` …, `cathedral`, `saint`) · Galerie (`?scene=gallery`, Akt 2: `&act=2`, Shot `gallery2`) | `app/scenarios.ts`, `app/roomScenarios.ts`, `app/heroScenarios.ts`, `app/craftScenarios.ts`, `app/cathedralScenarios.ts` · `app/gallery.ts` |
+| Effekte aus Ereignissen | `render/fx.ts` |
 | Frame-Orchestrierung, Lichter · Kamera (fest auf dem Helden) | `render/gameView.ts` · `render/cameraRig.ts` |
 | Eingabe → Absichten | `app/controller.ts` |
-| Klänge (Bausteine `audio/synth.ts`, Weberin `audio/weaverRecipes.ts`) · Mixer · Ereignis-Bindung | `audio/recipes.ts` · `audio/engine.ts` · `audio/gameAudio.ts` |
+| Klänge · Mixer · Ereignis-Bindung | `audio/recipes.ts` · `audio/engine.ts` · `audio/gameAudio.ts` |
 | Erfolge: Daten · Zähler aus `game.bus` · Profilspeicher · Einblendung und Liste · Texte | `data/achievements.ts` · `game/achievements.ts` · `app/achievementStore.ts` · `ui/achievements.ts` · `i18n/deAchievements.ts` |
 | Musik: Tonart, Akkordfolgen, Rhythmus, Spannung (Daten) · Erzeugung · Spannung aus dem Spiel · Atmosphäre je Ort · Offline-Pegel und Hörproben | `data/music.ts` · `audio/music.ts` · `game/tension.ts` · `audio/ambience.ts` · `audio/preview.ts` |
 | Intro (Zeitleiste, Kamera, Sets, Soundtrack) | `cutscene/introScript.ts`, `cutscene/intro.ts`, `cutscene/village.ts`, `cutscene/mineSet.ts`, `cutscene/terrain.ts`, `cutscene/introAudio.ts` |

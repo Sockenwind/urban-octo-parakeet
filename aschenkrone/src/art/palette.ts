@@ -48,13 +48,6 @@ export const PAL = {
   waxShade: 0x7a6a50,
   /** old wax in deep shadow – large wax bodies, so they don't burn out next to a brazier */
   waxDeep: 0x55493a,
-  // the Lichtweberin: pale sunlight, its gold rim, clear prism glass
-  sunlight: 0xfff0c0,
-  sunGold: 0xf0c860,
-  prismGlass: 0xd8e2ec,
-  /** her clothes: bleached linen and a dusk-blue mantle */
-  weaveRobe: 0xb2a68c,
-  weaveMantle: 0x2b3550,
 } as const;
 
 export const RARITY_COLOR = {

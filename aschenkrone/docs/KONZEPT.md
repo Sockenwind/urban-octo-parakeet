@@ -12,7 +12,7 @@
 3. [Welt & Geschichte](#3-welt--geschichte)
 4. [Kernmechanik: die Seelenlaterne](#4-kernmechanik-die-seelenlaterne)
 5. [Spielschleifen](#5-spielschleifen)
-6. [Klassen & Fortschritt](#6-klassen--fortschritt)
+6. [Held & Fortschritt](#6-held--fortschritt)
 7. [Gegner](#7-gegner)
 8. [Beute & Gegenstände](#8-beute--gegenstände)
 9. [Welt, Akte & Levelgenerierung](#9-welt-akte--levelgenerierung)
@@ -140,7 +140,7 @@ Laternen sind eigene Gegenstände mit eigenen Eigenschaften, z. B.:
 - **Jeder Tastendruck ist eine Entscheidung.** Glutnova vernichtet das Rudel – und lässt dich im Dunkeln zurück.
 - **Aggressives Spiel wird belohnt.** Grundangriffe erzeugen Glut; wer kämpft, bleibt im Licht. Das hält das Tempo hoch.
 - **Sofort lesbar.** Der Zustand ist an der Welt erkennbar: großer warmer Lichtkreis gegen enge, flackernde Insel.
-- **Klassenidentität.** Jede Klasse geht anders mit Licht um (→ Abschnitt 6).
+- **Ein Held, viele Wege.** Talente, Runen und Beute entscheiden, wie der Aschenritter mit Licht umgeht (→ Abschnitt 6).
 
 > **Beispielmoment:** Du betrittst mit 30 Glut eine Halle. Am Rand glühen zwölf Augenpaare. Zwei Glutschläge bringen dich auf 42 Glut – genug für den Flammenwirbel. Das Rudel fällt, die Funken fliegen in deine Laterne. Hinter dir zischt etwas: Ein Kerzenmönch wirft Wachsfeuer, und das einzige Licht weit und breit ist die erloschene Glutschale am anderen Ende der Halle.
 
@@ -157,15 +157,11 @@ Laternen sind eigene Gegenstände mit eigenen Eigenschaften, z. B.:
 
 ---
 
-## 6. Klassen & Fortschritt
+## 6. Held & Fortschritt
 
-### 6.1 Klassenübersicht
+### 6.1 Eine Klasse: der Aschenritter
 
-| Klasse | Rolle | Verhältnis zum Licht | Signatur-Fertigkeit |
-|---|---|---|---|
-| **Aschenritter** *(Prototyp)* | Nahkampf, Schild, Feuer | baut Glut im Nahkampf auf und entlädt sie explosiv | *Glutnova*: verbraucht alle Glut für eine gewaltige Explosion |
-| **Lichtweberin** | Fernkampf, Strahlen und Prismen | lebt vom Licht: Schaden steigt mit dem Lichtradius | *Mittagsglut*: setzt den Lichtradius 6 s lang auf das Maximum, alle Gegner darin sind betäubt |
-| **Schattenläufer** | Fernkampf/Nahkampf, Gift, Dolche | spielt umgekehrt: +40 % Kritchance gegen Gegner im Dunkeln; seine Fertigkeiten *erzeugen* Glut, die er loswerden muss | *Lichtfalle*: wirft die gesammelte Glut als Brandbombe und taucht sich wieder in Dunkelheit |
+Das Spiel hat genau eine Klasse, den **Aschenritter** (Nahkampf, Schild, Feuer). Er baut Glut im Nahkampf auf und entlädt sie explosiv, seine Signatur ist die *Glutnova*: Sie verbraucht alle Glut für eine gewaltige Explosion. Weitere Klassen sind gestrichen (ENTSCHEIDUNGEN 69). Die Tiefe kommt aus Talenten, Glutrunen, Beute und Schmiede.
 
 ### 6.2 Aschenritter – Fertigkeiten (Prototyp)
 
@@ -188,61 +184,7 @@ Laternen sind eigene Gegenstände mit eigenen Eigenschaften, z. B.:
   - *Sog* – zieht Gegner zur Mitte
   - *Feuerspur* – hinterlässt 3 s lang brennenden Boden
   - *Ascheschild* – +5 % Rüstung je getroffenem Gegner für 4 s
-- **Talentbaum:** drei Zweige à 8 Knoten pro Klasse (Aschenritter: *Bollwerk*, *Flamme*, *Zorn*), je vier Reihen zu zwei Talenten. Reihen öffnen sich mit 3 / 6 / 9 Punkten im Zweig, die unterste Reihe sind Schlusssteine (ein Rang). 60 Ränge gegen 49 Punkte: Auch auf Stufe 50 bleibt eine Wahl. Umlernen bei der Chronistin gegen Splitter.
-
-
-### 6.4 Lichtweberin (V9)
-
-**Wer sie ist.** Die Weberinnen des Ordens ziehen die Glut der Seelenlaterne zu Fäden aus Licht und weben sie durch Prismen aus Salzkristall. Wo der Aschenritter Glut sammelt, um sie in einem Schlag zu entladen, *lebt* die Lichtweberin vom vollen Licht: Sie kämpft auf Abstand, hält ihre Laterne hoch und verliert mit jeder Glut, die sie ausgibt, ein Stück ihrer Kraft.
-
-**Lichtmacht (Klassenmechanik).** Ihr Schaden steigt mit dem Lichtradius: `+50 % × (Radius − 3 m) / 9 m`, also +0 % in der Finsternis bis +50 % bei vollem Licht. Jeder Tastendruck kostet damit zweimal: Glut und Schaden. Lesbar an der Welt (Größe des Lichtkreises) und an einem Leuchten der Prismenspitze ihres Stabs.
-
-**Grundwerte.** Leben 100 (+12 je Stufe), Rüstung 6 (+1,5 je Stufe), sonst wie der Aschenritter. Kein Schild, kein Block: Schutz kommt aus Abstand, Lichtsprung und Prismenkranz.
-
-| Taste | Fertigkeit | Kosten | Abklingzeit | Wirkung | ab Stufe |
-|---|---|---|---|---|---|
-| Linke Maustaste | **Lichtnadel** | – | – | Geschoss (20 m/s, 12 m), 100 % Waffenschaden auf den ersten Gegner; +3 Glut je Treffer | 1 |
-| Rechte Maustaste | **Sonnenstrahl** | 12 Glut/s, solange gehalten | – | Strahl bis 10 m, durchdringt alle Gegner auf der Linie: 60 % Waffenschaden alle 0,25 s (240 %/s); die Weberin geht dabei langsam (50 %) | 2 |
-| 1 | **Lichtsprung** | 15 Glut | 6 s | Sprung bis 8 m (durch Gegner, nicht durch Wände); am Ziel ein Blitz, der Gegner im Radius 3 m 2 s lang blendet (−50 % Tempo, +15 % erlittener Schaden) | 4 |
-| 2 | **Prismenkranz** | 15 Glut | 14 s | Drei Prismen kreisen 8 s lang um sie (Radius 2 m): Gegnergeschosse, die ein Prisma treffen, fliegen zum Schützen zurück; Gegner, die ein Prisma berühren, erleiden 50 % Waffenschaden | 6 |
-| 3 | **Mittagsglut** *(Signatur)* | 25 Glut | 30 s | 6 s lang Lichtradius und Lichtmacht auf dem Maximum, egal wie viel Glut bleibt. Beim Auslösen sind alle Gegner im Licht 2 s betäubt (Bosse 0,5 s) | 8 |
-| Leertaste | **Ausweichrolle** | – | 3 s | wie beim Aschenritter | 1 |
-| Q | **Heiltrank** | Ladung | 1 s | wie beim Aschenritter | 1 |
-
-Fertigkeiten treffen wie beim Aschenritter mit dem Schaden pro Sekunde der Waffe (ENTSCHEIDUNGEN 65); alle Zahlen sind Startwerte für den Bot.
-
-**Glutrunen** (drei je Fertigkeit, gefunden wie beim Aschenritter):
-
-| Fertigkeit | Rune | Wirkung |
-|---|---|---|
-| Sonnenstrahl | *Fächer* | drei schwächere Strahlen im 30°-Fächer (je 55 %) |
-| | *Brennglas* | Strahl trifft nur den ersten Gegner, dafür +80 % Schaden |
-| | *Nachglühen* | getroffene Gegner brennen 3 s (25 % Waffenschaden/s) |
-| Lichtsprung | *Blendwerk* | der Blitz betäubt 1 s statt zu blenden |
-| | *Funkenspur* | der Weg des Sprungs brennt 3 s |
-| | *Glutsog* | +6 Glut je Gegner im Blitz (höchstens 30) |
-| Prismenkranz | *Splitterkranz* | jedes Prisma schießt einmal je Sekunde eine Lichtnadel auf den nächsten Gegner |
-| | *Spiegelglas* | zurückgeworfene Geschosse verursachen doppelten Schaden |
-| | *Bollwerk aus Glas* | jedes Prisma fängt einen Treffer ab (−60 % Schaden) und zerspringt |
-| Mittagsglut | *Zenit* | dauert 9 statt 6 s |
-| | *Sonnenbrand* | Gegner im Licht brennen, solange Mittagsglut wirkt (20 % Waffenschaden/s) |
-| | *Gnadenlicht* | heilt 3 % des maximalen Lebens je Sekunde, solange sie wirkt |
-
-**Talentbaum** (Aufbau wie beim Aschenritter: drei Zweige à acht Talente, Reihen ab 3 / 6 / 9 Punkten, Schlusssteine mit einem Rang):
-
-| Zweig | Thema | Beispiele |
-|---|---|---|
-| *Brennpunkt* | Strahlen und Schaden | Sammellinse, Scharfblick, Durchschlag (Nadeln durchdringen Gegner), Grelle, Glutlinse, Blendglanz; Schlusssteine *Weißes Licht* (Lichtmacht bis +80 %, aber doppelter Glutverfall) und *Gebündeltes Licht* (Strahl wird je Sekunde stärker) |
-| *Spiegel* | Schutz | Glashaut, Salzpanzer, Spiegelbahn (Prismenkranz länger), Leichtfuß (Lichtsprung), Klarsicht, Heilschein; Schlusssteine *Gläserne Haut* (ein tödlicher Treffer lässt sie einmal je 90 s 2 s lang unverwundbar werden) und *Scherbenwall* (Nahkämpfer, die sie treffen, sind geblendet) |
-| *Morgenrot* | Licht und Glut | Morgenglut, Funkenfaden, Lichtweite, Lichtsparer, Hochmittag (Mittagsglut), Strahlkraft (Lichtmacht); Schlusssteine *Sonnenaufgang* (Mittagsglut füllt die Glut auf) und *Lichtquell* (Glut je Sieg, solange die Laterne lodert) |
-
-**Ausrüstung.** Rüstung, Ringe und Laternen tragen beide Klassen. Eigene Waffen: *Rute* (einhändig, schneller) und *Stab* (zweihändig, langsamer, mehr Schaden). Neben einer Rute trägt sie in der Nebenhand ein *Prisma* statt eines Schilds: Prismen haben *Brechung* (14–32 % Chance, dass eine Lichtnadel einen zweiten Gegner trifft; Strahltreffer mit halber Chance). Akt 1: Weidenrute, Salzstab, Salzprisma, Bergkristall; Akt 2: Pilgerrute, Sonnenstab, Chorprisma. Waffen und Nebenhand fallen nur für die gespielte Klasse.
-
-**Gegner.** Glasengel werfen Lichtnadeln zurück (30 % Chance je Treffer), wie in ENTSCHEIDUNGEN 60 vorgemerkt. Sonst gelten alle Gegner und Bosse unverändert; der Bot zeigt, ob Fernkampf Akt 1 oder 2 zu leicht macht.
-
-**Figur.** Modelliert wie alle Figuren: langes, helles Leinengewand mit rußigem Saum, Kapuze, ein Mantel aus gewebten Bahnen mit eingeknüpften Glasperlen, die Seelenlaterne am Gürtel, der Stab mit einer Prismenspitze (hart, aus Glas, wie die Fenster des Glasengels). Animation: Nadeln aus dem Handgelenk, beim Strahl beide Hände am Stab. *(Umsetzung: ENTSCHEIDUNGEN 74.)*
-
-**Klassenwahl und Spielstand.** „Neues Spiel“ fragt nach der Klasse (zwei Figuren nebeneinander, je ein Satz, keine Einsteigerhinweise). Spielstand v8 speichert die Klasse, alte Stände werden Aschenritter. Talente, Runen und Fertigkeitsleiste gehören zur Klasse.
+- **Talentbaum:** drei Zweige à 8 Knoten (*Bollwerk*, *Flamme*, *Zorn*), je vier Reihen zu zwei Talenten. Reihen öffnen sich mit 3 / 6 / 9 Punkten im Zweig, die unterste Reihe sind Schlusssteine (ein Rang). 60 Ränge gegen 49 Punkte: Auch auf Stufe 50 bleibt eine Wahl. Umlernen bei der Chronistin gegen Splitter.
 
 ---
 
@@ -745,8 +687,8 @@ Zielzeit für einen vollständigen Lauf: **12–20 Minuten**.
 |---|---|---|---|
 | **0 – Prototyp** | Macht der Kern Spaß? | Aschenritter, 3 Ebenen Salzminen, 4 Gegnertypen + Grubenvogt, Laternen-Mechanik, Beute, Inventar, Stufen 1–10, Audio | spielbarer 15-Minuten-Lauf → [`PROTOTYP-PROMPT.md`](PROTOTYP-PROMPT.md) |
 | **1 – Vertical Slice** | Hält es einen Akt lang? | Hub „Letzte Flamme“ mit 4 Figuren, Händlerin, Speichern, Akt 1 mit 6 Ebenen, Glutrunen, Talentbaum Ritter, Tagebuchseiten, Musik | Akt 1 in ~1,5 Stunden |
-| **2 – Breite** | Trägt die Mechanik mehrere Klassen? | Lichtweberin, Akt 2, alle Elite-Affixe, 20 Glutgeschmiedete, Schmiede-Crafting | 2 Klassen, 2 Akte |
-| **3 – Tiefe** | Gibt es einen Grund weiterzuspielen? | Schattenläufer, Akt 3, Finale mit Wendung, Glutschächte, Neues Spiel+ | inhaltlich vollständig |
+| **2 – Breite** | Trägt die Mechanik einen zweiten Akt? | Akt 2, alle Elite-Affixe, 20 Glutgeschmiedete, Schmiede-Crafting | 2 Akte |
+| **3 – Tiefe** | Gibt es einen Grund weiterzuspielen? | Akt 3, Finale mit Wendung, Glutschächte, Neues Spiel+ | inhaltlich vollständig |
 | **4 – Feinschliff** | Ist es veröffentlichungsreif? | Optionen, Gamepad, Qualitätsstufen, instanzierte Rigs, Balancing-Simulationen, Barrierefreiheit (Farbenblind-Modus für Seltenheiten), Auslieferung | öffentliche Version |
 
 **Erfolgskriterien des Prototyps:**

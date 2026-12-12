@@ -175,12 +175,12 @@ export class InventoryPanel {
     const g = this.game;
     if (!this.open || !g) return;
     const h = g.hero;
-    const sig = h.cls + h.inventory.map((i) => i?.uid ?? 0).join(',') + '|' + SLOTS.map((s) => h.equipment[s]?.uid ?? 0).join(',') + '|' + h.shards + (this.sellMode ? 's' : '') + (this.pick ? 'p' : '');
+    const sig = h.inventory.map((i) => i?.uid ?? 0).join(',') + '|' + SLOTS.map((s) => h.equipment[s]?.uid ?? 0).join(',') + '|' + h.shards + (this.sellMode ? 's' : '') + (this.pick ? 'p' : '');
     if (sig === this.sig) return;
     this.sig = sig;
     this.hint();
     h.inventory.forEach((it, i) => this.fill(this.cells[i], it));
-    for (const s of SLOTS) this.fill(this.eq.get(s)!, h.equipment[s], s === 'shield' && h.cls === 'weberin' ? T.weaver.offhand : T.slots[s]);
+    for (const s of SLOTS) this.fill(this.eq.get(s)!, h.equipment[s], T.slots[s]);
   }
 
   private hint(): void {

@@ -13,8 +13,6 @@ import { ROOM_SCENARIOS } from './roomScenarios';
 import { HERO_SCENARIOS } from './heroScenarios';
 import { CRAFT_SCENARIOS } from './craftScenarios';
 import { CATHEDRAL_SCENARIOS } from './cathedralScenarios';
-import { WEAVER_SCENARIOS } from './weaverScenarios';
-import type { ClassId } from '../data/classes';
 
 export interface ShotCtx {
   g: Game;
@@ -68,8 +66,6 @@ export function centreHero(g: Game): void {
 }
 
 export interface Scenario {
-  /** the hero's class (default: knight) */
-  cls?: ClassId;
   seed?: number;
   floor?: number;
   /** hero level (default 8: all skills learned) */
@@ -110,7 +106,6 @@ export const SCENARIOS: Record<string, Scenario> = {
   ...HERO_SCENARIOS,
   ...CRAFT_SCENARIOS,
   ...CATHEDRAL_SCENARIOS,
-  ...WEAVER_SCENARIOS,
   hub: {
     seed: 3,
     floor: 0,

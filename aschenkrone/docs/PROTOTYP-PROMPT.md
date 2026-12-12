@@ -283,7 +283,7 @@ Kurze Aufträge für die nächsten Sitzungen. Jeder setzt voraus, dass `aschenkr
 **5 · Glutrunen und Talentbaum**
 > Implementiere Glutrunen (drei pro Fertigkeit, Konzept 6.3) und den Talentbaum des Aschenritters mit den Zweigen Bollwerk, Flamme und Zorn (je 8 Knoten), alles datengetrieben in `src/data/`. Oberfläche im bestehenden HUD-Stil.
 
-**6 · Zweite Klasse: Lichtweberin**
+**6 · Zweite Klasse: Lichtweberin** *(gestrichen, ENTSCHEIDUNGEN 69)*
 > Füge die Lichtweberin hinzu (Konzept 6.1): Modell, sechs Fertigkeiten, Klassenwahl auf dem Titelbildschirm. Ihr Schaden skaliert mit dem Lichtradius. Erweitere die Galerie und die Shots.
 
 **7 · Akt 2: Die versunkene Sonnenkathedrale**

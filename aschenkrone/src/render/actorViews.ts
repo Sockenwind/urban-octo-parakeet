@@ -1,12 +1,11 @@
 import * as THREE from 'three';
 import { buildFigure, buildHero } from '../art/figures';
 import type { Rig } from '../art/kit';
-import { buildPrismGeometry, buildShieldGeometry } from '../art/models/shields';
+import { buildShieldGeometry } from '../art/models/shields';
 import { buildWeaponGeometry } from '../art/models/weapons';
 import { lerp, lerpAngle } from '../core/math';
 import { BASE_BY_ID } from '../data/bases';
 import type { EnemyTypeId } from '../data/enemies';
-import type { ClassId } from '../data/classes';
 import type { Enemy } from '../game/entities';
 import type { Game } from '../game/game';
 import { poseEnemy, poseHero } from './anim';
@@ -34,10 +33,7 @@ const tmpV = new THREE.Vector3();
 
 export class ActorViews {
   readonly group = new THREE.Group();
-  /** the hero as shown: the rig of the hero's class (both are built up front, one is in the scene) */
-  hero: Rig;
-  private readonly heroRigs: Record<ClassId, Rig>;
-  private heroCls: ClassId = 'ritter';
+  readonly hero: Rig;
   private weapon: THREE.Mesh | null = null;
   private weaponKey = '';
   private shield: THREE.Mesh | null = null;
@@ -52,26 +48,9 @@ export class ActorViews {
   private readonly seen = new Set<number>();
 
   constructor() {
-    this.heroRigs = { ritter: buildHero(null), weberin: buildHero(null, 'weberin') };
-    for (const r of Object.values(this.heroRigs)) r.root.rotation.order = 'YXZ';
-    this.hero = this.heroRigs.ritter;
+    this.hero = buildHero(null);
+    this.hero.root.rotation.order = 'YXZ';
     this.group.add(this.hero.root);
-  }
-
-  /** The Lichtweberin's rig: its material also lights her circling prisms. */
-  get weaverRig(): Rig {
-    return this.heroRigs.weberin;
-  }
-
-  /** Shows the figure of the hero's class; weapon and off hand move over at the next sync. */
-  private useClass(cls: ClassId): void {
-    if (cls === this.heroCls) return;
-    this.heroCls = cls;
-    this.group.remove(this.hero.root);
-    this.hero = this.heroRigs[cls];
-    this.group.add(this.hero.root);
-    this.weaponKey = '-';
-    this.shieldKey = '-';
   }
 
   clear(): void {
@@ -113,7 +92,6 @@ export class ActorViews {
 
   syncHero(g: Game, alpha: number, time: number, dt: number): void {
     const h = g.hero;
-    this.useClass(h.cls);
     const rig = this.hero;
     const x = lerp(h.px, h.x, alpha);
     const y = lerp(h.py, h.y, alpha);
@@ -155,9 +133,8 @@ export class ActorViews {
         this.shield = null;
       }
       const sb = sh ? BASE_BY_ID[sh.base] : undefined;
-      const geo = !sh || !sb ? null : sb.shield ? buildShieldGeometry({ kind: sb.shield.kind, tint: sb.tint, rarity: sh.rarity }) : sb.prism ? buildPrismGeometry({ tint: sb.tint, rarity: sh.rarity }) : null;
-      if (geo) {
-        this.shield = new THREE.Mesh(geo, rig.material);
+      if (sh && sb?.shield) {
+        this.shield = new THREE.Mesh(buildShieldGeometry({ kind: sb.shield.kind, tint: sb.tint, rarity: sh.rarity }), rig.material);
         rig.sockets.shield.add(this.shield);
       }
     }
@@ -171,8 +148,6 @@ export class ActorViews {
       hurt: h.hurtFlash,
       dead: h.dead,
       deadT: h.deadT,
-      ranged: h.cls === 'weberin',
-      beam: h.beamOn,
     });
     const u = rig.material.userData.u;
     const hurt = h.hurtFlash > 0 ? h.hurtFlash * 3 : 0;

@@ -20,8 +20,6 @@ export class GameAudio {
   private sparkT = 0;
   private meltT = -1;
   private hitT = 0;
-  private refractT = 0;
-  private beamT = 0;
 
   constructor(private readonly a: AudioEngine) {}
 
@@ -49,9 +47,6 @@ export class GameAudio {
       if (e.kind === 'attack') play('swing', e.x, e.y);
       else if (e.kind === 'charge') play('charge', e.x, e.y);
       else if (e.kind === 'roll') play('roll', e.x, e.y);
-      else if (e.kind === 'leap') play('leap', e.x, e.y);
-      else if (e.kind === 'prism') play('prisms', e.x, e.y);
-      else if (e.kind === 'noon') play('noon', e.x, e.y);
     });
     on('hit', (e) => {
       if (g.time - this.hitT < 0.03) return;
@@ -113,17 +108,8 @@ export class GameAudio {
       play('wax', e.x, e.y, { pitch: 1.6, gain: 0.35 });
     });
     on('bossStomp', (e) => play('stomp', e.x, e.y));
-    on('projectileFire', (e) => (e.kind === 'light' ? play('needle', e.x, e.y) : play('projectile', e.x, e.y, e.kind === 'glass' ? { pitch: 1.6, gain: 0.7 } : {})));
-    on('projectileHit', (e) => (e.kind === 'light' ? play('glass', e.x, e.y, { pitch: 1.5, gain: 0.25 }) : play(e.kind === 'glass' ? 'glass' : 'splat', e.x, e.y)));
-    // the Lichtweberin
-    on('flash', (e) => play('flash', e.x, e.y, { gain: 0.6 + e.power * 0.4, pitch: e.power > 0.8 ? 0.8 : 1 }));
-    on('projectileReflect', (e) => play('glass', e.x, e.y, { pitch: 1.2, gain: 0.6 }));
-    on('prismBreak', (e) => play('glass', e.x, e.y, { pitch: 0.75 }));
-    on('refract', (e) => {
-      if (g.time - this.refractT < 0.08) return;
-      this.refractT = g.time;
-      play('needle', e.x2, e.y2, { pitch: 1.6, gain: 0.5 });
-    });
+    on('projectileFire', (e) => play('projectile', e.x, e.y, e.kind === 'glass' ? { pitch: 1.6, gain: 0.7 } : {}));
+    on('projectileHit', (e) => play(e.kind === 'glass' ? 'glass' : 'splat', e.x, e.y));
     on('projectileBounce', (e) => play('glass', e.x, e.y, { pitch: 1.3, gain: 0.6 }));
     on('bellPeal', (e) => play('peal', e.x, e.y));
     on('heroHurt', () => this.a.play('hurt', { gain: 0.8 }));
@@ -144,11 +130,6 @@ export class GameAudio {
       this.lastStride = h.stride;
       // the settlement's beaten earth is softer than the mine's stone
       if (!s.paused && (!h.action || h.action.kind === 'charge')) this.a.play('step', g.inHub ? { pitch: 0.78, gain: 0.7 } : {});
-    }
-    // the sun beam hums in overlapping breaths while it burns
-    if (h.beamOn && !s.paused && g.time - this.beamT > 0.38) {
-      this.beamT = g.time;
-      this.a.play('beam');
     }
     const fireNear = g.inHub ? Math.max(0, 1 - Math.hypot(h.x - FIRE.x, h.y - FIRE.y) / FIRE_RANGE) : 0;
     this.a.setScene({ place: musicPlace(g), tension: tension(g), dark: g.glutState === 'finsternis', active: s.active, fireNear, ambience: g.inHub ? 'hub' : actOf(g.floor) === 2 ? 'cathedral' : 'mine' });

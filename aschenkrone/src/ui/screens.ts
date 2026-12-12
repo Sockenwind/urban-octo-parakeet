@@ -1,9 +1,6 @@
 import { T } from '../i18n/de';
 import type { Game } from '../game/game';
 import { RARITY_COLOR, hex } from '../art/palette';
-import { CLASS_IDS, type ClassId } from '../data/classes';
-
-type TitleChoice = 'start' | 'continue' | 'new' | 'intro';
 
 function fmtTime(s: number): string {
   const m = Math.floor(s / 60);
@@ -51,17 +48,10 @@ export class Screens {
   /**
    * Title screen. Without a save a click anywhere starts; with a save there are
    * "continue" (also a click anywhere) and "new game" (asks once for confirmation).
-   * A new game first asks for the class (`chooseClass`; test starts skip it).
    */
   title(
-    opts: {
-      summary?: string;
-      achievements?: { label: string; list: (onBack: () => void) => HTMLElement };
-      chooseClass?: boolean;
-      /** a picture of each class for the choice (data URL) */
-      portrait?: (cls: ClassId) => string;
-    },
-    onStart: (choice: TitleChoice, cls?: ClassId) => void,
+    opts: { summary?: string; achievements?: { label: string; list: (onBack: () => void) => HTMLElement } },
+    onStart: (choice: 'start' | 'continue' | 'new' | 'intro') => void,
   ): void {
     const hasSave = !!opts.summary;
     const d = this.show(
@@ -84,39 +74,11 @@ export class Screens {
        </div>`,
     );
     let done = false;
-    let choosing = false;
-    const go = (choice: TitleChoice, cls?: ClassId) => {
+    const go = (choice: 'start' | 'continue' | 'new' | 'intro') => {
       if (done) return;
       done = true;
       this.hide();
-      onStart(choice, cls);
-    };
-    /** A new game: ask for the class first (unless this start skips it). */
-    const fresh = (choice: TitleChoice) => {
-      if (!opts.chooseClass) return go(choice);
-      if (choosing) return;
-      choosing = true;
-      d.classList.add('choosing');
-      const box = document.createElement('div');
-      box.className = 'class-choice';
-      const card = (c: ClassId) => {
-        const C = T.classes[c];
-        const art = opts.portrait ? `<img class="class-art" src="${opts.portrait(c)}" alt="">` : '';
-        return `<button class="class-card c-${c}" data-cls="${c}">${art}<b>${C.name}</b><small>${C.role}</small><p>${C.line}</p></button>`;
-      };
-      box.innerHTML = `<h2>${T.classChoice.title}</h2><div class="class-cards">${CLASS_IDS.map(card).join('')}</div><button class="btn class-back">${T.classChoice.back}</button>`;
-      box.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const t = e.target as HTMLElement;
-        const c = t.closest<HTMLElement>('[data-cls]')?.dataset.cls as ClassId | undefined;
-        if (c) return go(choice, c);
-        if (t.closest('.class-back')) {
-          box.remove();
-          d.classList.remove('choosing');
-          choosing = false;
-        }
-      });
-      d.appendChild(box);
+      onStart(choice);
     };
     const btn = (sel: string, f: (b: HTMLButtonElement) => void) => {
       const b = d.querySelector<HTMLButtonElement>(sel);
@@ -125,7 +87,7 @@ export class Screens {
         f(b);
       });
     };
-    btn('.intro-btn', () => (hasSave ? go('intro') : fresh('intro')));
+    btn('.intro-btn', () => go('intro'));
     btn('.ach-btn', () => {
       if (!opts.achievements || d.querySelector('.ach-list')) return;
       const list = opts.achievements.list(() => list.remove());
@@ -134,16 +96,12 @@ export class Screens {
     btn('.continue-btn', () => go('continue'));
     let confirm = false;
     btn('.new-btn', (b) => {
-      if (confirm) return fresh('new');
+      if (confirm) return go('new');
       confirm = true;
       b.textContent = T.titleMenu.confirmNew;
       b.classList.add('warn');
     });
-    d.addEventListener('click', () => {
-      if (d.querySelector('.ach-list') || choosing) return;
-      if (hasSave) go('continue');
-      else fresh('start');
-    });
+    d.addEventListener('click', () => !d.querySelector('.ach-list') && go(hasSave ? 'continue' : 'start'));
   }
 
   death(onRespawn: () => void): void {

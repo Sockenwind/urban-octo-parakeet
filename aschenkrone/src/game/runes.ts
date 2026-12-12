@@ -1,7 +1,6 @@
 import { RUNES, RUNE_BY_ID, RUNE_DROPS, type RuneId, type RuneSkill } from '../data/runes';
 import { floorDef } from '../data/floors';
 import { skillUnlocked } from '../data/skills';
-import { CLASSES } from '../data/classes';
 import type { Enemy, Hero, WorldObject } from './entities';
 import type { Game } from './game';
 
@@ -9,12 +8,11 @@ import type { Game } from './game';
 
 export const hasRune = (h: Hero, id: RuneId): boolean => h.runes[RUNE_BY_ID[id].skill] === id;
 
-/** A rune of the hero's class not found yet (and not lying on the ground): first for skills already learned. */
+/** A rune the hero has not found yet (and is not lying on the ground): first for skills already learned. */
 export function pickNewRune(g: Game): RuneId | null {
   const h = g.hero;
   const lying = new Set(g.objects.filter((o) => o.kind === 'rune' && !o.active).map((o) => o.rune));
-  const bar = CLASSES[h.cls].bar;
-  const open = RUNES.filter((r) => bar.includes(r.skill) && !h.runesFound.includes(r.id) && !lying.has(r.id));
+  const open = RUNES.filter((r) => !h.runesFound.includes(r.id) && !lying.has(r.id));
   if (!open.length) return null;
   const usable = open.filter((r) => skillUnlocked(r.skill, h.level));
   return g.rng.rune.pick(usable.length ? usable : open).id;

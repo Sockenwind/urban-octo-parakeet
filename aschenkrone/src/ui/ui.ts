@@ -22,7 +22,6 @@ import { AchievementToast } from './achievements';
 import { HeroBook } from './heroBook';
 import { RUNE_BY_ID } from '../data/runes';
 import { SKILL_UNLOCK } from '../data/skills';
-import { CLASSES } from '../data/classes';
 import type { VendorId } from '../items/shop';
 import { actOf, floorDef } from '../data/floors';
 import { PAGES_PER_ACT, pageAct } from '../data/pages';
@@ -161,7 +160,6 @@ export class Ui {
     this.lamp.game = g;
     this.dialog.hide();
     this.closeShop();
-    this.hud.setBar(CLASSES[g.hero.cls].bar);
     this.hud.onPotion = () => g.drinkPotion();
     this.hud.onBook = () => this.toggleHeroBook(true, 'talents');
     this.numbers.clear();

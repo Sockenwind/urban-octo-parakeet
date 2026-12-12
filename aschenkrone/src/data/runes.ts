@@ -1,15 +1,11 @@
 import type { SkillId } from './skills';
-import { CLASSES, type ClassId } from './classes';
 
 // Glutrunen (KONZEPT 6.3): three per skill, one of them active. They are found, not bought:
 // tasks of the Chronicler, the first elite of each zone, the pit warden, now and then any elite.
 // Texts: `T.runes`.
 
-export type RuneSkill = Extract<SkillId, 'flammenwirbel' | 'schildsturm' | 'aschenschrei' | 'glutnova' | 'sonnenstrahl' | 'lichtsprung' | 'prismenkranz' | 'mittagsglut'>;
-export const RUNE_SKILLS: readonly RuneSkill[] = ['flammenwirbel', 'schildsturm', 'aschenschrei', 'glutnova', 'sonnenstrahl', 'lichtsprung', 'prismenkranz', 'mittagsglut'];
-
-/** The skills of a class that take runes, in bar order. */
-export const runeSkillsOf = (cls: ClassId): RuneSkill[] => RUNE_SKILLS.filter((s) => CLASSES[cls].bar.includes(s));
+export type RuneSkill = Extract<SkillId, 'flammenwirbel' | 'schildsturm' | 'aschenschrei' | 'glutnova'>;
+export const RUNE_SKILLS: readonly RuneSkill[] = ['flammenwirbel', 'schildsturm', 'aschenschrei', 'glutnova'];
 
 export type RuneId =
   | 'sog'
@@ -23,20 +19,7 @@ export type RuneId =
   | 'kampfruf'
   | 'sonnenfeuer'
   | 'buendel'
-  | 'flaechenbrand'
-  // the Light Weaver (KONZEPT 6.4)
-  | 'faecher'
-  | 'brennglas'
-  | 'nachgluehen'
-  | 'blendwerk'
-  | 'funkenspur'
-  | 'glutsog'
-  | 'splitterkranz'
-  | 'spiegelglas'
-  | 'glasbollwerk'
-  | 'zenit'
-  | 'sonnenbrand'
-  | 'gnadenlicht';
+  | 'flaechenbrand';
 
 export interface RuneDef {
   id: RuneId;
@@ -56,18 +39,6 @@ export const RUNES: readonly RuneDef[] = [
   { id: 'sonnenfeuer', skill: 'glutnova' },
   { id: 'buendel', skill: 'glutnova' },
   { id: 'flaechenbrand', skill: 'glutnova' },
-  { id: 'faecher', skill: 'sonnenstrahl' },
-  { id: 'brennglas', skill: 'sonnenstrahl' },
-  { id: 'nachgluehen', skill: 'sonnenstrahl' },
-  { id: 'blendwerk', skill: 'lichtsprung' },
-  { id: 'funkenspur', skill: 'lichtsprung' },
-  { id: 'glutsog', skill: 'lichtsprung' },
-  { id: 'splitterkranz', skill: 'prismenkranz' },
-  { id: 'spiegelglas', skill: 'prismenkranz' },
-  { id: 'glasbollwerk', skill: 'prismenkranz' },
-  { id: 'zenit', skill: 'mittagsglut' },
-  { id: 'sonnenbrand', skill: 'mittagsglut' },
-  { id: 'gnadenlicht', skill: 'mittagsglut' },
 ];
 
 export const RUNE_BY_ID = Object.fromEntries(RUNES.map((r) => [r.id, r])) as Record<RuneId, RuneDef>;
@@ -113,40 +84,6 @@ export const RUNE_PARAMS = {
   buendelMult: 1.6,
   /** Flächenbrand: radius */
   flaecheRadius: 9,
-  // Sonnenstrahl
-  /** Fächer: three beams spread over this angle (rad), each at this share of the damage */
-  faecherSpread: 0.52,
-  faecherMult: 0.55,
-  /** Brennglas: only the first enemy, but harder */
-  brennglasMult: 1.8,
-  /** Nachglühen: burn of weapon damage per second for seconds */
-  glowDps: 0.25,
-  glowTime: 3,
-  // Lichtsprung
-  /** Blendwerk: the flash stuns instead of blinding */
-  blendStun: 1,
-  /** Funkenspur: burning ground along the leap */
-  spurStep: 0.8,
-  spurLeapDps: 0.35,
-  spurLeapTime: 3,
-  /** Glutsog: glut per enemy in the flash (max) */
-  sogGlut: 6,
-  sogMax: 30,
-  // Prismenkranz
-  /** Splitterkranz: every prism shoots a needle this often (s) at this share of weapon damage */
-  splitterEvery: 1,
-  splitterMult: 0.5,
-  splitterRange: 8,
-  /** Spiegelglas: reflected projectiles hit this much harder */
-  spiegelMult: 2,
-  /** Bollwerk aus Glas: a prism takes this share off one hit, then breaks */
-  glasAbsorb: 0.6,
-  // Mittagsglut
-  zenitTime: 9,
-  /** Sonnenbrand: enemies in the light burn (weapon damage per second) */
-  sonnenbrandDps: 0.2,
-  /** Gnadenlicht: share of maximum life healed per second */
-  gnadeHeal: 0.03,
 } as const;
 
 export const RUNE_DROPS = {

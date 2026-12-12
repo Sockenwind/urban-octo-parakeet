@@ -7,7 +7,6 @@ import type { CameraRig } from './cameraRig';
 import type { FlatBatch } from './flatBatch';
 import type { LightPool } from './lightPool';
 import type { Particles } from './particles';
-import { attachWeaverFx } from './weaverFx';
 
 interface Decal {
   x: number;
@@ -41,7 +40,6 @@ const FX_COLORS: Record<FxKind, number> = {
   shadow: 0x2a1640,
   sparks: PAL.emberLight,
   fire: PAL.ember,
-  light: PAL.sunlight,
 };
 
 const tc = new THREE.Color();
@@ -73,7 +71,7 @@ export class Fx {
       if (e.fx === 'blood' || e.fx === 'ash' || e.fx === 'wax' || e.fx === 'shadow') {
         P.emit({ x: e.x, y: e.z, z: e.y, vx: (dx / l) * 2.5, vz: (dy / l) * 2.5, up: 2.5, spread: 2.2, grav: 9, life: 0.6, size: 0.12, sizeEnd: 0.08, color: col, add: false, alpha: 0.95, count: n, drag: 1 });
       }
-      P.emit({ x: e.x, y: e.z, z: e.y, vx: (dx / l) * 3, vz: (dy / l) * 3, up: 3, spread: 4, grav: 8, life: 0.35, size: 0.09, color: e.fx === 'light' ? PAL.sunlight : e.fire ? PAL.ember : PAL.emberLight, intensity: 3, count: e.crit ? 10 : 5 });
+      P.emit({ x: e.x, y: e.z, z: e.y, vx: (dx / l) * 3, vz: (dy / l) * 3, up: 3, spread: 4, grav: 8, life: 0.35, size: 0.09, color: e.fire ? PAL.ember : PAL.emberLight, intensity: 3, count: e.crit ? 10 : 5 });
       if (e.crit) P.emit({ x: e.x, y: e.z, z: e.y, life: 0.12, size: 1.3, sizeEnd: 0.4, color: PAL.flame, intensity: 2.5, count: 1 });
       if ((e.fx === 'blood' || e.fx === 'ash') && Math.random() < 0.35) this.addDecal(e.x + (dx / l) * 0.5, e.y + (dy / l) * 0.5, 0.6 + Math.random() * 0.5, col, 0.75);
     });
@@ -157,10 +155,6 @@ export class Fx {
       this.addLight(e.x, 1.5, e.y, PAL.emberLight, 18, 9, 0.8);
     });
     on('projectileHit', (e) => {
-      if (e.kind === 'light') {
-        P.emit({ x: e.x, y: 1.1, z: e.y, up: 1.5, spread: 2.5, grav: 5, life: 0.25, size: 0.07, color: PAL.sunlight, intensity: 3.5, count: 5 });
-        return;
-      }
       if (e.kind === 'glass') {
         for (const c of [PAL.glassBlue, PAL.glassRose, PAL.glassAmber]) P.emit({ x: e.x, y: 1.1, z: e.y, up: 2.5, spread: 3, grav: 9, life: 0.45, size: 0.08, color: c, intensity: 3, count: 4 });
         this.addLight(e.x, 1.2, e.y, 0xa8c0ff, 6, 4, 0.2);
@@ -236,7 +230,6 @@ export class Fx {
       P.emit({ x: e.x, y: 0.6, z: e.y, up: 3, spread: 1.5, grav: 2, life: 0.9, size: 0.1, color: PAL.flame, intensity: 3, count: 24 });
     });
     on('shake', (e) => this.cam.shake(e.amount));
-    attachWeaverFx(g, on, P, (x, y, z, c, i, d, l) => this.addLight(x, y, z, c, i, d, l), (k) => (this.cam.punch = Math.max(this.cam.punch, k)));
     on('floorStart', () => {
       this.decals = [];
       this.temps = [];

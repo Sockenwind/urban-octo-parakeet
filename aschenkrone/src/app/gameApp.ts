@@ -22,8 +22,6 @@ import { buildAchievementList } from '../ui/achievements';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { actStart } from '../data/floors';
 import { releaseFigures } from '../art/figures';
-import { classEmblem as classPortrait } from '../art/talentIcons';
-import type { ClassId } from '../data/classes';
 
 export class GameApp {
   game: Game;
@@ -75,7 +73,7 @@ export class GameApp {
     if (loaded.broken) this.slot.clear();
     const seed = this.loaded?.seed ?? cfg.seed ?? (Math.random() * 2 ** 32) >>> 0;
     // a loaded game always continues in the settlement; the lift knows the way back down
-    this.game = this.createGame(seed, this.loaded ? null : cfg.floor, this.loaded ?? undefined, cfg.cls ?? 'ritter');
+    this.game = this.createGame(seed, this.loaded ? null : cfg.floor, this.loaded ?? undefined);
     const flush = () => {
       if (this.started) this.slot.write(this.game);
       if (this.achievements.ach.dirty) this.achievements.write();
@@ -89,9 +87,9 @@ export class GameApp {
     this.loop = new FixedLoop(1 / 60, (dt) => this.step(dt), (a, fdt) => this.render(a, fdt));
   }
 
-  /** New game object; `floor` null or 0 starts in the settlement. A save brings its own class. */
-  createGame(seed: number, floor: number | null, save?: SaveData, cls: ClassId = 'ritter'): Game {
-    const g = new Game(seed, save?.hero.cls ?? cls);
+  /** New game object; `floor` null or 0 starts in the settlement. */
+  createGame(seed: number, floor: number | null, save?: SaveData): Game {
+    const g = new Game(seed);
     if (save) applySave(g, save);
     if (floor) g.startFloor(floor);
     else g.startHub();
@@ -119,10 +117,10 @@ export class GameApp {
     return g;
   }
 
-  newRun(cls: ClassId): void {
+  newRun(): void {
     this.slot.clear();
     const seed = (Math.random() * 2 ** 32) >>> 0;
-    this.game = this.createGame(seed, null, undefined, cls);
+    this.game = this.createGame(seed, null);
     if (this.started) this.slot.write(this.game);
   }
 
@@ -146,18 +144,16 @@ export class GameApp {
     (window as unknown as { __startup: string }).__startup = report() + ` · ready ${performance.now().toFixed(0)} ms after navigation`;
     this.loop.start();
     const s = this.loaded;
-    const summary = s ? T.titleMenu.summary(T.classes[s.hero.cls].name, s.hero.level, T.titleMenu.depth(s.progress.maxFloor), fmtTime(s.stats.time)) : undefined;
+    const summary = s ? T.titleMenu.summary(s.hero.level, T.titleMenu.depth(s.progress.maxFloor), fmtTime(s.stats.time)) : undefined;
     const achievements = { label: this.achLabel(), list: (back: () => void) => buildAchievementList(this.achievements.ach, back) };
-    // test starts (?seed, ?floor, ?class) play the class they were given
-    const chooseClass = this.cfg.cls === null && this.slot.enabled;
-    this.ui.screens.title({ summary, achievements, chooseClass, portrait: classPortrait }, async (choice, cls) => {
+    this.ui.screens.title({ summary, achievements }, async (choice) => {
       // audio needs the click as user gesture; wait briefly so the intro starts with sound. Meanwhile the figures
       // built behind the title get their bodies.
       await Promise.all([Promise.race([this.audio.start().catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]), releaseFigures()]);
       if (choice === 'new' && this.loaded) {
         this.loaded = null;
-        this.newRun(cls ?? 'ritter');
-      } else if (!this.loaded && cls && cls !== this.game.hero.cls) this.newRun(cls);
+        this.newRun();
+      }
       const begin = () => {
         this.started = true;
         this.slot.write(this.game);
@@ -182,22 +178,17 @@ export class GameApp {
     root.classList.add('cinematic');
     const music = this.audio.ctx && this.audio.musicOut() ? scheduleIntroAudio(this.audio.ctx, this.audio.musicOut()!, this.audio.ctx.currentTime + 0.05) : null;
     this.audio.duckAmbience(true);
-    const intro = new Intro(
-      this.view.core,
-      root,
-      {
-        onDone: () => {
-          this.intro = null;
-          this.skipIntro = null;
-          root.classList.remove('cinematic');
-          this.audio.duckAmbience(false);
-          storage().set(KEYS.introSeen, '1');
-          intro.dispose();
-          onDone();
-        },
+    const intro = new Intro(this.view.core, root, {
+      onDone: () => {
+        this.intro = null;
+        this.skipIntro = null;
+        root.classList.remove('cinematic');
+        this.audio.duckAmbience(false);
+        storage().set(KEYS.introSeen, '1');
+        intro.dispose();
+        onDone();
       },
-      { cls: this.game.hero.cls },
-    );
+    });
     this.skipIntro = () => {
       music?.stop();
       intro.finish();
@@ -234,7 +225,7 @@ export class GameApp {
         restart: () => {
           this.paused = false;
           this.ui.screens.hide();
-          this.newRun(this.game.hero.cls);
+          this.newRun();
         },
       }),
     );

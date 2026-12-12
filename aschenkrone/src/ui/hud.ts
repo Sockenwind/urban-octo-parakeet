@@ -1,7 +1,7 @@
 import { skillIcon } from '../art/icons';
 import { ELITE_COLORS } from '../data/enemies';
 import { HERO, xpToNext } from '../data/balance';
-import { SKILLS, SKILL_PARAMS, SKILL_UNLOCK, skillUnlocked, type SkillId } from '../data/skills';
+import { SKILLS, SKILL_BAR, SKILL_PARAMS, SKILL_UNLOCK, skillUnlocked, type SkillId } from '../data/skills';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
 import { currentQuest, questComplete, questProgress } from '../game/quests';
@@ -74,7 +74,6 @@ export class Hud {
   private xpFill!: HTMLDivElement;
   private xpText!: HTMLDivElement;
   private slots: Slot[] = [];
-  private barKey = '';
   private floorEl!: HTMLDivElement;
   private shardEl!: HTMLDivElement;
   private shardsShown = -1;
@@ -112,29 +111,13 @@ export class Hud {
     this.badge.addEventListener('mousedown', (e) => {
       if (e.button === 0) this.onBook?.();
     });
-    this.top = document.createElement('div');
-    this.top.className = 'hud-top';
-    this.top.innerHTML = `<div class="floor-label"></div><div class="shard-count"></div><div class="quest-track"></div><div class="enemy-bar"><div class="name"></div><div class="bar"><div class="fill"></div><div class="marks"></div></div><div class="affixes"></div></div>`;
-    this.floorEl = this.top.querySelector('.floor-label')!;
-    this.shardEl = this.top.querySelector('.shard-count')!;
-    this.questEl = this.top.querySelector('.quest-track')!;
-    this.enemyBar = this.top.querySelector('.enemy-bar')!;
-  }
-
-  /** Build the skill bar of a class (left mouse, right mouse, 1, 2, 3, space, then the potion). */
-  setBar(skills: readonly SkillId[]): void {
-    const key = skills.join(',');
-    if (key === this.barKey) return;
-    this.barKey = key;
     const bar = this.el.querySelector('.skills')!;
-    bar.innerHTML = '';
-    this.slots = [];
-    const ids: (SkillId | 'potion')[] = [...skills, 'potion'];
+    const ids: (SkillId | 'potion')[] = [...SKILL_BAR, 'potion'];
     for (const id of ids) {
       const info = T.skills[id];
       const el = document.createElement('div');
       el.className = 'slot ui-block';
-      const cost = id === 'potion' ? '' : id === 'glutnova' ? T.costAll : id === 'sonnenstrahl' ? T.weaver.costPerSecond(SKILLS[id].cost) : SKILLS[id].cost ? T.costGlut(SKILLS[id].cost) : '';
+      const cost = id === 'potion' ? '' : id === 'glutnova' ? T.costAll : SKILLS[id].cost ? T.costGlut(SKILLS[id].cost) : '';
       const cdTxt = id !== 'potion' && SKILLS[id].cooldown ? ' · ' + T.cooldown(SKILLS[id].cooldown) : '';
       const lock = id === 'potion' || SKILL_UNLOCK[id] <= 1 ? '' : `<div class="lock">${T.skillLockShort(SKILL_UNLOCK[id])}</div>`;
       el.innerHTML = `<img src="${skillIcon(id)}" alt=""><div class="cd"></div><div class="key">${info.key}</div><div class="extra"></div>${lock}
@@ -148,6 +131,13 @@ export class Hud {
         });
       }
     }
+    this.top = document.createElement('div');
+    this.top.className = 'hud-top';
+    this.top.innerHTML = `<div class="floor-label"></div><div class="shard-count"></div><div class="quest-track"></div><div class="enemy-bar"><div class="name"></div><div class="bar"><div class="fill"></div><div class="marks"></div></div><div class="affixes"></div></div>`;
+    this.floorEl = this.top.querySelector('.floor-label')!;
+    this.shardEl = this.top.querySelector('.shard-count')!;
+    this.questEl = this.top.querySelector('.quest-track')!;
+    this.enemyBar = this.top.querySelector('.enemy-bar')!;
   }
 
   /** Let a skill slot glow for a moment (just learned). */
@@ -202,7 +192,7 @@ export class Hud {
         }
         const cd = skillCooldown(s, sl.id);
         if (cd) cdFrac = h.cooldowns[sl.id] / cd;
-        const cost = sl.id === 'glutnova' ? SKILL_PARAMS.novaMin : sl.id === 'sonnenstrahl' ? 1 : Math.round(def.cost * s.glutCostMult);
+        const cost = sl.id === 'glutnova' ? SKILL_PARAMS.novaMin : Math.round(def.cost * s.glutCostMult);
         disabled = h.glut < cost;
         sl.extra.textContent = h.cooldowns[sl.id] > 0 ? Math.ceil(h.cooldowns[sl.id]).toString() : '';
       }

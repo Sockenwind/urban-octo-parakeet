@@ -1,7 +1,6 @@
 import type { EliteAffixId, EnemyDef } from '../data/enemies';
 import type { NpcId } from '../data/hub';
-import { noCooldowns, type SkillId } from '../data/skills';
-import type { ClassId } from '../data/classes';
+import type { SkillId } from '../data/skills';
 import type { TalentRanks } from '../data/talents';
 import { noMaterials, type Materials } from '../data/crafting';
 import type { RuneId, RuneSkill } from '../data/runes';
@@ -15,14 +14,11 @@ export interface Status {
   vulnT: number;
   /** wax-sworn: fire softens the wax, they move at half speed for … s */
   slowT: number;
-  /** dazzled by the weaver's flash: slower and more vulnerable for … s */
-  dazzleT: number;
 }
 
-export const newStatus = (): Status => ({ burnDps: 0, burnT: 0, stunT: 0, vulnT: 0, slowT: 0, dazzleT: 0 });
+export const newStatus = (): Status => ({ burnDps: 0, burnT: 0, stunT: 0, vulnT: 0, slowT: 0 });
 
-/** knight: whirl, charge, shout, nova; weaver: leap, prism, noon; both: attack (swing or needle), roll, interact */
-export type HeroActionKind = 'attack' | 'whirl' | 'charge' | 'shout' | 'nova' | 'leap' | 'prism' | 'noon' | 'roll' | 'interact';
+export type HeroActionKind = 'attack' | 'whirl' | 'charge' | 'shout' | 'nova' | 'roll' | 'interact';
 
 export interface HeroAction {
   kind: HeroActionKind;
@@ -58,8 +54,6 @@ export interface QueuedSkill {
 }
 
 export class Hero {
-  /** Ash Knight or Light Weaver (fixed for a game) */
-  cls: ClassId = 'ritter';
   x = 0;
   y = 0;
   px = 0;
@@ -85,7 +79,7 @@ export class Hero {
   path: { x: number; y: number }[] = [];
   pathGoal: { x: number; y: number } | null = null;
   repathT = 0;
-  cooldowns: Record<SkillId, number> = noCooldowns();
+  cooldowns: Record<SkillId, number> = { glutschlag: 0, flammenwirbel: 0, schildsturm: 0, aschenschrei: 0, glutnova: 0, rolle: 0 };
   invulnT = 0;
   shoutT = 0;
   lastHurt = -99;
@@ -108,25 +102,6 @@ export class Hero {
   ashShieldT = 0;
   /** knocked off the feet by a bell's peal: no moving, no skills for … s */
   stunT = 0;
-  // ---- the Light Weaver
-  /** Sonnenstrahl: held (by the controller) at an aim point; burning right now; time to the next tick; length of each ray */
-  beam = false;
-  beamX = 0;
-  beamY = 0;
-  beamOn = false;
-  beamTick = 0;
-  beamLens = [0, 0, 0];
-  /** seconds the beam has burnt without a break (Gebündeltes Licht) */
-  beamHeld = 0;
-  /** Prismenkranz: seconds left, prisms still whole (Bollwerk aus Glas), their angle, time to the next splinter needle */
-  prismT = 0;
-  prisms = 0;
-  prismAngle = 0;
-  prismShot = 0;
-  prismTick = 0;
-  /** Mittagsglut: seconds left at full light; time to the next Sonnenbrand tick */
-  noonT = 0;
-  noonTick = 0;
   moving = false;
   dead = false;
   deadT = 0;
@@ -212,19 +187,10 @@ export interface Projectile {
   ttl: number;
   radius: number;
   alive: boolean;
-  /** wax fire (candle monks), a shard of light (glass angels) or the weaver's needle */
-  kind: 'wax' | 'glass' | 'light';
+  /** wax fire (candle monks) or a shard of light (glass angels) */
+  kind: 'wax' | 'glass';
   /** times it still bounces off a wall */
   bounces: number;
-  /** fired by the hero (or thrown back by a prism): hits enemies, `dmg` is the weapon damage multiplier */
-  hero?: boolean;
-  /** a basic-attack needle: scales with the weapon's swing and gives glut */
-  basic?: boolean;
-  /** Durchschlag: how many more enemies the needle passes through, and the one it just passed (not hit twice) */
-  pierce?: number;
-  lastHit?: number;
-  /** the enemy that fired it (a prism throws it back there) */
-  ownerId?: number;
 }
 
 export type ObjectKind = 'brazier' | 'chest' | 'exit' | 'npc' | 'page' | 'rune';

@@ -19,13 +19,10 @@ export function isTwoHanded(it: Item | null | undefined): boolean {
 }
 
 /**
- * Why `item` can't be equipped right now: weapons and off hands of the other class ('class');
- * a shield or prism doesn't fit beside a two-handed weapon ('hands');
+ * Why `item` can't be equipped right now: a shield doesn't fit beside a two-handed weapon ('hands');
  * a two-handed weapon puts the shield into the bag, which needs room for it ('full').
  */
-export function equipProblem(h: Hero, item: Item): 'hands' | 'full' | 'class' | null {
-  const base = BASE_BY_ID[item.base];
-  if (base?.cls && base.cls !== h.cls) return 'class';
+export function equipProblem(h: Hero, item: Item): 'hands' | 'full' | null {
   if (item.slot === 'shield' && isTwoHanded(h.equipment.weapon)) return 'hands';
   if (isTwoHanded(item) && h.equipment.shield) {
     // the weapon's bag cell takes the old weapon, so the shield needs another free cell (or that one, if no weapon was worn)

@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { startServer } from './server.mjs';
 
-const ALL = ['gallery', 'gallery2', 'weapons', 'dungeon', 'combat', 'dark', 'skills', 'nova', 'loot', 'boss', 'hub', 'hub-forge', 'hub-shop', 'hub-talk', 'hub-lift', 'room-storage', 'room-camp', 'room-carts', 'room-chapel', 'room-grotto', 'room-pillars', 'room-ossuary', 'room-collapsed', 'room-nave', 'room-pews', 'room-tombs', 'room-glass', 'room-wax', 'cathedral', 'saint', 'page', 'page-read', 'journal', 'herobook', 'herobook-runes', 'rune', 'unlock', 'forge', 'forge-offer', 'lamp', 'weaver-beam', 'weaver-noon', 'weaver-leap', 'weaver-book', 'weaver-runes', 'bench'];
+const ALL = ['gallery', 'gallery2', 'weapons', 'dungeon', 'combat', 'dark', 'skills', 'nova', 'loot', 'boss', 'hub', 'hub-forge', 'hub-shop', 'hub-talk', 'hub-lift', 'room-storage', 'room-camp', 'room-carts', 'room-chapel', 'room-grotto', 'room-pillars', 'room-ossuary', 'room-collapsed', 'room-nave', 'room-pews', 'room-tombs', 'room-glass', 'room-wax', 'cathedral', 'saint', 'page', 'page-read', 'journal', 'herobook', 'herobook-runes', 'rune', 'unlock', 'forge', 'forge-offer', 'lamp', 'bench'];
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 // --docs additionally writes compact JPEGs for the README into docs/bilder
 const docs = process.argv.includes('--docs');
@@ -14,8 +14,7 @@ const GALLERY = {
   gallery: '?scene=gallery&still=1',
   gallery2: '?scene=gallery&still=1&act=2',
   weapons: '?scene=gallery&weapons=1',
-  'portrait-hero': '?scene=gallery&still=1&portrait=hero,weberin',
-  'portrait-weaver': '?scene=gallery&still=1&portrait=weberin,weberin&turn=2.6',
+  'portrait-hero': '?scene=gallery&still=1&portrait=hero',
   'portrait-act1': '?scene=gallery&still=1&portrait=aschling,salzgraeber,kerzenmoench,schattenbrut',
   'portrait-boss': '?scene=gallery&still=1&portrait=grubenvogt,wachsheilige',
   'portrait-act2': '?scene=gallery&still=1&portrait=wachsgeweihter,glasengel,glockentraeger',

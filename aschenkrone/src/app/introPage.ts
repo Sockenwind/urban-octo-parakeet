@@ -2,7 +2,6 @@ import { RenderCore } from '../render/renderer';
 import { Intro } from '../cutscene/intro';
 import { renderIntroWav, scheduleIntroAudio } from '../cutscene/introAudio';
 import { T } from '../i18n/de';
-import { isClassId } from '../data/classes';
 
 declare global {
   interface Window {
@@ -13,18 +12,14 @@ declare global {
 /**
  * ?scene=intro           – watch the intro on its own (click to start, with sound)
  * ?scene=intro&capture=1 – deterministic frame-by-frame rendering for e2e/render-intro.mjs
- * &class=weberin         – with the Lichtweberin as the hero
  */
 export function runIntroPage(canvas: HTMLCanvasElement): void {
-  const params = new URLSearchParams(location.search);
-  const capture = params.has('capture');
-  const cls = params.get('class');
-  const hero = { cls: isClassId(cls) ? cls : undefined };
+  const capture = new URLSearchParams(location.search).has('capture');
   const core = new RenderCore(canvas, 'high', { preserve: capture });
   window.addEventListener('resize', () => core.resize());
   const ui = document.getElementById('ui')!;
   if (capture) {
-    const intro = new Intro(core, ui, {}, { capture: true, ...hero });
+    const intro = new Intro(core, ui, {}, { capture: true });
     window.__intro = {
       duration: intro.duration,
       frame: (t: number) => {
@@ -48,7 +43,7 @@ export function runIntroPage(canvas: HTMLCanvasElement): void {
   ui.appendChild(start);
   start.addEventListener('click', () => {
     start.remove();
-    const intro = new Intro(core, ui, { onDone: () => location.reload() }, hero);
+    const intro = new Intro(core, ui, { onDone: () => location.reload() });
     const ctx = new AudioContext();
     const audio = scheduleIntroAudio(ctx, ctx.destination, ctx.currentTime + 0.05);
     const skip = () => {

@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import type { Rig } from '../art/kit';
 import { buildFigure, buildHero } from '../art/figures';
-import { buildPrismGeometry } from '../art/models/shields';
 import { buildWeaponGeometry } from '../art/models/weapons';
 import { floorTextures } from '../art/textures';
 import { BASE_BY_ID } from '../data/bases';
@@ -20,14 +19,6 @@ function makeFigure(id: string): { rig: Rig; label: string } {
     const sword = BASE_BY_ID.kurzschwert;
     rig.sockets.hand.add(new THREE.Mesh(buildWeaponGeometry({ kind: sword.weapon!.kind, tint: sword.tint, rarity: 'common' }), rig.material));
     return { rig, label: 'Held' };
-  }
-  if (id === 'weberin') {
-    const rig = buildHero(null, 'weberin');
-    const rod = BASE_BY_ID.weidenrute;
-    rig.sockets.hand.add(new THREE.Mesh(buildWeaponGeometry({ kind: rod.weapon!.kind, tint: rod.tint, rarity: 'common' }), rig.material));
-    const prism = BASE_BY_ID.salzprisma;
-    rig.sockets.shield.add(new THREE.Mesh(buildPrismGeometry({ tint: prism.tint, rarity: 'common' }), rig.material));
-    return { rig, label: T.classes.weberin.name };
   }
   if (id in ENEMIES) {
     const rig = buildEnemyRig(id as EnemyTypeId);
@@ -75,7 +66,7 @@ export function runPortraitSheet(canvas: HTMLCanvasElement, ids: string[], shot:
   const tall = Math.max(...widths.map((w) => w.h));
   let x = -total / 2;
   const pose = (f: (typeof figs)[number], time: number) => {
-    if (f.id === 'hero' || f.id === 'weberin') poseHero(f.rig, { action: action ? 'attack' : null, p: 0.3, walk: 0, stride: 0, time, hurt: 0, dead: false, deadT: 0, ranged: f.id === 'weberin' });
+    if (f.id === 'hero') poseHero(f.rig, { action: action ? 'attack' : null, p: 0.3, walk: 0, stride: 0, time, hurt: 0, dead: false, deadT: 0 });
     else if (f.id in ENEMIES)
       poseEnemy(f.rig, {
         type: f.id as EnemyTypeId,

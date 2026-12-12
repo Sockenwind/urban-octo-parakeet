@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { RUNES, runeSkillsOf, runesOf } from '../src/data/runes';
-import { SKILL_UNLOCK } from '../src/data/skills';
-import { CLASSES } from '../src/data/classes';
+import { RUNES } from '../src/data/runes';
+import { SKILL_BAR, SKILL_UNLOCK } from '../src/data/skills';
 import { TALENTS, TIER_GATE, canLearn, ranksValid, sumTalents, talentPoints, type TalentId } from '../src/data/talents';
 import { hurtHero, killEnemy } from '../src/game/combat';
 import { Game } from '../src/game/game';
@@ -37,8 +36,7 @@ function learn(g: Game, id: TalentId, n: number): void {
 
 describe('skills by level', () => {
   it('only Glutschlag and the roll at level 1; the others open one after another', () => {
-    expect(CLASSES.ritter.bar.filter((s) => SKILL_UNLOCK[s] === 1)).toEqual(['glutschlag', 'rolle']);
-    expect(CLASSES.weberin.bar.filter((s) => SKILL_UNLOCK[s] === 1)).toEqual(['lichtnadel', 'rolle']);
+    expect(SKILL_BAR.filter((s) => SKILL_UNLOCK[s] === 1)).toEqual(['glutschlag', 'rolle']);
     const g = heroAt(1);
     quietSpot(g);
     const fails: string[] = [];
@@ -149,9 +147,8 @@ describe('talents', () => {
 });
 
 describe('Glutrunen', () => {
-  it('twelve runes per class, three per skill, every one with a text', () => {
-    expect(RUNES.length).toBe(24);
-    for (const cls of ['ritter', 'weberin'] as const) expect(runeSkillsOf(cls).flatMap((s) => runesOf(s)).length).toBe(12);
+  it('twelve runes, three per skill, every one with a text', () => {
+    expect(RUNES.length).toBe(12);
     for (const r of RUNES) expect(T.heroBook.runes.texts[r.id].text).not.toMatch(/undefined|NaN/);
   });
 

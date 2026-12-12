@@ -43,7 +43,6 @@ function dropShards(g: Game, piles: number, level: number, x: number, y: number,
 
 export function onEnemyKilled(g: Game, e: Enemy): void {
   const rng = g.rng.loot;
-  const cls = g.hero.cls;
   const n = e.def.sparks * (e.elite ? 2 : 1);
   for (let i = 0; i < n; i++) spawnPickup(g, 'spark', e.x, e.y);
   if (e.def.behavior !== 'shadow' && rng.chance(LOOT.potionChance)) spawnPickup(g, 'potion', e.x, e.y);
@@ -53,17 +52,17 @@ export function onEnemyKilled(g: Game, e: Enemy): void {
   else if (e.elite) dropShards(g, ECONOMY.elitePiles, ilvl, e.x, e.y);
   else if (e.def.behavior !== 'shadow' && rng.chance(ECONOMY.dropChance)) dropShards(g, 1, ilvl, e.x, e.y);
   if (e.boss) {
-    dropItem(g, generateItem(rng, ilvl + 1, { unique: e.def.id === 'wachsheilige' ? BOSS_UNIQUE.wachsheilige : BOSS_UNIQUE.grubenvogt, cls }), e.x, e.y);
-    dropItem(g, generateItem(rng, ilvl + 1, { rarity: rollRarity(rng, w, 'rare'), cls }), e.x, e.y);
-    for (let i = 0; i < LOOT.bossItems - 2; i++) dropItem(g, generateItem(rng, ilvl + 1, { rarity: rollRarity(rng, w, 'magic'), cls }), e.x, e.y);
+    dropItem(g, generateItem(rng, ilvl + 1, { unique: e.def.id === 'wachsheilige' ? BOSS_UNIQUE.wachsheilige : BOSS_UNIQUE.grubenvogt }), e.x, e.y);
+    dropItem(g, generateItem(rng, ilvl + 1, { rarity: rollRarity(rng, w, 'rare') }), e.x, e.y);
+    for (let i = 0; i < LOOT.bossItems - 2; i++) dropItem(g, generateItem(rng, ilvl + 1, { rarity: rollRarity(rng, w, 'magic') }), e.x, e.y);
     return;
   }
   if (e.elite) {
-    for (let i = 0; i < LOOT.eliteItems; i++) dropItem(g, generateItem(rng, ilvl, { rarity: rollRarity(rng, w, 'magic'), cls }), e.x, e.y);
+    for (let i = 0; i < LOOT.eliteItems; i++) dropItem(g, generateItem(rng, ilvl, { rarity: rollRarity(rng, w, 'magic') }), e.x, e.y);
     return;
   }
   if (e.def.behavior === 'shadow') return;
-  if (rng.chance(LOOT.normalChance)) dropItem(g, generateItem(rng, ilvl, { rarity: rollRarity(rng, w), cls }), e.x, e.y);
+  if (rng.chance(LOOT.normalChance)) dropItem(g, generateItem(rng, ilvl, { rarity: rollRarity(rng, w) }), e.x, e.y);
 }
 
 export function openChest(g: Game, o: WorldObject): void {
@@ -75,7 +74,7 @@ export function openChest(g: Game, o: WorldObject): void {
   const ilvl = enemyLevelForFloor(g.floor) + 1;
   for (let i = 0; i < n; i++) {
     const r: Rarity = rollRarity(rng, g.lootWeights(), i === 0 ? 'magic' : 'common');
-    dropItem(g, generateItem(rng, ilvl, { rarity: r, cls: g.hero.cls }), o.x, o.y);
+    dropItem(g, generateItem(rng, ilvl, { rarity: r }), o.x, o.y);
   }
   if (rng.chance(LOOT.chestPotionChance)) spawnPickup(g, 'potion', o.x, o.y);
   dropShards(g, ECONOMY.chestPiles, ilvl, o.x, o.y, 1.5);

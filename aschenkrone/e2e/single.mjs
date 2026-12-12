@@ -10,9 +10,6 @@ page.on('pageerror', (e) => errors.push(String(e)));
 await page.goto('file://' + resolve('dist-single/aschenkrone.html') + '?intro=0');
 await page.waitForSelector('.title-screen', { timeout: 30000 });
 await page.click('.title-screen');
-// a stored profile asks for the class first
-const card = await page.waitForSelector('.class-card', { timeout: 3000 }).catch(() => null);
-if (card) await card.click();
 await page.mouse.click(760, 300);
 await page.waitForTimeout(2500);
 const moved = await page.evaluate(() => {

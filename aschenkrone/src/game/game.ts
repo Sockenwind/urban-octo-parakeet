@@ -5,8 +5,7 @@ import { HERO, LOOT, SCALING, enemyLevelForFloor, type GlutState } from '../data
 import { ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
 import { FLOORS, waypointsUpTo, type ZoneId } from '../data/floors';
 import type { SkillId } from '../data/skills';
-import { generateItem, itemScore, startLantern, startOffhand, startWeapon } from '../items/itemGen';
-import type { ClassId } from '../data/classes';
+import { generateItem, itemScore, startLantern, startShield, startWeapon } from '../items/itemGen';
 import type { TradeResult, VendorId } from '../items/shop';
 import { endAct, enterFloor, enterHub } from './places';
 import { buyPotionFrom, buyWare, sellFromInventory } from './trading';
@@ -117,14 +116,13 @@ export class Game {
   readonly rng: { ai: Rng; loot: Rng; combat: Rng; spawn: Rng; rune: Rng; forge: Rng };
   private ids = 1;
 
-  constructor(seed: number, cls: ClassId = 'ritter') {
+  constructor(seed: number) {
     this.seed = seed >>> 0;
     const base = new Rng(this.seed);
     this.rng = { ai: base.fork('ai'), loot: base.fork('loot'), combat: base.fork('combat'), spawn: base.fork('spawn'), rune: base.fork('rune'), forge: base.fork('forge') };
     const h = this.hero;
-    h.cls = cls;
-    h.equipment.weapon = startWeapon(cls);
-    h.equipment.shield = startOffhand(cls);
+    h.equipment.weapon = startWeapon();
+    h.equipment.shield = startShield();
     h.equipment.lantern = startLantern();
     this.recomputeStats();
     h.hp = h.stats.maxHp;
@@ -149,7 +147,7 @@ export class Game {
   recomputeStats(): void {
     const h = this.hero;
     const prevMax = h.stats?.maxHp ?? 0;
-    h.stats = computeStats(h.level, h.equipment, h.talents, h.cls);
+    h.stats = computeStats(h.level, h.equipment, h.talents);
     if (prevMax > 0 && h.stats.maxHp !== prevMax) h.hp = Math.max(1, Math.round((h.hp / prevMax) * h.stats.maxHp));
     h.hp = Math.min(h.hp, h.stats.maxHp);
     h.glut = Math.min(h.glut, h.stats.glutMax);
@@ -287,7 +285,7 @@ export class Game {
   debugLoot(): void {
     const h = this.hero;
     RARITIES.forEach((r: Rarity, i) => {
-      const item = generateItem(this.rng.loot, Math.max(1, enemyLevelForFloor(this.floor) + 1), { rarity: r, cls: this.hero.cls });
+      const item = generateItem(this.rng.loot, Math.max(1, enemyLevelForFloor(this.floor) + 1), { rarity: r });
       const a = (i / RARITIES.length) * Math.PI * 2 + 0.4;
       dropItem(this, item, h.x + Math.sin(a) * 1.6, h.y + Math.cos(a) * 1.6);
     });

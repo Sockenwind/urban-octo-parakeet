@@ -6,9 +6,7 @@ import { moveCircle } from '../world/collision';
 import { clearLine } from '../world/pathfinding';
 import type { Enemy, HeroAction, HeroActionKind, QueuedSkill } from './entities';
 import type { Game } from './game';
-import { damageEnemy, heroHitCtx, killEnemy } from './combat';
-import { fireBasicNeedle, fireNoon, progressLeap, raisePrisms } from './weaverActions';
-import { CLASSES } from '../data/classes';
+import { damageEnemy, killEnemy } from './combat';
 import { openChest } from './lootSystem';
 import { takePage } from './journal';
 import { takeRune } from './runes';
@@ -26,9 +24,6 @@ export function startAction(g: Game, kind: HeroActionKind, tx: number, ty: numbe
     charge: [0.2, 0, 0.9],
     shout: [SKILL_PARAMS.shoutDuration, 0.3, 0.7],
     nova: [SKILL_PARAMS.novaDuration, 0.45, 0.75],
-    leap: [0.2, 0, 0.9],
-    prism: [0.4, 0.5, 0.75],
-    noon: [0.6, 0.45, 0.8],
     roll: [SKILL_PARAMS.rollDuration, 0, 0.95],
     interact: [0.3, 1, 1],
   };
@@ -60,8 +55,7 @@ export function tryStartSkill(g: Game, q: QueuedSkill): boolean {
     if (g.time - q.t < 0.02) g.bus.emit('fail', { reason: 'cooldown' });
     return false;
   }
-  // the held beam only needs a spark of glut to start; it pays as it burns (weaverActions.updateBeam)
-  const cost = q.id === 'glutnova' ? SKILL_PARAMS.novaMin : q.id === 'sonnenstrahl' ? 1 : costOf(g, q.id);
+  const cost = q.id === 'glutnova' ? SKILL_PARAMS.novaMin : costOf(g, q.id);
   if (h.glut < cost) {
     if (g.time - q.t < 0.02) g.bus.emit('fail', { reason: 'glut' });
     return false;
@@ -75,33 +69,7 @@ export function tryStartSkill(g: Game, q: QueuedSkill): boolean {
   }
   switch (q.id) {
     case 'glutschlag':
-    case 'lichtnadel':
       startAction(g, 'attack', tx, ty, q.targetId);
-      return true;
-    case 'sonnenstrahl':
-      // pressing only checks; the beam burns while the button is held
-      return true;
-    case 'lichtsprung': {
-      h.glut -= cost;
-      h.cooldowns.lichtsprung = h.stats.leapCd;
-      const d = Math.min(SKILL_PARAMS.leapRange, Math.max(1.5, dist(h.x, h.y, tx, ty)));
-      const a = startAction(g, 'leap', tx, ty, 0, d);
-      a.dur = d / SKILL_PARAMS.leapSpeed + 0.2;
-      h.invulnT = Math.max(h.invulnT, a.dur - 0.15);
-      g.bus.emit('swing', { kind: 'leap', x: h.x, y: h.y, facing: h.facing });
-      return true;
-    }
-    case 'prismenkranz':
-      h.glut -= cost;
-      h.cooldowns.prismenkranz = def.cooldown;
-      startAction(g, 'prism', tx, ty, 0);
-      g.bus.emit('swing', { kind: 'prism', x: h.x, y: h.y, facing: h.facing });
-      return true;
-    case 'mittagsglut':
-      h.glut -= cost;
-      h.cooldowns.mittagsglut = h.stats.noonCd;
-      startAction(g, 'noon', tx, ty, 0);
-      g.bus.emit('swing', { kind: 'noon', x: h.x, y: h.y, facing: h.facing });
       return true;
     case 'flammenwirbel':
       h.glut -= cost;
@@ -192,9 +160,6 @@ export function progressAction(g: Game, dt: number): void {
       }
       break;
     }
-    case 'leap':
-      progressLeap(g, a, dt);
-      break;
     case 'roll': {
       const nx = Math.sin(h.facing);
       const ny = Math.cos(h.facing);
@@ -223,16 +188,17 @@ export function progressAction(g: Game, dt: number): void {
   if (h.action && a.t >= a.dur) h.action = null;
 }
 
+function enemyCtx(e: Enemy) {
+  const st = e.status;
+  return { inLight: e.inLight, vulnerable: st.vulnT > 0, exposed: !!e.boss && !e.boss.caged, burning: st.burnT > 0, stunned: st.stunT > 0, hpFrac: e.hp / e.maxHp };
+}
+
 function fireAction(g: Game, a: HeroAction): void {
   const h = g.hero;
   const s = h.stats;
   const rng = g.rng.combat;
   switch (a.kind) {
     case 'attack': {
-      if (CLASSES[h.cls].ranged) {
-        fireBasicNeedle(g, a);
-        break;
-      }
       const kohlen = s.uniques.has('kohlenzahn') && h.glut >= 5;
       if (kohlen) h.glut -= 5;
       const half = ((s.coneDeg / 2) * Math.PI) / 180;
@@ -246,7 +212,7 @@ function fireAction(g: Game, a: HeroAction): void {
       g.bus.emit('swing', { kind: 'attack', x: h.x, y: h.y, facing: h.facing });
       const lodern = g.glutState === 'lodern';
       for (const e of hits) {
-        const roll = rollHeroHit(rng, s, (kohlen ? 1.8 : 1) * heroDamageBuff(g), heroHitCtx(e), { addFirePct: lodern ? GLUT.lodernFire : 0, weaponHit: true, basic: true });
+        const roll = rollHeroHit(rng, s, (kohlen ? 1.8 : 1) * heroDamageBuff(g), enemyCtx(e), { addFirePct: lodern ? GLUT.lodernFire : 0, weaponHit: true, basic: true });
         damageEnemy(g, e, roll.amount, roll.crit, {
           dirX: e.x - h.x,
           dirY: e.y - h.y,
@@ -307,12 +273,6 @@ function fireAction(g: Game, a: HeroAction): void {
       g.bus.emit('shake', { amount: 0.6 });
       break;
     }
-    case 'prism':
-      raisePrisms(g);
-      break;
-    case 'noon':
-      fireNoon(g);
-      break;
     case 'interact': {
       const o = g.objectById(a.targetId);
       if (!o) break;
@@ -351,7 +311,7 @@ function fireCharge(g: Game): void {
   let n = 0;
   for (const e of g.enemies) {
     if (!e.alive || dist(h.x, h.y, e.x, e.y) > imp.radius + e.def.radius) continue;
-    const roll = rollHeroHit(rng, s, SKILLS.schildsturm.mult * imp.mult * heroDamageBuff(g), heroHitCtx(e), { weaponHit: true });
+    const roll = rollHeroHit(rng, s, SKILLS.schildsturm.mult * imp.mult * heroDamageBuff(g), enemyCtx(e), { weaponHit: true });
     damageEnemy(g, e, roll.amount, roll.crit, { dirX: e.x - h.x, dirY: e.y - h.y, knock: 1.0, stun: s.chargeStun, fire: roll.fire });
     n++;
   }
@@ -368,7 +328,7 @@ export function radialHit(g: Game, x: number, y: number, r: number, mult: number
   for (const e of g.enemies) {
     if (!e.alive || dist(x, y, e.x, e.y) > r + e.def.radius) continue;
     if (!clearLine(g.map, x, y, e.x, e.y, 0)) continue;
-    const roll = rollHeroHit(rng, s, mult * heroDamageBuff(g), heroHitCtx(e), { weaponHit: false });
+    const roll = rollHeroHit(rng, s, mult * heroDamageBuff(g), enemyCtx(e), { weaponHit: false });
     damageEnemy(g, e, roll.amount, roll.crit, { dirX: e.x - x, dirY: e.y - y, knock, fire, burnDps, burnT, fx: fire ? 'fire' : undefined });
     n++;
   }

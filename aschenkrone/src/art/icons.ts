@@ -1,6 +1,5 @@
 import type { SkillId } from '../data/skills';
 import { seededRandom } from './noise';
-import { drawWeaverSkill } from './weaverIcons';
 
 
 export type Ctx = CanvasRenderingContext2D;
@@ -13,7 +12,7 @@ export function canvas(size: number): [HTMLCanvasElement, Ctx] {
   return [c, c.getContext('2d')!];
 }
 
-export function glowStroke(ctx: Ctx, color: string, width: number, blur: number): void {
+function glowStroke(ctx: Ctx, color: string, width: number, blur: number): void {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   ctx.shadowColor = color;
@@ -22,7 +21,7 @@ export function glowStroke(ctx: Ctx, color: string, width: number, blur: number)
   ctx.lineJoin = 'round';
 }
 
-export function background(ctx: Ctx, S: number, tint: string): void {
+function background(ctx: Ctx, S: number, tint: string): void {
   const g = ctx.createRadialGradient(S / 2, S * 0.55, 2, S / 2, S / 2, S * 0.7);
   g.addColorStop(0, tint);
   g.addColorStop(1, '#0b0908');
@@ -194,8 +193,6 @@ export function skillIcon(id: SkillId | 'potion', S = 64): string {
       ctx.fillRect(20, 38, 3, 10);
       break;
     }
-    default:
-      drawWeaverSkill(ctx, id);
   }
   const url = c.toDataURL();
   iconCache.set(key, url);

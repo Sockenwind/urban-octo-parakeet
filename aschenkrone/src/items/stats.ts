@@ -1,9 +1,8 @@
 import { HERO } from '../data/balance';
-import { CLASSES, type ClassId } from '../data/classes';
 import { AFFIX_BY_ID } from '../data/affixes';
 import { BASE_BY_ID } from '../data/bases';
 import { SKILLS, SKILL_PARAMS, type SkillId } from '../data/skills';
-import { KEYSTONE_PARAMS, sumTalents, type Keystone, type TalentRanks, type TalentStat } from '../data/talents';
+import { sumTalents, type Keystone, type TalentRanks, type TalentStat } from '../data/talents';
 import { fittingFx, type FitStat, type FittingId } from '../data/fittings';
 import type { Item, Slot, StatKey, UniqueEffect, WeaponKind } from './types';
 
@@ -24,8 +23,6 @@ export interface HeroStats {
   shield: boolean;
   /** chance to block a hit (0..HERO.blockCap) */
   block: number;
-  /** Brechung of the weaver's prism: chance that a needle or beam tick also strikes a second enemy (0..1) */
-  refract: number;
   critChance: number;
   critMult: number;
   glutMax: number;
@@ -64,17 +61,7 @@ export interface HeroStats {
   /** Glutnova: weapon damage per glut point */
   novaMult: number;
   novaCd: number;
-  // ---- the Light Weaver
-  /** Sonnenstrahl: weapon damage per tick */
-  beamMult: number;
-  /** Lichtnadel: enemies a needle passes through */
-  pierce: number;
-  leapCd: number;
-  prismTime: number;
-  noonCd: number;
   keystones: Set<Keystone>;
-  /** Lichtmacht at full light (0 for the knight) */
-  lightPower: number;
 }
 
 export function sumAffixes(equipment: Record<Slot, Item | null>): Record<StatKey, number> {
@@ -90,8 +77,7 @@ export function sumAffixes(equipment: Record<Slot, Item | null>): Record<StatKey
   return s;
 }
 
-export function computeStats(level: number, equipment: Record<Slot, Item | null>, talents: TalentRanks = {}, cls: ClassId = 'ritter'): HeroStats {
-  const c = CLASSES[cls];
+export function computeStats(level: number, equipment: Record<Slot, Item | null>, talents: TalentRanks = {}): HeroStats {
   const a = sumAffixes(equipment);
   const tal = sumTalents(talents);
   const t = (k: TalentStat) => tal.stats[k] ?? 0;
@@ -100,8 +86,6 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
   let itemArmor = 0;
   let baseGlut = 0;
   let baseBlock = 0;
-  const off = equipment.shield;
-  const shield = !!off && !!BASE_BY_ID[off.base]?.shield;
   for (const it of Object.values(equipment)) {
     if (!it) continue;
     if (it.unique) uniques.add(it.unique);
@@ -118,8 +102,8 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
   if (uniques.has('vogtslaterne')) lightBonus += 2;
   if (uniques.has('stillerMond')) lightBonus -= 2;
   return {
-    maxHp: Math.round((c.hp + c.hpPerLevel * (level - 1) + g('life')) * (1 + t('lifePct') / 100)),
-    armor: Math.round((c.armor + c.armorPerLevel * (level - 1) + itemArmor + g('armorFlat')) * (1 + t('armorPct') / 100)),
+    maxHp: Math.round((HERO.hp + HERO.hpPerLevel * (level - 1) + g('life')) * (1 + t('lifePct') / 100)),
+    armor: Math.round((HERO.armor + HERO.armorPerLevel * (level - 1) + itemArmor + g('armorFlat')) * (1 + t('armorPct') / 100)),
     dmgMin: w?.dmgMin ?? 2,
     dmgMax: w?.dmgMax ?? 4,
     dmgPct: g('dmgPct') / 100,
@@ -129,9 +113,8 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
     knock: wb?.knock ?? 0.25,
     weaponKind: wb?.kind ?? null,
     skillMult: SKILL_PARAMS.skillSwing / swing,
-    shield,
-    block: shield ? Math.min(HERO.blockCap, (baseBlock + g('blockPct')) / 100) : 0,
-    refract: (off?.refract ?? 0) / 100,
+    shield: !!equipment.shield,
+    block: equipment.shield ? Math.min(HERO.blockCap, (baseBlock + g('blockPct')) / 100) : 0,
     critChance: HERO.critChance + g('critChance') / 100,
     critMult: HERO.critMult + g('critDmg') / 100,
     glutMax: HERO.glutMax + baseGlut + g('glutMax') + f('glutMax'),
@@ -147,7 +130,7 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
     dmgVsDark: g('dmgVsDark') / 100,
     uniques,
     fitting,
-    decayMult: Math.max(0, 1 + f('decayPct') / 100) * (tal.keystones.has('weissesLicht') ? KEYSTONE_PARAMS.weissDecay : 1),
+    decayMult: Math.max(0, 1 + f('decayPct') / 100),
     sparkMult: Math.max(0, 1 + f('sparkPct') / 100),
     brazierMult: Math.max(0, 1 + f('brazierPct') / 100),
     shadowMult: Math.max(0.2, 1 + f('shadowPct') / 100),
@@ -157,20 +140,14 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
     dmgVsVuln: t('dmgVsVuln') / 100,
     chargeCd: Math.max(1, SKILLS.schildsturm.cooldown - t('chargeCd')),
     // without a shield Schildsturm is a shoulder charge: same damage, no stun
-    chargeStun: shield ? SKILL_PARAMS.chargeStun + t('chargeStun') : 0,
+    chargeStun: equipment.shield ? SKILL_PARAMS.chargeStun + t('chargeStun') : 0,
     shoutArmor: SKILL_PARAMS.shoutArmor + t('shoutArmorPct') / 100,
     shoutTime: SKILL_PARAMS.shoutArmorTime + t('shoutTime'),
     whirlRadius: SKILLS.flammenwirbel.radius + t('whirlRadius'),
     whirlMult: SKILLS.flammenwirbel.mult * (1 + t('whirlDmgPct') / 100),
     novaMult: SKILLS.glutnova.mult * (1 + t('novaDmgPct') / 100),
     novaCd: Math.max(4, SKILLS.glutnova.cooldown - t('novaCd')),
-    beamMult: SKILLS.sonnenstrahl.mult * (1 + t('beamDmgPct') / 100),
-    pierce: t('needlePierce'),
-    leapCd: Math.max(1, SKILLS.lichtsprung.cooldown - t('leapCd')),
-    prismTime: SKILL_PARAMS.prismTime + t('prismTime'),
-    noonCd: Math.max(8, SKILLS.mittagsglut.cooldown - t('noonCd')),
     keystones: tal.keystones,
-    lightPower: (tal.keystones.has('weissesLicht') ? KEYSTONE_PARAMS.weissPower : c.lightPower) * (1 + t('lightPowerPct') / 100),
   };
 }
 
@@ -178,8 +155,6 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
 export function skillCooldown(s: HeroStats, id: SkillId): number {
   if (id === 'schildsturm') return s.chargeCd;
   if (id === 'glutnova') return s.novaCd;
-  if (id === 'lichtsprung') return s.leapCd;
-  if (id === 'mittagsglut') return s.noonCd;
   return SKILLS[id].cooldown;
 }
 

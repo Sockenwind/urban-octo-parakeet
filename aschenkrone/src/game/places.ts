@@ -122,7 +122,7 @@ export function enterHub(g: Game, arrival: HubArrival = 'start'): void {
   h.glut = h.stats.glutMax;
   h.potions = Math.max(h.potions, HERO.potionsBrazier);
   const rng = new Rng(mixSeed(g.seed, 'shop', g.progress.hubVisits));
-  g.shop = { hedda: rollStock(rng, 'hedda', h.level, h.cls), oswin: rollStock(rng, 'oswin', h.level, h.cls) };
+  g.shop = { hedda: rollStock(rng, 'hedda', h.level), oswin: rollStock(rng, 'oswin', h.level) };
   g.fog.explored.fill(1);
   g.fog.version++;
   g.bus.emit('floorStart', { floor: 0 });

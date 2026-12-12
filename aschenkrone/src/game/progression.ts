@@ -1,5 +1,5 @@
 import { HERO, xpToNext } from '../data/balance';
-import { skillsUnlockedAt } from '../data/classes';
+import { skillsUnlockedAt } from '../data/skills';
 import type { Game } from './game';
 
 export function addXp(g: Game, amount: number): void {
@@ -12,7 +12,7 @@ export function addXp(g: Game, amount: number): void {
     g.recomputeStats();
     h.hp = h.stats.maxHp;
     g.bus.emit('levelUp', { level: h.level, x: h.x, y: h.y });
-    for (const skill of skillsUnlockedAt(h.cls, h.level)) g.bus.emit('skillUnlocked', { skill });
+    for (const skill of skillsUnlockedAt(h.level)) g.bus.emit('skillUnlocked', { skill });
   }
   if (h.level >= HERO.maxLevel) h.xp = 0;
 }

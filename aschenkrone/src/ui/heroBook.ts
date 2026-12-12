@@ -1,8 +1,8 @@
 import { skillIcon } from '../art/icons';
 import { branchEmblem, talentIcon } from '../art/talentIcons';
-import { RUNES, runeSkillsOf, runesOf, type RuneId } from '../data/runes';
+import { RUNE_SKILLS, RUNES, runesOf, type RuneId } from '../data/runes';
 import { SKILL_UNLOCK, skillUnlocked } from '../data/skills';
-import { CLASS_BRANCHES, TALENTS, TALENT_BY_ID, TIER_GATE, canLearn, spentInBranch, talentClass, tierOpen, type TalentDef, type TalentId, type TalentStat } from '../data/talents';
+import { TALENTS, TALENT_BRANCHES, TALENT_BY_ID, TIER_GATE, canLearn, spentInBranch, tierOpen, type TalentDef, type TalentId, type TalentStat } from '../data/talents';
 import type { Game } from '../game/game';
 import { setRune } from '../game/runes';
 import { freePoints, learnTalent } from '../game/talents';
@@ -60,9 +60,6 @@ export class HeroBook {
   toggle(force?: boolean, tab?: Tab): void {
     this.open = force ?? !this.open;
     if (tab) this.tab = tab;
-    // the chosen talent belongs to the hero's own tree
-    const cls = this.game?.hero.cls;
-    if (cls && talentClass(this.selected) !== cls) this.selected = TALENTS.find((d) => d.branch === CLASS_BRANCHES[cls][0])?.id ?? this.selected;
     this.el.style.display = this.open ? 'block' : 'none';
     this.last = '';
   }
@@ -113,7 +110,7 @@ export class HeroBook {
   private talentsHtml(g: Game, free: number): string {
     const H = T.heroBook;
     const r = g.hero.talents;
-    const cols = CLASS_BRANCHES[g.hero.cls].map((b) => {
+    const cols = TALENT_BRANCHES.map((b) => {
       const rows: string[] = [];
       let lit = 0;
       for (let tier = 0; tier < TIER_GATE.length; tier++) {
@@ -157,9 +154,7 @@ export class HeroBook {
   private runesHtml(g: Game): string {
     const R = T.heroBook.runes;
     const h = g.hero;
-    const skills = runeSkillsOf(h.cls);
-    const total = skills.reduce((n, s) => n + runesOf(s).length, 0);
-    const rows = skills.map((skill) => {
+    const rows = RUNE_SKILLS.map((skill) => {
       const learned = skillUnlocked(skill, h.level);
       const cards = runesOf(skill)
         .map((def) => {
@@ -175,6 +170,6 @@ export class HeroBook {
       const info = learned ? T.skillKey(T.skills[skill].key) : R.skillLocked(SKILL_UNLOCK[skill]);
       return `<div class="rn-skill${learned ? '' : ' locked'}"><img src="${skillIcon(skill)}" alt=""><div class="rn-sname">${T.skills[skill].name}<small>${info}</small></div><div class="rn-cards">${cards}</div></div>`;
     }).join('');
-    return `<div class="rn-list">${rows}</div><div class="rn-foot"><b>${R.count(h.runesFound.length, total)}</b> · ${h.runesFound.length ? R.pick : ''} ${R.sources}</div>`;
+    return `<div class="rn-list">${rows}</div><div class="rn-foot"><b>${R.count(h.runesFound.length)}</b> · ${h.runesFound.length ? R.pick : ''} ${R.sources}</div>`;
   }
 }

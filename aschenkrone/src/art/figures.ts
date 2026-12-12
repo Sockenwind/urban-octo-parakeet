@@ -4,14 +4,13 @@ import { SPECS, sculptGeometry, type FigureId } from './figureSpecs';
 import type { FigureResult } from './figureWorker';
 import FigureWorker from './figureWorker?worker&inline';
 import type { Rig } from './kit';
-import type { ClassId } from '../data/classes';
 import { setBody } from './sculpt';
 import { DEFAULT_SHIELD, buildShieldGeometry, type ShieldLook } from './models/shields';
 
 export type { FigureId };
 
 /** The order the game needs its figures in: settlement, act 1, act 2. */
-export const FIGURE_ORDER: readonly FigureId[] = ['hero', 'weberin', 'hedda', 'brann', 'oswin', 'chronistin', 'aschling', 'salzgraeber', 'kerzenmoench', 'schattenbrut', 'grubenvogt', 'wachsgeweihter', 'glasengel', 'glockentraeger', 'wachsheilige'];
+export const FIGURE_ORDER: readonly FigureId[] = ['hero', 'hedda', 'brann', 'oswin', 'chronistin', 'aschling', 'salzgraeber', 'kerzenmoench', 'schattenbrut', 'grubenvogt', 'wachsgeweihter', 'glasengel', 'glockentraeger', 'wachsheilige'];
 
 /**
  * Sculpted figures at run time. Meshing a figure takes a moment, so `prepareFigures` hands it to a few workers in the
@@ -72,9 +71,9 @@ export async function releaseFigures(maxMs = 8000): Promise<void> {
   for (const id of [...bodiless.keys()]) done(id, null);
 }
 
-/** The hero of a class (the Aschenritter by default), with a shield on the left arm unless `null`. */
-export function buildHero(shield: ShieldLook | null = DEFAULT_SHIELD, cls: ClassId = 'ritter'): Rig {
-  const rig = buildFigure(cls === 'weberin' ? 'weberin' : 'hero');
+/** The Aschenritter, with a shield on the left arm unless `null`. */
+export function buildHero(shield: ShieldLook | null = DEFAULT_SHIELD): Rig {
+  const rig = buildFigure('hero');
   if (shield) rig.sockets.shield.add(new THREE.Mesh(buildShieldGeometry(shield), rig.material));
   return rig;
 }

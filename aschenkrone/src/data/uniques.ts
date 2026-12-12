@@ -5,7 +5,7 @@ export const UNIQUES: UniqueDef[] = [
   { id: 'aschegang', base: 'eisenstiefel', slot: 'boots' },
   { id: 'kohlenzahn', base: 'axt', slot: 'weapon' },
   { id: 'stillerMond', base: 'silberring', slot: 'ring' },
-  { id: 'grubenglocke', base: 'topfhelm', slot: 'helm', cls: 'ritter' },
+  { id: 'grubenglocke', base: 'topfhelm', slot: 'helm' },
   { id: 'sonnensplitter', base: 'kurzschwert', slot: 'weapon' },
   { id: 'letzteWacht', base: 'kettenhemd', slot: 'chest' },
   { id: 'heiligenschein', base: 'domhelm', slot: 'helm' },
