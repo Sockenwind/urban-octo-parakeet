@@ -63,6 +63,20 @@ export function buildWeaponGeometry(look: WeaponLook): THREE.BufferGeometry {
       if (inlay) b.add(R, box(0.02, 0.4, 0.1), inlayColor, { pos: [0.125, -0.04, 1.08], glow: inlay });
       break;
     }
+    case 'rod':
+    case 'staff': {
+      // the weaver's focus: a slim haft, a brass collar and a crystal that holds the light
+      const long = look.kind === 'staff';
+      const len = long ? 1.35 : 0.85;
+      b.add(R, cyl(0.022, 0.03, len, 6), metal, { rot: [Math.PI / 2, 0, 0], pos: [0, 0, len / 2 - 0.15] });
+      b.add(R, cyl(0.036, 0.036, 0.16, 6), PAL.leather, { rot: [Math.PI / 2, 0, 0], pos: [0, 0, 0] });
+      const tip = len - 0.15;
+      b.add(R, cyl(0.04, 0.03, 0.06, 6), PAL.brass, { rot: [Math.PI / 2, 0, 0], pos: [0, 0, tip] });
+      if (long) for (const s of [-1, 1]) b.add(R, box(0.02, 0.02, 0.2), PAL.brass, { pos: [0, s * 0.055, tip + 0.1], rot: [s * 0.35, 0, 0] });
+      b.add(R, octa(long ? 0.075 : 0.05), PAL.prismGlass, { pos: [0, 0, tip + (long ? 0.13 : 0.08)], scale: [0.8, 0.8, 1.5], glow: 0.8 });
+      if (inlay) b.add(R, box(0.012, 0.012, len * 0.4), inlayColor, { pos: [0, -0.026, len * 0.4], glow: inlay });
+      break;
+    }
   }
   return b.buildStatic();
 }

@@ -1,3 +1,4 @@
+import { CLASSES, lightPowerMult } from '../data/classes';
 import { HERO, armorReduction, lightRadius, xpToNext } from '../data/balance';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
@@ -38,7 +39,12 @@ export class CharSheet {
       [C.attackTime, `${n(s.atkTime, 2)} s`],
       [C.armor, String(s.armor)],
       [C.reduction, `${n(red)} %`],
-      [C.block, `${n(s.block * 100)} %`],
+      ...(CLASSES[h.cls].ranged
+        ? ([
+            [T.weaver.refract, `${n(s.refract * 100)} %`],
+            [T.weaver.lightPower, `+${n((lightPowerMult(s.lightPower, g.lantern, h.noonT > 0) - 1) * 100)} %`],
+          ] as [string, string][])
+        : ([[C.block, `${n(s.block * 100)} %`]] as [string, string][])),
       [C.crit, `${n(s.critChance * 100)} %`],
       [C.critDmg, `${n(s.critMult * 100)} %`],
       [C.glutMax, String(s.glutMax)],

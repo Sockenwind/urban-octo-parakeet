@@ -19,6 +19,7 @@ import { Particles } from './particles';
 import { RenderCore } from './renderer';
 import { TelegraphView } from './telegraphView';
 import { mark } from '../core/perf';
+import { WeaverView } from './weaverView';
 
 export interface Hover {
   enemy: number;
@@ -44,6 +45,7 @@ export class GameView {
   readonly telegraphs = new TelegraphView();
   readonly loot = new LootView();
   readonly fx: Fx;
+  readonly weaver: WeaverView;
   readonly hemi: THREE.HemisphereLight;
   level: LevelLike | null = null;
   game: Game | null = null;
@@ -68,6 +70,8 @@ export class GameView {
     this.ground = new FlatBatch(900, glowTexture(), 'add', 4);
     scene.add(this.shadows.mesh, this.decals.mesh, this.ground.mesh, this.telegraphs.group, this.loot.group, this.actors.group);
     this.fx = new Fx(this.particles, this.decals, this.cam);
+    this.weaver = new WeaverView(this.actors.hero.material);
+    scene.add(this.weaver.group);
   }
 
   attach(game: Game): void {
@@ -150,6 +154,12 @@ export class GameView {
       if (!p.alive) continue;
       const x = lerp(p.px, p.x, alpha);
       const y = lerp(p.py, p.y, alpha);
+      if (p.kind === 'light') {
+        // the weaver's needles: frequent, so a weak light of low priority and a short streak
+        pool.add({ x, y: 1.2, z: y, color: PAL.sunlight, intensity: 4, distance: 3, priority: 2 });
+        if (emitTick) P.emit({ x, y: 1.15, z: y, spread: 0.15, life: 0.18, size: 0.12, sizeEnd: 0.03, color: PAL.sunlight, intensity: 2.5, count: 1 });
+        continue;
+      }
       const glass = p.kind === 'glass';
       pool.add({ x, y: 1.2, z: y, color: glass ? 0xa8c0ff : 0xffa040, intensity: glass ? 6 : 8, distance: 4, priority: 3 });
       if (emitTick) P.emit({ x, y: 1.1, z: y, spread: 0.4, life: 0.35, size: glass ? 0.14 : 0.22, sizeEnd: 0.04, color: glass ? (p.id % 2 ? PAL.glassBlue : PAL.glassRose) : PAL.ember, intensity: 2.5, count: 2 });
@@ -177,6 +187,7 @@ export class GameView {
         pool.add({ x: cp.x, y: cp.y, z: cp.z, color: 0xff7a2a, intensity: e.boss.caged ? 10 : 22, distance: 7, priority: 6 });
       }
     }
+    this.weaver.update(g, hx, hy, t, pool, P, emitTick);
     this.level.addLights?.(pool, t);
     this.fx.update(dt, pool, g.hazards);
     pool.end(hx, hy);
@@ -215,9 +226,16 @@ export class GameView {
     }
     for (const p of g.projectiles) {
       if (!p.alive) continue;
-      if (p.kind === 'glass') glow.push(lerp(p.px, p.x, alpha), 1.2, lerp(p.py, p.y, alpha), 0.7, 0.9, 1.3, 2.2, 1);
+      if (p.kind === 'light') {
+        const x = lerp(p.px, p.x, alpha);
+        const y = lerp(p.py, p.y, alpha);
+        const l = Math.hypot(p.vx, p.vy) || 1;
+        glow.push(x, 1.2, y, 0.45, 2.2, 2, 1.5, 1);
+        glow.push(x - (p.vx / l) * 0.3, 1.2, y - (p.vy / l) * 0.3, 0.3, 1.4, 1.1, 0.6, 1);
+      } else if (p.kind === 'glass') glow.push(lerp(p.px, p.x, alpha), 1.2, lerp(p.py, p.y, alpha), 0.7, 0.9, 1.3, 2.2, 1);
       else glow.push(lerp(p.px, p.x, alpha), 1.2, lerp(p.py, p.y, alpha), 0.9, 2.5, 1.1, 0.35, 1);
     }
+    this.weaver.glows(g, glow, hx, hy, t);
     for (const p of g.pickups) {
       if (!p.alive) continue;
       const x = lerp(p.px, p.x, alpha);

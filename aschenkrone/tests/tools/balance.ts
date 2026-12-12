@@ -17,11 +17,13 @@ const shop = !process.argv.includes('--noshop');
 const craft = !process.argv.includes('--nocraft');
 // default: both acts, down to the wax saint; --act1: stop at the pit warden
 const acts = process.argv.includes('--act1') ? 1 : 2;
+// default: the Ash Knight; --weaver: the Light Weaver
+const cls = process.argv.includes('--weaver') ? 'weberin' : 'ritter';
 for (const s of seeds) {
   // achievements as one fresh profile per seed: what a single playthrough unlocks
   const ach = new Achievements();
   const deathFloors: number[] = [];
-  const r = botRun(s, acts === 2 ? 90 : 40, { ...(sloppy ? { skills: false, potionAt: 0.2 } : {}), quests, talents, shop, craft, acts, onGame: (g) => {
+  const r = botRun(s, acts === 2 ? 90 : 40, { ...(sloppy ? { skills: false, potionAt: 0.2 } : {}), cls, quests, talents, shop, craft, acts, onGame: (g) => {
     ach.attach(g);
     g.bus.on('heroDeath', () => deathFloors.push(g.floor));
   } });

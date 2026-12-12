@@ -6,7 +6,9 @@ import type { Game } from './game';
 export function updateGlut(g: Game, dt: number): void {
   const h = g.hero;
   const s = h.stats;
-  g.lantern = lightRadius(h.glut, s.glutMax, s.lightBonus);
+  // Mittagsglut: the lantern burns at its brightest however little glut is left
+  const noon = h.noonT > 0;
+  g.lantern = lightRadius(noon ? s.glutMax : h.glut, s.glutMax, s.lightBonus);
   g.lights.length = 0;
   if (!h.dead) g.lights.push({ x: h.x, y: h.y, r: g.lantern });
   for (const o of g.objects) if (o.kind === 'brazier' && o.active) g.lights.push({ x: o.x, y: o.y, r: GLUT.brazierRadius });
@@ -24,7 +26,7 @@ export function updateGlut(g: Game, dt: number): void {
     }
   }
 
-  const st = glutState(h.glut, s.glutMax);
+  const st = noon ? 'lodern' : glutState(h.glut, s.glutMax);
   if (st !== g.glutState) {
     g.bus.emit('glutState', { state: st, prev: g.glutState });
     g.glutState = st;

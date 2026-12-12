@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import type { ShieldKind } from '../../items/types';
-import { FigureBuilder, box, cyl, extrude, sphere } from '../kit';
+import { FigureBuilder, box, cyl, extrude, octa, sphere } from '../kit';
 import { PAL, RARITY_COLOR } from '../palette';
 
 /**
@@ -44,5 +44,28 @@ export function buildShieldGeometry(look: ShieldLook): THREE.BufferGeometry {
       b.add(R, box(0.02, 0.36, 0.05), inlay, { pos: [-0.05, 0, 0], glow });
       break;
   }
+  return b.buildStatic();
+}
+
+export type PrismLook = { tint: number; rarity: keyof typeof RARITY_COLOR };
+
+/** The weaver's prism hovers beside the left forearm (socket `shield`): a three-sided glass rod in a brass cradle. */
+export function buildPrismGeometry(look: PrismLook): THREE.BufferGeometry {
+  const b = new FigureBuilder();
+  const R = 'root';
+  const glow = look.rarity === 'common' ? 0.6 : look.rarity === 'unique' ? 2 : 1.1;
+  b.add(R, box(0.03, 0.16, 0.08), PAL.leather, { pos: [0.02, 0, 0] });
+  b.add(R, cyl(0.035, 0.035, 0.04, 6), PAL.brass, { pos: [-0.06, 0, 0], rot: [0, 0, Math.PI / 2] });
+  b.add(R, cyl(0.1, 0.1, 0.3, 3), look.tint, { pos: [-0.17, 0.02, 0], glow });
+  b.add(R, octa(0.05), look.rarity === 'common' ? PAL.sunlight : RARITY_COLOR[look.rarity], { pos: [-0.17, 0.2, 0], scale: [1, 1.4, 1], glow: glow + 0.4 });
+  return b.buildStatic();
+}
+
+/** One of the three glass prisms of Prismenkranz that circle the weaver. */
+export function buildWreathPrismGeometry(): THREE.BufferGeometry {
+  const b = new FigureBuilder();
+  b.add('root', cyl(0.13, 0.13, 0.42, 3), PAL.prismGlass, { glow: 0.9 });
+  b.add('root', octa(0.06), PAL.sunlight, { pos: [0, 0.27, 0], scale: [1, 1.5, 1], glow: 1.4 });
+  b.add('root', octa(0.06), PAL.sunlight, { pos: [0, -0.27, 0], scale: [1, 1.5, 1], glow: 1.4 });
   return b.buildStatic();
 }

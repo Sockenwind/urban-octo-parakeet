@@ -40,6 +40,7 @@ try {
   check('“Zurück” closes the list and stays on the title', (await page.locator('.ach-list').count()) === 0 && (await game(() => window.__app.started)) === false);
 
   await page.click('.title-screen');
+  await page.click('.class-card[data-cls="ritter"]');
   await page.waitForFunction(() => window.__app.started === true, null, { timeout: 30000 });
   await game(() => window.__app.game.startFloor(1));
   await page.waitForTimeout(300);

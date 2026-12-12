@@ -191,7 +191,7 @@ Laternen sind eigene Gegenstände mit eigenen Eigenschaften, z. B.:
 - **Talentbaum:** drei Zweige à 8 Knoten pro Klasse (Aschenritter: *Bollwerk*, *Flamme*, *Zorn*), je vier Reihen zu zwei Talenten. Reihen öffnen sich mit 3 / 6 / 9 Punkten im Zweig, die unterste Reihe sind Schlusssteine (ein Rang). 60 Ränge gegen 49 Punkte: Auch auf Stufe 50 bleibt eine Wahl. Umlernen bei der Chronistin gegen Splitter.
 
 
-### 6.4 Lichtweberin (Entwurf für V9, zur Freigabe)
+### 6.4 Lichtweberin (V9)
 
 **Wer sie ist.** Die Weberinnen des Ordens ziehen die Glut der Seelenlaterne zu Fäden aus Licht und weben sie durch Prismen aus Salzkristall. Wo der Aschenritter Glut sammelt, um sie in einem Schlag zu entladen, *lebt* die Lichtweberin vom vollen Licht: Sie kämpft auf Abstand, hält ihre Laterne hoch und verliert mit jeder Glut, die sie ausgibt, ein Stück ihrer Kraft.
 
@@ -202,9 +202,9 @@ Laternen sind eigene Gegenstände mit eigenen Eigenschaften, z. B.:
 | Taste | Fertigkeit | Kosten | Abklingzeit | Wirkung | ab Stufe |
 |---|---|---|---|---|---|
 | Linke Maustaste | **Lichtnadel** | – | – | Geschoss (20 m/s, 12 m), 100 % Waffenschaden auf den ersten Gegner; +3 Glut je Treffer | 1 |
-| Rechte Maustaste | **Sonnenstrahl** | 8 Glut/s, solange gehalten | – | Strahl bis 10 m, durchdringt alle Gegner auf der Linie: 45 % Waffenschaden alle 0,25 s (180 %/s); die Weberin geht dabei langsam (50 %) | 2 |
+| Rechte Maustaste | **Sonnenstrahl** | 12 Glut/s, solange gehalten | – | Strahl bis 10 m, durchdringt alle Gegner auf der Linie: 60 % Waffenschaden alle 0,25 s (240 %/s); die Weberin geht dabei langsam (50 %) | 2 |
 | 1 | **Lichtsprung** | 15 Glut | 6 s | Sprung bis 8 m (durch Gegner, nicht durch Wände); am Ziel ein Blitz, der Gegner im Radius 3 m 2 s lang blendet (−50 % Tempo, +15 % erlittener Schaden) | 4 |
-| 2 | **Prismenkranz** | 15 Glut | 14 s | Drei Prismen kreisen 8 s lang um sie (Radius 2 m): Gegnergeschosse, die ein Prisma treffen, fliegen zum Schützen zurück; Gegner, die ein Prisma berühren, erleiden 30 % Waffenschaden | 6 |
+| 2 | **Prismenkranz** | 15 Glut | 14 s | Drei Prismen kreisen 8 s lang um sie (Radius 2 m): Gegnergeschosse, die ein Prisma treffen, fliegen zum Schützen zurück; Gegner, die ein Prisma berühren, erleiden 50 % Waffenschaden | 6 |
 | 3 | **Mittagsglut** *(Signatur)* | 25 Glut | 30 s | 6 s lang Lichtradius und Lichtmacht auf dem Maximum, egal wie viel Glut bleibt. Beim Auslösen sind alle Gegner im Licht 2 s betäubt (Bosse 0,5 s) | 8 |
 | Leertaste | **Ausweichrolle** | – | 3 s | wie beim Aschenritter | 1 |
 | Q | **Heiltrank** | Ladung | 1 s | wie beim Aschenritter | 1 |
@@ -232,11 +232,11 @@ Fertigkeiten treffen wie beim Aschenritter mit dem Schaden pro Sekunde der Waffe
 
 | Zweig | Thema | Beispiele |
 |---|---|---|
-| *Brennpunkt* | Strahlen und Schaden | mehr Schaden des Sonnenstrahls, Kritchance, Lichtnadeln durchdringen einen Gegner; Schlussstein *Weißes Licht*: Lichtmacht bis +80 %, aber doppelter Glutverfall |
-| *Spiegel* | Schutz | mehr Leben und Rüstung, Prismenkranz länger, Lichtsprung kürzere Abklingzeit; Schlussstein *Gläserne Haut*: ein tödlicher Treffer lässt sie stattdessen einmal je 90 s 2 s lang unverwundbar werden |
-| *Morgenrot* | Licht und Glut | mehr maximale Glut, Glut je Lichtnadel, Lichtradius, Mittagsglut kürzere Abklingzeit; Schlussstein *Sonnenaufgang*: Mittagsglut füllt die Glut beim Auslösen auf |
+| *Brennpunkt* | Strahlen und Schaden | Sammellinse, Scharfblick, Durchschlag (Nadeln durchdringen Gegner), Grelle, Glutlinse, Blendglanz; Schlusssteine *Weißes Licht* (Lichtmacht bis +80 %, aber doppelter Glutverfall) und *Gebündeltes Licht* (Strahl wird je Sekunde stärker) |
+| *Spiegel* | Schutz | Glashaut, Salzpanzer, Spiegelbahn (Prismenkranz länger), Leichtfuß (Lichtsprung), Klarsicht, Heilschein; Schlusssteine *Gläserne Haut* (ein tödlicher Treffer lässt sie einmal je 90 s 2 s lang unverwundbar werden) und *Scherbenwall* (Nahkämpfer, die sie treffen, sind geblendet) |
+| *Morgenrot* | Licht und Glut | Morgenglut, Funkenfaden, Lichtweite, Lichtsparer, Hochmittag (Mittagsglut), Strahlkraft (Lichtmacht); Schlusssteine *Sonnenaufgang* (Mittagsglut füllt die Glut auf) und *Lichtquell* (Glut je Sieg, solange die Laterne lodert) |
 
-**Ausrüstung.** Rüstung, Ringe und Laternen tragen beide Klassen. Eigene Waffen: *Rute* (einhändig, schneller) und *Stab* (zweihändig, langsamer, mehr Schaden). Neben einer Rute trägt sie in der Nebenhand ein *Prisma* statt eines Schilds: Prismen haben *Brechung* (8–20 % Chance, dass eine Lichtnadel oder ein Strahlticken einen zweiten Gegner trifft). Akt 1: Weidenrute, Salzstab, Salzprisma, Bergkristall; Akt 2: Pilgerrute, Sonnenstab, Chorprisma. Waffen und Nebenhand fallen nur für die gespielte Klasse.
+**Ausrüstung.** Rüstung, Ringe und Laternen tragen beide Klassen. Eigene Waffen: *Rute* (einhändig, schneller) und *Stab* (zweihändig, langsamer, mehr Schaden). Neben einer Rute trägt sie in der Nebenhand ein *Prisma* statt eines Schilds: Prismen haben *Brechung* (14–32 % Chance, dass eine Lichtnadel einen zweiten Gegner trifft; Strahltreffer mit halber Chance). Akt 1: Weidenrute, Salzstab, Salzprisma, Bergkristall; Akt 2: Pilgerrute, Sonnenstab, Chorprisma. Waffen und Nebenhand fallen nur für die gespielte Klasse.
 
 **Gegner.** Glasengel werfen Lichtnadeln zurück (30 % Chance je Treffer), wie in ENTSCHEIDUNGEN 60 vorgemerkt. Sonst gelten alle Gegner und Bosse unverändert; der Bot zeigt, ob Fernkampf Akt 1 oder 2 zu leicht macht.
 

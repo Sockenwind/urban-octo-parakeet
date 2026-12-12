@@ -5,8 +5,6 @@ import { equipFromInventory, isTwoHanded } from '../src/items/inventory';
 import { deliverPages } from '../src/game/journal';
 import { acceptQuest, turnInQuest } from '../src/game/quests';
 import type { Item } from '../src/items/types';
-import { skillUnlocked } from '../src/data/skills';
-import type { TalentId } from '../src/data/talents';
 import { learnTalent } from '../src/game/talents';
 import { HERO, potionPrice } from '../src/data/balance';
 import { Rng, mixSeed } from '../src/core/rng';
@@ -15,12 +13,12 @@ import { AFFIX_BY_ID } from '../src/data/affixes';
 import { reforgeCost } from '../src/data/crafting';
 import { finishReforge, salvage, startReforge } from '../src/game/crafting';
 import { SLOTS, type ItemAffix, type StatKey } from '../src/items/types';
+import type { ClassId } from '../src/data/classes';
+import { TALENT_PLAN, botSkills } from './botSkills';
 
-/** How the bot spends talent points: damage first, then life, then the Zorn keystone (repeated ids = ranks). */
-const PLAN: TalentId[] = ['wucht', 'zaeheHaut', 'wucht', 'zaeheHaut', 'wucht', 'raserei', 'raserei', 'raserei', 'blutdurst', 'blutdurst', 'blutdurst', 'todesstoss', 'zaeheHaut', 'eisenhaut', 'eisenhaut', 'eisenhaut', 'falkenauge', 'falkenauge', 'falkenauge'];
-
+/** The bot spends its talent points after the plan of its class (`botSkills.ts`). */
 function spendPoints(g: Game): void {
-  for (const id of PLAN) learnTalent(g, id);
+  for (const id of TALENT_PLAN[g.hero.cls]) learnTalent(g, id);
 }
 
 /** How the bot rates gear: like a player, item level beats a flashy name after a few floors. */
@@ -114,7 +112,7 @@ function visitTown(g: Game, visit: number, econ: BotEconomy, craft: boolean): vo
     econ.potionShards += price;
   }
   const rng = new Rng(mixSeed(g.seed, 'botshop', visit));
-  const stock = [...rollStock(rng, 'hedda', h.level), ...rollStock(rng, 'oswin', h.level)];
+  const stock = [...rollStock(rng, 'hedda', h.level, h.cls), ...rollStock(rng, 'oswin', h.level, h.cls)];
   if (craft) forgeVisit(g, econ);
   stock.forEach((it, i) => {
     const cur = h.equipment[it.slot];
@@ -132,7 +130,7 @@ function visitTown(g: Game, visit: number, econ: BotEconomy, craft: boolean): vo
 export function botRun(
   seed: number,
   maxMinutes = 40,
-  opts: { skills?: boolean; potionAt?: number; quests?: boolean; talents?: boolean; shop?: boolean; craft?: boolean; acts?: 1 | 2; onGame?: (g: Game) => void } = {},
+  opts: { cls?: ClassId; skills?: boolean; potionAt?: number; quests?: boolean; talents?: boolean; shop?: boolean; craft?: boolean; acts?: 1 | 2; onGame?: (g: Game) => void } = {},
 ) {
   /** play on into the cathedral after the pit warden (act 2) */
   const acts = opts.acts ?? 1;
@@ -143,7 +141,7 @@ export function botRun(
   const talents = opts.talents ?? true;
   const potionAt = opts.potionAt ?? 0.45;
   const quests = opts.quests ?? false;
-  const g = new Game(seed);
+  const g = new Game(seed, opts.cls ?? 'ritter');
   opts.onGame?.(g);
   g.bus.on('shards', (e) => (econ.earned += e.amount));
   g.bus.on('questDone', (e) => (econ.earned += e.shards));
@@ -258,12 +256,7 @@ export function botRun(
         const exit = g.objects.find((o) => o.kind === 'exit');
         if (exit) g.setIntent({ kind: 'interact', objId: exit.id });
       }
-      if (skills && target && bd < 4) {
-        const can = (id: Parameters<typeof skillUnlocked>[0]) => skillUnlocked(id, h.level);
-        if (h.glut > 60 && can('flammenwirbel')) g.queueSkill('flammenwirbel', h.x, h.y, target.id);
-        if (h.glut > 85 && h.cooldowns.glutnova <= 0 && can('glutnova')) g.queueSkill('glutnova', h.x, h.y, target.id);
-        if (h.cooldowns.aschenschrei <= 0 && h.glut > 30 && can('aschenschrei')) g.queueSkill('aschenschrei', h.x, h.y, target.id);
-      }
+      if (skills) botSkills(g, target, bd);
     }
     g.step(dt);
     steps++;

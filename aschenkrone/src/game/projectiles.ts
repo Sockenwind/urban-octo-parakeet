@@ -2,6 +2,7 @@ import { dist } from '../core/math';
 import { clearLine } from '../world/pathfinding';
 import type { Game } from './game';
 import { damageEnemy, hurtHero } from './combat';
+import { heroShotHits } from './weaverActions';
 
 /** Is (x, y) in a pool of the wax saint's wax? */
 export function inWax(g: Game, x: number, y: number): boolean {
@@ -36,7 +37,24 @@ export function updateProjectiles(g: Game, dt: number): void {
       g.bus.emit('projectileHit', { x: ox, y: oy, wall: true, kind: p.kind });
       continue;
     }
-    if (!h.dead && dist(p.x, p.y, h.x, h.y) < p.radius + h.radius) {
+    if (p.hero) {
+      // the weaver's needles and shots a prism threw back: the first enemy they reach (Durchschlag: and on)
+      let hit = false;
+      for (const e of g.enemies) {
+        if (!e.alive || e.state === 'spawn' || e.id === p.lastHit || dist(p.x, p.y, e.x, e.y) > p.radius + e.def.radius) continue;
+        hit = true;
+        if (heroShotHits(g, p, e)) {
+          g.bus.emit('projectileHit', { x: p.x, y: p.y, wall: false, kind: p.kind });
+          if (p.pierce) {
+            p.pierce--;
+            p.lastHit = e.id;
+            hit = false;
+          } else p.alive = false;
+        }
+        break;
+      }
+      if (hit) continue;
+    } else if (!h.dead && dist(p.x, p.y, h.x, h.y) < p.radius + h.radius) {
       p.alive = false;
       hurtHero(g, p.dmg, p.level, p.x, p.y);
       g.bus.emit('projectileHit', { x: p.x, y: p.y, wall: false, kind: p.kind });

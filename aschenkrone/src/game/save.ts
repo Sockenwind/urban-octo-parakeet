@@ -5,20 +5,21 @@ import { actStart, floorDef } from '../data/floors';
 import { PAGE_COUNT } from '../data/pages';
 import { QUESTS } from '../data/quests';
 import { RUNES, RUNE_BY_ID, RUNE_SKILLS, type RuneId, type RuneSkill } from '../data/runes';
-import { TALENTS, ranksValid, type TalentRanks } from '../data/talents';
+import { TALENTS, ranksValid, talentClass, type TalentRanks } from '../data/talents';
 import { ZONES, type ZoneId } from '../data/floors';
 import { NEW_QUEST_STATE, type QuestState } from './quests';
 import { UNIQUES } from '../data/uniques';
 import { FITTING_BY_ID, type FittingId } from '../data/fittings';
 import { noMaterials, type Materials } from '../data/crafting';
 import { isTwoHanded } from '../items/inventory';
-import { reserveUids, startShield } from '../items/itemGen';
+import { fitsClass, reserveUids, startShield } from '../items/itemGen';
+import { isClassId, CLASSES, type ClassId } from '../data/classes';
 import type { Item, ItemAffix, Rarity, Slot } from '../items/types';
 import { RARITIES, SLOTS } from '../items/types';
 import type { Game, Portal, Progress } from './game';
 
 /** Bump when the format changes and add a migration in `parseSave`. */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 export interface SaveData {
   version: number;
@@ -27,6 +28,8 @@ export interface SaveData {
   /** where the hero was when the game was saved (0 = settlement); loading always starts in the settlement */
   floor: number;
   hero: {
+    /** the class (v8; older saves: the Ash Knight) */
+    cls: ClassId;
     level: number;
     xp: number;
     glut: number;
@@ -53,6 +56,7 @@ export function makeSave(g: Game): SaveData {
     seed: g.seed,
     floor: g.floor,
     hero: {
+      cls: h.cls,
       level: h.level,
       xp: Math.floor(h.xp),
       glut: Math.round(h.glut),
@@ -110,6 +114,7 @@ export function validateItem(x: unknown): Item | null {
   const armor = num(o.armor, 0, 10000);
   if (armor !== null) item.armor = armor;
   if (base.shield) item.block = num(o.block, 0, 100) ?? base.shield.block;
+  if (base.prism) item.refract = num(o.refract, 0, 100) ?? base.prism.refract[0];
   const glutMax = num(o.glutMax, 0, 1000);
   if (glutMax !== null) item.glutMax = glutMax;
   const forged = num(o.forged, 0, affixes.length - 1);
@@ -141,21 +146,23 @@ function questState(v: unknown): QuestState {
   return { index, accepted, count: accepted ? Math.floor(num(q.count, 0, 1e6) ?? 0) : 0, ready: accepted && q.ready === true };
 }
 
-/** Learned talents from untrusted JSON; ranks that do not fit the level or the tree are given back. */
-function talentRanks(v: unknown, level: number): TalentRanks {
+/** Learned talents from untrusted JSON; ranks that do not fit the level, the class or the tree are given back. */
+function talentRanks(v: unknown, level: number, cls: ClassId): TalentRanks {
   const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
   const r: TalentRanks = {};
   for (const d of TALENTS) {
+    if (talentClass(d.id) !== cls) continue;
     const n = num(o[d.id], 1, d.maxRank);
     if (n !== null && Number.isInteger(n)) r[d.id] = n;
   }
   return ranksValid(r, level) ? r : {};
 }
 
-function runeIds(v: unknown): RuneId[] {
+function runeIds(v: unknown, cls: ClassId): RuneId[] {
   if (!Array.isArray(v)) return [];
   const out: RuneId[] = [];
-  for (const x of v) if (typeof x === 'string' && RUNES.some((r) => r.id === x) && !out.includes(x as RuneId)) out.push(x as RuneId);
+  const mine = (id: string) => RUNES.some((r) => r.id === id && CLASSES[cls].bar.includes(r.skill));
+  for (const x of v) if (typeof x === 'string' && mine(x) && !out.includes(x as RuneId)) out.push(x as RuneId);
   return out;
 }
 
@@ -191,6 +198,7 @@ export function parseSave(x: unknown): SaveData | null {
   // version 4 (V4): no materials, no reforged items, no lantern fittings yet
   // version 5 (V5–V7): only act 1 – a slain pit warden unlocks the first waypoint of the cathedral
   // version 6 (V8): no shield slot – the knight always carried one, so a one-handed fighter gets the old wooden shield
+  // version 7 (Beute & Schilde): only the Ash Knight
   if (typeof o.version !== 'number' || !Number.isInteger(o.version) || o.version < 1 || o.version > SAVE_VERSION) return null;
   const seed = num(o.seed, 0, 2 ** 32);
   const floor = num(o.floor, 0, 99);
@@ -198,16 +206,19 @@ export function parseSave(x: unknown): SaveData | null {
   if (seed === null || floor === null || !h || typeof h !== 'object') return null;
   const level = num(h.level, 1, HERO.maxLevel);
   if (level === null) return null;
+  const cls: ClassId = isClassId(h.cls) ? h.cls : 'ritter';
+  // weapons and off hands of the other class cannot be worn
+  const wearable = (it: Item | null) => (it && fitsClass(BASE_BY_ID[it.base], cls) ? it : null);
   const inventory: (Item | null)[] = new Array(40).fill(null);
   if (Array.isArray(h.inventory)) h.inventory.slice(0, 40).forEach((it, i) => (inventory[i] = it ? validateItem(it) : null));
   const equipment = {} as Record<Slot, Item | null>;
   const eq = (h.equipment ?? {}) as Record<string, unknown>;
   for (const s of SLOTS) {
-    const it = eq[s] ? validateItem(eq[s]) : null;
+    const it = eq[s] ? wearable(validateItem(eq[s])) : null;
     equipment[s] = it && it.slot === s ? it : null;
   }
   if (equipment.shield && isTwoHanded(equipment.weapon)) equipment.shield = null;
-  if (o.version < 7 && !equipment.shield && !isTwoHanded(equipment.weapon)) {
+  if (o.version < 7 && cls === 'ritter' && !equipment.shield && !isTwoHanded(equipment.weapon)) {
     // a uid of its own, above every loaded item's
     const top = Math.max(0, ...[...inventory, ...Object.values(equipment)].map((it) => it?.uid ?? 0));
     equipment.shield = { ...startShield(), uid: top + 1 };
@@ -220,7 +231,7 @@ export function parseSave(x: unknown): SaveData | null {
   // the pit warden opens the way to act 2 – also for saves from before it existed
   const maxFloor = Math.max(floorDef(Math.max(1, num(pr.maxFloor, 1, 99) ?? place)).index, bossKilled ? actStart(2) : 1);
   const po = o.portal as Record<string, unknown> | null | undefined;
-  const runesFound = runeIds(h.runesFound);
+  const runesFound = runeIds(h.runesFound, cls);
   const pf = po ? num(po.floor, 1, 99) : null;
   const pb = po ? num(po.brazier, 0, 99) : null;
   const pd = po ? num(po.descent, 0, 1e9) : null;
@@ -230,6 +241,7 @@ export function parseSave(x: unknown): SaveData | null {
     seed,
     floor: place,
     hero: {
+      cls,
       level: Math.floor(level),
       xp: num(h.xp, 0, 1e9) ?? 0,
       glut: num(h.glut, 0, 1000) ?? HERO.glutStart,
@@ -238,7 +250,7 @@ export function parseSave(x: unknown): SaveData | null {
       materials: materials(h.materials),
       inventory,
       equipment,
-      talents: talentRanks(h.talents, Math.floor(level)),
+      talents: talentRanks(h.talents, Math.floor(level), cls),
       runesFound,
       runes: activeRunes(h.runes, runesFound),
     },
@@ -266,6 +278,7 @@ export function parseSave(x: unknown): SaveData | null {
 /** Put a loaded save into a fresh game (before `startHub`). */
 export function applySave(g: Game, s: SaveData): void {
   const h = g.hero;
+  h.cls = s.hero.cls;
   h.shards = s.hero.shards;
   h.materials = { ...s.hero.materials };
   g.progress = copyProgress(s.progress);

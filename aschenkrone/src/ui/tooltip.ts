@@ -25,6 +25,7 @@ function statDiffs(a: HeroStats, b: HeroStats): Diff[] {
     { label: T.charStats.life, v: b.maxHp - a.maxHp, digits: 0, unit: '' },
     { label: T.charStats.armor, v: b.armor - a.armor, digits: 0, unit: '' },
     { label: T.charStats.block, v: (b.block - a.block) * 100, digits: 0, unit: ' %' },
+    { label: T.weaver.refract, v: (b.refract - a.refract) * 100, digits: 0, unit: ' %' },
   ];
   return out.filter((d) => Math.abs(d.v) >= (d.digits ? 0.05 : 0.5));
 }
@@ -40,6 +41,7 @@ export function itemHtml(item: Item, hero: Hero | null, equipped = false, extra 
     if (base.weapon.twoHanded) lines.push(`<div class="tt-base dim">${T.twoHanded}</div>`);
   }
   if (item.block) lines.push(`<div class="tt-base">${T.blockValue(item.block)}</div>`);
+  if (item.refract) lines.push(`<div class="tt-base">${T.weaver.refractValue(item.refract)}</div>`);
   if (item.armor) lines.push(`<div class="tt-base">${T.armorValue(item.armor)}</div>`);
   if (item.glutMax) lines.push(`<div class="tt-base">${T.baseGlut(item.glutMax)}</div>`);
   if (item.affixes.length) {
@@ -58,7 +60,7 @@ export function itemHtml(item: Item, hero: Hero | null, equipped = false, extra 
     if (item.slot === 'shield' && isTwoHanded(hero.equipment.weapon)) lines.push(`<div class="tt-sep"></div><div class="tt-cmp down">${T.notBesideTwoHanded}</div>`);
     else if (cur !== item) {
       // a two-handed weapon takes the shield off
-      const after = computeStats(hero.level, { ...hero.equipment, [item.slot]: item, ...(isTwoHanded(item) ? { shield: null } : {}) }, hero.talents);
+      const after = computeStats(hero.level, { ...hero.equipment, [item.slot]: item, ...(isTwoHanded(item) ? { shield: null } : {}) }, hero.talents, hero.cls);
       const diffs = statDiffs(hero.stats, after);
       if (diffs.length) {
         lines.push(`<div class="tt-sep"></div><div class="tt-cmp-title">${T.compare}${cur ? ` (${cur.name})` : ''}</div>`);

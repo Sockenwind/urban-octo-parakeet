@@ -6,6 +6,7 @@ import { BOSS_ONLY, UNIQUES } from '../data/uniques';
 import { T } from '../i18n/de';
 import type { AffixDef, BaseDef, Gender, Item, ItemAffix, Rarity, Slot, UniqueEffect } from './types';
 import { RARITIES, SLOTS } from './types';
+import type { ClassId } from '../data/classes';
 
 let uidCounter = 1;
 export const nextUid = () => uidCounter++;
@@ -40,17 +41,24 @@ export interface GenOpts {
   base?: string;
   unique?: UniqueEffect;
   allowBossUniques?: boolean;
+  /** weapons, off hands and uniques only for this class (none: any) */
+  cls?: ClassId;
 }
 
-function pickBase(rng: Rng, ilvl: number, slot?: Slot): BaseDef {
+/** Can a hero of class `cls` find and wear things made on this base? */
+export const fitsClass = (base: BaseDef, cls?: ClassId): boolean => !cls || !base.cls || base.cls === cls;
+
+function pickBase(rng: Rng, ilvl: number, slot?: Slot, cls?: ClassId): BaseDef {
   const s = slot ?? rng.weighted(SLOTS, (x) => SLOT_WEIGHT[x]);
-  const eligible = BASES.filter((b) => b.slot === s && b.minLevel <= ilvl);
-  return rng.pick(eligible.length ? eligible : BASES.filter((b) => b.slot === s));
+  const mine = BASES.filter((b) => b.slot === s && fitsClass(b, cls));
+  const eligible = mine.filter((b) => b.minLevel <= ilvl);
+  return rng.pick(eligible.length ? eligible : mine);
 }
 
-function rollAffixes(rng: Rng, slot: Slot, ilvl: number, count: number, rarity: Rarity): ItemAffix[] {
+function rollAffixes(rng: Rng, base: BaseDef, ilvl: number, count: number, rarity: Rarity): ItemAffix[] {
   const maxPerKind = rarity === 'magic' ? 1 : 3;
-  const pool: AffixDef[] = rng.shuffle(AFFIXES.filter((a) => a.slots.includes(slot)));
+  // a prism sits in the shield slot but never blocks
+  const pool: AffixDef[] = rng.shuffle(AFFIXES.filter((a) => a.slots.includes(base.slot) && !(base.prism && a.stat === 'blockPct')));
   const out: ItemAffix[] = [];
   let pre = 0;
   let suf = 0;
@@ -94,16 +102,17 @@ export function generateItem(rng: Rng, ilvl: number, opts: GenOpts = {}): Item {
   if (rarity === 'unique' || unique) {
     rarity = 'unique';
     if (!unique) {
-      const pool = UNIQUES.filter((u) => (opts.allowBossUniques || !BOSS_ONLY.includes(u.id)) && (!opts.slot || u.slot === opts.slot));
-      unique = rng.pick(pool.length ? pool : UNIQUES.filter((u) => !BOSS_ONLY.includes(u.id))).id;
+      const forMe = (u: (typeof UNIQUES)[number]) => (!opts.cls || !u.cls || u.cls === opts.cls) && fitsClass(BASE_BY_ID[u.base], opts.cls);
+      const pool = UNIQUES.filter((u) => (opts.allowBossUniques || !BOSS_ONLY.includes(u.id)) && (!opts.slot || u.slot === opts.slot) && forMe(u));
+      unique = rng.pick(pool.length ? pool : UNIQUES.filter((u) => !BOSS_ONLY.includes(u.id) && forMe(u))).id;
     }
     base = BASE_BY_ID[UNIQUES.find((u) => u.id === unique)!.base];
   } else {
-    base = opts.base ? BASE_BY_ID[opts.base] : pickBase(rng, ilvl, opts.slot);
+    base = opts.base ? BASE_BY_ID[opts.base] : pickBase(rng, ilvl, opts.slot, opts.cls);
   }
   const [cmin, cmax] = AFFIX_COUNT[rarity];
   const count = rarity === 'magic' ? (rng.chance(MAGIC_SECOND_AFFIX) ? 2 : 1) : rng.int(cmin, cmax);
-  const affixes = count ? rollAffixes(rng, base.slot, ilvl, count, rarity) : [];
+  const affixes = count ? rollAffixes(rng, base, ilvl, count, rarity) : [];
   const item: Item = {
     uid: nextUid(),
     base: base.id,
@@ -122,6 +131,7 @@ export function generateItem(rng: Rng, ilvl: number, opts: GenOpts = {}): Item {
   }
   if (base.armor) item.armor = Math.round(base.armor * armorScale(ilvl));
   if (base.shield) item.block = base.shield.block;
+  if (base.prism) item.refract = rng.int(base.prism.refract[0], base.prism.refract[1]);
   if (base.glutMax !== undefined) item.glutMax = base.glutMax;
   item.name =
     rarity === 'unique'
@@ -134,23 +144,30 @@ export function generateItem(rng: Rng, ilvl: number, opts: GenOpts = {}): Item {
   return item;
 }
 
-export function startWeapon(): Item {
+export function startWeapon(cls: ClassId = 'ritter'): Item {
+  const rod = cls === 'weberin';
   return {
     uid: nextUid(),
-    base: 'kurzschwert',
+    base: rod ? 'weidenrute' : 'kurzschwert',
     slot: 'weapon',
     rarity: 'common',
     ilvl: 1,
-    name: T.startWeapon,
+    name: rod ? T.startRod : T.startWeapon,
     affixes: [],
-    dmgMin: 5,
-    dmgMax: 9,
+    dmgMin: rod ? 4 : 5,
+    dmgMax: rod ? 7 : 9,
     seed: 17,
   };
 }
 
 export function startShield(): Item {
   return { uid: nextUid(), base: 'holzschild', slot: 'shield', rarity: 'common', ilvl: 1, name: T.startShield, affixes: [], armor: 3, block: 12, seed: 29 };
+}
+
+/** The off hand a new hero starts with: the knight's wooden shield or the weaver's cracked salt prism. */
+export function startOffhand(cls: ClassId = 'ritter'): Item {
+  if (cls === 'ritter') return startShield();
+  return { uid: nextUid(), base: 'salzprisma', slot: 'shield', rarity: 'common', ilvl: 1, name: T.startPrism, affixes: [], armor: 1, refract: 8, seed: 31 };
 }
 
 export function startLantern(): Item {

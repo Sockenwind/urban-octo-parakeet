@@ -1,6 +1,7 @@
 import type { Rng } from '../core/rng';
 import { COMBAT, GLUT, armorReduction } from '../data/balance';
 import { KEYSTONE_PARAMS } from '../data/talents';
+import { SKILL_PARAMS } from '../data/skills';
 import type { HeroStats } from '../items/stats';
 
 export interface HitContext {
@@ -13,6 +14,8 @@ export interface HitContext {
   stunned?: boolean;
   /** share of life left (Todesstoß) */
   hpFrac?: number;
+  /** dazzled by the weaver's Lichtsprung: takes more damage */
+  dazzled?: boolean;
 }
 
 export interface HitRoll {
@@ -45,7 +48,8 @@ export function rollHeroHit(rng: Rng, s: HeroStats, mult: number, ctx: HitContex
     if (s.uniques.has('stillerMond')) m *= 1.4;
   }
   if (ctx.vulnerable) m *= COMBAT.vulnMult;
-  if ((ctx.vulnerable || ctx.stunned) && s.dmgVsVuln) m *= 1 + s.dmgVsVuln;
+  if (ctx.dazzled) m *= 1 + SKILL_PARAMS.blindVuln;
+  if ((ctx.vulnerable || ctx.stunned || ctx.dazzled) && s.dmgVsVuln) m *= 1 + s.dmgVsVuln;
   if (ctx.burning && s.keystones.has('flammenmeer')) m *= 1 + KEYSTONE_PARAMS.flammenmeerMult;
   if (ctx.hpFrac !== undefined && ctx.hpFrac < KEYSTONE_PARAMS.todesBelow && s.keystones.has('todesstoss')) m *= 1 + KEYSTONE_PARAMS.todesMult;
   if (ctx.exposed) m *= 2;

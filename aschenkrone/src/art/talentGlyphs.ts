@@ -1,5 +1,6 @@
 import type { TalentId } from '../data/talents';
 import type { Ctx } from './icons';
+import { WEAVER_GLYPH } from './weaverGlyphs';
 
 /** The glyphs of the talents, drawn on a 64-unit square (see `talentIcons.ts`). */
 
@@ -34,7 +35,7 @@ export function inked(c: Ctx, fill = 0.3): void {
   c.stroke();
 }
 
-function heart(c: Ctx, x: number, y: number, s: number): void {
+export function heart(c: Ctx, x: number, y: number, s: number): void {
   c.beginPath();
   c.moveTo(x, y + s * 0.9);
   c.bezierCurveTo(x - s * 1.5, y - s * 0.1, x - s * 0.7, y - s * 1.15, x, y - s * 0.4);
@@ -69,7 +70,7 @@ export function line(c: Ctx, ...p: number[]): void {
   c.stroke();
 }
 
-function dot(c: Ctx, x: number, y: number, r: number, color: string): void {
+export function dot(c: Ctx, x: number, y: number, r: number, color: string): void {
   c.fillStyle = color;
   c.beginPath();
   c.arc(x, y, r, 0, Math.PI * 2);
@@ -97,6 +98,7 @@ export function crossedBlades(c: Ctx, k: Ink): void {
 }
 
 export const GLYPH: Record<TalentId, (c: Ctx, k: Ink) => void> = {
+  ...WEAVER_GLYPH,
   zaeheHaut: (c) => {
     heart(c, 32, 34, 14);
     inked(c, 0.45);

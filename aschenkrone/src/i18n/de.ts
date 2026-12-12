@@ -2,6 +2,7 @@ import { PAGE_TEXTS, QUEST_TEXTS } from './deStory';
 import { HERO_BOOK, TALENT_TEXTS } from './deHero';
 import { FITTING_NAMES, FIT_FX, FORGE, LAMP, MATERIAL_NAMES, costText, gainText } from './deCraft';
 import { ACHIEVEMENT_TEXTS, ACHIEVEMENT_UI } from './deAchievements';
+import { CLASS_CHOICE, CLASS_TEXTS, WEAVER_BASES, WEAVER_ITEMS, WEAVER_SKILLS } from './deClasses';
 
 /** All player-facing texts. */
 export const T = {
@@ -11,7 +12,7 @@ export const T = {
     continue: 'Fortsetzen',
     newGame: 'Neues Spiel',
     confirmNew: 'Wirklich? Der Spielstand wird überschrieben.',
-    summary: (level: number, place: string, time: string) => `Stufe ${level} · ${place} · ${time} gespielt`,
+    summary: (cls: string, level: number, place: string, time: string) => `${cls} · Stufe ${level} · ${place} · ${time} gespielt`,
     depth: (n: number) => `bis Ebene ${n}`,
     broken: 'Der Spielstand war beschädigt und wurde verworfen.',
   },
@@ -295,7 +296,7 @@ export const T = {
   swingTime: (s: number) => `${s.toFixed(2).replace('.', ',')} s pro Schlag`,
   armorValue: (a: number) => `${a} Rüstung`,
   blockValue: (a: number) => `${a} % Blockchance`,
-  twoHanded: 'Zweihändig – kein Schild daneben',
+  twoHanded: 'Zweihändig – die zweite Hand bleibt frei',
   notBesideTwoHanded: 'Nicht neben einer Zweihandwaffe',
   baseGlut: (a: number) => `+${a} maximale Glut`,
   charStats: {
@@ -345,7 +346,11 @@ export const T = {
     glutnova: { name: 'Glutnova', key: '3', desc: 'Verbraucht alle Glut (min. 30): 4 % Waffenschaden je Glutpunkt im Umkreis von 6 m.' },
     rolle: { name: 'Ausweichrolle', key: 'Leer', desc: '4 m Rolle, 0,25 s unverwundbar.' },
     potion: { name: 'Heiltrank', key: 'Q', desc: 'Heilt sofort 40 % des maximalen Lebens.' },
+    ...WEAVER_SKILLS,
   },
+  classes: CLASS_TEXTS,
+  classChoice: CLASS_CHOICE,
+  weaver: WEAVER_ITEMS,
   talents: TALENT_TEXTS,
   heroBook: HERO_BOOK,
   achievements: { ...ACHIEVEMENT_UI, list: ACHIEVEMENT_TEXTS },
@@ -385,13 +390,17 @@ export const T = {
     eisenschild: 'Eisenschild',
     chorschild: 'Chorschild',
     reliquienschild: 'Reliquienschild',
+    ...WEAVER_BASES,
   },
   startWeapon: 'Rostiges Kurzschwert',
   startShield: 'Gesplitterter Holzschild',
+  startRod: WEAVER_ITEMS.startRod,
+  startPrism: WEAVER_ITEMS.startPrism,
   blocked: 'Geblockt',
   equipProblem: {
-    hands: 'Eine Zweihandwaffe lässt keine Hand für den Schild frei.',
-    full: 'Kein Platz im Inventar für den Schild.',
+    hands: 'Eine Zweihandwaffe lässt keine Hand für Schild oder Prisma frei.',
+    full: 'Kein Platz im Inventar für Schild oder Prisma.',
+    class: 'Das kann nur die andere Klasse führen.',
   },
   startLantern: 'Verbeulte Grubenlampe',
   affixes: {

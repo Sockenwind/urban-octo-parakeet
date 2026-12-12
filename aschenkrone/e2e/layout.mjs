@@ -34,6 +34,17 @@ try {
       check(`${w}×${h}: ${sel} fits`, r === true, r === true ? '' : String(r));
     }
     await page.click('.title-screen');
+    // a new game first asks for the class
+    await page.waitForSelector('.class-choice .class-card');
+    await page.waitForTimeout(200);
+    for (const sel of ['.class-choice h2', '.class-card.c-ritter', '.class-card.c-weberin', '.class-back']) {
+      const r = await inside(page, sel);
+      check(`${w}×${h}: ${sel} fits`, r === true, r === true ? '' : String(r));
+    }
+    const small = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.class-choice *')].filter((e) => e.textContent.trim()).map((e) => parseFloat(getComputedStyle(e).fontSize))));
+    check(`${w}×${h}: class texts at least 12px`, small >= 12, `${small}px`);
+    if (w === 1280) await page.screenshot({ path: 'shots/screen-class-choice.png' });
+    await page.click('.class-card[data-cls="weberin"]');
     await page.waitForSelector('.intro .ititle h1', { state: 'attached', timeout: 20000 });
     for (const sel of ['.intro .ititle h1']) {
       const r = await inside(page, sel);

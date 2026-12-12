@@ -1,6 +1,7 @@
 import type { Input } from '../core/input';
 import type { Game } from '../game/game';
 import { canInteract } from '../game/entities';
+import { CLASSES } from '../data/classes';
 import type { GameView } from '../render/gameView';
 
 export interface UiHooks {
@@ -87,6 +88,7 @@ export class Controller {
     const v = this.view;
     if (g.mode !== 'play' || g.hero.dead) {
       this.wasLeft = inp.left;
+      g.hero.beam = false;
       return;
     }
     const gp = this.ground;
@@ -114,15 +116,29 @@ export class Controller {
     }
     this.wasLeft = inp.left;
     // full-screen overlays (pause, death …) block everything
-    if (ui.blocking) return;
+    if (ui.blocking) {
+      g.hero.beam = false;
+      return;
+    }
     const target = v.hover.enemy;
+    // the skill bar of the class: left mouse, right mouse, 1, 2, 3, space
+    const bar = CLASSES[g.hero.cls].bar;
+    const h = g.hero;
     // the mouse button only counts outside of UI elements …
-    if ((inp.right || inp.rightPressed) && !inp.overUi) g.queueSkill('flammenwirbel', gp.x, gp.y, target);
+    const right = (inp.right || inp.rightPressed) && !inp.overUi;
+    if (bar[1] === 'sonnenstrahl') {
+      // the beam burns while the button is held, aimed at the cursor (or the enemy under it)
+      const e = target ? g.enemyById(target) : undefined;
+      h.beam = right;
+      h.beamX = e?.alive ? e.x : gp.x;
+      h.beamY = e?.alive ? e.y : gp.y;
+      if (inp.rightPressed && !inp.overUi) g.queueSkill(bar[1], gp.x, gp.y, target);
+    } else if (right) g.queueSkill(bar[1], gp.x, gp.y, target);
     // … but keyboard shortcuts must work wherever the mouse happens to be
-    if (inp.wasPressed('Digit1')) g.queueSkill('schildsturm', gp.x, gp.y, target);
-    if (inp.wasPressed('Digit2')) g.queueSkill('aschenschrei', gp.x, gp.y, target);
-    if (inp.wasPressed('Digit3')) g.queueSkill('glutnova', gp.x, gp.y, target);
-    if (inp.wasPressed('Space')) g.queueSkill('rolle', gp.x, gp.y, 0);
+    if (inp.wasPressed('Digit1')) g.queueSkill(bar[2], gp.x, gp.y, target);
+    if (inp.wasPressed('Digit2')) g.queueSkill(bar[3], gp.x, gp.y, target);
+    if (inp.wasPressed('Digit3')) g.queueSkill(bar[4], gp.x, gp.y, target);
+    if (inp.wasPressed('Space')) g.queueSkill(bar[5], gp.x, gp.y, 0);
     if (inp.wasPressed('KeyQ')) g.drinkPotion();
   }
 }

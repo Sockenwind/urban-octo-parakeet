@@ -3,6 +3,7 @@ import type { IconKind, Item, Rarity } from '../items/types';
 import { canvas, iconCache, type Ctx } from './icons';
 import { seededRandom } from './noise';
 import { RARITY_COLOR, hex } from './palette';
+import { drawWeaverItem } from './weaverIcons';
 
 // ------------------------------------------------------------------ item icons
 
@@ -268,6 +269,8 @@ function drawItem(ctx: Ctx, kind: IconKind, tint: number, rarity: Rarity, rnd: (
     }
     case 'potion':
       break;
+    default:
+      drawWeaverItem(ctx, kind, tint, rarity);
   }
 }
 

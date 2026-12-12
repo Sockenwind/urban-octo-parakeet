@@ -2,6 +2,7 @@ import { dist } from '../core/math';
 import { RUNE_PARAMS as R } from '../data/runes';
 import { KEYSTONE_PARAMS } from '../data/talents';
 import { SKILLS, SKILL_PARAMS } from '../data/skills';
+import { lightPowerMult } from '../data/classes';
 import { skillWeapon } from '../combat/damage';
 import type { Enemy } from './entities';
 import type { Game } from './game';
@@ -18,7 +19,9 @@ function fireGround(g: Game, x: number, y: number, r: number, dpsShare: number, 
 
 /** Extra damage factor of the hero right now (Kampfruf). */
 export function heroDamageBuff(g: Game): number {
-  return g.hero.rageT > 0 ? 1 + R.kampfMult : 1;
+  const h = g.hero;
+  // Lichtmacht (Light Weaver): the brighter the lantern, the harder she hits; Mittagsglut keeps it at full strength
+  return (h.rageT > 0 ? 1 + R.kampfMult : 1) * lightPowerMult(h.stats.lightPower, g.lantern, h.noonT > 0);
 }
 
 /** Attack speed factor right now (Blutrausch). */

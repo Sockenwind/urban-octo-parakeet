@@ -22,7 +22,7 @@ export async function runShot(cfg: AppConfig, canvas: HTMLCanvasElement): Promis
     return;
   }
   const view = new GameView(canvas, cfg.quality, { preserve: true });
-  const g = new Game(cfg.seed ?? sc.seed ?? 1);
+  const g = new Game(cfg.seed ?? sc.seed ?? 1, sc.cls ?? cfg.cls ?? 'ritter');
   // stills show a hero who has learned every skill unless a scene wants otherwise
   g.hero.level = sc.level ?? 8;
   g.recomputeStats();

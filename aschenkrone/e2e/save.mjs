@@ -18,8 +18,12 @@ await page.goto(url + '?intro=0');
 await page.waitForSelector('.title-screen');
 check('first start offers no "Fortsetzen"', !(await page.$('.continue-btn')));
 await page.click('.title-screen');
+await page.waitForSelector('.class-choice .class-card');
+check('a new game asks for the class', (await page.locator('.class-card').count()) === 2);
+await page.click('.class-card[data-cls="weberin"]');
 await page.waitForFunction(() => window.__app.started === true);
 check('a new game starts in the settlement', await page.evaluate(() => window.__app.game.inHub));
+check('the chosen class plays', await page.evaluate(() => window.__app.game.hero.cls === 'weberin'));
 const before = await page.evaluate(() => {
   const app = window.__app;
   const g = app.game;
@@ -37,7 +41,7 @@ await page.waitForSelector('.continue-btn');
 await page.waitForTimeout(900);
 await page.screenshot({ path: 'shots/screen-title-save.png' });
 const summary = await page.textContent('.save-summary');
-check('title shows the save', summary.includes('Stufe 4') && summary.includes('bis Ebene 2'), summary);
+check('title shows the save', summary.includes('Stufe 4') && summary.includes('bis Ebene 2') && summary.includes('Lichtweberin'), summary);
 await page.click('.continue-btn');
 await page.waitForFunction(() => window.__app.started === true);
 const after = await page.evaluate(() => {
@@ -54,12 +58,13 @@ const stillTitle = await page.$('.title-screen');
 const label = await page.textContent('.new-btn');
 check('"Neues Spiel" asks for confirmation first', !!stillTitle && label.includes('Wirklich'), label);
 await page.click('.new-btn');
+await page.click('.class-card[data-cls="ritter"]');
 await page.waitForFunction(() => window.__app.started === true);
 const fresh = await page.evaluate(() => {
   const g = window.__app.game;
-  return { level: g.hero.level, floor: g.floor, items: g.hero.inventory.filter(Boolean).length, shards: g.hero.shards, maxFloor: g.progress.maxFloor };
+  return { cls: g.hero.cls, level: g.hero.level, floor: g.floor, items: g.hero.inventory.filter(Boolean).length, shards: g.hero.shards, maxFloor: g.progress.maxFloor };
 });
-check('new game starts fresh', fresh.level === 1 && fresh.floor === 0 && fresh.items === 0 && fresh.shards === 0 && fresh.maxFloor === 1, JSON.stringify(fresh));
+check('new game starts fresh with the class chosen now', fresh.cls === 'ritter' && fresh.level === 1 && fresh.floor === 0 && fresh.items === 0 && fresh.shards === 0 && fresh.maxFloor === 1, JSON.stringify(fresh));
 
 if (errors.length) console.log('console errors:\n  ' + errors.join('\n  '));
 const ok = checks.every(Boolean) && !errors.length;

@@ -42,6 +42,10 @@ export interface HeroPose {
   hurt: number;
   dead: boolean;
   deadT: number;
+  /** the weaver casts instead of swinging */
+  ranged?: boolean;
+  /** Sonnenstrahl burns: both hands held forward */
+  beam?: boolean;
 }
 
 const J = (rig: Rig, n: string) => rig.joints[n];
@@ -75,7 +79,48 @@ export function poseHero(rig: Rig, s: HeroPose): void {
     body.rotation.y = sn * 0.08 * w;
   }
   const p = s.p;
-  switch (s.action) {
+  if (s.beam && !s.action) {
+    armR.rotation.x = -1.55;
+    armR.rotation.z = -0.05;
+    armL.rotation.x = -1.3;
+    armL.rotation.z = 0.25;
+    body.rotation.x = -0.06 + Math.sin(s.time * 30) * 0.01;
+  }
+  switch (s.ranged && s.action === 'attack' ? 'cast' : s.action) {
+    case 'cast':
+      // a short thrust of the focus towards the target
+      armR.rotation.x = kf(p, [[0, -0.25], [0.3, -1.75], [0.55, -1.55], [1, -0.25]]);
+      armR.rotation.z = kf(p, [[0, 0.12], [0.3, -0.05], [1, 0.12]]);
+      body.rotation.y = kf(p, [[0, 0], [0.3, -0.25], [1, 0]]);
+      body.rotation.x = kf(p, [[0, 0.04], [0.3, 0.1], [1, 0.04]]);
+      legR.rotation.x = kf(p, [[0, 0], [0.3, 0.2], [1, 0]]);
+      break;
+    case 'leap':
+      // crouch, then fly low with the light trailing behind
+      body.rotation.x = kf(p, [[0, 0.04], [0.15, 0.25], [0.5, 0.22], [1, 0.06]]);
+      body.position.y = by + kf(p, [[0, 0], [0.15, -0.1], [0.5, 0.3], [1, 0]]);
+      legL.rotation.x = kf(p, [[0, 0], [0.3, -0.7], [0.85, -0.55], [1, 0]]);
+      legR.rotation.x = kf(p, [[0, 0], [0.3, 0.35], [0.85, 0.3], [1, 0]]);
+      armL.rotation.x = kf(p, [[0, -0.35], [0.3, 0.6], [1, -0.35]]);
+      armR.rotation.x = kf(p, [[0, -0.25], [0.3, 0.7], [1, -0.25]]);
+      break;
+    case 'prism':
+      // the arms sweep out sideways and draw the wreath around her
+      armL.rotation.z = kf(p, [[0, -0.15], [0.45, -1.45], [0.8, -1.2], [1, -0.15]]);
+      armR.rotation.z = kf(p, [[0, 0.12], [0.45, 1.45], [0.8, 1.2], [1, 0.12]]);
+      armL.rotation.x = kf(p, [[0, -0.35], [0.45, -0.2], [1, -0.35]]);
+      armR.rotation.x = kf(p, [[0, -0.25], [0.45, -0.2], [1, -0.25]]);
+      body.rotation.y = kf(p, [[0, 0], [0.5, 0.3], [0.8, -0.2], [1, 0]]);
+      break;
+    case 'noon':
+      // both hands raised to the sun she calls down
+      armL.rotation.x = kf(p, [[0, -0.35], [0.45, -3.0], [0.85, -2.9], [1, -0.35]]);
+      armR.rotation.x = kf(p, [[0, -0.25], [0.45, -3.0], [0.85, -2.9], [1, -0.25]]);
+      armL.rotation.z = kf(p, [[0, -0.15], [0.45, -0.45], [1, -0.15]]);
+      armR.rotation.z = kf(p, [[0, 0.12], [0.45, 0.45], [1, 0.12]]);
+      body.rotation.x = kf(p, [[0, 0.04], [0.45, -0.3], [0.85, -0.25], [1, 0.04]]);
+      body.position.y = by + kf(p, [[0, 0], [0.45, 0.06], [1, 0]]);
+      break;
     case 'attack':
       armR.rotation.x = kf(p, [[0, -0.25], [0.32, -3.0], [0.47, -0.55], [0.62, -0.4], [1, -0.25]]);
       armR.rotation.z = kf(p, [[0, 0.12], [0.32, 0.45], [0.47, -0.25], [1, 0.12]]);

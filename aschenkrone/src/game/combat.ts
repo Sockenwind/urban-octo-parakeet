@@ -7,7 +7,9 @@ import type { FxKind } from './events';
 import type { Game } from './game';
 import { addXp } from './progression';
 import { onEnemyKilled } from './lootSystem';
-import { runeOnKill } from './runes';
+import { hasRune, runeOnKill } from './runes';
+import { RUNE_PARAMS } from '../data/runes';
+import type { HitContext } from '../combat/damage';
 import { KEYSTONE_PARAMS } from '../data/talents';
 
 export interface DamageOpts {
@@ -21,6 +23,12 @@ export interface DamageOpts {
   /** Direct hits cause hitstop and life leech; DoTs and hazards don't. */
   direct?: boolean;
   fx?: FxKind;
+}
+
+/** What a hero hit needs to know about its target. */
+export function heroHitCtx(e: Enemy): HitContext {
+  const st = e.status;
+  return { inLight: e.inLight, vulnerable: st.vulnT > 0, exposed: !!e.boss && !e.boss.caged, burning: st.burnT > 0, stunned: st.stunT > 0, hpFrac: e.hp / e.maxHp, dazzled: st.dazzleT > 0 };
 }
 
 export function alertPack(g: Game, e: Enemy): void {
@@ -93,6 +101,7 @@ export function killEnemy(g: Game, e: Enemy): void {
   onEnemyKilled(g, e);
   runeOnKill(g, e);
   if (g.hero.stats.keystones.has('blutrausch')) g.hero.frenzyT = KEYSTONE_PARAMS.rauschTime;
+  if (g.hero.stats.keystones.has('lichtquell') && g.glutState === 'lodern') g.hero.glut = Math.min(g.hero.stats.glutMax, g.hero.glut + KEYSTONE_PARAMS.quellGlut);
   g.bus.emit('death', { enemyId: e.id, type: e.def.id, x: e.x, y: e.y, elite: !!e.elite, fx: e.def.fx });
   if (e.boss) {
     g.victoryT = 3.5;
@@ -116,7 +125,13 @@ export function hurtHero(g: Game, raw: number, attackerLevel: number, srcX?: num
   }
   let armorMult = 1 + (h.shoutT > 0 ? s.shoutArmor : 0) + (h.ashShieldT > 0 ? h.ashShield : 0);
   if (s.keystones.has('eiserneWacht') && h.hp < s.maxHp * KEYSTONE_PARAMS.wachtBelow) armorMult += KEYSTONE_PARAMS.wachtArmor;
-  const dmg = Math.max(1, Math.round(mitigate(raw, s.armor * armorMult, attackerLevel) * s.dmgTakenMult));
+  let dmg = Math.max(1, Math.round(mitigate(raw, s.armor * armorMult, attackerLevel) * s.dmgTakenMult));
+  // Bollwerk aus Glas: a circling prism takes most of the hit and shatters
+  if (h.prismT > 0 && h.prisms > 0 && hasRune(h, 'glasbollwerk')) {
+    h.prisms--;
+    dmg = Math.max(1, Math.round(dmg * (1 - RUNE_PARAMS.glasAbsorb)));
+    g.bus.emit('prismBreak', { x: h.x, y: h.y });
+  }
   h.hp -= dmg;
   h.lastHurt = g.time;
   h.hurtFlash = 0.25;
@@ -127,6 +142,14 @@ export function hurtHero(g: Game, raw: number, attackerLevel: number, srcX?: num
     h.invulnT = KEYSTONE_PARAMS.bastionInvuln;
     h.bastionCd = KEYSTONE_PARAMS.bastionCooldown;
     g.bus.emit('bastion', { x: h.x, y: h.y });
+  }
+  // Gläserne Haut: the weaver's light turns the deadly blow aside
+  if (h.hp <= 0 && s.keystones.has('glaeserneHaut') && h.bastionCd <= 0) {
+    h.hp = 1;
+    h.invulnT = KEYSTONE_PARAMS.glasInvuln;
+    h.bastionCd = KEYSTONE_PARAMS.glasCooldown;
+    g.bus.emit('bastion', { x: h.x, y: h.y });
+    g.bus.emit('prismBreak', { x: h.x, y: h.y });
   }
   if (h.hp <= 0) {
     h.hp = 0;
@@ -140,6 +163,13 @@ export function hurtHero(g: Game, raw: number, attackerLevel: number, srcX?: num
     g.bus.emit('heroDeath', { x: h.x, y: h.y });
   }
   return dmg;
+}
+
+/** Stun without a hit (Mittagsglut): cancels a wind-up and wakes the pack. */
+export function stunEnemy(g: Game, e: Enemy, t: number): void {
+  e.status.stunT = Math.max(e.status.stunT, t);
+  cancelAttack(g, e);
+  if (e.state === 'idle' && e.boss === null) alertPack(g, e);
 }
 
 /** Knock the hero off their feet: the current action breaks off, nothing can be done for `t` s. */

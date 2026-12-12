@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { buildFigure, buildHero } from '../art/figures';
 import type { Rig } from '../art/kit';
-import { buildShieldGeometry } from '../art/models/shields';
+import { buildPrismGeometry, buildShieldGeometry } from '../art/models/shields';
 import { buildWeaponGeometry } from '../art/models/weapons';
 import { lerp, lerpAngle } from '../core/math';
 import { BASE_BY_ID } from '../data/bases';
@@ -133,8 +133,9 @@ export class ActorViews {
         this.shield = null;
       }
       const sb = sh ? BASE_BY_ID[sh.base] : undefined;
-      if (sh && sb?.shield) {
-        this.shield = new THREE.Mesh(buildShieldGeometry({ kind: sb.shield.kind, tint: sb.tint, rarity: sh.rarity }), rig.material);
+      const geo = !sh || !sb ? null : sb.shield ? buildShieldGeometry({ kind: sb.shield.kind, tint: sb.tint, rarity: sh.rarity }) : sb.prism ? buildPrismGeometry({ tint: sb.tint, rarity: sh.rarity }) : null;
+      if (geo) {
+        this.shield = new THREE.Mesh(geo, rig.material);
         rig.sockets.shield.add(this.shield);
       }
     }
@@ -148,6 +149,8 @@ export class ActorViews {
       hurt: h.hurtFlash,
       dead: h.dead,
       deadT: h.deadT,
+      ranged: h.cls === 'weberin',
+      beam: h.beamOn,
     });
     const u = rig.material.userData.u;
     const hurt = h.hurtFlash > 0 ? h.hurtFlash * 3 : 0;

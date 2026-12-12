@@ -102,6 +102,37 @@ export function findPath(map: TileMap, sx: number, sy: number, tx: number, ty: n
   return out;
 }
 
+/**
+ * A shot's line from a to b: true only if every tile the segment touches is walkable. Exact (it walks the grid
+ * tile by tile), so a shot that passes it cannot graze a pillar's corner that the sampled `clearLine` steps over.
+ */
+export function clearShot(map: TileMap, ax: number, ay: number, bx: number, by: number): boolean {
+  let tx = Math.floor(ax);
+  let ty = Math.floor(ay);
+  const ex = Math.floor(bx);
+  const ey = Math.floor(by);
+  const dx = bx - ax;
+  const dy = by - ay;
+  const sx = dx > 0 ? 1 : -1;
+  const sy = dy > 0 ? 1 : -1;
+  const ddx = dx !== 0 ? Math.abs(1 / dx) : Infinity;
+  const ddy = dy !== 0 ? Math.abs(1 / dy) : Infinity;
+  // distance (as a share of the segment) to the first vertical and horizontal grid line
+  let mx = dx !== 0 ? (dx > 0 ? tx + 1 - ax : ax - tx) * ddx : Infinity;
+  let my = dy !== 0 ? (dy > 0 ? ty + 1 - ay : ay - ty) * ddy : Infinity;
+  for (let n = Math.abs(ex - tx) + Math.abs(ey - ty); n >= 0; n--) {
+    if (!map.walkable(tx, ty)) return false;
+    if (mx < my) {
+      mx += ddx;
+      tx += sx;
+    } else {
+      my += ddy;
+      ty += sy;
+    }
+  }
+  return true;
+}
+
 /** Line of sight for a circle of radius r moving from a to b. */
 export function clearLine(map: TileMap, ax: number, ay: number, bx: number, by: number, r = 0): boolean {
   const len = Math.hypot(bx - ax, by - ay);

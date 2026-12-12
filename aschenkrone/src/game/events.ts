@@ -11,14 +11,14 @@ import type { AchievementId } from '../data/achievements';
 
 export type FailReason = 'glut' | 'cooldown' | 'potions' | 'potionsFull' | 'hpFull' | 'inventory' | 'shards' | 'locked' | 'materials';
 
-export type FxKind = 'ash' | 'blood' | 'wax' | 'shadow' | 'sparks' | 'fire';
+export type FxKind = 'ash' | 'blood' | 'wax' | 'shadow' | 'sparks' | 'fire' | 'light';
 
 export interface GameEvents {
   hit: { x: number; y: number; z: number; amount: number; crit: boolean; enemyId: number; fx: FxKind; fire: boolean; dirX: number; dirY: number };
   heroHurt: { amount: number; x: number; y: number };
   heroDeath: { x: number; y: number };
   death: { enemyId: number; type: EnemyTypeId; x: number; y: number; elite: boolean; fx: FxKind };
-  swing: { kind: 'attack' | 'whirl' | 'charge' | 'shout' | 'nova' | 'roll'; x: number; y: number; facing: number };
+  swing: { kind: 'attack' | 'whirl' | 'charge' | 'shout' | 'nova' | 'roll' | 'leap' | 'prism' | 'noon'; x: number; y: number; facing: number };
   whirl: { x: number; y: number; radius: number };
   nova: { x: number; y: number; radius: number; power: number };
   shout: { x: number; y: number; radius: number };
@@ -50,8 +50,22 @@ export interface GameEvents {
   victory: { act: 1 | 2 };
   message: { text: string; kind?: 'info' | 'warn' | 'big' };
   shake: { amount: number };
-  projectileFire: { x: number; y: number; kind: 'wax' | 'glass' };
-  projectileHit: { x: number; y: number; wall: boolean; kind: 'wax' | 'glass' };
+  projectileFire: { x: number; y: number; kind: 'wax' | 'glass' | 'light' };
+  projectileHit: { x: number; y: number; wall: boolean; kind: 'wax' | 'glass' | 'light' };
+  /** a prism or a glass angel turned a shot around */
+  projectileReflect: { x: number; y: number };
+  // ---- the Light Weaver
+  /** Sonnenstrahl starts or stops burning */
+  beam: { on: boolean; x: number; y: number };
+  /** Brechung: a hit jumped from one enemy to the next */
+  refract: { x1: number; y1: number; x2: number; y2: number };
+  /** the flash of Lichtsprung or Mittagsglut */
+  flash: { x: number; y: number; radius: number; power: number };
+  /** the prism wreath rises or fades */
+  prisms: { x: number; y: number; on: boolean };
+  /** Bollwerk aus Glas: a prism took a blow and shattered */
+  prismBreak: { x: number; y: number };
+  noonEnd: { x: number; y: number };
   /** a glass shard glanced off a wall */
   projectileBounce: { x: number; y: number };
   /** a bell bearer slammed his bell down */

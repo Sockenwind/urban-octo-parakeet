@@ -1,3 +1,4 @@
+import type { ClassId } from '../data/classes';
 import type { Rng } from '../core/rng';
 import { ECONOMY, HERO, potionPrice } from '../data/balance';
 import type { Hero } from '../game/entities';
@@ -21,13 +22,13 @@ export function buyPrice(it: Item): number {
 const HEDDA_SLOTS: Slot[] = ['weapon', 'shield', 'helm', 'chest', 'boots', 'ring'];
 
 /** Fresh wares for one visit to the settlement. */
-export function rollStock(rng: Rng, vendor: VendorId, level: number): Item[] {
+export function rollStock(rng: Rng, vendor: VendorId, level: number, cls: ClassId = 'ritter'): Item[] {
   const ilvl = Math.max(1, level);
   const out: Item[] = [];
   const n = ECONOMY.stock[vendor];
   for (let i = 0; i < n; i++) {
-    if (vendor === 'oswin') out.push(generateItem(rng, ilvl, { slot: 'lantern', rarity: rollRarity(rng, ECONOMY.oswinWeights) }));
-    else out.push(generateItem(rng, ilvl, { slot: HEDDA_SLOTS[i % HEDDA_SLOTS.length], rarity: rollRarity(rng, ECONOMY.heddaWeights) }));
+    if (vendor === 'oswin') out.push(generateItem(rng, ilvl, { slot: 'lantern', rarity: rollRarity(rng, ECONOMY.oswinWeights), cls }));
+    else out.push(generateItem(rng, ilvl, { slot: HEDDA_SLOTS[i % HEDDA_SLOTS.length], rarity: rollRarity(rng, ECONOMY.heddaWeights), cls }));
   }
   return out;
 }

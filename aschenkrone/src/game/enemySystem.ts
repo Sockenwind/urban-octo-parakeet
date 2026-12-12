@@ -1,3 +1,5 @@
+import { KEYSTONE_PARAMS } from '../data/talents';
+import { SKILL_PARAMS } from '../data/skills';
 import { angleDiff, angleTo, approachAngle, dist, inCone } from '../core/math';
 import { GLUT } from '../data/balance';
 import type { AttackDef } from '../data/enemies';
@@ -19,6 +21,7 @@ export function updateEnemies(g: Game, dt: number): void {
     e.hitT = Math.max(0, e.hitT - dt);
     e.status.vulnT = Math.max(0, e.status.vulnT - dt);
     e.status.slowT = Math.max(0, e.status.slowT - dt);
+    e.status.dazzleT = Math.max(0, e.status.dazzleT - dt);
     e.moving = false;
     // burning
     if (e.status.burnT > 0) {
@@ -85,7 +88,7 @@ function wander(g: Game, e: Enemy, dt: number): void {
 export function moveEnemy(g: Game, e: Enemy, dx: number, dy: number, speed: number, dt: number): void {
   const l = Math.hypot(dx, dy);
   if (l < 1e-4) return;
-  const step = speed * dt * (e.status.slowT > 0 ? 0.5 : 1);
+  const step = speed * dt * (e.status.slowT > 0 ? 0.5 : 1) * (e.status.dazzleT > 0 ? SKILL_PARAMS.blindSlow : 1);
   const p = moveCircle(g.map, e.x, e.y, (dx / l) * step, (dy / l) * step, e.def.radius);
   e.stride += dist(e.x, e.y, p.x, p.y);
   e.x = p.x;
@@ -228,6 +231,7 @@ function strike(g: Game, e: Enemy, a: AttackDef): void {
       alive: true,
       kind: e.def.id === 'glasengel' ? 'glass' : 'wax',
       bounces: a.bounces ?? 0,
+      ownerId: e.id,
     });
     g.bus.emit('projectileFire', { x: sx, y: sy, kind: e.def.id === 'glasengel' ? 'glass' : 'wax' });
     return;
@@ -241,7 +245,10 @@ function strike(g: Game, e: Enemy, a: AttackDef): void {
     return;
   }
   const half = a.telegraph?.shape === 'cone' ? ((a.telegraph.width / 2) * Math.PI) / 180 : 0.9;
-  if (inCone(e.x, e.y, e.facing, half, reach, h.x, h.y, h.radius)) hurtHero(g, e.dmg * a.dmgMult, e.level, e.x, e.y);
+  if (inCone(e.x, e.y, e.facing, half, reach, h.x, h.y, h.radius) && hurtHero(g, e.dmg * a.dmgMult, e.level, e.x, e.y) > 0 && h.stats.keystones.has('scherbenwall')) {
+    // Scherbenwall: whoever strikes the weaver up close is dazzled
+    e.status.dazzleT = Math.max(e.status.dazzleT, KEYSTONE_PARAMS.scherbenDazzle);
+  }
 }
 
 function eliteEffects(g: Game, e: Enemy, dt: number): void {

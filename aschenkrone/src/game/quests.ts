@@ -74,7 +74,7 @@ export function turnInQuest(g: Game): QuestRewardResult | null {
   addXp(g, xp);
   let item: Item | null = null;
   if (r.item) {
-    item = generateItem(g.rng.loot, enemyLevelForFloor(Math.max(1, p.maxFloor)) + 1, { rarity: r.item });
+    item = generateItem(g.rng.loot, enemyLevelForFloor(Math.max(1, p.maxFloor)) + 1, { rarity: r.item, cls: h.cls });
     g.noteItem(item);
     if (!addToInventory(h, item)) dropItem(g, item, h.x, h.y);
   }
