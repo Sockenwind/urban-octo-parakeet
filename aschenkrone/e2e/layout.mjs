@@ -29,13 +29,13 @@ try {
     await page.goto(url + '?intro=1');
     await page.waitForSelector('.title-screen');
     await page.waitForTimeout(900);
-    for (const sel of ['.title-screen h1', '.title-screen h2', '.title-screen .intro-btn', '.title-screen .ach-btn']) {
+    for (const sel of ['.title-screen h1', '.title-screen .intro-btn', '.title-screen .ach-btn']) {
       const r = await inside(page, sel);
       check(`${w}×${h}: ${sel} fits`, r === true, r === true ? '' : String(r));
     }
     await page.click('.title-screen');
     await page.waitForSelector('.intro .ititle h1', { state: 'attached', timeout: 20000 });
-    for (const sel of ['.intro .ititle h1', '.intro .ititle h2']) {
+    for (const sel of ['.intro .ititle h1']) {
       const r = await inside(page, sel);
       check(`${w}×${h}: ${sel} fits`, r === true, r === true ? '' : String(r));
     }

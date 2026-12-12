@@ -58,7 +58,6 @@ export class Screens {
       'title',
       `<div class="title-crown"></div>
        <h1>${T.title}</h1>
-       <h2>${T.subtitle}</h2>
        ${
          hasSave
            ? `<div class="title-menu">

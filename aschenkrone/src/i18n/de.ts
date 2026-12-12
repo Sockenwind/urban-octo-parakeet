@@ -6,7 +6,6 @@ import { ACHIEVEMENT_TEXTS, ACHIEVEMENT_UI } from './deAchievements';
 /** All player-facing texts. */
 export const T = {
   title: 'Aschenkrone',
-  subtitle: 'Die Salzminen',
   clickToStart: 'Klicke, um zu beginnen',
   titleMenu: {
     continue: 'Fortsetzen',

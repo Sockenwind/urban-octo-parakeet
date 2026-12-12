@@ -150,7 +150,7 @@ export class Intro {
     this.overlay.innerHTML = `
       <div class="bar top"></div><div class="bar bottom"></div>
       <div class="sub"></div>
-      <div class="ititle"><h1>${T.title}</h1><h2>${T.subtitle}</h2></div>
+      <div class="ititle"><h1>${T.title}</h1></div>
       ${opts.capture ? '' : `<div class="skip">${T.intro.skip}</div>`}`;
     this.sub = this.overlay.querySelector('.sub')!;
     this.titleEl = this.overlay.querySelector('.ititle')!;
