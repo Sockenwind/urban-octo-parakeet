@@ -150,6 +150,11 @@ export const THEME_ODDS: Record<RoomTheme, Partial<TileOdds>> = {
   tombs: { crate: 0, bones: 0.3, skulls: 0.2 },
   glass: { crate: 0 },
   wax: { crate: 0, candles: 0.3, candleSpacing: 1.6 },
+  // the core furnishes its chambers itself (world/core.ts)
+  obsidian: { crate: 0 },
+  embers: { crate: 0 },
+  ashfall: { crate: 0 },
+  fallen: { crate: 0 },
 };
 
 export function oddsFor(theme: RoomTheme | null): TileOdds {

@@ -1,4 +1,5 @@
 import type { EnemyTypeId } from '../data/enemies';
+import type { Act } from '../data/floors';
 import type { GlutState } from '../data/balance';
 import type { Item, Rarity } from '../items/types';
 import type { NpcId } from '../data/hub';
@@ -47,7 +48,7 @@ export interface GameEvents {
   bossPhase: { phase: number };
   bossStomp: { x: number; y: number; radius: number };
   /** a boss fell: the end of an act */
-  victory: { act: 1 | 2 };
+  victory: { act: Act };
   message: { text: string; kind?: 'info' | 'warn' | 'big' };
   shake: { amount: number };
   projectileFire: { x: number; y: number; kind: 'wax' | 'glass' };

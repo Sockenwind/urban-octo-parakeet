@@ -1,7 +1,7 @@
 import { mixSeed, Rng } from '../core/rng';
 import { HERO, enemyLevelForFloor } from '../data/balance';
 import { ELITE, ELITE_AFFIXES, ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
-import { actOf, actStart, floorDef } from '../data/floors';
+import { actOf, actStart, floorDef, nextAct, type Act } from '../data/floors';
 import { HUB } from '../data/hub';
 import { rollStock } from '../items/shop';
 import { generateFloor } from '../world/dungeonGen';
@@ -60,7 +60,7 @@ export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?
     }
   });
   if (g.layout.bossSpawn) {
-    const b = g.spawnEnemy(actOf(n) === 2 ? 'wachsheilige' : 'grubenvogt', g.layout.bossSpawn.x, g.layout.bossSpawn.y, lvl);
+    const b = g.spawnEnemy(ACT_BOSS[actOf(n)], g.layout.bossSpawn.x, g.layout.bossSpawn.y, lvl);
     b.boss = {
       phase: 1,
       move: 'hammer',
@@ -88,17 +88,22 @@ export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?
   g.bus.emit('floorStart', { floor: n });
 }
 
+/** The boss waiting at the bottom of each act. */
+const ACT_BOSS: Record<Act, EnemyTypeId> = { 1: 'grubenvogt', 2: 'wachsheilige', 3: 'wachsheilige' };
+
 /**
  * The boss of the floor fell (a few seconds ago): the act ends. The pit warden opens the way down to the
- * cathedral – its first waypoint is reachable from the settlement from now on.
+ * cathedral, the wax saint the way down to the core – the next act's first waypoint is reachable from the
+ * settlement from now on.
  */
 export function endAct(g: Game): void {
   const act = actOf(g.floor);
   g.mode = 'victory';
-  if (act === 1) {
-    g.progress.bossKilled = true;
-    g.progress.maxFloor = Math.max(g.progress.maxFloor, actStart(2));
-  } else g.progress.saintKilled = true;
+  if (act === 1) g.progress.bossKilled = true;
+  else if (act === 2) g.progress.saintKilled = true;
+  else g.progress.kingKilled = true;
+  const next = nextAct(act);
+  if (next) g.progress.maxFloor = Math.max(g.progress.maxFloor, actStart(next));
   g.bus.emit('victory', { act });
 }
 

@@ -1,5 +1,6 @@
 import type { EnemyTypeId } from './enemies';
 import type { Rarity } from '../items/types';
+import type { Act } from './floors';
 
 // The Chronicler's tasks: a simple chain, one task at a time, accepted and handed in at her lectern.
 // Act 1 ends with the pit warden, act 2 with the wax saint. Texts: `T.quests[id]`.
@@ -26,8 +27,8 @@ export type QuestGoal =
   | { kind: 'kill'; enemy: EnemyTypeId; count: number }
   /** elites slain after accepting */
   | { kind: 'elites'; count: number }
-  /** the boss at the end of an act: the pit warden (1) or the wax saint (2) */
-  | { kind: 'boss'; act: 1 | 2 };
+  /** the boss at the end of an act: the pit warden (1), the wax saint (2) or the Extinguished (3) */
+  | { kind: 'boss'; act: Act };
 
 export interface QuestReward {
   shards: number;
@@ -41,27 +42,29 @@ export interface QuestReward {
 
 export interface QuestDef {
   id: QuestId;
+  /** the act whose tasks list this one (journal tabs, achievements) */
+  act: Act;
   goal: QuestGoal;
   reward: QuestReward;
 }
 
 export const QUESTS: readonly QuestDef[] = [
-  { id: 'ersteSchicht', goal: { kind: 'reachFloor', floor: 2 }, reward: { shards: 20, xpShare: 0.35 } },
-  { id: 'verloreneWorte', goal: { kind: 'pages', count: 2 }, reward: { shards: 35, xpShare: 0.3, rune: true } },
-  { id: 'kerzenLoeschen', goal: { kind: 'kill', enemy: 'kerzenmoench', count: 12 }, reward: { shards: 50, xpShare: 0.35, item: 'rare', rune: true } },
-  { id: 'tieferHinab', goal: { kind: 'reachFloor', floor: 5 }, reward: { shards: 60, xpShare: 0.35, rune: true } },
-  { id: 'gezeichnete', goal: { kind: 'elites', count: 4 }, reward: { shards: 80, xpShare: 0.4, item: 'rare', rune: true } },
-  { id: 'grubenvogt', goal: { kind: 'boss', act: 1 }, reward: { shards: 120, xpShare: 0.35 } },
+  { id: 'ersteSchicht', act: 1, goal: { kind: 'reachFloor', floor: 2 }, reward: { shards: 20, xpShare: 0.35 } },
+  { id: 'verloreneWorte', act: 1, goal: { kind: 'pages', count: 2 }, reward: { shards: 35, xpShare: 0.3, rune: true } },
+  { id: 'kerzenLoeschen', act: 1, goal: { kind: 'kill', enemy: 'kerzenmoench', count: 12 }, reward: { shards: 50, xpShare: 0.35, item: 'rare', rune: true } },
+  { id: 'tieferHinab', act: 1, goal: { kind: 'reachFloor', floor: 5 }, reward: { shards: 60, xpShare: 0.35, rune: true } },
+  { id: 'gezeichnete', act: 1, goal: { kind: 'elites', count: 4 }, reward: { shards: 80, xpShare: 0.4, item: 'rare', rune: true } },
+  { id: 'grubenvogt', act: 1, goal: { kind: 'boss', act: 1 }, reward: { shards: 120, xpShare: 0.35 } },
   // act 2 (the floor 7 waypoint opens with the pit warden's death, so the first goal lies one deeper)
-  { id: 'dieTreppe', goal: { kind: 'reachFloor', floor: 8 }, reward: { shards: 140, xpShare: 0.3, rune: true } },
-  { id: 'scherbenlese', goal: { kind: 'kill', enemy: 'glasengel', count: 15 }, reward: { shards: 160, xpShare: 0.35, item: 'rare' } },
-  { id: 'stilleGlocken', goal: { kind: 'kill', enemy: 'glockentraeger', count: 6 }, reward: { shards: 180, xpShare: 0.35, rune: true } },
-  { id: 'derChor', goal: { kind: 'reachFloor', floor: 11 }, reward: { shards: 200, xpShare: 0.35, item: 'rare', rune: true } },
-  { id: 'wachsheilige', goal: { kind: 'boss', act: 2 }, reward: { shards: 260, xpShare: 0.35 } },
+  { id: 'dieTreppe', act: 2, goal: { kind: 'reachFloor', floor: 8 }, reward: { shards: 140, xpShare: 0.3, rune: true } },
+  { id: 'scherbenlese', act: 2, goal: { kind: 'kill', enemy: 'glasengel', count: 15 }, reward: { shards: 160, xpShare: 0.35, item: 'rare' } },
+  { id: 'stilleGlocken', act: 2, goal: { kind: 'kill', enemy: 'glockentraeger', count: 6 }, reward: { shards: 180, xpShare: 0.35, rune: true } },
+  { id: 'derChor', act: 2, goal: { kind: 'reachFloor', floor: 11 }, reward: { shards: 200, xpShare: 0.35, item: 'rare', rune: true } },
+  { id: 'wachsheilige', act: 2, goal: { kind: 'boss', act: 2 }, reward: { shards: 260, xpShare: 0.35 } },
 ];
 
 /** Tasks of act 1 (the first QUESTS entries): "Im Dienst der Chronistin" counts these. */
-export const ACT1_QUESTS = 6;
+export const ACT1_QUESTS = QUESTS.filter((q) => q.act === 1).length;
 
 /** How far a goal has to go (1 for yes/no goals). */
 export function goalTarget(g: QuestGoal): number {

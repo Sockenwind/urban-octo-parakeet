@@ -217,8 +217,11 @@ export function parseSave(x: unknown): SaveData | null {
   const place = floor === 0 ? 0 : floorDef(floor).index;
   const pages = pageIds(pr.pages);
   const bossKilled = o.version >= 3 && pr.bossKilled === true;
-  // the pit warden opens the way to act 2 – also for saves from before it existed
-  const maxFloor = Math.max(floorDef(Math.max(1, num(pr.maxFloor, 1, 99) ?? place)).index, bossKilled ? actStart(2) : 1);
+  // the wax saint exists since version 6 (V8)
+  const saintKilled = o.version >= 6 && pr.saintKilled === true;
+  // the pit warden opens the way to act 2, the wax saint the way to act 3 – also for saves from before those existed
+  const opened = saintKilled ? actStart(3) : bossKilled ? actStart(2) : 1;
+  const maxFloor = Math.max(floorDef(Math.max(1, num(pr.maxFloor, 1, 99) ?? place)).index, opened);
   const po = o.portal as Record<string, unknown> | null | undefined;
   const runesFound = runeIds(h.runesFound);
   const pf = po ? num(po.floor, 1, 99) : null;
@@ -245,7 +248,8 @@ export function parseSave(x: unknown): SaveData | null {
     progress: {
       maxFloor: Math.max(maxFloor, place),
       bossKilled,
-      saintKilled: pr.saintKilled === true,
+      saintKilled,
+      kingKilled: pr.kingKilled === true,
       descent: Math.floor(num(pr.descent, 0, 1e9) ?? 0),
       hubVisits: Math.floor(num(pr.hubVisits, 0, 1e9) ?? 0),
       pages,

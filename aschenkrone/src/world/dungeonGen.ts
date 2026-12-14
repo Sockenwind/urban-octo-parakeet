@@ -8,6 +8,7 @@ import { placeDecor } from './decor';
 import { assignThemes, placePillars, themeCentrepieces } from './rooms';
 import { findPageSpot } from './pageSpot';
 import { carveCathedralRoom, cathedralDecor, placeCathedralBlocks } from './cathedral';
+import { carveBlob, carveCoreChamber, carveTunnel, meltEdges } from './core';
 
 export type { Decor, DecorKind, FloorLayout, PackSpawn, Rect, Room } from './layout';
 import type { Decor, FloorLayout, PackSpawn, Rect, Room } from './layout';
@@ -15,7 +16,9 @@ import type { Decor, FloorLayout, PackSpawn, Rect, Room } from './layout';
 export function generateFloor(seed: number, def: FloorDef): FloorLayout {
   const rng = new Rng(mixSeed(seed, 'floor', def.index));
   const N = def.size;
-  const cathedral = ZONES[def.zone].style === 'cathedral';
+  const style = ZONES[def.zone].style;
+  const cathedral = style === 'cathedral';
+  const core = style === 'core';
   const map = new TileMap(N, N);
   const corridorMask = new Uint8Array(N * N);
   const roomMask = new Int16Array(N * N).fill(-1);
@@ -39,6 +42,10 @@ export function generateFloor(seed: number, def: FloorDef): FloorLayout {
     const id = rooms.length;
     if (cathedral) {
       rooms.push(carveCathedralRoom(rng, map, leaf, roomMask, id));
+      continue;
+    }
+    if (core) {
+      rooms.push(carveCoreChamber(rng, map, leaf, roomMask, id));
       continue;
     }
     if (leaf.w >= 12 && leaf.h >= 12 && rng.chance(ZONES[def.zone].caves)) {
@@ -93,15 +100,21 @@ export function generateFloor(seed: number, def: FloorDef): FloorLayout {
     if (j >= 0 && bd < N * 0.6) edges.push([i, j]);
   }
   for (const [i, j] of edges) {
+    const a = { x: rooms[i].cx, y: rooms[i].cy };
+    const b = { x: rooms[j].cx, y: rooms[j].cy };
+    if (core) {
+      legs.push(...carveTunnel(rng, map, a, b, corridorMask));
+      continue;
+    }
     // the cathedral's arcades are always three wide
     const w = cathedral ? 3 : rng.pick([2, 2, 3]);
-    legs.push(
-      ...carveCorridor(map, { x: rooms[i].cx, y: rooms[i].cy }, { x: rooms[j].cx, y: rooms[j].cy }, w, rng.chance(0.5), corridorMask),
-    );
+    legs.push(...carveCorridor(map, a, b, w, rng.chance(0.5), corridorMask));
   }
 
   if (arena) {
-    carveRect(map, arena, roomMask, -2);
+    // the core's throne hall is a melted round hollow, the others are halls with straight walls
+    if (core) carveBlob(rng, map, arena.x + arena.w / 2, arena.y + arena.h / 2, arena.w / 2 + 0.5, arena.h / 2 + 0.5, roomMask, -2);
+    else carveRect(map, arena, roomMask, -2);
     // connect arena top centre to the closest room
     let best = 0;
     let bd = Infinity;
@@ -114,6 +127,8 @@ export function generateFloor(seed: number, def: FloorDef): FloorLayout {
     }
     legs.push(...carveCorridor(map, { x: arena.cx, y: arena.y + 1 }, { x: rooms[best].cx, y: rooms[best].cy }, 3, false, corridorMask));
   }
+
+  if (core) meltEdges(map);
 
   // solid border
   for (let i = 0; i < N; i++) {
@@ -229,6 +244,7 @@ export function generateFloor(seed: number, def: FloorDef): FloorLayout {
       { x: arena.x + arena.w - 1 - inset, y: arena.y + arena.h - 1 - inset },
     ];
     for (const p of pts) {
+      if (core) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) map.set(p.x + dx, p.y + dy, FLOOR);
       map.set(p.x, p.y, BLOCK);
       arenaBraziers.push({ x: p.x + 0.5, y: p.y + 0.5 });
     }

@@ -1,5 +1,5 @@
 import { Game } from '../src/game/game';
-import { actOf, actStart } from '../src/data/floors';
+import { actOf, actStart, nextAct, type Act } from '../src/data/floors';
 import type { Enemy } from '../src/game/entities';
 import { equipFromInventory, isTwoHanded } from '../src/items/inventory';
 import { deliverPages } from '../src/game/journal';
@@ -132,7 +132,7 @@ function visitTown(g: Game, visit: number, econ: BotEconomy, craft: boolean): vo
 export function botRun(
   seed: number,
   maxMinutes = 40,
-  opts: { skills?: boolean; potionAt?: number; quests?: boolean; talents?: boolean; shop?: boolean; craft?: boolean; acts?: 1 | 2; onGame?: (g: Game) => void } = {},
+  opts: { skills?: boolean; potionAt?: number; quests?: boolean; talents?: boolean; shop?: boolean; craft?: boolean; acts?: Act; onGame?: (g: Game) => void } = {},
 ) {
   /** play on into the cathedral after the pit warden (act 2) */
   const acts = opts.acts ?? 1;
@@ -183,13 +183,13 @@ export function botRun(
     if (g.mode === 'victory') {
       actTimes.push(steps / 60);
       if (actOf(g.floor) >= acts) break;
-      // down the marble stairs: the settlement first, then the first waypoint of the cathedral
+      // on down: the settlement first, then the first waypoint of the next act
       floorTimes.push((steps - floorStart) / 60);
       levels.push(h.level);
       floorStart = steps;
       exits++;
       if (shop) visitTown(g, exits, econ, craft);
-      g.startFloor(actStart(2));
+      g.startFloor(actStart(nextAct(actOf(g.floor))!));
       continue;
     }
     if (g.mode === 'dead') {

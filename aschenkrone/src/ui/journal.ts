@@ -1,12 +1,12 @@
-import { actOf, actStart } from '../data/floors';
-import { PAGES_PER_ACT, pageAct, pageFloor } from '../data/pages';
+import { ACTS, actOf, actStart, type Act } from '../data/floors';
+import { actPages, pageAct, pageFloor } from '../data/pages';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
-import { ACT1_QUESTS, QUESTS } from '../data/quests';
+import { QUESTS } from '../data/quests';
 import { currentQuest, questComplete, questProgress } from '../game/quests';
 
 /** The Chronicler's tasks: the current one with its progress, then the finished ones of `act`. */
-function questsHtml(g: Game, act: 1 | 2): string {
+function questsHtml(g: Game, act: Act): string {
   const p = g.progress;
   const Q = T.quests;
   const q = currentQuest(p);
@@ -19,8 +19,9 @@ function questsHtml(g: Game, act: 1 | 2): string {
     const { n, target } = questProgress(p);
     cur = `<div class="jr-quest${done ? ' done' : ''}"><span><b>${t.name}</b><br><small>${t.goal}</small></span><small>${done ? Q.readyShort : target > 1 ? `${n}/${target}` : ''}</small></div>`;
   }
-  const [from, to] = act === 1 ? [0, ACT1_QUESTS] : [ACT1_QUESTS, QUESTS.length];
-  const finished = QUESTS.slice(from, Math.min(to, p.quest.index)).map((d) => Q.texts[d.id].name);
+  const finished = QUESTS.slice(0, p.quest.index)
+    .filter((d) => d.act === act)
+    .map((d) => Q.texts[d.id].name);
   return cur + (finished.length ? `<div class="jr-finished">${Q.finished}: ${finished.join(' · ')}</div>` : '');
 }
 
@@ -33,8 +34,8 @@ export class JournalPanel {
   open = false;
   private sel = -1;
   private last = '';
-  /** whose pages are listed: the salt mines (act 1) or the cathedral (act 2); null = follow the hero */
-  private act: 1 | 2 | null = null;
+  /** whose pages are listed: the salt mines (act 1), the cathedral (act 2) or the core (act 3); null = follow the hero */
+  private act: Act | null = null;
 
   constructor() {
     this.el = document.createElement('div');
@@ -44,7 +45,7 @@ export class JournalPanel {
       const tab = (e.target as HTMLElement).closest<HTMLButtonElement>('.jr-act');
       if (tab) {
         e.stopPropagation();
-        this.act = tab.dataset.act === '2' ? 2 : 1;
+        this.act = (ACTS.find((a) => String(a) === tab.dataset.act) ?? 1) as Act;
         this.sel = -1;
         this.last = '';
         return;
@@ -75,13 +76,16 @@ export class JournalPanel {
     if (!this.open) return;
     const p = g.progress;
     if (this.sel >= 0 && !p.pages.includes(this.sel)) this.sel = -1;
-    // the cathedral's pages appear once its way is open
-    const two = p.maxFloor >= actStart(2) || p.pages.some((id) => pageAct(id) === 2);
-    const act: 1 | 2 = !two ? 1 : (this.act ?? (g.inHub ? 2 : actOf(g.floor)));
+    // an act's pages appear once its way is open (and it has pages)
+    const open = ACTS.filter((a) => actPages(a).length && (a === 1 || p.maxFloor >= actStart(a) || p.pages.some((id) => pageAct(id) === a)));
+    const deepest = open[open.length - 1];
+    const want = this.act ?? (g.inHub ? deepest : actOf(g.floor));
+    const act: Act = open.includes(want) ? want : deepest;
     if (this.sel >= 0 && pageAct(this.sel) !== act) this.sel = -1;
-    const first = (act - 1) * PAGES_PER_ACT;
+    const ids = actPages(act);
+    const first = ids[0];
     const rows: string[] = [];
-    for (let id = first; id < first + PAGES_PER_ACT; id++) {
+    for (const id of ids) {
       const found = p.pages.includes(id);
       const given = p.delivered.includes(id);
       const label = found ? T.pages.texts[id].head : T.journal.missing(pageFloor(id));
@@ -93,11 +97,12 @@ export class JournalPanel {
       ? `<div class="jr-read"><div class="jr-head">${page.head}${p.delivered.includes(this.sel) ? `<span>${T.journal.delivered}</span>` : ''}</div><p>${page.text}</p></div>`
       : `<div class="jr-read jr-empty">${p.pages.length ? T.journal.choose : T.pages.hint}</div>`;
     const quests = questsHtml(g, act);
-    const tabs = two
-      ? `<div class="jr-acts">${([1, 2] as const).map((a) => `<button class="jr-act${a === act ? ' sel' : ''}" data-act="${a}">${T.journal.act(a)}</button>`).join('')}</div>`
-      : '';
+    const tabs =
+      open.length > 1
+        ? `<div class="jr-acts">${open.map((a) => `<button class="jr-act${a === act ? ' sel' : ''}" data-act="${a}">${T.journal.act(a)}</button>`).join('')}</div>`
+        : '';
     const shown = p.pages.filter((id) => pageAct(id) === act).length;
-    const html = `<h3>${T.journal.title}</h3>${quests ? `<h4>${T.journal.quests}</h4>${quests}` : ''}<h4>${T.journal.pages(shown, PAGES_PER_ACT)}</h4>${tabs}<div class="jr-grid">${rows.join('')}</div>${reading}`;
+    const html = `<h3>${T.journal.title}</h3>${quests ? `<h4>${T.journal.quests}</h4>${quests}` : ''}<h4>${T.journal.pages(shown, ids.length)}</h4>${tabs}<div class="jr-grid">${rows.join('')}</div>${reading}`;
     if (html !== this.last) {
       this.last = html;
       this.el.innerHTML = html;

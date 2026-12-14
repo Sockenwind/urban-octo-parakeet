@@ -115,7 +115,8 @@ export class Achievements {
       on('pickup', (e) => (e.item.rarity === 'rare' ? this.add('rares') : e.item.rarity === 'unique' ? this.add('uniques') : undefined)),
       on('bastion', () => this.add('bastion')),
       on('victory', (e) => {
-        // the pit warden's achievements (ids stay as they are); act 2 has its own
+        // the pit warden's achievements (ids stay as they are); acts 2 and 3 have their own
+        if (e.act === 3) return;
         if (e.act === 2) {
           this.add('saintKills');
           if (g.stats.deaths === 0) this.add('saintFlawless');

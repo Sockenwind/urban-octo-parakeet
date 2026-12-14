@@ -1,7 +1,14 @@
 import type { PackTemplateId } from './enemies';
 
-/** Three sections per act, each with its own look and room themes: Act 1 the salt mine, Act 2 the cathedral. */
-export type ZoneId = 'stollen' | 'kavernen' | 'sohle' | 'vorhalle' | 'schiff' | 'chor';
+/** The three acts: the salt mine, the sunken sun cathedral, the core. */
+export type Act = 1 | 2 | 3;
+export const ACTS: readonly Act[] = [1, 2, 3];
+
+/**
+ * Sections of an act, each with its own look and room themes: three each in the mine and the cathedral,
+ * two in the core (Act 3 has four floors, KONZEPT 9.1).
+ */
+export type ZoneId = 'stollen' | 'kavernen' | 'sohle' | 'vorhalle' | 'schiff' | 'chor' | 'schlote' | 'herz';
 
 /** What a room is furnished as (see world/rooms.ts, world/cathedral.ts). */
 export type RoomTheme =
@@ -19,14 +26,22 @@ export type RoomTheme =
   | 'pews'
   | 'tombs'
   | 'glass'
-  | 'wax';
+  | 'wax'
+  // the core (V11)
+  | 'obsidian'
+  | 'embers'
+  | 'ashfall'
+  | 'fallen';
 
-/** Mine: rooms, corridors and caves of rock. Cathedral: symmetric halls of masonry, no caves (KONZEPT 9.1). */
-export type ZoneStyle = 'mine' | 'cathedral';
+/**
+ * Mine: rooms, corridors and caves of rock. Cathedral: symmetric halls of masonry, no caves.
+ * Core: nothing built any more – chambers grown by a cellular automaton, joined by winding tunnels (KONZEPT 9.1).
+ */
+export type ZoneStyle = 'mine' | 'cathedral' | 'core';
 
 export interface ZoneDef {
   id: ZoneId;
-  act: 1 | 2;
+  act: Act;
   style: ZoneStyle;
   /** Chance that a large BSP leaf becomes a cave. */
   caves: number;
@@ -42,6 +57,9 @@ export const ZONES: Record<ZoneId, ZoneDef> = {
   vorhalle: { id: 'vorhalle', act: 2, style: 'cathedral', caves: 0, themes: { plain: 3, nave: 3, pews: 3, chapel: 2, glass: 2, tombs: 1 } },
   schiff: { id: 'schiff', act: 2, style: 'cathedral', caves: 0, themes: { plain: 3, nave: 4, pews: 3, glass: 3, wax: 2, tombs: 1 } },
   chor: { id: 'chor', act: 2, style: 'cathedral', caves: 0, themes: { plain: 3, nave: 2, wax: 4, tombs: 3, chapel: 2, glass: 1 } },
+  // Act 3: the chimneys of black glass where the sun's heart burnt its way down, then the heart itself
+  schlote: { id: 'schlote', act: 3, style: 'core', caves: 1, themes: { plain: 3, obsidian: 4, ashfall: 3, embers: 2, fallen: 2 } },
+  herz: { id: 'herz', act: 3, style: 'core', caves: 1, themes: { plain: 2, obsidian: 2, ashfall: 2, embers: 4, fallen: 3 } },
 };
 
 export interface FloorDef {
@@ -261,6 +279,74 @@ export const FLOORS: FloorDef[] = [
     boss: true,
     waypoint: false,
   },
+  // ---- Act 3: Der Kern (4 floors, KONZEPT 9.1)
+  {
+    index: 13,
+    zone: 'schlote',
+    size: 64,
+    packEvery: 74,
+    packs: [
+      { id: 'geweihte', weight: 3 },
+      { id: 'engel', weight: 2 },
+      { id: 'glocken', weight: 1 },
+    ],
+    elites: 3,
+    braziers: [3, 4],
+    chests: [1, 2],
+    boss: false,
+    waypoint: true,
+  },
+  {
+    index: 14,
+    zone: 'schlote',
+    size: 70,
+    packEvery: 76,
+    packs: [
+      { id: 'geweihte', weight: 2 },
+      { id: 'engel', weight: 2 },
+      { id: 'glocken', weight: 2 },
+      { id: 'chor', weight: 1 },
+    ],
+    elites: 3,
+    braziers: [3, 5],
+    chests: [1, 2],
+    boss: false,
+    waypoint: false,
+  },
+  {
+    index: 15,
+    zone: 'herz',
+    size: 74,
+    packEvery: 78,
+    packs: [
+      { id: 'geweihte', weight: 2 },
+      { id: 'engel', weight: 2 },
+      { id: 'glocken', weight: 2 },
+      { id: 'chor', weight: 3 },
+    ],
+    elites: 3,
+    braziers: [3, 5],
+    chests: [2, 3],
+    boss: false,
+    waypoint: true,
+  },
+  {
+    index: 16,
+    zone: 'herz',
+    size: 76,
+    packEvery: 80,
+    packs: [
+      { id: 'geweihte', weight: 2 },
+      { id: 'engel', weight: 2 },
+      { id: 'glocken', weight: 2 },
+      { id: 'chor', weight: 3 },
+    ],
+    elites: 3,
+    braziers: [3, 4],
+    chests: [1, 2],
+    boss: true,
+    waypoint: false,
+  },
 ];
 
 export function floorDef(index: number): FloorDef {
@@ -273,11 +359,16 @@ export function waypointsUpTo(maxFloor: number): number[] {
 }
 
 /** The act a floor belongs to (the settlement, floor 0, counts as act 1). */
-export function actOf(floor: number): 1 | 2 {
+export function actOf(floor: number): Act {
   return floor <= 0 ? 1 : ZONES[floorDef(floor).zone].act;
 }
 
 /** First floor of an act. */
-export function actStart(act: 1 | 2): number {
+export function actStart(act: Act): number {
   return FLOORS.find((f) => ZONES[f.zone].act === act)!.index;
+}
+
+/** The act after this one (null after the last). */
+export function nextAct(act: Act): Act | null {
+  return act < 3 ? ((act + 1) as Act) : null;
 }

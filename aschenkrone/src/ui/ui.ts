@@ -24,7 +24,7 @@ import { RUNE_BY_ID } from '../data/runes';
 import { SKILL_UNLOCK } from '../data/skills';
 import type { VendorId } from '../items/shop';
 import { actOf, floorDef } from '../data/floors';
-import { PAGES_PER_ACT, pageAct } from '../data/pages';
+import { actPages, pageAct } from '../data/pages';
 
 export interface UiCallbacks {
   onRespawn?: () => void;
@@ -210,7 +210,7 @@ export class Ui {
       }),
       on('pageFound', (e) => {
         const act = pageAct(e.page);
-        this.messages.show(T.pages.found(g.progress.pages.filter((id) => pageAct(id) === act).length, PAGES_PER_ACT));
+        this.messages.show(T.pages.found(g.progress.pages.filter((id) => pageAct(id) === act).length, actPages(act).length));
         this.readPage(e.page);
       }),
       on('pagesDelivered', (e) => this.messages.show(T.npcs.chronistin.reward(e.shards, e.xp))),
@@ -235,7 +235,8 @@ export class Ui {
   /** Show a journal page in the conversation box (pauses the game while open). */
   readPage(id: number): void {
     const p = T.pages.texts[id];
-    this.dialog.show({ name: T.pages.name((id % PAGES_PER_ACT) + 1, PAGES_PER_ACT), title: p.head, text: p.text, options: [{ label: T.pages.keep, action: () => {} }] });
+    const ids = actPages(pageAct(id));
+    this.dialog.show({ name: T.pages.name(ids.indexOf(id) + 1, ids.length), title: p.head, text: p.text, options: [{ label: T.pages.keep, action: () => {} }] });
   }
 
   /** Character and journal share the left side: only one of them is open. */

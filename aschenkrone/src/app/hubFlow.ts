@@ -1,6 +1,7 @@
 import { floorDef, waypointsUpTo } from '../data/floors';
 import type { NpcId } from '../data/hub';
-import { LETTER_PAGES, PAGES_PER_ACT, pageAct } from '../data/pages';
+import { LETTER_PAGES, actPages, pageAct } from '../data/pages';
+import type { Act } from '../data/floors';
 import { deliverPages, undelivered } from '../game/journal';
 import { acceptQuest, currentQuest, questComplete, turnInQuest } from '../game/quests';
 import { resetTalents } from '../game/talents';
@@ -174,8 +175,8 @@ export class HubFlow {
 /** The Chronicler's words for a batch of pages: whose pages they are, and whether an act's set is complete. */
 function thanksFor(delivered: number[], batch: number[]): string {
   const n = T.npcs.chronistin;
-  const complete = (act: 1 | 2) => delivered.filter((id) => pageAct(id) === act).length >= PAGES_PER_ACT;
-  const has = (act: 1 | 2) => batch.some((id) => pageAct(id) === act);
+  const complete = (act: Act) => delivered.filter((id) => pageAct(id) === act).length >= actPages(act).length;
+  const has = (act: Act) => batch.some((id) => pageAct(id) === act);
   if (has(2) && complete(2)) return n.thanksAll2;
   if (has(1) && complete(1)) return n.thanksAll;
   return has(2) ? n.thanks2 : n.thanks;

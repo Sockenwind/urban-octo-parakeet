@@ -1,5 +1,6 @@
 import { T } from '../i18n/de';
 import type { Game } from '../game/game';
+import { nextAct, type Act } from '../data/floors';
 import { RARITY_COLOR, hex } from '../art/palette';
 
 function fmtTime(s: number): string {
@@ -115,14 +116,14 @@ export class Screens {
     });
   }
 
-  /** End of an act: the run's numbers; after act 1 the way on down to the cathedral. */
-  victory(g: Game, act: 1 | 2, go: { home: () => void; descend: () => void }, achievements?: string): void {
+  /** End of an act: the run's numbers; before the last act the way on down. */
+  victory(g: Game, act: Act, go: { home: () => void; descend: () => void }, achievements?: string): void {
     const V = T.victory;
     const best = g.stats.best;
     const bestHtml = best ? `<span style="color:${hex(RARITY_COLOR[best.rarity])}">${best.name}</span>` : '–';
     const d = this.show(
       'victory',
-      `<h1>${act === 1 ? V.title : V.title2}</h1><p>${act === 1 ? V.text : V.text2}</p>
+      `<h1>${V.title[act]}</h1><p>${V.text[act]}</p>
        <table class="stats">
          <tr><td>${T.victory.time}</td><td>${fmtTime(g.stats.time)}</td></tr>
          <tr><td>${T.victory.kills}</td><td>${g.stats.kills}</td></tr>
@@ -131,8 +132,8 @@ export class Screens {
          <tr><td>${T.victory.best}</td><td>${bestHtml}</td></tr>
          ${achievements ? `<tr><td>${T.victory.achievements}</td><td>${achievements}</td></tr>` : ''}
        </table>
-       <div class="act-end"><b>${act === 1 ? V.actEnd : V.actEnd2}</b><span>${act === 1 ? V.actNext : V.actNext2}</span></div>
-       <div class="victory-buttons">${act === 1 ? `<button class="btn descend">${V.descend}</button>` : ''}<button class="btn home">${V.button}</button></div>`,
+       <div class="act-end"><b>${V.actEnd[act]}</b><span>${V.actNext[act]}</span></div>
+       <div class="victory-buttons">${nextAct(act) ? `<button class="btn descend">${V.descend}</button>` : ''}<button class="btn home">${V.button}</button></div>`,
     );
     const bind = (sel: string, f: () => void) =>
       d.querySelector(sel)?.addEventListener('click', () => {

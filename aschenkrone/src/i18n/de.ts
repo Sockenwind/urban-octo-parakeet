@@ -1,3 +1,4 @@
+import type { Act } from '../data/floors';
 import { PAGE_TEXTS, QUEST_TEXTS } from './deStory';
 import { HERO_BOOK, TALENT_TEXTS } from './deHero';
 import { FITTING_NAMES, FIT_FX, FORGE, LAMP, MATERIAL_NAMES, costText, gainText } from './deCraft';
@@ -40,9 +41,11 @@ export const T = {
     vorhalle: 'Die Vorhalle',
     schiff: 'Das versunkene Schiff',
     chor: 'Der Wachschor',
+    schlote: 'Die Obsidianschlote',
+    herz: 'Das Sonnenherz',
   },
   /** name of the boss floor of each act */
-  bossFloor: { 1: 'Die Halle des Grubenvogts', 2: 'Der Altar der Wachsheiligen' } as Record<1 | 2, string>,
+  bossFloor: { 1: 'Die Halle des Grubenvogts', 2: 'Der Altar der Wachsheiligen', 3: 'Der Thron des Erloschenen' } as Record<Act, string>,
   level: (n: number) => `Stufe ${n}`,
   levelUp: (n: number) => `Stufe ${n} erreicht`,
   xp: 'Erfahrung',
@@ -85,7 +88,7 @@ export const T = {
     title: 'Tagebuch',
     quests: 'Aufträge',
     pages: (n: number, of: number) => `Seiten (${n}/${of})`,
-    act: (n: number) => (n === 1 ? 'Die Salzminen' : 'Die Sonnenkathedrale'),
+    act: (n: number) => ['Die Salzminen', 'Die Sonnenkathedrale', 'Der Kern'][n - 1],
     missing: (floor: number) => `– verschollen · Ebene ${floor} –`,
     delivered: 'abgegeben',
     choose: 'Wähle eine Seite, um sie zu lesen.',
@@ -167,6 +170,8 @@ export const T = {
         vorhalle: 'Unter der Mine liegt die Sonnenkathedrale. Sie ist mit der Sonne gefallen, sagen die Alten – und hat ihre Gläubigen mitgenommen.',
         schiff: 'Die Wachsgeweihten haben sich mit Kerzenwachs übergossen, um das Licht zu bewahren. Es hat sie bewahrt. Nur nicht so, wie sie wollten.',
         chor: 'Im Chor singt die Wachsheilige noch immer. Wer zuhört, schmilzt. Bring Feuer mit – Wachs fürchtet nur das.',
+        schlote: 'Unter der Kathedrale hat sich das Herz der Sonne durch den Fels gebrannt. Die Schlote sind aus schwarzem Glas. Dort unten liegen die Laternenträger, die vor dir gingen.',
+        herz: 'Im Herzen sitzt er, der Erloschene. Einst trug er die Sonne, jetzt trinkt er jedes Licht. Nimm ihm die Krone – aber frag dich vorher, wer sie danach trägt.',
       },
       boss: 'Der Grubenvogt ist gefallen. Ich schreibe es auf. Aber die Glut fließt weiter nach unten – etwas zieht sie.',
       saint: 'Die Wachsheilige ist verstummt. Zum ersten Mal seit vierzig Jahren höre ich die Tiefe nicht singen. Sie atmet.',
@@ -228,21 +233,25 @@ export const T = {
     button: 'An der Glutschale erwachen',
   },
   victory: {
-    title: 'Der Grubenvogt ist gefallen',
-    text: 'Die Vogtslaterne gehört dir. Doch tiefer unten wartet noch mehr Dunkelheit.',
-    /** act 2: the wax saint */
-    title2: 'Die Wachsheilige ist geschmolzen',
-    text2: 'Der Chor verstummt. Unter dem Altar glüht etwas, das älter ist als die Kathedrale.',
+    /** per act: the pit warden, the wax saint, the Extinguished */
+    title: { 1: 'Der Grubenvogt ist gefallen', 2: 'Die Wachsheilige ist geschmolzen', 3: 'Der Erloschene ist gefallen' } as Record<Act, string>,
+    text: {
+      1: 'Die Vogtslaterne gehört dir. Doch tiefer unten wartet noch mehr Dunkelheit.',
+      2: 'Der Chor verstummt. Unter dem Altar glüht etwas, das älter ist als die Kathedrale.',
+      3: 'Auf dem Thron liegt die Aschenkrone. Sie ist kalt – noch.',
+    } as Record<Act, string>,
     time: 'Zeit',
     kills: 'Besiegte Gegner',
     level: 'Stufe',
     best: 'Beste Beute',
     deaths: 'Tode',
     achievements: 'Erfolge',
-    actEnd: 'Ende von Akt 1 · Die Salzminen',
-    actNext: 'Unter der Halle öffnet sich ein Schacht. Er führt hinab zur Versunkenen Sonnenkathedrale.',
-    actEnd2: 'Ende von Akt 2 · Die Versunkene Sonnenkathedrale',
-    actNext2: 'Akt 3 – der Kern – folgt. Bis dahin: Letzte Flamme hält ihr Feuer für dich am Brennen.',
+    actEnd: { 1: 'Ende von Akt 1 · Die Salzminen', 2: 'Ende von Akt 2 · Die Versunkene Sonnenkathedrale', 3: 'Ende von Akt 3 · Der Kern' } as Record<Act, string>,
+    actNext: {
+      1: 'Unter der Halle öffnet sich ein Schacht. Er führt hinab zur Versunkenen Sonnenkathedrale.',
+      2: 'Unter dem Altar klafft ein Riss im Fels. Er führt hinab in den Kern, dorthin, wo die Sonne fiel.',
+      3: 'Letzte Flamme hält ihr Feuer für dich am Brennen.',
+    } as Record<Act, string>,
     descend: 'Hinab zur Sonnenkathedrale',
     button: 'Zurück nach Letzte Flamme',
   },
