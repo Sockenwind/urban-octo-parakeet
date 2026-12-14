@@ -152,7 +152,7 @@ export class Screens {
          ${achievements ? `<tr><td>${T.victory.achievements}</td><td>${achievements}</td></tr>` : ''}
        </table>
        <div class="act-end"><b>${V.actEnd[act]}</b><span>${E?.next ?? V.actNext[act]}</span></div>
-       <div class="victory-buttons">${nextAct(act) ? `<button class="btn descend">${V.descend}</button>` : ''}<button class="btn home">${V.button}</button></div>`,
+       <div class="victory-buttons">${nextAct(act) ? `<button class="btn descend">${V.descend[act]}</button>` : ''}<button class="btn home">${V.button}</button></div>`,
     );
     const bind = (sel: string, f: () => void) =>
       d.querySelector(sel)?.addEventListener('click', () => {

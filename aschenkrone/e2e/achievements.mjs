@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { startServer } from './server.mjs';
 
 /** number of achievements (data/achievements.ts) – keep in step when adding new ones */
-const TOTAL = 35;
+const TOTAL = 46;
 
 const { url, close } = await startServer();
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

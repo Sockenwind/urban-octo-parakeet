@@ -1,5 +1,5 @@
-// Act 2: the pit warden's victory screen leads down to the cathedral, the wax saint's ends the act,
-// and the journal switches between the salt mines and the cathedral.
+// Act 2: the pit warden's victory screen leads down to the cathedral, the wax saint's ends the act and leads on
+// to the core, and the journal switches between the salt mines, the cathedral and the core.
 import { chromium } from 'playwright';
 import { startServer } from './server.mjs';
 
@@ -48,7 +48,7 @@ try {
   await page.waitForSelector('.victory-screen.show', { timeout: 15000 });
   const v2 = (await page.textContent('.victory-screen')) ?? '';
   check('her fall ends act 2', v2.includes('Akt 2') && (await game(() => window.__app.game.progress.saintKilled)));
-  check('… with no way further down yet', (await page.$('.victory-screen .descend')) === null);
+  check('… and offers the way down to the core', ((await page.textContent('.victory-screen .descend')) ?? '').includes('Kern'), await page.textContent('.victory-screen .descend'));
   await page.screenshot({ path: 'shots/e2e-act2-victory.png' });
   await page.click('.victory-screen .home');
   // the fade back in has to end before keys count again
@@ -61,9 +61,13 @@ try {
   await page.keyboard.press('KeyJ');
   await page.waitForSelector('.journal', { state: 'visible' });
   const tabs = await page.$$eval('.journal .jr-act', (b) => b.map((x) => x.textContent));
-  check('the journal offers both acts', tabs.length === 2, tabs.join(' | '));
+  check('the journal offers all three acts', tabs.length === 3, tabs.join(' | '));
+  const rows3 = await page.$$eval('.journal .jr-page', (b) => b.map((x) => x.textContent));
+  const heads3 = (await page.$$eval('.journal h4', (h) => h.map((x) => x.textContent))).join(' | ');
+  check('in the settlement after act 2 it opens on the core, none of its pages found yet', rows3.length === 8 && heads3.includes('Seiten (0/8)'), heads3);
+  await page.click('.journal .jr-act[data-act="2"]');
   const rows = await page.$$eval('.journal .jr-page', (b) => b.map((x) => x.textContent));
-  check('in the settlement after act 2 it opens on the cathedral', rows.length === 12 && rows[0].includes('Agnes'), rows[0]);
+  check('the second tab shows the cathedral', rows.length === 12 && rows[0].includes('Agnes'), rows[0]);
   const heads = (await page.$$eval('.journal h4', (h) => h.map((x) => x.textContent))).join(' | ');
   check('… counting the cathedral’s pages', heads.includes('Seiten (3/12)'), heads);
   await page.click('.journal .jr-act[data-act="1"]');

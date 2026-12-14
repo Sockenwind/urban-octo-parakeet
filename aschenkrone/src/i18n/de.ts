@@ -193,7 +193,8 @@ export const T = {
       2: 'Unter dem Altar klafft ein Riss im Fels. Er führt hinab in den Kern, dorthin, wo die Sonne fiel.',
       3: 'Letzte Flamme hält ihr Feuer für dich am Brennen.',
     } as Record<Act, string>,
-    descend: 'Hinab zur Sonnenkathedrale',
+    /** the button on an act's victory screen down to the next act */
+    descend: { 1: 'Hinab zur Sonnenkathedrale', 2: 'Hinab in den Kern', 3: '' } as Record<Act, string>,
     button: 'Zurück nach Letzte Flamme',
   },
   pause: {
