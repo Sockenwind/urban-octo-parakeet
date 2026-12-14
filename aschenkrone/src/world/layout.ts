@@ -50,7 +50,16 @@ export type DecorKind =
   | 'window'
   | 'candelabrum'
   | 'waxPool'
-  | 'shards';
+  | 'shards'
+  // the core (act 3)
+  | 'obsidian'
+  | 'basalt'
+  | 'emberPool'
+  | 'slagRock'
+  | 'ashHeap'
+  | 'ashFigure'
+  | 'fallenBearer'
+  | 'sunShard';
 
 export interface Decor {
   kind: DecorKind;

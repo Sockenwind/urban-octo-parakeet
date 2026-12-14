@@ -44,6 +44,16 @@ import {
   waxPoolGeometry,
   windowGeometry,
 } from '../art/models/cathedralProps';
+import {
+  ashFigureGeometry,
+  ashHeapGeometry,
+  basaltGeometry,
+  emberPoolGeometry,
+  fallenBearerGeometry,
+  obsidianGeometry,
+  slagRockGeometry,
+  sunShardGeometry,
+} from '../art/models/coreProps';
 import { ZONES, floorDef } from '../data/floors';
 import type { FloorLayout } from '../world/dungeonGen';
 import type { LightRequest } from './lightPool';
@@ -55,11 +65,14 @@ export interface DecorMesh {
   flames: FlameSpot[];
   /** Static room lights (priority 1). */
   lights: LightRequest[];
+  /** Open glut in the core (pools, sun shards): sparks rise from there. */
+  vents: { x: number; z: number; r: number }[];
 }
 
 export function buildDecorMesh(L: FloorLayout): DecorMesh {
-const flames: FlameSpot[] = [];
-const lights: LightRequest[] = [];
+  const flames: FlameSpot[] = [];
+  const lights: LightRequest[] = [];
+  const vents: DecorMesh['vents'] = [];
   const parts: THREE.BufferGeometry[] = [];
   const rotPt = (lx: number, lz: number, rot: number, s: number) => ({ x: (lx * Math.cos(rot) + lz * Math.sin(rot)) * s, z: (-lx * Math.sin(rot) + lz * Math.cos(rot)) * s });
   const flame = (d: { x: number; y: number; rot: number; s: number }, f: FlameSpot) => {
@@ -171,16 +184,44 @@ const lights: LightRequest[] = [];
       case 'shards':
         g = shardsGeometry(d.v);
         break;
+      case 'obsidian':
+        g = obsidianGeometry(d.v);
+        break;
+      case 'basalt':
+        g = basaltGeometry(d.v);
+        break;
+      case 'emberPool':
+        g = emberPoolGeometry(d.v);
+        vents.push({ x: d.x, z: d.y, r: (d.v === 0 ? 0.3 : 0.55) * d.s });
+        if (d.v >= 1) light(d.x, 1.4, d.y, 0xff5a20, 4, 4);
+        break;
+      case 'slagRock':
+        g = slagRockGeometry(d.v);
+        break;
+      case 'ashHeap':
+        g = ashHeapGeometry(d.v);
+        break;
+      case 'ashFigure':
+        g = ashFigureGeometry(d.v);
+        break;
+      case 'fallenBearer':
+        g = fallenBearerGeometry(d.v);
+        break;
+      case 'sunShard':
+        g = sunShardGeometry(d.v);
+        vents.push({ x: d.x, z: d.y, r: 0.5 });
+        light(d.x, 2.6, d.y, 0xff9040, 4, 5.5);
+        break;
     }
     parts.push(placed(g, d.x, 0, d.y, d.rot, d.s));
   }
   // the cathedral's nave columns are drawn whole here; the mine's pillars are wall blocks with a foot
   const cathedral = L.index > 0 && ZONES[floorDef(L.index).zone].style === 'cathedral';
   for (const p of L.pillars) parts.push(placed(cathedral ? columnGeometry() : pillarFootGeometry(), p.x, 0, p.y, 0, 1));
-  if (!parts.length) return { mesh: null, flames, lights };
+  if (!parts.length) return { mesh: null, flames, lights, vents };
   const merged = mergeGeometries(parts, false);
   for (const p of parts) p.dispose();
   const mesh = new THREE.Mesh(merged, staticDecorMaterial());
   mesh.name = 'decor';
-  return { mesh, flames, lights };
+  return { mesh, flames, lights, vents };
 }

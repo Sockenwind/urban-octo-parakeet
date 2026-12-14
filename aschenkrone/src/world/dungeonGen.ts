@@ -9,6 +9,7 @@ import { assignThemes, placePillars, themeCentrepieces } from './rooms';
 import { findPageSpot } from './pageSpot';
 import { carveCathedralRoom, cathedralDecor, placeCathedralBlocks } from './cathedral';
 import { carveBlob, carveCoreChamber, carveTunnel, meltEdges } from './core';
+import { coreDecor } from './coreDecor';
 
 export type { Decor, DecorKind, FloorLayout, PackSpawn, Rect, Room } from './layout';
 import type { Decor, FloorLayout, PackSpawn, Rect, Room } from './layout';
@@ -314,6 +315,7 @@ export function generateFloor(seed: number, def: FloorDef): FloorLayout {
   const decor: Decor[] = solid;
   themeCentrepieces(trng, map, rooms, themes, roomMask, decor);
   if (cathedral) cathedralDecor(trng, map, rooms, themes, roomMask, corridorMask, startTile, decor);
+  else if (core) coreDecor(trng, map, rooms, themes, roomMask, startTile, [start, ...braziers, ...chests, ...packs, ...arenaBraziers, ...(exit ? [exit] : []), ...(page ? [page] : []), ...(bossSpawn ? [bossSpawn] : [])], decor);
   else decor.push(...placeDecor(trng, map, roomMask, corridorMask, legs, startTile, themes, def.zone, decor));
   if (page) for (let i = decor.length - 1; i >= 0; i--) if (decor[i].kind !== 'rail' && decor[i].kind !== 'beam' && Math.hypot(decor[i].x - page.x, decor[i].y - page.y) < 0.9) decor.splice(i, 1);
 

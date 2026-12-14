@@ -4,7 +4,7 @@ import { ZONES, actOf, actStart, floorDef, nextAct, waypointsUpTo } from '../src
 import { killEnemy } from '../src/game/combat';
 import { Game } from '../src/game/game';
 import { generateFloor } from '../src/world/dungeonGen';
-import { WALL, bfsDistances } from '../src/world/tilemap';
+import { BLOCK, FLOOR, WALL, bfsDistances } from '../src/world/tilemap';
 
 // Act 3, the core: floors 13–16, grown caves and winding tunnels, the throne hall on 16.
 
@@ -76,6 +76,22 @@ describe('the core (act 3)', () => {
       return long;
     };
     expect(runs(13)).toBeLessThan(runs(5) / 3);
+  });
+
+  it('furnishing never cuts anything off, and each theme gets its centrepiece', () => {
+    const kinds = new Set<string>();
+    for (let seed = 1; seed <= 40; seed++)
+      for (let f = 13; f <= 16; f++) {
+        const L = generateFloor(seed, floorDef(f));
+        const d = bfsDistances(L.map, Math.floor(L.start.x), Math.floor(L.start.y));
+        for (let i = 0; i < L.map.t.length; i++) if (L.map.t[i] === FLOOR) expect(d[i]).toBeGreaterThanOrEqual(0);
+        for (const k of L.decor) kinds.add(k.kind);
+        // the solid centrepieces stand on BLOCK tiles
+        for (const k of L.decor) if (k.kind === 'sunShard' || k.kind === 'basalt' || k.kind === 'ashFigure') expect(L.map.get(Math.floor(k.x), Math.floor(k.y))).toBe(BLOCK);
+        // nothing of the mine or the cathedral down here
+        for (const k of L.decor) expect(['beam', 'crate', 'barrel', 'rail', 'pew', 'candelabrum']).not.toContain(k.kind);
+      }
+    for (const k of ['obsidian', 'basalt', 'emberPool', 'slagRock', 'ashHeap', 'ashFigure', 'fallenBearer', 'sunShard', 'vein']) expect(kinds).toContain(k);
   });
 
   it('enemies climb on one level a floor: 18 on floor 13, 21 at the throne', () => {

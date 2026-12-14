@@ -253,7 +253,9 @@ export function veinGeometry(v: number): THREE.BufferGeometry {
       const a = (rnd() - 0.5) * 1.6;
       const nx = x - Math.sin(a) * len;
       const ny = y + Math.cos(a) * len;
-      b.add('root', box(0.04, len, 0.012), i % 2 ? PAL.ember : PAL.emberLight, { pos: [(x + nx) / 2, (y + ny) / 2, 0.006], rot: [0, 0, a], glow: 1.4 });
+      // v ≥ 10: the core's veins, deeper red and dimmer against the black glass
+      const core = v >= 10;
+      b.add('root', box(0.04, len, 0.012), i % 2 ? (core ? PAL.emberDeep : PAL.ember) : core ? PAL.magma : PAL.emberLight, { pos: [(x + nx) / 2, (y + ny) / 2, 0.006], rot: [0, 0, a], glow: core ? 1.0 : 1.4 });
       x = nx;
       y = ny;
     }

@@ -4,6 +4,7 @@ import { valueNoise } from '../art/noise';
 import { PAL } from '../art/palette';
 import { floorTextures, wallTextures, type SurfaceTextures } from '../art/textures';
 import { ashlarTextures, marbleTextures } from '../art/cathedralTextures';
+import { obsidianTextures, slagTextures } from '../art/coreTextures';
 import { buildBrazier, buildChest, buildLift, buildPage, buildRune } from '../art/models/props';
 import { buildDecorMesh } from './decorMesh';
 import { ZONES, floorDef } from '../data/floors';
@@ -19,6 +20,8 @@ import type { SpriteBatch } from './spriteBatch';
 import type { FlatBatch } from './flatBatch';
 
 const WALL_H = 3.0;
+/** Emissive strength of the core's glowing floor seams. */
+const CORE_GLOW = 0.9;
 
 function worldUvMaterial(params: THREE.MeshStandardMaterialParameters, span: number): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial(params);
@@ -82,10 +85,15 @@ export class LevelView implements LevelLike {
   private readonly look: ZoneLook;
   /** The cathedral (act 2) has marble, ashlar and round columns instead of rock and pillar blocks. */
   private readonly cathedral: boolean;
-  private readonly floorTex: SurfaceTextures;
+  /** The core (act 3): slag floor whose seams glow, walls of black glass. */
+  private readonly core: boolean;
+  private readonly floorTex: SurfaceTextures & { emissiveMap?: THREE.Texture };
+  private floorMat!: THREE.MeshStandardMaterial;
   private readonly wallTex: SurfaceTextures;
   /** Small static lights of the room furnishings (altars, fire pits, lamps, big crystals). */
   private roomLights: LightRequest[] = [];
+  /** Open glut in the core (pools, sun splinters): sparks rise from there. */
+  private vents: { x: number; z: number; r: number }[] = [];
   private hx = 0;
   private hy = 0;
 
@@ -94,9 +102,11 @@ export class LevelView implements LevelLike {
     objects: WorldObject[],
   ) {
     const zone = floorDef(Math.max(1, layout.index)).zone;
-    this.cathedral = ZONES[zone].style === 'cathedral';
-    this.floorTex = this.cathedral ? marbleTextures() : floorTextures();
-    this.wallTex = this.cathedral ? ashlarTextures() : wallTextures();
+    const style = ZONES[zone].style;
+    this.cathedral = style === 'cathedral';
+    this.core = style === 'core';
+    this.floorTex = this.cathedral ? marbleTextures() : this.core ? slagTextures() : floorTextures();
+    this.wallTex = this.cathedral ? ashlarTextures() : this.core ? obsidianTextures() : wallTextures();
     mark('textures');
     this.look = ZONE_LOOK[zone];
     this.buildFloor(layout.map);
@@ -105,6 +115,7 @@ export class LevelView implements LevelLike {
     if (decor.mesh) this.group.add(decor.mesh);
     this.flames.push(...decor.flames);
     this.roomLights = decor.lights;
+    this.vents = decor.vents;
     this.objects = objects;
     for (const o of objects) this.addObject(o);
     this.seen = objects.length;
@@ -164,6 +175,13 @@ export class LevelView implements LevelLike {
     const t = this.floorTex;
     // polished marble catches the light a little
     const mat = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), vertexColors: true, roughness: this.cathedral ? 0.62 : 0.93, metalness: 0 });
+    // the core's slag still glows in its seams (the emissive map ignores the vertex shading on purpose)
+    if (t.emissiveMap) {
+      mat.emissiveMap = t.emissiveMap;
+      mat.emissive.setRGB(1, 1, 1);
+      mat.emissiveIntensity = CORE_GLOW;
+    }
+    this.floorMat = mat;
     const mesh = new THREE.Mesh(g, mat);
     mesh.name = 'floor';
     this.group.add(mesh);
@@ -203,7 +221,8 @@ export class LevelView implements LevelLike {
     }
     box.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const t = this.wallTex;
-    const mat = worldUvMaterial({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), vertexColors: true, roughness: 0.95, metalness: 0 }, t.span);
+    // black glass catches the lantern in sharp highlights, rock and ashlar stay dull
+    const mat = worldUvMaterial({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), vertexColors: true, roughness: this.core ? 0.42 : 0.95, metalness: 0 }, t.span);
     this.walls = new THREE.InstancedMesh(box, mat, Math.max(1, this.wallPos.length));
     this.walls.name = 'walls';
     this.wallPos.forEach((w, i) => this.writeWall(i, w.h));
@@ -225,6 +244,25 @@ export class LevelView implements LevelLike {
       if (Math.abs(l.x - this.hx) > 14 || Math.abs(l.z - this.hy) > 14) continue;
       l.intensity = (l.color === 0xd8cce6 ? 3 : 4.4) * (0.9 + Math.sin(t * 7 + l.x * 3) * 0.06 + Math.sin(t * 17 + l.z) * 0.04);
       pool.add(l);
+    }
+  }
+
+  /** The core: ash drifting down through the lantern light, a few embers rising, sparks over open glut. */
+  particles(P: Particles, emitTick: boolean): void {
+    if (!this.core || !emitTick) return;
+    if (Math.random() < 0.75) {
+      const x = this.hx + (Math.random() - 0.5) * 18;
+      const z = this.hy + (Math.random() - 0.5) * 18;
+      P.emit({ x, y: 2.2 + Math.random() * 2.2, z, vx: 0.16, vz: 0.06, vy: -0.24, spread: 0.1, life: 7, size: 0.09, sizeEnd: 0.07, color: PAL.bone, intensity: 0.7, add: false, alpha: 0.8, drag: 0.04, count: 1 });
+    }
+    if (Math.random() < 0.18) {
+      const x = this.hx + (Math.random() - 0.5) * 16;
+      const z = this.hy + (Math.random() - 0.5) * 16;
+      P.emit({ x, y: 0.3, z, vx: 0.1, vy: 0.35, spread: 0.12, life: 4.5, size: 0.035, sizeEnd: 0.02, color: PAL.emberLight, colorEnd: PAL.emberDeep, intensity: 2.6, drag: 0.05, count: 1 });
+    }
+    for (const v of this.vents) {
+      if (Math.abs(v.x - this.hx) > 12 || Math.abs(v.z - this.hy) > 12 || Math.random() > 0.14) continue;
+      P.emit({ x: v.x, y: 0.12, z: v.z, up: 1.3, spread: 0.3, grav: -0.3, life: 1.6, size: 0.05, sizeEnd: 0.015, color: PAL.emberLight, colorEnd: PAL.emberDeep, intensity: 3, count: 1, jitter: v.r * 1.6 });
     }
   }
 
@@ -299,6 +337,8 @@ export class LevelView implements LevelLike {
       if (w.cur === w.target && w.target === 1) this.lowered.delete(i);
     }
     if (dirty) this.walls.instanceMatrix.needsUpdate = true;
+    // the glut under the slag breathes slowly
+    if (this.core) this.floorMat.emissiveIntensity = CORE_GLOW * (0.8 + 0.2 * Math.sin(time * 0.9) * Math.sin(time * 0.37 + 1));
 
     for (const v of this.objectViews.values()) {
       const o = v.obj;

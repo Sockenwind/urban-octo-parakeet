@@ -48,6 +48,14 @@ export const PAL = {
   waxShade: 0x7a6a50,
   /** old wax in deep shadow – large wax bodies, so they don't burn out next to a brazier */
   waxDeep: 0x55493a,
+  // the core (act 3): black volcanic glass, cooled slag, grey ash, and the glut still glowing underneath
+  obsidian: 0x1f1a24,
+  obsidianSheen: 0x4a3c56,
+  slag: 0x2e2420,
+  slagLight: 0x4c3a32,
+  ash: 0x4a4648,
+  ashLight: 0x67615f,
+  magma: 0xe8481a,
 } as const;
 
 export const RARITY_COLOR = {
