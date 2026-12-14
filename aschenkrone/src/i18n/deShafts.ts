@@ -7,7 +7,7 @@ export const placeName = (n: number): string => (isShaft(n) ? `Glutschacht ${sha
 
 export const SHAFT_TEXTS = {
   name: 'Die Glutschächte',
-  /** the lift in the settlement, once the crown is broken */
+  /** the lift in the settlement, once the crown is chosen */
   start: 'Hinab in die Glutschächte (neuer Abstieg)',
   hubText: 'Unter dem Thron gähnen die Glutschächte. Wie tief trägt dich das Seil?',
   board: 'Bestenliste der Glutschächte',

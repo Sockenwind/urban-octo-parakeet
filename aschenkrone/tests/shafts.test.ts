@@ -29,11 +29,11 @@ function broken(seed = 3): Game {
 }
 
 describe('the Glutschächte (V12)', () => {
-  it('open only once the crown is broken', () => {
+  it('open once the crown is chosen, worn or broken', () => {
     const g = new Game(1);
     expect(shaftsOpen(g)).toBe(false);
     g.progress.ending = 'worn';
-    expect(shaftsOpen(g)).toBe(false);
+    expect(shaftsOpen(g)).toBe(true);
     g.progress.ending = 'broken';
     expect(shaftsOpen(g)).toBe(true);
   });
@@ -174,6 +174,12 @@ describe('the Glutschächte (V12)', () => {
     delete old.progress.shaft;
     expect(parseSave(old)!.progress.shaft).toEqual({ run: 0, depth: 0, time: 0, clock: 0, best: 0, bosses: 0 });
     expect(parseSave(old)!.portal).toBeNull();
+    // the worn crown opens the shafts too, so its way back stays (ENTSCHEIDUNGEN 78)
+    const worn = JSON.parse(JSON.stringify(makeSave(g)));
+    worn.progress.ending = 'worn';
+    expect(parseSave(worn)!.portal?.floor).toBe(shaftFloor(2));
+    worn.progress.ending = null;
+    expect(parseSave(worn)!.portal).toBeNull();
   });
 
   it('modifiers on the enemies: tougher, fiercer, swifter – only on shaft floors', () => {

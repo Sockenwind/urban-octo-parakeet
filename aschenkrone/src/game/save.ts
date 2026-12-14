@@ -266,7 +266,7 @@ export function parseSave(x: unknown): SaveData | null {
   const shaft = shaftProgress(pr.shaft);
   const ending = pr.ending === 'worn' || pr.ending === 'broken' ? pr.ending : null;
   // a way back into the shafts leads to a floor of the current run it had reached
-  const portalOk = pf !== null && (pf <= maxFloor || (isShaft(pf) && ending === 'broken' && shaftDepth(pf) <= shaft.depth));
+  const portalOk = pf !== null && (pf <= maxFloor || (isShaft(pf) && ending !== null && shaftDepth(pf) <= shaft.depth));
   const pb = po ? num(po.brazier, 0, 99) : null;
   const pd = po ? num(po.descent, 0, 1e9) : null;
   return {

@@ -269,7 +269,7 @@ export const CROWN_TEXTS = {
     worn: {
       title: 'Die Sonne geht auf',
       text: 'Du setzt die Krone auf. Glut fließt durch deine Adern, und über Kaltmark wird es zum ersten Mal seit vierzig Jahren hell. In Letzte Flamme treten sie aus den Häusern und halten die Hände vor die Augen. Die Krone ist warm. Noch.',
-      next: 'Eines Tages wird die Glut in dir zu viel. Dann steigt ein anderer Laternenträger hinab.',
+      next: 'Eines Tages wird die Glut in dir zu viel. Bis dahin glüht es unter dem Thron weiter: Die Glutschächte reichen tiefer, als die Sonne scheint.',
     },
     broken: {
       title: 'Die Krone ist zerbrochen',

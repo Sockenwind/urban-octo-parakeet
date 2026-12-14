@@ -246,7 +246,7 @@ export const CROWN_TEXTS_EN: Texts['crown'] = {
     worn: {
       title: 'The sun rises',
       text: 'You put on the crown. Ember flows through your veins, and over Kaltmark it grows light for the first time in forty years. In Last Flame they step out of their houses and hold their hands before their eyes. The crown is warm. For now.',
-      next: 'One day the ember in you will be too much. Then another lantern-bearer will go down.',
+      next: 'One day the ember in you will be too much. Until then it still glows beneath the throne: the Ember Shafts reach deeper than the sun can shine.',
     },
     broken: {
       title: 'The crown is broken',

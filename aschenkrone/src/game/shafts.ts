@@ -69,9 +69,9 @@ export function moreLoot(g: Game, n: number): number {
   return Math.floor(x) + (g.rng.loot.chance(x - Math.floor(x)) ? 1 : 0);
 }
 
-/** The shafts are open once the crown lies broken (KONZEPT 3). Whoever wore it can beat the king again and choose anew. */
+/** The shafts are open once the crown is chosen, worn or broken (ENTSCHEIDUNGEN 78). */
 export function shaftsOpen(g: Game): boolean {
-  return g.progress.ending === 'broken';
+  return g.progress.ending !== null;
 }
 
 /** The plan of floor `n`: an act's floor, or a floor of the current run in the shafts. */

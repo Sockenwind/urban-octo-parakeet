@@ -1,4 +1,4 @@
-// The Glutschächte (V12): after the broken crown the lift in the settlement leads down a new run; the HUD shows the
+// The Glutschächte (V12): after the crown's choice the lift in the settlement leads down a new run; the HUD shows the
 // run's clock and the floor's modifiers; the lift below tells what weighs on the next floor; the leaderboard opens
 // from the lift and from the pause menu and marks the current run.
 import { chromium } from 'playwright';

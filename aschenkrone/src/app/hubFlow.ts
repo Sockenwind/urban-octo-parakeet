@@ -42,7 +42,7 @@ export class HubFlow {
     const opts: DialogOption[] = [];
     const p = g.portal;
     if (p) opts.push({ label: T.lift.portal(p.floor), action: () => this.host.travel(T.descend, () => g.useWaypoint(p.floor, true)) });
-    // after the broken crown the shafts below the throne: every trip a new run from their first floor
+    // after the crown's choice the shafts below the throne: every trip a new run from their first floor
     const shafts = shaftsOpen(g);
     const floors = waypointsUpTo(g.progress.maxFloor)
       .reverse()

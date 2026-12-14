@@ -146,11 +146,12 @@ export const CORE_SCENARIOS: Record<string, Scenario> = {
     until: ({ g }) => g.telegraphs.some((t) => t.ownerId === g.bossId && t.t / t.dur > 0.6),
   },
   // the end of act 3: the crown over the empty throne, and what came of breaking it
-  crown: crownShot(false),
-  'crown-end': crownShot(true),
+  crown: crownShot(null),
+  'crown-end': crownShot('break'),
+  'crown-worn': crownShot('wear'),
 };
 
-function crownShot(choose: boolean): Scenario {
+function crownShot(choose: 'wear' | 'break' | null): Scenario {
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   return {
     ...extinctBase(),
@@ -162,7 +163,7 @@ function crownShot(choose: boolean): Scenario {
     after: async () => {
       await wait(900);
       if (!choose) return;
-      document.querySelector<HTMLButtonElement>('.crown-choice .break')!.click();
+      document.querySelector<HTMLButtonElement>(`.crown-choice .${choose}`)!.click();
       await wait(900);
     },
   };

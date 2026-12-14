@@ -74,7 +74,7 @@ export const SHAFT_SCENARIOS: Record<string, Scenario> = {
       ring(g, ['aschling', 'wachsgeweihter', 'leerenwandler'], 4.5, 39);
     },
   },
-  /** The lift in the settlement after the broken crown: down the shafts, the leaderboard, the acts' floors one step in. */
+  /** The lift in the settlement after the crown's choice: down the shafts, the leaderboard, the acts' floors one step in. */
   'shaft-lift': {
     seed: 3,
     floor: 0,
