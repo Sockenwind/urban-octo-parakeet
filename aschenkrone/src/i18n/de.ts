@@ -3,7 +3,7 @@ import { CROWN_TEXTS, PAGE_TEXTS, QUEST_TEXTS } from './deStory';
 import { HERO_BOOK, TALENT_TEXTS } from './deHero';
 import { FITTING_NAMES, FIT_FX, FORGE, LAMP, MATERIAL_NAMES, costText, gainText } from './deCraft';
 import { ACHIEVEMENT_TEXTS, ACHIEVEMENT_UI } from './deAchievements';
-import { UNIQUE_TEXTS } from './deItems';
+import { BASE_NAMES, UNIQUE_TEXTS } from './deItems';
 import { NPC_TEXTS } from './deNpcs';
 
 /** All player-facing texts. */
@@ -330,43 +330,7 @@ export const T = {
   costGlut: (n: number) => `${n} Glut`,
   costAll: 'alle Glut',
   cooldown: (s: number) => `${s} s Abklingzeit`,
-  bases: {
-    kurzschwert: 'Kurzschwert',
-    axt: 'Axt',
-    streitkolben: 'Streitkolben',
-    zweihandhammer: 'Zweihandhammer',
-    grubenhelm: 'Grubenhelm',
-    topfhelm: 'Topfhelm',
-    lederwams: 'Lederwams',
-    kettenhemd: 'Kettenhemd',
-    plattenpanzer: 'Plattenpanzer',
-    lederstiefel: 'Lederstiefel',
-    eisenstiefel: 'Eisenstiefel',
-    eisenring: 'Eisenring',
-    silberring: 'Silberring',
-    grubenlampe: 'Grubenlampe',
-    kapellenlaterne: 'Kapellenlaterne',
-    ordenslaterne: 'Ordenslaterne',
-    pilgerklinge: 'Pilgerklinge',
-    glockenhammer: 'Glockenhammer',
-    domhelm: 'Domhelm',
-    chorharnisch: 'Chorharnisch',
-    pilgerstiefel: 'Pilgerstiefel',
-    sonnenlaterne: 'Sonnenlaterne',
-    holzschild: 'Holzschild',
-    grubenschild: 'Grubenschild',
-    eisenschild: 'Eisenschild',
-    chorschild: 'Chorschild',
-    reliquienschild: 'Reliquienschild',
-    aschenklinge: 'Aschenklinge',
-    obsidianaxt: 'Obsidianaxt',
-    kernhammer: 'Kernhammer',
-    ritterschild: 'Ritterschild',
-    ritterhelm: 'Ritterhelm',
-    obsidianpanzer: 'Obsidianpanzer',
-    ritterstiefel: 'Ritterstiefel',
-    kernlaterne: 'Kernlaterne',
-  },
+  bases: BASE_NAMES,
   startWeapon: 'Rostiges Kurzschwert',
   startShield: 'Gesplitterter Holzschild',
   blocked: 'Geblockt',
