@@ -3,7 +3,7 @@ import { dist } from '../core/math';
 import { HERO, enemyLevelForFloor } from '../data/balance';
 import { ELITE, ELITE_AFFIXES, ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
 import { actStart, nextAct, type Act } from '../data/floors';
-import { isShaft } from '../data/shafts';
+import { isShaft, SHAFT } from '../data/shafts';
 import { HUB } from '../data/hub';
 import { rollStock } from '../items/shop';
 import { generateFloor } from '../world/dungeonGen';
@@ -12,7 +12,7 @@ import { generateHub, hubToWorld } from '../world/hubMap';
 import { FlowField, nearestWalkable } from '../world/pathfinding';
 import type { WorldObject } from './entities';
 import { nextPage } from './journal';
-import { enterShaftFloor, planOf, scaleShaftBoss } from './shafts';
+import { NO_SHAFT_FX, enterShaftFloor, planOf, scaleShaftBoss } from './shafts';
 import type { Ending, Game, HubArrival } from './game';
 
 // Setting up a place: a floor of the mine or the settlement "Letzte Flamme".
@@ -38,6 +38,7 @@ export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?
   else {
     g.progress.maxFloor = Math.max(g.progress.maxFloor, n);
     g.mods = [];
+    g.shaftFx = NO_SHAFT_FX;
   }
   const h = g.hero;
   placeHero(g, g.layout.start.x, g.layout.start.y, Math.PI * 1.25);
@@ -52,8 +53,10 @@ export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?
   const lvl = enemyLevelForFloor(n);
   const rng = g.rng.spawn;
   g.layout.packs.forEach((p, pi) => {
-    const members: { type: EnemyTypeId; elite: boolean }[] = p.members.map((t) => ({ type: t, elite: false }));
+    let members: { type: EnemyTypeId; elite: boolean }[] = p.members.map((t) => ({ type: t, elite: false }));
     if (p.elite) members.unshift({ type: p.elite, elite: true });
+    // the shaft modifier "only elites": a pack is its first members, every one of them an elite
+    if (g.shaftFx.elitesOnly) members = members.slice(0, SHAFT.mod.elitesPerPack).map((m) => ({ type: m.type, elite: true }));
     for (const m of members) {
       const pos = g.findSpawnPos(p.x, p.y, 0.6, 2.6, ENEMIES[m.type].radius);
       if (!pos) continue;
@@ -191,7 +194,7 @@ export function respawnHero(g: Game): void {
       e.boss.phase = 1;
       e.boss.caged = true;
       e.boss.waxSpread = 0;
-      e.speed = e.def.speed;
+      e.speed = e.def.speed * g.shaftFx.speed;
       e.x = e.px = e.homeX;
       e.y = e.py = e.homeY;
       for (const o of g.objects) if (o.arena) Object.assign(o, { active: false, primed: false, coldT: 0, snuffed: false });

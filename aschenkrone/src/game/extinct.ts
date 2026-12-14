@@ -168,7 +168,7 @@ export function updateExtinct(g: Game, e: Enemy, dt: number): void {
     b.waxT = b.phase === 3 ? X.snuffEnrage : X.snuffEvery * 0.5;
     if (b.phase === 3) {
       for (const o of arena(g)) if (o.active) putOut(g, o, X.eclipseCold);
-      e.speed = e.def.speed * X.enrageSpeed;
+      e.speed = e.def.speed * X.enrageSpeed * g.shaftFx.speed;
       g.bus.emit('eclipse', { x: e.x, y: e.y });
     }
     g.bus.emit('bossPhase', { phase: b.phase });

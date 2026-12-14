@@ -7,6 +7,7 @@ import type { Item, Rarity } from '../items/types';
 import { circleFree } from '../world/collision';
 import type { Enemy, PickupKind, WorldObject } from './entities';
 import type { Game } from './game';
+import { moreLoot } from './shafts';
 
 export function dropItem(g: Game, item: Item, x: number, y: number): void {
   let px = x;
@@ -48,30 +49,32 @@ export function onEnemyKilled(g: Game, e: Enemy): void {
   if (e.def.behavior !== 'shadow' && rng.chance(LOOT.potionChance)) spawnPickup(g, 'potion', e.x, e.y);
   const w = g.lootWeights();
   const ilvl = e.level;
-  if (e.boss) dropShards(g, ECONOMY.bossPiles, ilvl, e.x, e.y, 2);
-  else if (e.elite) dropShards(g, ECONOMY.elitePiles, ilvl, e.x, e.y);
-  else if (e.def.behavior !== 'shadow' && rng.chance(ECONOMY.dropChance)) dropShards(g, 1, ilvl, e.x, e.y);
+  // in the shafts more falls the deeper it is and the more modifiers weigh on the floor (moreLoot)
+  const more = g.shaftFx.loot;
+  if (e.boss) dropShards(g, ECONOMY.bossPiles, ilvl, e.x, e.y, 2 * more);
+  else if (e.elite) dropShards(g, ECONOMY.elitePiles, ilvl, e.x, e.y, more);
+  else if (e.def.behavior !== 'shadow' && rng.chance(ECONOMY.dropChance)) dropShards(g, 1, ilvl, e.x, e.y, more);
   if (e.boss) {
     // the act bosses drop their own glutgeschmiedete; one without its own drops any
     const own = e.def.id in BOSS_UNIQUE ? BOSS_UNIQUE[e.def.id as keyof typeof BOSS_UNIQUE] : undefined;
     dropItem(g, generateItem(rng, ilvl + 1, { rarity: 'unique', unique: own }), e.x, e.y);
     dropItem(g, generateItem(rng, ilvl + 1, { rarity: rollRarity(rng, w, 'rare') }), e.x, e.y);
-    for (let i = 0; i < LOOT.bossItems - 2; i++) dropItem(g, generateItem(rng, ilvl + 1, { rarity: rollRarity(rng, w, 'magic') }), e.x, e.y);
+    for (let i = 0, n = moreLoot(g, LOOT.bossItems) - 2; i < n; i++) dropItem(g, generateItem(rng, ilvl + 1, { rarity: rollRarity(rng, w, 'magic') }), e.x, e.y);
     return;
   }
   if (e.elite) {
-    for (let i = 0; i < LOOT.eliteItems; i++) dropItem(g, generateItem(rng, ilvl, { rarity: rollRarity(rng, w, 'magic') }), e.x, e.y);
+    for (let i = 0, n = moreLoot(g, LOOT.eliteItems); i < n; i++) dropItem(g, generateItem(rng, ilvl, { rarity: rollRarity(rng, w, 'magic') }), e.x, e.y);
     return;
   }
   if (e.def.behavior === 'shadow') return;
-  if (rng.chance(LOOT.normalChance)) dropItem(g, generateItem(rng, ilvl, { rarity: rollRarity(rng, w) }), e.x, e.y);
+  if (rng.chance(LOOT.normalChance * more)) dropItem(g, generateItem(rng, ilvl, { rarity: rollRarity(rng, w) }), e.x, e.y);
 }
 
 export function openChest(g: Game, o: WorldObject): void {
   o.active = true;
   o.t = 0;
   const rng = g.rng.loot;
-  const n = rng.int(LOOT.chestItems[0], LOOT.chestItems[1]);
+  const n = moreLoot(g, rng.int(LOOT.chestItems[0], LOOT.chestItems[1]));
   // a chest is one level ahead of the floor's enemies (KONZEPT: iLvl = level of the enemy or chest)
   const ilvl = enemyLevelForFloor(g.floor) + 1;
   for (let i = 0; i < n; i++) {
@@ -79,7 +82,7 @@ export function openChest(g: Game, o: WorldObject): void {
     dropItem(g, generateItem(rng, ilvl, { rarity: r }), o.x, o.y);
   }
   if (rng.chance(LOOT.chestPotionChance)) spawnPickup(g, 'potion', o.x, o.y);
-  dropShards(g, ECONOMY.chestPiles, ilvl, o.x, o.y, 1.5);
+  dropShards(g, ECONOMY.chestPiles, ilvl, o.x, o.y, 1.5 * g.shaftFx.loot);
   g.bus.emit('chestOpen', { id: o.id, x: o.x, y: o.y });
 }
 

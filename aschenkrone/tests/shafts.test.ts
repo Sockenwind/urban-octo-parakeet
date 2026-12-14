@@ -5,7 +5,9 @@ import { SHAFT, SHAFT_START, shaftDef, shaftFloor, shaftModCount, shaftMods } fr
 import { killEnemy } from '../src/game/combat';
 import { Game } from '../src/game/game';
 import { applyPortal, applySave, makeSave, parseSave } from '../src/game/save';
-import { shaftsOpen, startShaftRun } from '../src/game/shafts';
+import { NO_SHAFT_FX, moreLoot, shaftFx, shaftsOpen, startShaftRun } from '../src/game/shafts';
+import type { ShaftModId } from '../src/data/shafts';
+import { GLUT, LOOT } from '../src/data/balance';
 import { generateFloor } from '../src/world/dungeonGen';
 
 // V12: the Glutschächte below the throne – runs of endless floors that mix the acts, a boss every fifth floor,
@@ -162,5 +164,91 @@ describe('the Glutschächte (V12)', () => {
     delete old.progress.shaft;
     expect(parseSave(old)!.progress.shaft).toEqual({ run: 0, depth: 0, time: 0, clock: 0, best: 0, bosses: 0 });
     expect(parseSave(old)!.portal).toBeNull();
+  });
+
+  it('modifiers on the enemies: tougher, fiercer, swifter – only on shaft floors', () => {
+    const g = broken();
+    g.startFloor(16);
+    const plain = g.spawnEnemy('gefallener', 0, 0, 30);
+    g.shaftFx = shaftFx(['tough', 'fierce', 'swift'], 1);
+    const hard = g.spawnEnemy('gefallener', 0, 0, 30);
+    expect(hard.maxHp / plain.maxHp).toBeCloseTo(SHAFT.mod.tough, 2);
+    expect(hard.dmg / plain.dmg).toBeCloseTo(SHAFT.mod.fierce, 5);
+    expect(hard.speed / plain.speed).toBeCloseTo(SHAFT.mod.swift, 5);
+    g.startFloor(15);
+    expect(g.shaftFx).toBe(NO_SHAFT_FX);
+  });
+
+  /** A run whose first floor carries modifier `m`. */
+  const runWith = (g: Game, m: ShaftModId) => {
+    for (let run = 1; run < 200; run++) if (shaftMods(g.seed, run, 1).includes(m)) return run - 1;
+    throw new Error('no run with ' + m);
+  };
+
+  it('only elites: every pack is two elites', () => {
+    const g = broken();
+    g.progress.shaft.run = runWith(g, 'elitesOnly');
+    startShaftRun(g);
+    expect(g.mods).toContain('elitesOnly');
+    const packs = new Map<number, number>();
+    for (const e of g.enemies) {
+      expect(e.elite?.length).toBeGreaterThan(0);
+      packs.set(e.packId, (packs.get(e.packId) ?? 0) + 1);
+    }
+    expect(Math.max(...packs.values())).toBeLessThanOrEqual(SHAFT.mod.elitesPerPack);
+  });
+
+  it('greedy glut, dim light, cold braziers and the brood nest work on the lantern', () => {
+    const g = broken();
+    g.startFloor(15);
+    for (const e of g.enemies) e.alive = false;
+    const h = g.hero;
+    const far = () => {
+      // away from every brazier
+      const t = g.layout.dist.reduce((best, d, i) => (d > g.layout.dist[best] ? i : best), 0);
+      h.x = h.px = (t % g.map.w) + 0.5;
+      h.y = h.py = Math.floor(t / g.map.w) + 0.5;
+    };
+    far();
+    const drop = () => {
+      h.glut = 80;
+      step(g, 1);
+      return 80 - h.glut;
+    };
+    const base = drop();
+    const lantern = g.lantern;
+    g.shaftFx = shaftFx(['glutDecay', 'dim', 'cold', 'brood'], 1);
+    expect(drop()).toBeCloseTo(base * SHAFT.mod.glutDecay, 1);
+    h.glut = 80;
+    step(g, 0.1);
+    expect(lantern - g.lantern).toBeCloseTo(SHAFT.mod.dim, 1);
+    // in the dark the brood comes twice as often
+    h.glut = 0;
+    g.shadowT = 0;
+    g.step(1 / 60);
+    expect(g.shadowT).toBeCloseTo((GLUT.shadowEveryDark * h.stats.shadowMult) / SHAFT.mod.brood, 2);
+    // a brazier lit gives glow, but no flasks
+    const o = g.objects.find((q) => q.kind === 'brazier' && !q.active && !q.arena)!;
+    h.x = h.px = o.x + 1;
+    h.y = h.py = o.y;
+    h.potions = 0;
+    g.setIntent({ kind: 'interact', objId: o.id });
+    for (let i = 0; i < 3 * 60 && !o.active; i++) g.step(1 / 60);
+    expect(o.active).toBe(true);
+    expect(h.potions).toBe(0);
+  });
+
+  it('the loot grows with depth and modifiers, rare finds too', () => {
+    const shallow = shaftFx(['tough'], 1);
+    const deep = shaftFx(['tough', 'fierce', 'swift', 'dim'], 12);
+    expect(shallow.loot).toBeCloseTo(1 + SHAFT.lootPerDepth + SHAFT.lootPerMod, 5);
+    expect(deep.loot).toBeGreaterThan(shallow.loot + 1);
+    expect(deep.weights.rare / LOOT.rarityWeights.rare).toBeGreaterThan(1.5);
+    expect(shaftFx([], 200).weights.rare / LOOT.rarityWeights.rare).toBe(SHAFT.rareMax);
+    const g = broken();
+    g.shaftFx = deep;
+    let n = 0;
+    for (let i = 0; i < 2000; i++) n += moreLoot(g, 1);
+    expect(n / 2000).toBeCloseTo(deep.loot, 1);
   });
 });

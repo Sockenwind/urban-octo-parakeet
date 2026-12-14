@@ -1,5 +1,7 @@
-import { SHAFT, isShaft, shaftDef, shaftDepth, shaftFloor, shaftMods } from '../data/shafts';
+import { LOOT } from '../data/balance';
+import { SHAFT, isShaft, shaftDef, shaftDepth, shaftFloor, shaftMods, type ShaftModId } from '../data/shafts';
 import { floorDef, type FloorDef } from '../data/floors';
+import type { Rarity } from '../items/types';
 import type { Enemy } from './entities';
 import type { Game } from './game';
 
@@ -21,6 +23,52 @@ export interface ShaftProgress {
 }
 
 export const NEW_SHAFT: ShaftProgress = { run: 0, depth: 0, time: 0, clock: 0, best: 0, bosses: 0 };
+
+/** What the modifiers and the depth of the current floor do, as factors (worked out once per floor). */
+export interface ShaftFx {
+  /** glut decay, enemy speed, life and damage, how often the brood comes */
+  decay: number;
+  speed: number;
+  hp: number;
+  dmg: number;
+  brood: number;
+  /** light radius lost (m) */
+  dim: number;
+  /** braziers fill the flasks */
+  potions: boolean;
+  elitesOnly: boolean;
+  /** more items and shards */
+  loot: number;
+  weights: Record<Rarity, number>;
+}
+
+export const NO_SHAFT_FX: ShaftFx = { decay: 1, speed: 1, hp: 1, dmg: 1, brood: 1, dim: 0, potions: true, elitesOnly: false, loot: 1, weights: LOOT.rarityWeights };
+
+/** The factors of a shaft floor: its modifiers, and loot that grows with depth and modifiers (rare finds too). */
+export function shaftFx(mods: readonly ShaftModId[], depth: number): ShaftFx {
+  const M = SHAFT.mod;
+  const has = (m: ShaftModId) => mods.includes(m);
+  const rare = Math.min(SHAFT.rareMax, 1 + SHAFT.rarePerDepth * depth);
+  const w = LOOT.rarityWeights;
+  return {
+    decay: has('glutDecay') ? M.glutDecay : 1,
+    speed: has('swift') ? M.swift : 1,
+    hp: has('tough') ? M.tough : 1,
+    dmg: has('fierce') ? M.fierce : 1,
+    brood: has('brood') ? M.brood : 1,
+    dim: has('dim') ? M.dim : 0,
+    potions: !has('cold'),
+    elitesOnly: has('elitesOnly'),
+    loot: 1 + SHAFT.lootPerDepth * depth + SHAFT.lootPerMod * mods.length,
+    weights: { common: w.common, magic: w.magic, rare: w.rare * rare, unique: w.unique * rare },
+  };
+}
+
+/** `n` scaled by the floor's loot factor; the fraction is a chance for one more. */
+export function moreLoot(g: Game, n: number): number {
+  const x = n * g.shaftFx.loot;
+  return Math.floor(x) + (g.rng.loot.chance(x - Math.floor(x)) ? 1 : 0);
+}
 
 /** The shafts are open once the crown lies broken (KONZEPT 3: wearing it leads to New Game+ instead). */
 export function shaftsOpen(g: Game): boolean {
@@ -49,6 +97,7 @@ export function enterShaftFloor(g: Game, n: number): void {
   const s = g.progress.shaft;
   const depth = shaftDepth(n);
   g.mods = shaftMods(g.seed, s.run, depth);
+  g.shaftFx = shaftFx(g.mods, depth);
   if (depth <= s.depth) return;
   s.depth = depth;
   s.time = s.clock;

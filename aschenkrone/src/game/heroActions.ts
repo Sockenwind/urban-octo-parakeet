@@ -301,8 +301,8 @@ function fireAction(g: Game, a: HeroAction): void {
         o.active = true;
         o.t = 0;
         h.glut = Math.min(s.glutMax, h.glut + GLUT.brazierGain * s.brazierMult);
-        // a brazier the Erloschene put out gives back its glow, but no more potions
-        if (!o.snuffed) h.potions = Math.max(h.potions, HERO.potionsBrazier);
+        // a brazier the Erloschene put out gives back its glow, but no more potions; nor do the shafts' cold ones
+        if (!o.snuffed && g.shaftFx.potions) h.potions = Math.max(h.potions, HERO.potionsBrazier);
         h.checkpoint = { x: h.x, y: h.y };
         g.bus.emit('brazierLit', { id: o.id, x: o.x, y: o.y, arena: o.arena });
       } else if (o.kind === 'brazier' && !o.arena) {

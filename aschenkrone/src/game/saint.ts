@@ -126,7 +126,7 @@ export function updateSaint(g: Game, e: Enemy, dt: number): void {
     b.waxT = 1;
     if (b.phase === 3) {
       b.caged = false;
-      e.speed = e.def.speed * 1.3;
+      e.speed = e.def.speed * 1.3 * g.shaftFx.speed;
     }
     g.bus.emit('bossPhase', { phase: b.phase });
     g.bus.emit('message', { text: b.phase === 2 ? T.saint.phase2 : T.saint.phase3, kind: 'big' });

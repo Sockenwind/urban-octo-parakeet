@@ -1,7 +1,7 @@
 import { EventBus } from '../core/events';
 import { Rng } from '../core/rng';
 import { dist } from '../core/math';
-import { HERO, LOOT, SCALING, enemyLevelForFloor, type GlutState } from '../data/balance';
+import { HERO, SCALING, enemyLevelForFloor, type GlutState } from '../data/balance';
 import { ELITE, ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
 import { FLOORS, ZONES, waypointsUpTo, type Act, type FloorDef, type ZoneId } from '../data/floors';
 import { isShaft, type ShaftModId } from '../data/shafts';
@@ -9,7 +9,7 @@ import type { SkillId } from '../data/skills';
 import { generateItem, itemScore, startLantern, startShield, startWeapon } from '../items/itemGen';
 import type { TradeResult, VendorId } from '../items/shop';
 import { endAct, enterFloor, enterHub, respawnHero } from './places';
-import { NEW_SHAFT, shaftBossDown, type ShaftProgress } from './shafts';
+import { NEW_SHAFT, NO_SHAFT_FX, shaftBossDown, type ShaftFx, type ShaftProgress } from './shafts';
 import { buyPotionFrom, buyWare, sellFromInventory } from './trading';
 import type { ForgeOffer } from './crafting';
 import { computeStats } from '../items/stats';
@@ -94,8 +94,9 @@ export class Game {
   floor = 1;
   /** what the current floor was built from (an act's floor, or one of the run in the shafts) */
   plan!: FloorDef;
-  /** the modifiers of the current shaft floor (none above the shafts) */
+  /** the modifiers of the current shaft floor (none above the shafts) and what they do */
   mods: ShaftModId[] = [];
+  shaftFx: ShaftFx = NO_SHAFT_FX;
   layout!: FloorLayout;
   map!: TileMap;
   fog!: Fog;
@@ -254,6 +255,11 @@ export class Game {
       e.summonT = 4;
       e.bindT = 3;
     }
+    // the shaft floor's modifiers (all ones above the shafts)
+    const fx = this.shaftFx;
+    e.maxHp = Math.round(e.maxHp * fx.hp);
+    e.dmg *= fx.dmg;
+    e.speed *= fx.speed;
     e.hp = e.maxHp;
     e.wanderT = this.rng.ai.range(1, 5);
     this.enemies.push(e);
@@ -378,7 +384,8 @@ export class Game {
     respawnHero(this);
   }
 
+  /** Rarity weights of drops here (deeper shafts find rarer things). */
   lootWeights(): Record<Rarity, number> {
-    return LOOT.rarityWeights;
+    return this.shaftFx.weights;
   }
 }

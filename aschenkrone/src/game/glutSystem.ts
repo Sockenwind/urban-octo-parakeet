@@ -7,7 +7,7 @@ import { noonBurn } from './uniqueEffects';
 export function updateGlut(g: Game, dt: number): void {
   const h = g.hero;
   const s = h.stats;
-  g.lantern = lightRadius(h.glut, s.glutMax, s.lightBonus);
+  g.lantern = lightRadius(h.glut, s.glutMax, s.lightBonus - g.shaftFx.dim);
   g.lights.length = 0;
   if (!h.dead) g.lights.push({ x: h.x, y: h.y, r: g.lantern });
   for (const o of g.objects) if (o.kind === 'brazier' && o.active) g.lights.push({ x: o.x, y: o.y, r: GLUT.brazierRadius });
@@ -16,7 +16,7 @@ export function updateGlut(g: Game, dt: number): void {
   else if (g.mode === 'play' && !h.dead) {
     const nearBrazier = g.inBrazierLight(h.x, h.y);
     if (nearBrazier) h.glut += GLUT.brazierRegen * s.brazierMult * dt;
-    else if (!s.uniques.has('vogtslaterne')) h.glut -= GLUT.decay * s.decayMult * dt;
+    else if (!s.uniques.has('vogtslaterne')) h.glut -= GLUT.decay * s.decayMult * g.shaftFx.decay * dt;
     h.glut = Math.max(0, Math.min(s.glutMax, h.glut));
     if (h.glut <= 0 && s.uniques.has('letzteWacht') && h.wachtCd <= 0) {
       h.glut = 50;
@@ -44,7 +44,7 @@ export function updateGlut(g: Game, dt: number): void {
   }
   g.shadowT -= dt;
   if (g.shadowT > 0) return;
-  g.shadowT = (st === 'finsternis' ? GLUT.shadowEveryDark : GLUT.shadowEvery) * s.shadowMult;
+  g.shadowT = ((st === 'finsternis' ? GLUT.shadowEveryDark : GLUT.shadowEvery) * s.shadowMult) / g.shaftFx.brood;
   const alive = g.enemies.reduce((n, e) => n + (e.alive && e.def.behavior === 'shadow' ? 1 : 0), 0);
   if (alive >= GLUT.shadowMax) return;
   const rng = g.rng.spawn;
