@@ -7,6 +7,7 @@ import type { CameraRig } from './cameraRig';
 import type { FlatBatch } from './flatBatch';
 import type { LightPool } from './lightPool';
 import type { Particles } from './particles';
+import { bindCoreFx } from './coreFx';
 import { bindEliteFx } from './eliteFx';
 import { bindUniqueFx } from './uniqueFx';
 
@@ -66,6 +67,7 @@ export class Fx {
     const P = this.particles;
     bindEliteFx(on, P, this);
     bindUniqueFx(on, P, this);
+    bindCoreFx(on, P, this);
     on('hit', (e) => {
       const n = e.crit ? 14 : 7;
       const col = FX_COLORS[e.fx];

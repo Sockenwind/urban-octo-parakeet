@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import type { Rig } from '../art/kit';
+import { CORE_FOES } from '../data/coreEnemies';
 import type { EnemyTypeId } from '../data/enemies';
 import { lerp } from '../core/math';
 
@@ -162,6 +163,8 @@ export interface EnemyPose {
   spawnT: number;
   seed: number;
   bossMove?: string;
+  /** the core's enemies: how long their own move (bossMove) has been under way */
+  specialT?: number;
 }
 
 export function poseEnemy(rig: Rig, s: EnemyPose): void {
@@ -206,6 +209,22 @@ export function poseEnemy(rig: Rig, s: EnemyPose): void {
     body.rotation.x = s.moving ? 0.35 : 0.1;
     armL.rotation.x = -0.4 + Math.sin(t * 3) * 0.3;
     armR.rotation.x = -0.4 - Math.sin(t * 3) * 0.3;
+  } else if (s.type === 'leerenwandler') {
+    // floats, leaning into its way, the blade hands hanging before it
+    body.position.y = by + 0.1 + Math.sin(t * 1.6) * 0.06;
+    body.rotation.x = s.moving ? 0.3 : 0.12;
+    armL.rotation.x = -0.35 + Math.sin(t * 2.1) * 0.08;
+    armR.rotation.x = -0.35 - Math.sin(t * 2.3) * 0.08;
+    armL.rotation.z = -0.12;
+    armR.rotation.z = 0.12;
+    if (s.bossMove === 'blink') body.position.y -= Math.min(1, (s.specialT ?? 0) / CORE_FOES.blinkWindup) * 0.5;
+  } else if (s.type === 'sonnenrest') {
+    // bobs and turns in its crust, rolling it along as it goes
+    const shell = J(rig, 'shell');
+    body.position.y = by + 0.1 + Math.sin(t * 2.2) * 0.07;
+    shell.rotation.y = t * 0.8;
+    shell.rotation.x = s.stride * 1.4;
+    shell.scale.setScalar(1);
   } else if (s.type === 'kerzenmoench') {
     body.rotation.z = Math.sin(ph * 0.5) * (s.moving ? 0.06 : 0.02);
     body.position.y = s.moving ? Math.abs(sn) * 0.04 : 0;
@@ -220,6 +239,7 @@ export function poseEnemy(rig: Rig, s: EnemyPose): void {
     body.rotation.x = s.type === 'aschling' ? 0.35 : 0.1;
   }
   if (bell) bell.rotation.z = Math.sin(t * 1.4) * 0.06 + (s.moving ? Math.sin(ph) * 0.12 : 0);
+  if (s.type === 'gefallener') poseFallen(rig, s, t);
 
   // attacks
   if (s.phase !== 'none' && !s.dead) {
@@ -256,6 +276,24 @@ export function poseEnemy(rig: Rig, s: EnemyPose): void {
         armR.rotation.x = -0.6 - wind * 1.6 + strikeP * 1.2;
         armL.rotation.x = -0.5 - wind * 0.8;
         body.rotation.x = -wind * 0.15 + strikeP * 0.2;
+        break;
+      case 'leerenwandler':
+        armR.rotation.x = -0.35 - wind * 2.3 + strikeP * 2.8;
+        armL.rotation.x = -0.35 - wind * 2.0 + strikeP * 2.4;
+        body.rotation.x = 0.15 - wind * 0.3 + strikeP * 0.5;
+        break;
+      case 'sonnenrest': {
+        // it swells, the crust lifting off the fire, and shakes
+        const shell = J(rig, 'shell');
+        shell.scale.setScalar(1 + wind * 0.4);
+        body.position.x = Math.sin(t * 47) * 0.03 * wind;
+        break;
+      }
+      case 'gefallener':
+        armR.rotation.x = -0.3 - wind * 2.6 + strikeP * 3.1;
+        armR.rotation.z = wind * 0.3;
+        body.rotation.x = 0.08 - wind * 0.3 + strikeP * 0.45;
+        body.rotation.y = -wind * 0.35 + strikeP * 0.5;
         break;
       case 'grubenvogt': {
         const mv = s.bossMove;
@@ -296,3 +334,33 @@ export function poseEnemy(rig: Rig, s: EnemyPose): void {
     rig.root.rotation.x = -1.4 * k * k;
   } else rig.root.rotation.x = 0;
 }
+
+/**
+ * The fallen bearer: his kite shield held before him; when he aims his charge he ducks behind it, charging he leans
+ * into it and runs, then catches himself.
+ */
+function poseFallen(rig: Rig, s: EnemyPose, t: number): void {
+  const body = J(rig, 'body');
+  const armL = J(rig, 'armL');
+  const legL = J(rig, 'legL');
+  const legR = J(rig, 'legR');
+  armL.rotation.y = 1.1;
+  armL.rotation.x = -0.45;
+  armL.rotation.z = -0.1;
+  const k = Math.min(1, (s.specialT ?? 0) / 0.3);
+  if (s.bossMove === 'aim') {
+    body.rotation.x = 0.25 * k;
+    body.position.y -= 0.12 * k;
+    armL.rotation.x = -0.75;
+    legL.rotation.x = -0.4 * k;
+    legR.rotation.x = 0.3 * k;
+  } else if (s.bossMove === 'dash') {
+    body.rotation.x = 0.4;
+    armL.rotation.x = -0.8;
+    legL.rotation.x = Math.sin(t * 18) * 0.9;
+    legR.rotation.x = -Math.sin(t * 18) * 0.9;
+  } else if (s.bossMove === 'halt') {
+    body.rotation.x = 0.4 * (1 - k) - 0.1 * k;
+  }
+}
+

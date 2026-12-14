@@ -340,6 +340,9 @@ export const T = {
     glasengel: 'Glasengel',
     glockentraeger: 'Glockenträger',
     wachsheilige: 'Die Wachsheilige',
+    leerenwandler: 'Leerenwandler',
+    sonnenrest: 'Sonnenrest',
+    gefallener: 'Gefallener Aschenritter',
   },
   elite: 'Elite',
   eliteAffix: {

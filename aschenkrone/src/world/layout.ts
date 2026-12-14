@@ -1,5 +1,6 @@
 import type { Vec2 } from '../core/math';
-import type { EnemyTypeId, PackTemplateId } from '../data/enemies';
+import type { EnemyTypeId } from '../data/enemies';
+import type { PackTemplateId } from '../data/packs';
 import type { RoomTheme } from '../data/floors';
 import type { HubPlan } from '../data/hub';
 import type { TileMap } from './tilemap';

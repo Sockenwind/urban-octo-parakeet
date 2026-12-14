@@ -3,6 +3,7 @@ import type { EnemyTypeId } from '../data/enemies';
 import type { NpcId } from '../data/hub';
 import { ASCHLING, SCHATTENBRUT } from './models/act1Sculpt';
 import { GLASENGEL, GLOCKENTRAEGER, WACHSGEWEIHTER } from './models/cathedralSculpt';
+import { GEFALLENER, LEERENWANDLER, SONNENREST } from './models/coreSculpt';
 import { GRUBENVOGT } from './models/grubenvogtSculpt';
 import { HERO } from './models/heroSculpt';
 import { KERZENMOENCH } from './models/monkSculpt';
@@ -27,6 +28,9 @@ export const SPECS: Record<FigureId, FigureSpec> = {
   glasengel: GLASENGEL,
   glockentraeger: GLOCKENTRAEGER,
   wachsheilige: WACHSHEILIGE,
+  leerenwandler: LEERENWANDLER,
+  sonnenrest: SONNENREST,
+  gefallener: GEFALLENER,
   kerzenmoench: KERZENMOENCH,
   hedda: HEDDA,
   brann: BRANN,

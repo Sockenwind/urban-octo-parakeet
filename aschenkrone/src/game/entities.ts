@@ -120,6 +120,8 @@ export class Hero {
 
 export type EnemyState = 'idle' | 'alert' | 'chase' | 'attack' | 'flee' | 'dead' | 'spawn';
 export type AttackPhase = 'none' | 'windup' | 'strike' | 'recover';
+/** void walker: sinking into the dark; fallen bearer: aiming his shield charge, charging, catching himself */
+export type CoreMove = 'blink' | 'aim' | 'dash' | 'halt';
 export type BossMove = 'hammer' | 'stomp' | 'charge' | 'summon' | 'pour' | 'rain';
 
 export interface BossState {
@@ -192,6 +194,17 @@ export class Enemy {
   warded = false;
   /** Durchbruch: the last charge that went through this enemy */
   breakMark = 0;
+  /** the core's enemies (game/coreFoes.ts): a move of their own under way, for how long, and when the next may come */
+  special: CoreMove | null = null;
+  specialT = 0;
+  skillT = 1.5;
+  /** where a void walker will rise; the direction of a shield charge */
+  aimX = 0;
+  aimY = 0;
+  dashLeft = 0;
+  dashHit = false;
+  /** a sun remnant that burst by its own blow: no second burst when it dies */
+  spent = false;
 }
 
 export interface Projectile {
@@ -304,7 +317,8 @@ export interface Telegraph {
 }
 
 export interface EliteBlast {
-  kind: 'burst' | 'bind';
+  /** an elite's burst or chains, or a slain sun remnant's burst (game/coreFoes.ts) */
+  kind: 'burst' | 'bind' | 'sun';
   dmg: number;
   level: number;
   done: boolean;

@@ -1,4 +1,4 @@
-import type { PackTemplateId } from './enemies';
+import type { PackTemplateId } from './packs';
 
 /** The three acts: the salt mine, the sunken sun cathedral, the core. */
 export type Act = 1 | 2 | 3;
@@ -286,9 +286,9 @@ export const FLOORS: FloorDef[] = [
     size: 64,
     packEvery: 74,
     packs: [
-      { id: 'geweihte', weight: 3 },
-      { id: 'engel', weight: 2 },
-      { id: 'glocken', weight: 1 },
+      { id: 'wandler', weight: 3 },
+      { id: 'reste', weight: 2 },
+      { id: 'ritter', weight: 1 },
     ],
     elites: 3,
     braziers: [3, 4],
@@ -302,10 +302,10 @@ export const FLOORS: FloorDef[] = [
     size: 70,
     packEvery: 76,
     packs: [
-      { id: 'geweihte', weight: 2 },
-      { id: 'engel', weight: 2 },
-      { id: 'glocken', weight: 2 },
-      { id: 'chor', weight: 1 },
+      { id: 'wandler', weight: 2 },
+      { id: 'reste', weight: 2 },
+      { id: 'ritter', weight: 2 },
+      { id: 'kern', weight: 1 },
     ],
     elites: 3,
     braziers: [3, 5],
@@ -319,10 +319,10 @@ export const FLOORS: FloorDef[] = [
     size: 74,
     packEvery: 78,
     packs: [
-      { id: 'geweihte', weight: 2 },
-      { id: 'engel', weight: 2 },
-      { id: 'glocken', weight: 2 },
-      { id: 'chor', weight: 3 },
+      { id: 'wandler', weight: 2 },
+      { id: 'reste', weight: 2 },
+      { id: 'ritter', weight: 2 },
+      { id: 'kern', weight: 3 },
     ],
     elites: 3,
     braziers: [3, 5],
@@ -336,10 +336,10 @@ export const FLOORS: FloorDef[] = [
     size: 76,
     packEvery: 80,
     packs: [
-      { id: 'geweihte', weight: 2 },
-      { id: 'engel', weight: 2 },
-      { id: 'glocken', weight: 2 },
-      { id: 'chor', weight: 3 },
+      { id: 'wandler', weight: 2 },
+      { id: 'reste', weight: 2 },
+      { id: 'ritter', weight: 2 },
+      { id: 'kern', weight: 3 },
     ],
     elites: 3,
     braziers: [3, 4],

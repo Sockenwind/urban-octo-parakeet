@@ -75,6 +75,14 @@ export interface GameEvents {
   eliteSplit: { x: number; y: number };
   /** salt chains closed on the hero */
   heroBound: { x: number; y: number; t: number };
+  /** the core (act 3): a void walker sinks into the dark at (x, y) to rise at (toX, toY); it rose there */
+  voidFade: { x: number; y: number; toX: number; toY: number };
+  voidRise: { x: number; y: number };
+  /** a sun remnant burst (its own blow, or a moment after it was slain) */
+  sunBurst: { x: number; y: number; radius: number };
+  /** a fallen bearer set off on his shield charge, or ran into the hero with it */
+  knightDash: { x: number; y: number; angle: number };
+  knightRam: { x: number; y: number };
   /** glutgeschmiedete (V10): Glockenschlag struck all round, Sonnenweg sent a wave, a mirror shield struck back,
    * Lockruf pulled enemies in, Kopfgeld paid out */
   ringSwing: { x: number; y: number; radius: number };

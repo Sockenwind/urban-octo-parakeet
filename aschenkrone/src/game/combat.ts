@@ -14,6 +14,7 @@ import { rollHeroHit, type HitContext } from '../combat/damage';
 import { clearLine } from '../world/pathfinding';
 import { heroDamageBuff } from './runeEffects';
 import { bountyKill, mirrorBlow } from './uniqueEffects';
+import { knightTaken, onCoreDeath } from './coreFoes';
 
 export interface DamageOpts {
   dirX?: number;
@@ -40,6 +41,7 @@ export function alertPack(g: Game, e: Enemy): void {
 export function damageEnemy(g: Game, e: Enemy, amount: number, crit: boolean, o: DamageOpts = {}): void {
   if (!e.alive) return;
   if (e.elite || e.warded) amount *= eliteTaken(g, e, o.direct !== false);
+  if (e.def.behavior === 'knight') amount *= knightTaken(g, e, o.direct !== false);
   e.hp -= amount;
   e.hitFlash = 0.09;
   if (o.direct !== false) e.hitT = 0.14;
@@ -114,6 +116,10 @@ export function cancelAttack(g: Game, e: Enemy): void {
     g.telegraphs = g.telegraphs.filter((t) => t.id !== e.telegraphId);
     e.telegraphId = 0;
   }
+  if (e.special) {
+    e.special = null;
+    e.skillT = Math.max(e.skillT, 1.5);
+  }
 }
 
 export function killEnemy(g: Game, e: Enemy): void {
@@ -130,6 +136,7 @@ export function killEnemy(g: Game, e: Enemy): void {
   if (g.hero.stats.keystones.has('blutrausch')) g.hero.frenzyT = KEYSTONE_PARAMS.rauschTime;
   g.bus.emit('death', { enemyId: e.id, type: e.def.id, x: e.x, y: e.y, elite: !!e.elite, fx: e.def.fx });
   onEliteDeath(g, e);
+  onCoreDeath(g, e);
   bountyKill(g, e);
   if (e.boss) {
     g.victoryT = 3.5;

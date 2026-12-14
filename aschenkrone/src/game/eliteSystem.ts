@@ -2,6 +2,7 @@ import { angleDiff, angleTo, dist } from '../core/math';
 import { GLUT } from '../data/balance';
 import { ELITE } from '../data/enemies';
 import { hurtHero } from './combat';
+import { sunBlast } from './coreFoes';
 import type { Enemy, EliteBlast, Telegraph } from './entities';
 import type { Game } from './game';
 
@@ -111,7 +112,7 @@ export function eliteTaken(g: Game, e: Enemy, direct: boolean): number {
   return k;
 }
 
-function addBlast(g: Game, x: number, y: number, size: number, dur: number, blast: EliteBlast): void {
+export function addBlast(g: Game, x: number, y: number, size: number, dur: number, blast: EliteBlast): void {
   // owner 0: the circle stays when the elite dies or its attack is cancelled
   g.telegraphs.push({ id: g.newId(), shape: 'circle', x, y, angle: 0, size, width: 0, t: 0, dur, ownerId: 0, blast });
 }
@@ -120,6 +121,10 @@ function resolveBlast(g: Game, t: Telegraph, b: EliteBlast): void {
   b.done = true;
   const h = g.hero;
   const inside = !h.dead && dist(t.x, t.y, h.x, h.y) <= t.size + h.radius;
+  if (b.kind === 'sun') {
+    sunBlast(g, t.x, t.y, t.size, b.dmg, b.level, null);
+    return;
+  }
   if (b.kind === 'burst') {
     g.bus.emit('eliteBurst', { x: t.x, y: t.y, radius: t.size });
     g.bus.emit('shake', { amount: 0.25 });

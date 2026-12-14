@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { startServer } from './server.mjs';
 
-const ALL = ['gallery', 'gallery2', 'weapons', 'dungeon', 'combat', 'dark', 'skills', 'nova', 'loot', 'boss', 'hub', 'hub-forge', 'hub-shop', 'hub-talk', 'hub-lift', 'room-storage', 'room-camp', 'room-carts', 'room-chapel', 'room-grotto', 'room-pillars', 'room-ossuary', 'room-collapsed', 'room-nave', 'room-pews', 'room-tombs', 'room-glass', 'room-wax', 'cathedral', 'saint', 'room-obsidian', 'room-embers', 'room-ashfall', 'room-fallen', 'core', 'elite-armor', 'elite-burst', 'unique-wave', 'page', 'page-read', 'journal', 'herobook', 'herobook-runes', 'rune', 'unlock', 'forge', 'forge-offer', 'lamp', 'bench'];
+const ALL = ['gallery', 'gallery2', 'gallery3', 'weapons', 'dungeon', 'combat', 'dark', 'skills', 'nova', 'loot', 'boss', 'hub', 'hub-forge', 'hub-shop', 'hub-talk', 'hub-lift', 'room-storage', 'room-camp', 'room-carts', 'room-chapel', 'room-grotto', 'room-pillars', 'room-ossuary', 'room-collapsed', 'room-nave', 'room-pews', 'room-tombs', 'room-glass', 'room-wax', 'cathedral', 'saint', 'room-obsidian', 'room-embers', 'room-ashfall', 'room-fallen', 'core', 'core-foes', 'elite-armor', 'elite-burst', 'unique-wave', 'page', 'page-read', 'journal', 'herobook', 'herobook-runes', 'rune', 'unlock', 'forge', 'forge-offer', 'lamp', 'bench'];
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 // --docs additionally writes compact JPEGs for the README into docs/bilder
 const docs = process.argv.includes('--docs');
@@ -13,11 +13,13 @@ const names = wanted.length ? wanted : ALL;
 const GALLERY = {
   gallery: '?scene=gallery&still=1',
   gallery2: '?scene=gallery&still=1&act=2',
+  gallery3: '?scene=gallery&still=1&act=3',
   weapons: '?scene=gallery&weapons=1',
   'portrait-hero': '?scene=gallery&still=1&portrait=hero',
   'portrait-act1': '?scene=gallery&still=1&portrait=aschling,salzgraeber,kerzenmoench,schattenbrut',
   'portrait-boss': '?scene=gallery&still=1&portrait=grubenvogt,wachsheilige',
   'portrait-act2': '?scene=gallery&still=1&portrait=wachsgeweihter,glasengel,glockentraeger',
+  'portrait-act3': '?scene=gallery&still=1&portrait=gefallener,leerenwandler,sonnenrest,hero',
   'portrait-npcs': '?scene=gallery&still=1&portrait=hedda,brann,oswin,chronistin',
 };
 

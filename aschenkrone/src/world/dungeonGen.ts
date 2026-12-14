@@ -1,6 +1,6 @@
 import { Rng, mixSeed } from '../core/rng';
 import type { Vec2 } from '../core/math';
-import { packLeader, packMembers } from '../data/enemies';
+import { packLeader, packMembers } from '../data/packs';
 import { ZONES, type FloorDef } from '../data/floors';
 import { BLOCK, FLOOR, TileMap, WALL, bfsDistances } from './tilemap';
 import { carveCave, carveCorridor, carveRect, clear3x3, orthWalls, splitBsp, wall8, type CorridorLeg } from './carve';

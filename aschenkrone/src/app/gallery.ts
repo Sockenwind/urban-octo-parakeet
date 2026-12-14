@@ -22,6 +22,7 @@ import { BASE_BY_ID } from '../data/bases';
 import { ENEMIES, type EnemyTypeId } from '../data/enemies';
 import type { WeaponKind } from '../items/types';
 import { buildEnemyRig } from '../render/actorViews';
+import { ashFigureGeometry, ashHeapGeometry, basaltGeometry, emberPoolGeometry, fallenBearerGeometry, obsidianGeometry, slagRockGeometry, sunShardGeometry } from '../art/models/coreProps';
 import { candelabrumGeometry, columnGeometry, pewGeometry, sarcophagusGeometry, shardsGeometry, statueGeometry, waxPoolGeometry, windowGeometry } from '../art/models/cathedralProps';
 import { poseEnemy, poseHero } from '../render/anim';
 import { CameraRig } from '../render/cameraRig';
@@ -97,16 +98,21 @@ export function runGallery(cfg: AppConfig, canvas: HTMLCanvasElement): void {
     rig.sockets.hand.add(w);
     place(rig.root, i, 0, `${T.bases[base as keyof typeof T.bases]}`, 2.1, 'hero', rig);
   });
-  // ?act=2: the sunken cathedral's enemies, boss and furnishings
+  // ?act=2: the sunken cathedral's enemies, boss and furnishings; ?act=3: the core's
   const act2 = params.get('act') === '2';
-  const foes: EnemyTypeId[] = act2 ? ['wachsgeweihter', 'glasengel', 'glockentraeger', 'kerzenmoench'] : ['aschling', 'salzgraeber', 'kerzenmoench', 'schattenbrut'];
+  const act3 = params.get('act') === '3';
+  const foes: EnemyTypeId[] = act3
+    ? ['gefallener', 'leerenwandler', 'sonnenrest', 'schattenbrut']
+    : act2
+      ? ['wachsgeweihter', 'glasengel', 'glockentraeger', 'kerzenmoench']
+      : ['aschling', 'salzgraeber', 'kerzenmoench', 'schattenbrut'];
   foes.forEach((t, i) => {
     const rig = buildEnemyRig(t);
     rig.root.scale.setScalar(rig.root.userData.baseScale ?? 1);
     place(rig.root, i, 1, T.enemies[t], rig.height + 0.2, 'enemy', rig, t);
   });
   {
-    const boss: EnemyTypeId = act2 ? 'wachsheilige' : 'grubenvogt';
+    const boss: EnemyTypeId = act2 || act3 ? 'wachsheilige' : 'grubenvogt';
     const rig = buildEnemyRig(boss);
     place(rig.root, -0.2, 2.1, T.enemies[boss], 3.7, 'enemy', rig, boss);
     const br = buildBrazier();
@@ -118,7 +124,18 @@ export function runGallery(cfg: AppConfig, canvas: HTMLCanvasElement): void {
     place(lf.root, 3.4, 2.1, 'Förderkorb', 3.5, 'prop', lf);
   }
   const decorMat = staticDecorMaterial();
-  const decor: [THREE.BufferGeometry, string][] = act2
+  const decor: [THREE.BufferGeometry, string][] = act3
+    ? [
+        [obsidianGeometry(1), 'Obsidian'],
+        [basaltGeometry(0), 'Basalt'],
+        [emberPoolGeometry(1), 'Glutsee'],
+        [slagRockGeometry(2), 'Schlacke'],
+        [ashFigureGeometry(0), 'Aschengestalt'],
+        [fallenBearerGeometry(2), 'Gefallener Träger'],
+        [sunShardGeometry(0), 'Sonnensplitter'],
+        [ashHeapGeometry(1), 'Asche'],
+      ]
+    : act2
     ? [
         [columnGeometry(), 'Säule'],
         [pewGeometry(3), 'Bank'],
@@ -139,7 +156,7 @@ export function runGallery(cfg: AppConfig, canvas: HTMLCanvasElement): void {
         [candlesGeometry(3), 'Kerzen'],
         [rubbleGeometry(1), 'Geröll'],
       ];
-  decor.forEach(([geo, label], i) => place(new THREE.Mesh(geo, decorMat), i, 3, label, i === 0 ? 3.3 : act2 && i === 4 ? 3 : 1.1, 'prop'));
+  decor.forEach(([geo, label], i) => place(new THREE.Mesh(geo, decorMat), i, 3, label, i === 0 ? (act3 ? 1.6 : 3.3) : act2 && i === 4 ? 3 : act3 && i === 6 ? 2.6 : 1.1, 'prop'));
 
   // warm point lights over the rows
   for (let i = 0; i < 4; i++) {

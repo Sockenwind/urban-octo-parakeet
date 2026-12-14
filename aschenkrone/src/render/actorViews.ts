@@ -27,6 +27,8 @@ export interface EnemyView {
   seed: number;
   x: number;
   y: number;
+  /** a void walker sinking into the dark (1) and rising again (back to 0) */
+  fade: number;
 }
 
 const tmpV = new THREE.Vector3();
@@ -163,7 +165,7 @@ export class ActorViews {
       seen.add(e.id);
       let v = this.enemies.get(e.id);
       if (!v) {
-        v = { id: e.id, type: e.def.id, rig: this.acquire(e.def.id), dark: e.inLight ? 0 : 1, seed: (e.id * 1.37) % 10, x: e.x, y: e.y };
+        v = { id: e.id, type: e.def.id, rig: this.acquire(e.def.id), dark: e.inLight ? 0 : 1, seed: (e.id * 1.37) % 10, x: e.x, y: e.y, fade: 0 };
         this.enemies.set(e.id, v);
       }
       this.syncEnemy(v, e, alpha, time, dt, hoverId === e.id);
@@ -203,7 +205,8 @@ export class ActorViews {
       stunned: e.status.stunT > 0,
       spawnT: e.spawnT,
       seed: v.seed,
-      bossMove: e.boss?.move,
+      bossMove: e.boss?.move ?? e.special ?? undefined,
+      specialT: e.specialT,
     });
     const u = rig.material.userData.u;
     const target = e.inLight || !e.alive ? 0 : 1;
@@ -214,7 +217,11 @@ export class ActorViews {
     const burn = e.status.burnT > 0 ? 0.18 + Math.sin(time * 20) * 0.06 : 0;
     u.uAdd.value.setRGB(hv + burn, hv * 0.15 + burn * 0.35, hv * 0.08);
     u.uFlash.value = flash;
-    u.uDissolve.value = !e.alive ? Math.max(0, Math.min(1, (e.deadT - 0.45) / 0.9)) : 0;
+    v.fade += ((e.special === 'blink' ? 1 : 0) - v.fade) * (1 - Math.exp(-(e.special === 'blink' ? 5 : 9) * dt));
+    // a remnant that burst by its own blow is simply gone
+    u.uDissolve.value = !e.alive ? (e.spent ? 1 : Math.max(0, Math.min(1, (e.deadT - 0.45) / 0.9))) : v.fade * 0.95;
+    // a sun remnant about to burst glows up
+    if (e.def.behavior === 'sun') u.uGlow.value = e.phase === 'windup' ? 1 + (e.phaseT / e.def.attack.windup) * (1.4 + Math.sin(time * 30) * 0.4) : 1;
     if (e.boss) {
       const door = rig.joints.cageDoor;
       // the door is a bone of the skinned body: shrinking it to nothing hides its bars

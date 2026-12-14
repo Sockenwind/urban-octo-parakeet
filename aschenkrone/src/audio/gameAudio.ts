@@ -122,6 +122,12 @@ export class GameAudio {
     on('eliteBurst', (e) => play('stomp', e.x, e.y, { pitch: 1.2 }));
     on('eliteSplit', (e) => play('shadow', e.x, e.y, { pitch: 1.4, gain: 0.8 }));
     on('heroBound', (e) => play('anvil', e.x, e.y, { pitch: 1.6, gain: 0.6 }));
+    // the core: a void walker's breath as it sinks and rises, sunfire, a charge's ring and its impact
+    on('voidFade', (e) => play('shadow', e.x, e.y, { pitch: 0.75, gain: 0.7 }));
+    on('voidRise', (e) => play('shadow', e.x, e.y, { pitch: 1.15, gain: 0.8 }));
+    on('sunBurst', (e) => play('stomp', e.x, e.y, { pitch: 1.4, gain: 0.9 }));
+    on('knightDash', (e) => play('charge', e.x, e.y, { pitch: 0.8, gain: 0.7 }));
+    on('knightRam', (e) => play('impact', e.x, e.y, { pitch: 0.8 }));
     // glutgeschmiedete: a bell-struck swing, a rushing wave, a ringing mirror, a dragging call, a bounty's peal
     on('ringSwing', (e) => play('whirl', e.x, e.y, { pitch: 1.35, gain: 0.45 }));
     on('glutWave', (e) => play('nova', e.x, e.y, { pitch: 1.7, gain: 0.35 }));

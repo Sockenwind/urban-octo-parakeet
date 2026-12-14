@@ -8,6 +8,7 @@ import { alertPack, cancelAttack, damageEnemy, hurtHero, integrateKnockback, stu
 import { updateBoss } from './boss';
 import { updateSaint } from './saint';
 import { eliteTick } from './eliteSystem';
+import { coreSkill, sunStrike, updateSpecial } from './coreFoes';
 
 export function updateEnemies(g: Game, dt: number): void {
   for (const e of g.enemies) {
@@ -65,7 +66,12 @@ export function updateEnemies(g: Game, dt: number): void {
       progressAttack(g, e, dt, e.def.attack);
       continue;
     }
+    if (e.special) {
+      updateSpecial(g, e, dt);
+      continue;
+    }
     e.cooldown -= dt;
+    if (coreSkill(g, e, d, dt)) continue;
     if (e.def.behavior === 'ranged') rangedAI(g, e, d, dt);
     else meleeAI(g, e, d, dt);
   }
@@ -206,6 +212,10 @@ function strike(g: Game, e: Enemy, a: AttackDef): void {
   if (e.telegraphId) {
     g.telegraphs = g.telegraphs.filter((t) => t.id !== e.telegraphId);
     e.telegraphId = 0;
+  }
+  if (e.def.behavior === 'sun') {
+    sunStrike(g, e, a.telegraph?.size ?? a.range);
+    return;
   }
   if (a.projectileSpeed) {
     const d = dist(e.x, e.y, h.x, h.y);
