@@ -89,7 +89,7 @@ export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?
 }
 
 /** The boss waiting at the bottom of each act. */
-const ACT_BOSS: Record<Act, EnemyTypeId> = { 1: 'grubenvogt', 2: 'wachsheilige', 3: 'wachsheilige' };
+const ACT_BOSS: Record<Act, EnemyTypeId> = { 1: 'grubenvogt', 2: 'wachsheilige', 3: 'erloschener' };
 
 /**
  * The boss of the floor fell (a few seconds ago): the act ends. The pit warden opens the way down to the

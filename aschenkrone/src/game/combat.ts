@@ -15,6 +15,7 @@ import { clearLine } from '../world/pathfinding';
 import { heroDamageBuff } from './runeEffects';
 import { bountyKill, mirrorBlow } from './uniqueEffects';
 import { knightTaken, onCoreDeath } from './coreFoes';
+import { extinctDeath, extinctTaken } from './extinct';
 
 export interface DamageOpts {
   dirX?: number;
@@ -42,6 +43,7 @@ export function damageEnemy(g: Game, e: Enemy, amount: number, crit: boolean, o:
   if (!e.alive) return;
   if (e.elite || e.warded) amount *= eliteTaken(g, e, o.direct !== false);
   if (e.def.behavior === 'knight') amount *= knightTaken(g, e, o.direct !== false);
+  if (e.def.id === 'erloschener') amount *= extinctTaken(g, e);
   e.hp -= amount;
   e.hitFlash = 0.09;
   if (o.direct !== false) e.hitT = 0.14;
@@ -139,6 +141,7 @@ export function killEnemy(g: Game, e: Enemy): void {
   onCoreDeath(g, e);
   bountyKill(g, e);
   if (e.boss) {
+    if (e.def.id === 'erloschener') extinctDeath(g);
     g.victoryT = 3.5;
     g.hitstop = COMBAT.hitstopPhase * 2;
     g.bus.emit('shake', { amount: 0.9 });

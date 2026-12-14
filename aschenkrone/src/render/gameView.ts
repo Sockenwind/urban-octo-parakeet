@@ -3,6 +3,7 @@ import type { Quality } from '../core/config';
 import { lerp } from '../core/math';
 import { ELITE_COLORS } from '../data/enemies';
 import { GLUT } from '../data/balance';
+import { EXTINCT } from '../data/coreEnemies';
 import { PAL } from '../art/palette';
 import { blobTexture, glowTexture, ringTexture, splatTexture } from '../art/textures';
 import type { Game } from '../game/game';
@@ -135,6 +136,10 @@ export class GameView {
     const emitTick = this.emitAcc > 1 / 30;
     if (emitTick) this.emitAcc = 0;
     for (const o of g.objects) {
+      if (o.kind === 'brazier' && !o.active && o.coldT && emitTick && Math.random() < 0.2) {
+        // put out by the Erloschene: it smokes until it can be lit again
+        P.emit({ x: o.x, y: 1.1, z: o.y, up: 1.2, spread: 0.2, grav: -0.6, life: 1.8, size: 0.35, sizeEnd: 1, color: 0x1a1614, add: false, alpha: 0.4, count: 1 });
+      }
       if (o.kind === 'brazier' && o.active) {
         const f = 0.9 + Math.sin(t * 11 + o.id) * 0.08 + Math.sin(t * 27 + o.id * 2) * 0.06;
         // the light sits well above the bowl: close above the coals it burnt the rim and the flames to white
@@ -284,6 +289,13 @@ export class GameView {
         const d = e.def.radius * 3 * e.scale;
         R.push(v.x, 0.035, v.y, d, d, 0, tc.r * k, tc.g * k, tc.b * k, 1);
       }
+    }
+    // a brazier the Erloschene stands by can be set off: the reach of its blast pulses on the floor
+    for (const o of g.objects) {
+      if (o.kind !== 'brazier' || !o.primed) continue;
+      const k = 0.5 + Math.sin(t * 8) * 0.15;
+      const d = (EXTINCT.blastRadius * 2) / 0.9;
+      R.push(o.x, 0.035, o.y, d, d, 0, k, 0.42 * k, 0.1 * k, 1);
     }
     for (const z of g.hazards) {
       if (z.kind === 'wax') continue;

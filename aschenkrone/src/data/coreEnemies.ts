@@ -3,7 +3,7 @@ import type { EnemyDef } from './enemies';
 // Act 3, the core (floors 13–16, enemy levels 18–21): values at level 1 like the others, so they scale the same
 // way. Their special moves read the numbers below (game/coreFoes.ts).
 
-export type CoreEnemyId = 'leerenwandler' | 'sonnenrest' | 'gefallener';
+export type CoreEnemyId = 'leerenwandler' | 'sonnenrest' | 'gefallener' | 'erloschener';
 
 export const CORE_ENEMIES: Record<CoreEnemyId, EnemyDef> = {
   // steps from darkness to darkness: never into light, so a bright lantern keeps it at arm's length
@@ -70,6 +70,32 @@ export const CORE_ENEMIES: Record<CoreEnemyId, EnemyDef> = {
     sparks: 4,
     height: 1.95,
   },
+  // the boss at the bottom of the core (game/extinct.ts): he swallows the light; only in a brazier's light does he
+  // lie open, and a brazier he stands by can be set off against him
+  erloschener: {
+    id: 'erloschener',
+    hp: 7400,
+    hpLevel: 21,
+    dmg: 22,
+    speed: 2.3,
+    radius: 1.15,
+    xp: 1400,
+    behavior: 'boss',
+    attack: {
+      range: 5,
+      windup: 0.9,
+      strike: 0.12,
+      recover: 0.7,
+      cooldown: 1.0,
+      dmgMult: 1,
+      telegraph: { shape: 'cone', size: 5.2, width: 120 },
+    },
+    aggro: 40,
+    knockMult: 0,
+    fx: 'ash',
+    sparks: 50,
+    height: 4.0,
+  },
 };
 
 export const CORE_FOES = {
@@ -100,3 +126,45 @@ export const CORE_FOES = {
   dashRecover: 0.7,
   dashCooldown: 6,
 } as const;
+
+/** Der Erloschene, boss of act 3 (game/extinct.ts). */
+export const EXTINCT = {
+  /** the share of damage he takes outside the light of a lit brazier; inside it he lies open (×2, as the other bosses) */
+  darkTaken: 0.4,
+  /** a lit arena brazier this close to his edge can be set off by the knight: a share of his life, a stun */
+  primeReach: 2.6,
+  blastShare: 0.07,
+  blastStun: 1.6,
+  blastRadius: 3.4,
+  /** his summoned bearers caught in the blast lose this share of their life */
+  blastFoeShare: 0.5,
+  /** a brazier put out or set off stays cold this long; lit again, it gives glut but no potions */
+  coldTime: 7,
+  /** he drinks the lantern: glut per second within this radius (phase 3 more) */
+  drainRadius: 9,
+  drain: 3,
+  enrageDrain: 5,
+  /** the sweep: his arm drags a cone of darkness (the attack's telegraph) */
+  sweepMult: 1,
+  /** the gulp: a ring around him that tears glut out of the lantern and hurts */
+  gulpRadius: 6,
+  gulpWindup: 1.3,
+  gulpGlut: 30,
+  gulpMult: 0.6,
+  phase2: 0.6,
+  phase3: 0.3,
+  /** from phase 2: he reaches for the nearest lit brazier along a line and puts it out; the line hurts */
+  snuffEvery: 11,
+  snuffEnrage: 8,
+  snuffWindup: 1.4,
+  snuffWidth: 1.6,
+  snuffMult: 0.8,
+  summonCount: 2,
+  summonEvery: 18,
+  summonMax: 3,
+  /** phase 3, the eclipse: all braziers go out at once (cold for this long), he moves and strikes faster */
+  eclipseCold: 3,
+  enrageSpeed: 1.3,
+  enrageCooldown: 0.5,
+} as const;
+

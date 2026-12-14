@@ -39,6 +39,34 @@ function openFloor(g: Game): void {
 
 // Screenshot scenes of the core (act 3): its room themes and a walk through the dark.
 
+/** Floor 16: the knight by the first arena brazier, Der Erloschene beside it, nobody else. */
+function extinctBase(): Scenario {
+  return {
+    seed: 1,
+    floor: 16,
+    level: 21,
+    steps: 20,
+    setup: ({ g }) => {
+      g.god = true;
+      g.enemies = g.enemies.filter((e) => e.boss);
+      const a = g.layout.arena!;
+      const o = g.objects.find((q) => q.kind === 'brazier' && q.arena)!;
+      const dx = a.x + a.w / 2 - o.x;
+      const dy = a.y + a.h / 2 - o.y;
+      const l = Math.hypot(dx, dy) || 1;
+      const [ux, uy] = [dx / l, dy / l];
+      g.hero.x = g.hero.px = o.x + ux * 1.8;
+      g.hero.y = g.hero.py = o.y + uy * 1.8;
+      g.hero.glut = 60;
+      const b = g.enemyById(g.bossId)!;
+      const p = g.findSpawnPos(o.x + ux * 1.6 - uy * 2.8, o.y + uy * 1.6 + ux * 2.8, 0, 1.2, b.def.radius) ?? { x: o.x + ux * 3.2, y: o.y + uy * 3.2 };
+      b.x = b.px = p.x;
+      b.y = b.py = p.y;
+      g.fog.reveal(g.hero.x, g.hero.y, 14);
+    },
+  };
+}
+
 export const CORE_SCENARIOS: Record<string, Scenario> = {
   'room-obsidian': roomShot('obsidian', 13, 2),
   'room-embers': roomShot('embers', 15, 2),
@@ -96,5 +124,25 @@ export const CORE_SCENARIOS: Record<string, Scenario> = {
       const k = g.enemies.find((e) => e.id === id);
       return !k || (k.special === 'aim' && k.specialT > 0.45);
     },
+  },
+  // Der Erloschene by a lit arena brazier: it is primed (its blast's reach pulses), he winds up against the knight
+  extinct: {
+    ...extinctBase(),
+    until: ({ g }) => g.objects.some((o) => o.primed) && g.telegraphs.some((t) => t.ownerId === g.bossId && t.t / t.dur > 0.55),
+  },
+  // the eclipse: at a third of his life every fire is out; he reaches for the brazier the knight just lit again
+  'extinct-eclipse': {
+    ...extinctBase(),
+    tick: ({ g }, i) => {
+      const b = g.enemyById(g.bossId)!;
+      if (i === 4) b.hp = b.maxHp * 0.28;
+      if (i === 30) {
+        const o = g.objects.find((q) => q.kind === 'brazier' && q.arena)!;
+        Object.assign(o, { active: true, t: 1, coldT: 0 });
+        b.boss!.waxT = 0;
+        b.cooldown = 0;
+      }
+    },
+    until: ({ g }) => g.telegraphs.some((t) => t.ownerId === g.bossId && t.t / t.dur > 0.6),
   },
 };

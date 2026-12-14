@@ -94,9 +94,9 @@ export class GameAudio {
     on('depart', () => this.a.play('lift'));
     on('shards', () => this.a.play('spark', { pitch: 0.55 + Math.random() * 0.15, gain: 0.8 }));
     on('trade', (e) => this.a.play('pickup', { pitch: e.kind === 'sell' ? 1.35 : 1.15 }));
-    // the saint of act 2 sings where the pit warden roars
-    on('bossWake', () => (actOf(g.floor) === 2 ? this.a.play('choir') : this.a.play('roar')));
-    on('bossPhase', () => (actOf(g.floor) === 2 ? this.a.play('choir', { pitch: 0.89 }) : this.a.play('roar', { pitch: 0.85 })));
+    // the saint of act 2 sings where the pit warden roars; the extinct king's roar lies an octave lower
+    on('bossWake', () => (actOf(g.floor) === 2 ? this.a.play('choir') : this.a.play('roar', { pitch: actOf(g.floor) === 3 ? 0.6 : 1 })));
+    on('bossPhase', () => (actOf(g.floor) === 2 ? this.a.play('choir', { pitch: 0.89 }) : this.a.play('roar', { pitch: actOf(g.floor) === 3 ? 0.55 : 0.85 })));
     on('waxPour', (e) => play('wax', e.x, e.y));
     on('candleFall', (e) => {
       play('stomp', e.x, e.y, { pitch: 1.5, gain: 0.5 });
@@ -128,6 +128,16 @@ export class GameAudio {
     on('sunBurst', (e) => play('stomp', e.x, e.y, { pitch: 1.4, gain: 0.9 }));
     on('knightDash', (e) => play('charge', e.x, e.y, { pitch: 0.8, gain: 0.7 }));
     on('knightRam', (e) => play('impact', e.x, e.y, { pitch: 0.8 }));
+    // Der Erloschene: a heavy sweep, a long indrawn breath of shadow, his reach; a brazier choked or set off, the eclipse
+    on('extinctSweep', (e) => play('whirl', e.x, e.y, { pitch: 0.55, gain: 0.8 }));
+    on('extinctGulp', (e) => play('shadow', e.x, e.y, { pitch: 0.5, gain: 1 }));
+    on('extinctSnuff', (e) => play('shadow', e.x, e.y, { pitch: 0.65, gain: 0.8 }));
+    on('brazierSnuff', (e) => play('brazier', e.x, e.y, { pitch: 0.55, gain: 0.8 }));
+    on('brazierBlast', (e) => {
+      play('stomp', e.x, e.y, { pitch: 0.75, gain: 1 });
+      play('nova', e.x, e.y, { pitch: 0.8, gain: 0.7 });
+    });
+    on('eclipse', () => this.a.play('roar', { pitch: 0.6 }));
     // glutgeschmiedete: a bell-struck swing, a rushing wave, a ringing mirror, a dragging call, a bounty's peal
     on('ringSwing', (e) => play('whirl', e.x, e.y, { pitch: 1.35, gain: 0.45 }));
     on('glutWave', (e) => play('nova', e.x, e.y, { pitch: 1.7, gain: 0.35 }));

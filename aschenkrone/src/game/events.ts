@@ -83,6 +83,14 @@ export interface GameEvents {
   /** a fallen bearer set off on his shield charge, or ran into the hero with it */
   knightDash: { x: number; y: number; angle: number };
   knightRam: { x: number; y: number };
+  /** Der Erloschene (act 3 boss): swept his arm, drank the light around him, reached out at a brazier (tx, ty) */
+  extinctSweep: { x: number; y: number; angle: number; size: number };
+  extinctGulp: { x: number; y: number; radius: number; hx: number; hy: number };
+  extinctSnuff: { x: number; y: number; tx: number; ty: number };
+  /** an arena brazier was put out by him; one was set off by the knight against him; all fires went out at once */
+  brazierSnuff: { id: number; x: number; y: number };
+  brazierBlast: { x: number; y: number; radius: number };
+  eclipse: { x: number; y: number };
   /** glutgeschmiedete (V10): Glockenschlag struck all round, Sonnenweg sent a wave, a mirror shield struck back,
    * Lockruf pulled enemies in, Kopfgeld paid out */
   ringSwing: { x: number; y: number; radius: number };

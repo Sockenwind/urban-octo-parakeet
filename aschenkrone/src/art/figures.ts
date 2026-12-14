@@ -10,7 +10,7 @@ import { DEFAULT_SHIELD, buildShieldGeometry, type ShieldLook } from './models/s
 export type { FigureId };
 
 /** The order the game needs its figures in: settlement, act 1, act 2. */
-export const FIGURE_ORDER: readonly FigureId[] = ['hero', 'hedda', 'brann', 'oswin', 'chronistin', 'aschling', 'salzgraeber', 'kerzenmoench', 'schattenbrut', 'grubenvogt', 'wachsgeweihter', 'glasengel', 'glockentraeger', 'wachsheilige'];
+export const FIGURE_ORDER: readonly FigureId[] = ['hero', 'hedda', 'brann', 'oswin', 'chronistin', 'aschling', 'salzgraeber', 'kerzenmoench', 'schattenbrut', 'grubenvogt', 'wachsgeweihter', 'glasengel', 'glockentraeger', 'wachsheilige', 'leerenwandler', 'sonnenrest', 'gefallener', 'erloschener'];
 
 /**
  * Sculpted figures at run time. Meshing a figure takes a moment, so `prepareFigures` hands it to a few workers in the

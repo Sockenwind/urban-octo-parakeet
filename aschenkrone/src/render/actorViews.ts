@@ -8,6 +8,7 @@ import { BASE_BY_ID } from '../data/bases';
 import type { EnemyTypeId } from '../data/enemies';
 import type { Enemy } from '../game/entities';
 import type { Game } from '../game/game';
+import { windupOf } from '../game/extinct';
 import { poseEnemy, poseHero } from './anim';
 
 const SCALE: Partial<Record<EnemyTypeId, number>> = { aschling: 1.18 };
@@ -195,7 +196,7 @@ export class ActorViews {
       state: e.state,
       phase: e.phase,
       phaseT: e.phaseT,
-      windup: e.boss ? (e.boss.move === 'stomp' ? 1.2 : 1.0) : e.def.attack.windup,
+      windup: e.def.id === 'erloschener' ? windupOf(e) : e.boss ? (e.boss.move === 'stomp' ? 1.2 : 1.0) : e.def.attack.windup,
       moving: e.moving,
       stride: e.stride,
       time,

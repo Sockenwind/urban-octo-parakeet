@@ -3,6 +3,7 @@ import type { Rig } from '../art/kit';
 import { CORE_FOES } from '../data/coreEnemies';
 import type { EnemyTypeId } from '../data/enemies';
 import { lerp } from '../core/math';
+import { poseExtinct, poseFallen } from './coreAnim';
 
 type Key = [number, number];
 
@@ -240,6 +241,7 @@ export function poseEnemy(rig: Rig, s: EnemyPose): void {
   }
   if (bell) bell.rotation.z = Math.sin(t * 1.4) * 0.06 + (s.moving ? Math.sin(ph) * 0.12 : 0);
   if (s.type === 'gefallener') poseFallen(rig, s, t);
+  else if (s.type === 'erloschener') poseExtinct(rig, s, t);
 
   // attacks
   if (s.phase !== 'none' && !s.dead) {
@@ -334,33 +336,3 @@ export function poseEnemy(rig: Rig, s: EnemyPose): void {
     rig.root.rotation.x = -1.4 * k * k;
   } else rig.root.rotation.x = 0;
 }
-
-/**
- * The fallen bearer: his kite shield held before him; when he aims his charge he ducks behind it, charging he leans
- * into it and runs, then catches himself.
- */
-function poseFallen(rig: Rig, s: EnemyPose, t: number): void {
-  const body = J(rig, 'body');
-  const armL = J(rig, 'armL');
-  const legL = J(rig, 'legL');
-  const legR = J(rig, 'legR');
-  armL.rotation.y = 1.1;
-  armL.rotation.x = -0.45;
-  armL.rotation.z = -0.1;
-  const k = Math.min(1, (s.specialT ?? 0) / 0.3);
-  if (s.bossMove === 'aim') {
-    body.rotation.x = 0.25 * k;
-    body.position.y -= 0.12 * k;
-    armL.rotation.x = -0.75;
-    legL.rotation.x = -0.4 * k;
-    legR.rotation.x = 0.3 * k;
-  } else if (s.bossMove === 'dash') {
-    body.rotation.x = 0.4;
-    armL.rotation.x = -0.8;
-    legL.rotation.x = Math.sin(t * 18) * 0.9;
-    legR.rotation.x = -Math.sin(t * 18) * 0.9;
-  } else if (s.bossMove === 'halt') {
-    body.rotation.x = 0.4 * (1 - k) - 0.1 * k;
-  }
-}
-

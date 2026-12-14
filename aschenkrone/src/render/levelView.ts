@@ -347,7 +347,8 @@ export class LevelView implements LevelLike {
       u.uAdd.value.setRGB(hover ? 0.35 : 0, hover ? 0.26 : 0, hover ? 0.1 : 0);
       if (o.kind === 'brazier') {
         const flick = 0.85 + Math.sin(time * 9 + o.id) * 0.08 + Math.sin(time * 23 + o.id * 3) * 0.06;
-        u.uGlow.value = o.active ? flick * Math.min(1, o.t * 2) : 0;
+        // primed (the Erloschene stands by it): the coals flare, ready to be set off
+        u.uGlow.value = o.active ? flick * Math.min(1, o.t * 2) * (o.primed ? 1.4 + Math.sin(time * 8) * 0.3 : 1) : 0;
         u.uDark.value = o.active ? 0 : 0.88;
       } else if (o.kind === 'chest' && v.lid) {
         const target = o.active ? -1.9 : 0;

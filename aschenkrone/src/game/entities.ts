@@ -122,7 +122,7 @@ export type EnemyState = 'idle' | 'alert' | 'chase' | 'attack' | 'flee' | 'dead'
 export type AttackPhase = 'none' | 'windup' | 'strike' | 'recover';
 /** void walker: sinking into the dark; fallen bearer: aiming his shield charge, charging, catching himself */
 export type CoreMove = 'blink' | 'aim' | 'dash' | 'halt';
-export type BossMove = 'hammer' | 'stomp' | 'charge' | 'summon' | 'pour' | 'rain';
+export type BossMove = 'hammer' | 'stomp' | 'charge' | 'summon' | 'pour' | 'rain' | 'sweep' | 'gulp' | 'snuff';
 
 export interface BossState {
   phase: 1 | 2 | 3;
@@ -247,11 +247,16 @@ export interface WorldObject {
   page?: number;
   /** Glutrune lying on the ground (kind 'rune'); `active` = picked up */
   rune?: RuneId;
+  /** the extinguished boss (game/extinct.ts): a lit arena brazier he stands by can be set off; one he put out or
+   * that was set off stays cold a while and, lit again, refills no potions */
+  primed?: boolean;
+  coldT?: number;
+  snuffed?: boolean;
 }
 
 /** Can the hero use this object right now? (Lit braziers lead back to the settlement, except in the arena.) */
 export function canInteract(o: WorldObject): boolean {
-  if (o.kind === 'brazier') return !o.active || !o.arena;
+  if (o.kind === 'brazier') return o.primed || (o.active ? !o.arena : !(o.coldT && o.coldT > 0));
   if (o.kind === 'chest' || o.kind === 'page' || o.kind === 'rune') return !o.active;
   return true;
 }

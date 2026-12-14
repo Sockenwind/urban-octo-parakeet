@@ -4,6 +4,7 @@ import type { NpcId } from '../data/hub';
 import { ASCHLING, SCHATTENBRUT } from './models/act1Sculpt';
 import { GLASENGEL, GLOCKENTRAEGER, WACHSGEWEIHTER } from './models/cathedralSculpt';
 import { GEFALLENER, LEERENWANDLER, SONNENREST } from './models/coreSculpt';
+import { ERLOSCHENER } from './models/extinctSculpt';
 import { GRUBENVOGT } from './models/grubenvogtSculpt';
 import { HERO } from './models/heroSculpt';
 import { KERZENMOENCH } from './models/monkSculpt';
@@ -30,6 +31,7 @@ export const SPECS: Record<FigureId, FigureSpec> = {
   wachsheilige: WACHSHEILIGE,
   leerenwandler: LEERENWANDLER,
   sonnenrest: SONNENREST,
+  erloschener: ERLOSCHENER,
   gefallener: GEFALLENER,
   kerzenmoench: KERZENMOENCH,
   hedda: HEDDA,

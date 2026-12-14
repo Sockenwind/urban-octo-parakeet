@@ -7,6 +7,7 @@ import type { Game } from './game';
 import { alertPack, cancelAttack, damageEnemy, hurtHero, integrateKnockback, stunHero } from './combat';
 import { updateBoss } from './boss';
 import { updateSaint } from './saint';
+import { updateExtinct } from './extinct';
 import { eliteTick } from './eliteSystem';
 import { coreSkill, sunStrike, updateSpecial } from './coreFoes';
 
@@ -38,6 +39,7 @@ export function updateEnemies(g: Game, dt: number): void {
     }
     if (e.boss) {
       if (e.def.id === 'wachsheilige') updateSaint(g, e, dt);
+      else if (e.def.id === 'erloschener') updateExtinct(g, e, dt);
       else updateBoss(g, e, dt);
       continue;
     }

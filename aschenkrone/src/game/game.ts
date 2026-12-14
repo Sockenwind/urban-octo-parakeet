@@ -394,7 +394,7 @@ export class Game {
         e.speed = e.def.speed;
         e.x = e.px = e.homeX;
         e.y = e.py = e.homeY;
-        for (const o of this.objects) if (o.arena) o.active = false;
+        for (const o of this.objects) if (o.arena) Object.assign(o, { active: false, primed: false, coldT: 0, snuffed: false });
       }
     }
     this.mode = 'play';

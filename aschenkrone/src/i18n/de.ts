@@ -210,6 +210,11 @@ export const T = {
     phase2: 'Das Wachs kriecht heran – entzünde die Glutschalen!',
     phase3: 'Ihr Wachs zerfließt – das Herz der Heiligen liegt frei!',
   },
+  extinct: {
+    wake: 'Der Erloschene erhebt sich. Das Licht weicht vor ihm zurück.',
+    phase2: 'Er greift nach den Glutschalen!',
+    phase3: 'Finsternis – alle Feuer erlöschen!',
+  },
   bossPhase2: 'Der Grubenvogt ruft die Asche!',
   bossPhase3: 'Der Käfig bricht – der Glutkern liegt frei!',
   state: {
@@ -341,6 +346,7 @@ export const T = {
     glockentraeger: 'Glockenträger',
     wachsheilige: 'Die Wachsheilige',
     leerenwandler: 'Leerenwandler',
+    erloschener: 'Der Erloschene',
     sonnenrest: 'Sonnenrest',
     gefallener: 'Gefallener Aschenritter',
   },

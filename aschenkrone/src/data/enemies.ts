@@ -14,7 +14,8 @@ export type EnemyTypeId =
   // act 3: the core (data/coreEnemies.ts)
   | 'leerenwandler'
   | 'sonnenrest'
-  | 'gefallener';
+  | 'gefallener'
+  | 'erloschener';
 export type Behavior = 'melee' | 'ranged' | 'shadow' | 'boss' | 'bell' | 'void' | 'sun' | 'knight';
 export type HitFx = 'ash' | 'blood' | 'wax' | 'shadow' | 'sparks';
 

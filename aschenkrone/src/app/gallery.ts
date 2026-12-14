@@ -112,7 +112,7 @@ export function runGallery(cfg: AppConfig, canvas: HTMLCanvasElement): void {
     place(rig.root, i, 1, T.enemies[t], rig.height + 0.2, 'enemy', rig, t);
   });
   {
-    const boss: EnemyTypeId = act2 || act3 ? 'wachsheilige' : 'grubenvogt';
+    const boss: EnemyTypeId = act3 ? 'erloschener' : act2 ? 'wachsheilige' : 'grubenvogt';
     const rig = buildEnemyRig(boss);
     place(rig.root, -0.2, 2.1, T.enemies[boss], 3.7, 'enemy', rig, boss);
     const br = buildBrazier();

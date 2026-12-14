@@ -8,13 +8,13 @@ import { HERO, knight, knightSkeleton, type KnightLook } from './heroSculpt';
 // The enemies of the core (act 3), sculpted. All face +z; joints and sockets as the animation expects them.
 
 /** Triangle wave 0..1 with period 1 (ragged hems). */
-const zig = (v: number) => Math.abs(v - Math.round(v)) * 2;
+export const zig = (v: number) => Math.abs(v - Math.round(v)) * 2;
 
 /**
  * A line drawn onto the figure as seen from the front (`side` 1) or the back (-1): the faces turned that way whose
  * centre lies within `w` of the polyline in x/y. For cracks across several plates at once.
  */
-function drawn(pts: [number, number][], w: number, zMin: number, side = 1): Field {
+export function drawn(pts: [number, number][], w: number, zMin: number, side = 1): Field {
   return (x, y, z) => {
     let d = 1e9;
     for (let i = 1; i < pts.length; i++) {
