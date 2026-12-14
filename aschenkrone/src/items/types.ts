@@ -85,7 +85,9 @@ export type UniqueEffect =
   | 'schattenmantel'
   | 'mittagssonne'
   | 'kopfgeld'
-  | 'schattensprung';
+  | 'schattensprung'
+  // act 3: the Extinguished's own
+  | 'erloschenesHerz';
 
 export interface AffixDef {
   id: string;

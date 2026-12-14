@@ -201,10 +201,16 @@ export function noonBurn(g: Game, dt: number): void {
   }
 }
 
-/** Kopfgeldring: a fallen elite fills the glut and heals. */
+/** Kopfgeldring: a fallen elite fills the glut and heals. Herz des Erloschenen: one falling in the dark gives its light. */
 export function bountyKill(g: Game, e: Enemy): void {
   const h = g.hero;
-  if (!e.elite || !has(g, 'kopfgeld') || h.dead) return;
+  if (h.dead) return;
+  if (!e.inLight && has(g, 'erloschenesHerz')) {
+    h.glut = Math.min(h.stats.glutMax, h.glut + U.devourGlut);
+    h.hp = Math.min(h.stats.maxHp, h.hp + h.stats.maxHp * U.devourHeal);
+    g.bus.emit('devour', { x: e.x, y: e.y, tx: h.x, ty: h.y });
+  }
+  if (!e.elite || !has(g, 'kopfgeld')) return;
   h.glut = h.stats.glutMax;
   h.hp = Math.min(h.stats.maxHp, h.hp + h.stats.maxHp * U.bountyHeal);
   g.bus.emit('bounty', { x: h.x, y: h.y });

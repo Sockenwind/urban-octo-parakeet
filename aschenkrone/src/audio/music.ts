@@ -106,7 +106,7 @@ export class Music {
       this.dark = m.dark;
       this.applyTone(now);
     }
-    const want = this.place === 'boss' ? 1 : Math.max(0, Math.min(1, m.tension));
+    const want = MUSIC[this.place!].boss ? 1 : Math.max(0, Math.min(1, m.tension));
     if (Math.abs(want - this.tension) > 0.02 || (want === 0 && this.tension > 0)) {
       if (this.drumLevel < 0.01 && want > 0) {
         // drums start on a downbeat
@@ -249,7 +249,7 @@ export class Music {
     this.eighth++;
     this.nextEighth = t + dur;
     for (const [e, drum, vel] of DRUMS) if (e === i) this.drum(t, drum, vel);
-    const boss = this.place === 'boss';
+    const boss = P.boss === true;
     if (boss && BOSS_CLANKS.includes(i)) this.drum(t, 'clank', 0.7);
     if (boss || i % 2 === 0) this.pulse(t, PULSE[i], dur * (boss ? 0.8 : 1.7));
   }

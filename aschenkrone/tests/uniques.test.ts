@@ -62,8 +62,8 @@ function foe(g: Game, x: number, y: number, hp = 5000) {
 }
 
 describe('glutgeschmiedete (V10)', () => {
-  it('twenty of them; the act 2 ones only drop from act 2 item levels', () => {
-    expect(UNIQUES.length).toBe(20);
+  it('twenty-one of them; the act 2 ones only drop from act 2 item levels', () => {
+    expect(UNIQUES.length).toBe(21);
     const low = new Set<string>();
     const high = new Set<string>();
     const rng = new Rng(9);
@@ -228,6 +228,25 @@ describe('glutgeschmiedete (V10)', () => {
     expect(paid).toBe(1);
     expect(h.glut).toBe(h.stats.glutMax);
     expect(h.hp).toBeGreaterThan(h.stats.maxHp * 0.65);
+  });
+
+  it('Herz des Erloschenen: an enemy falling in the dark feeds glut and life, one in the light does not', () => {
+    const { g, h, dx, dy } = arena('erloschenesHerz');
+    const lit = g.spawnEnemy('salzgraeber', h.x + dx * 2, h.y + dy * 2, 10);
+    const dark = g.spawnEnemy('salzgraeber', h.x + dx * 3, h.y + dy * 3, 10);
+    lit.inLight = true;
+    dark.inLight = false;
+    h.glut = 10;
+    h.hp = Math.round(h.stats.maxHp * 0.5);
+    let fed = 0;
+    g.bus.on('devour', () => fed++);
+    damageEnemy(g, lit, lit.hp + 1, false);
+    expect(fed).toBe(0);
+    expect(h.glut).toBe(10);
+    damageEnemy(g, dark, dark.hp + 1, false);
+    expect(fed).toBe(1);
+    expect(h.glut).toBe(10 + U.devourGlut);
+    expect(h.hp).toBeCloseTo(Math.round(h.stats.maxHp * 0.5) + h.stats.maxHp * U.devourHeal, 5);
   });
 
   it('Schattensprung: the roll reaches twice as far and lands with a nova', () => {

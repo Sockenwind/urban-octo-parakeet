@@ -22,5 +22,6 @@ export const UNIQUE_TEXTS: Record<UniqueEffect, { name: string; text: string }> 
   schattenmantel: { name: 'Schattenmantel', text: 'Gegner im Dunkeln bemerken dich nicht, solange du sie nicht angreifst. Lichtradius −1 m.' },
   mittagssonne: { name: 'Mittagssonne', text: 'Bei Lodern brennt jeder Gegner in deinem Licht (25 % Waffenschaden pro Sekunde). Glut verfällt 50 % schneller.' },
   kopfgeld: { name: 'Kopfgeldring', text: 'Elitegegner und Bosse erleiden +30 % Schaden. Fällt ein Elitegegner, füllt sich deine Glut und du heilst 20 % Leben.' },
+  erloschenesHerz: { name: 'Herz des Erloschenen', text: 'Fällt ein Gegner außerhalb deines Lichts, verschlingst du, was in ihm glomm: +12 Glut und 4 % Leben. Lichtradius −1 m.' },
   schattensprung: { name: 'Schattensprung', text: 'Die Ausweichrolle reicht doppelt so weit, und wo du landest, bricht eine kleine Glutnova los. Abklingzeit +2 s.' },
 };

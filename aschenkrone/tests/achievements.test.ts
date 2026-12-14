@@ -68,6 +68,25 @@ describe('achievement tracker', () => {
     expect(a.stats.bossKills).toBe(2);
   });
 
+  it('act 3: the Extinguished, the blast under him, the crown and the tasks of the core', () => {
+    const { g, a, got } = tracked();
+    g.bus.emit('brazierBlast', { x: 0, y: 0, radius: 3 });
+    g.stats.deaths = 0;
+    g.bus.emit('victory', { act: 3 });
+    expect(got).toEqual(['glutschlag', 'erloschen', 'ungebrochen']);
+    expect(a.stats.bossKills + a.stats.saintKills).toBe(0);
+    g.bus.emit('crownChoice', { ending: 'broken' });
+    expect(got).toContain('kronenbrecher');
+    expect(got).not.toContain('neueSonne');
+    // the act-2 tasks stop at their own count; the rest are the core's
+    g.progress.quest.index = 15;
+    g.bus.emit('questDone', { id: 'dasHerz', shards: 0, xp: 0, item: null });
+    expect(a.stats.quests2).toBe(5);
+    expect(a.stats.quests3).toBe(4);
+    for (let i = 0; i < 40; i++) g.bus.emit('death', { enemyId: 1, type: 'leerenwandler', x: 0, y: 0, elite: false, fx: 'ash' });
+    expect(got).toContain('schattenfang');
+  });
+
   it('selling is no purchase, arena braziers and kept reforges do not count', () => {
     const { g, a } = tracked();
     g.bus.emit('trade', { kind: 'sell', amount: 5 });

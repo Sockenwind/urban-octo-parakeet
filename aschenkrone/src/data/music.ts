@@ -1,7 +1,7 @@
 // Generative music (KONZEPT 13): dark ambient in D Phrygian. Slow pads follow a chord progression per place,
 // single bell tones float above, and in combat a drum layer fades in. All pitches are semitones above D2.
 
-export type MusicPlace = 'hub' | 'mine' | 'cathedral' | 'boss';
+export type MusicPlace = 'hub' | 'mine' | 'cathedral' | 'core' | 'boss' | 'king';
 
 /** D2 in Hz: the root of everything. */
 export const ROOT_HZ = 73.42;
@@ -38,8 +38,10 @@ export interface PlaceMusic {
   bells: [number, number];
   figure: number;
   bell: number;
-  /** drum layer: beats per minute; the boss always drums */
+  /** drum layer: beats per minute */
   bpm: number;
+  /** a boss fight: the drums play in full all the time, with the metal clanks */
+  boss?: boolean;
 }
 
 export const MUSIC: Record<MusicPlace, PlaceMusic> = {
@@ -80,6 +82,18 @@ export const MUSIC: Record<MusicPlace, PlaceMusic> = {
     bell: 0.06,
     bpm: 72,
   },
+  // the core: low and slow, the pads darker than anywhere, the clash chord in the middle of the walk; few bells
+  core: {
+    progression: [['dm', 16], ['eb', 12], ['bb', 12], ['clash', 10], ['cm', 12], ['eb', 12]],
+    swaps: [['bb', 'gm']],
+    cutoff: 480,
+    wobble: 140,
+    pad: 0.056,
+    bells: [8, 16],
+    figure: 0.1,
+    bell: 0.05,
+    bpm: 66,
+  },
   boss: {
     progression: [['dm', 6], ['eb', 6], ['dm', 6], ['clash', 6]],
     swaps: [],
@@ -90,6 +104,20 @@ export const MUSIC: Record<MusicPlace, PlaceMusic> = {
     figure: 0,
     bell: 0.055,
     bpm: 96,
+    boss: true,
+  },
+  // Der Erloschene: slower and heavier than the other bosses, starting on the clash and coming back to it
+  king: {
+    progression: [['clash', 8], ['eb', 6], ['dm', 8], ['bb', 6], ['clash', 6], ['cm', 6]],
+    swaps: [],
+    cutoff: 640,
+    wobble: 220,
+    pad: 0.058,
+    bells: [7, 12],
+    figure: 0,
+    bell: 0.05,
+    bpm: 84,
+    boss: true,
   },
 };
 

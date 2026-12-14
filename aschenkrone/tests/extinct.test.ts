@@ -131,7 +131,7 @@ describe('Der Erloschene (act 3 boss)', () => {
     let act = 0;
     g.bus.on('victory', (e) => (act = e.act));
     killEnemy(g, boss);
-    expect(g.drops.some((d) => d.item.rarity === 'unique')).toBe(true);
+    expect(g.drops.some((d) => d.item.unique === 'erloschenesHerz')).toBe(true);
     expect(canInteract(braziers[1])).toBe(true);
     for (let i = 0; i < 1200 && g.mode === 'play'; i++) g.step(1 / 60);
     expect(g.mode).toBe('victory');

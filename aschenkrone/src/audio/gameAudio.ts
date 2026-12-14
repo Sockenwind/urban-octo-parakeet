@@ -144,6 +144,7 @@ export class GameAudio {
     on('mirror', (e) => play('anvil', e.x, e.y, { pitch: 1.25, gain: 0.55 }));
     on('lure', (e) => play('shadow', e.x, e.y, { pitch: 0.6, gain: 0.7 }));
     on('bounty', () => this.a.play('peal', { pitch: 1.25, gain: 0.5 }));
+    on('devour', (e) => play('shadow', e.x, e.y, { pitch: 1.5, gain: 0.35 }));
     on('enemyAttack', (e) => {
       if (e.type === 'salzgraeber') play('charge', e.x, e.y, { gain: 0.4, pitch: 0.7 });
     });
@@ -160,7 +161,7 @@ export class GameAudio {
       if (!s.paused && (!h.action || h.action.kind === 'charge')) this.a.play('step', g.inHub ? { pitch: 0.78, gain: 0.7 } : {});
     }
     const fireNear = g.inHub ? Math.max(0, 1 - Math.hypot(h.x - FIRE.x, h.y - FIRE.y) / FIRE_RANGE) : 0;
-    this.a.setScene({ place: musicPlace(g), tension: tension(g), dark: g.glutState === 'finsternis', active: s.active, fireNear, ambience: g.inHub ? 'hub' : actOf(g.floor) === 2 ? 'cathedral' : 'mine' });
+    this.a.setScene({ place: musicPlace(g), tension: tension(g), dark: g.glutState === 'finsternis', active: s.active, fireNear, ambience: g.inHub ? 'hub' : (['mine', 'cathedral', 'core'] as const)[actOf(g.floor) - 1] });
     this.a.tick(dt, !s.paused && g.mode === 'play' && (g.glutState === 'daemmer' || g.glutState === 'finsternis'));
   }
 }

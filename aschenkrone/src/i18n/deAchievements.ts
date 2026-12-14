@@ -38,6 +38,17 @@ export const ACHIEVEMENT_TEXTS: Record<AchievementId, { name: string; desc: (goa
   chronikDerTiefe: { name: 'Chronik der Tiefe', desc: () => 'Erfülle alle Aufträge der Chronistin im zweiten Akt.' },
   heiligeVerstummt: { name: 'Die Heilige verstummt', desc: () => 'Besiege die Wachsheilige.' },
   ungeweiht: { name: 'Ungeweiht', desc: () => 'Besiege die Wachsheilige, ohne in diesem Spiel ein einziges Mal zu fallen.' },
+  obsidianschlote: { name: 'In den Schloten', desc: (n) => `Erreiche Ebene ${n}, die Obsidianschlote.` },
+  sonnenherz: { name: 'Das Sonnenherz', desc: (n) => `Erreiche Ebene ${n}, das Herz des Kerns.` },
+  schattenfang: { name: 'Schattenfang', desc: (n) => `Besiege ${n} Leerenwandler.` },
+  bruderpflicht: { name: 'Bruderpflicht', desc: (n) => `Erlöse ${n} gefallene Aschenritter.` },
+  ordensbuch: { name: 'Mareikes Ordensbuch', desc: (n) => `Finde in einem Spiel alle ${n} Tagebuchseiten aus dem Kern.` },
+  chronikDesKerns: { name: 'Chronik des Kerns', desc: () => 'Erfülle alle Aufträge der Chronistin im dritten Akt.' },
+  glutschlag: { name: 'Glut aus kalter Schale', desc: () => 'Lass eine Glutschale unter dem Erloschenen bersten.' },
+  erloschen: { name: 'Erloschen', desc: () => 'Besiege den Erloschenen.' },
+  ungebrochen: { name: 'Ungebrochen', desc: () => 'Besiege den Erloschenen, ohne in diesem Spiel ein einziges Mal zu fallen.' },
+  neueSonne: { name: 'Die neue Sonne', desc: () => 'Setze dir die Aschenkrone auf.' },
+  kronenbrecher: { name: 'Kronenbrecher', desc: () => 'Zerbrich die Aschenkrone.' },
 };
 
 export const ACHIEVEMENT_UI = {

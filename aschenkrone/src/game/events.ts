@@ -101,6 +101,8 @@ export interface GameEvents {
   mirror: { x: number; y: number; tx: number; ty: number };
   lure: { x: number; y: number; radius: number };
   bounty: { x: number; y: number };
+  /** Herz des Erloschenen: the light of an enemy fallen in the dark flows to the knight */
+  devour: { x: number; y: number; tx: number; ty: number };
   glutState: { state: GlutState; prev: GlutState };
   enemyAttack: { enemyId: number; type: EnemyTypeId; x: number; y: number };
   footstep: { x: number; y: number };

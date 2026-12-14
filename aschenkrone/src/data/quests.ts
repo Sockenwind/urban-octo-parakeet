@@ -76,6 +76,7 @@ export const QUESTS: readonly QuestDef[] = [
 
 /** Tasks of act 1 (the first QUESTS entries): "Im Dienst der Chronistin" counts these. */
 export const ACT1_QUESTS = QUESTS.filter((q) => q.act === 1).length;
+export const ACT2_QUESTS = QUESTS.filter((q) => q.act === 2).length;
 
 /** How far a goal has to go (1 for yes/no goals). */
 export function goalTarget(g: QuestGoal): number {

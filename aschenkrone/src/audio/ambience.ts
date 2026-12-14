@@ -1,7 +1,7 @@
 import { seededRandom } from '../art/noise';
 import { noiseBuffer } from './reverb';
 
-export type AmbiencePlace = 'hub' | 'mine' | 'cathedral';
+export type AmbiencePlace = 'hub' | 'mine' | 'cathedral' | 'core';
 
 /** The great fire of Letzte Flamme as a loop: a low roar with crackles and the odd snap (generated, 6 s). */
 function crackleBuffer(ctx: BaseAudioContext): AudioBuffer {
@@ -42,12 +42,14 @@ function crackleBuffer(ctx: BaseAudioContext): AudioBuffer {
 /**
  * Background sound per place. The mine: a drone in D, cave wind and water drops in the distance.
  * The cathedral: cold air high in the vaults, a hum of voices that never stops, a bell tolling far off.
+ * The core: a deep rumble under the feet that swells and sinks, glut hissing in the cracks, far-off tremors.
  * Letzte Flamme: open wind and the great fire, louder the closer the hero stands. Travel crossfades.
  */
 export class Ambience {
   private readonly mine: GainNode;
   private readonly hub: GainNode;
   private readonly nave: GainNode;
+  private readonly core: GainNode;
   private readonly fire: GainNode;
   private place: AmbiencePlace = 'mine';
   private fireNear = -1;
@@ -69,11 +71,15 @@ export class Ambience {
     this.nave = ctx.createGain();
     this.nave.gain.value = 0;
     this.nave.connect(out);
+    this.core = ctx.createGain();
+    this.core.gain.value = 0;
+    this.core.connect(out);
     this.fire = ctx.createGain();
     this.fire.gain.value = 0.1;
     this.buildMine();
     this.buildHub();
     this.buildNave();
+    this.buildCore();
   }
 
   private loop(buf: AudioBuffer): AudioBufferSourceNode {
@@ -159,6 +165,32 @@ export class Ambience {
     this.loop(noiseBuffer(ctx, 5, 11, 0.85, 3)).connect(air).connect(this.gain(0.11)).connect(this.nave);
   }
 
+  private buildCore(): void {
+    const ctx = this.ctx;
+    // the rumble: D1 and A1 as saws far down, the low-pass swelling and sinking like breath
+    const lp = this.filter('lowpass', 120, 4);
+    this.lfo(0.045, 60, lp.frequency);
+    for (const f of [36.71, 36.9, 55]) {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = f;
+      o.connect(lp);
+      o.start();
+    }
+    const rumble = this.gain(0.12);
+    this.lfo(0.08, 0.05, rumble.gain);
+    lp.connect(rumble).connect(this.core);
+    // glut hissing in the cracks: soft high noise that comes and goes
+    const hiss = this.filter('bandpass', 2600, 0.5);
+    const hg = this.gain(0.035);
+    this.lfo(0.13, 0.03, hg.gain);
+    this.loop(noiseBuffer(ctx, 4, 21, 0.6, 2)).connect(hiss).connect(hg).connect(this.core);
+    // ash drifting in a slow, low draught
+    const bp = this.filter('bandpass', 320, 0.8);
+    this.lfo(0.03, 140, bp.frequency);
+    this.loop(noiseBuffer(ctx, 5, 23, 0.97, 6)).connect(bp).connect(this.gain(0.16)).connect(this.core);
+  }
+
   setPlace(p: AmbiencePlace): void {
     if (p === this.place) return;
     this.place = p;
@@ -166,6 +198,7 @@ export class Ambience {
     this.mine.gain.setTargetAtTime(p === 'mine' ? 1 : 0, now, 0.7);
     this.hub.gain.setTargetAtTime(p === 'hub' ? 1 : 0, now, 0.7);
     this.nave.gain.setTargetAtTime(p === 'cathedral' ? 1 : 0, now, 0.7);
+    this.core.gain.setTargetAtTime(p === 'core' ? 1 : 0, now, 0.7);
   }
 
   /** 0..1: how close the hero stands to the great fire. */
@@ -175,7 +208,7 @@ export class Ambience {
     this.fire.gain.setTargetAtTime(0.05 + 0.35 * near * near, this.ctx.currentTime, 0.25);
   }
 
-  /** Called every frame: water drops in the mine, a far bell in the cathedral, the heartbeat in the dark. */
+  /** Called every frame: water drops in the mine, a far bell in the cathedral, tremors in the core, the heartbeat in the dark. */
   tick(dt: number, dark: boolean): void {
     this.dropTimer -= dt;
     if (this.dropTimer <= 0) {
@@ -186,6 +219,7 @@ export class Ambience {
     if (this.tollTimer <= 0) {
       this.tollTimer = 16 + Math.random() * 18;
       if (this.place === 'cathedral') this.play('peal', { gain: 0.14, wet: 1 });
+      else if (this.place === 'core') this.play('stomp', { gain: 0.16, wet: 1 });
     }
     if (dark) {
       this.heartbeat -= dt;

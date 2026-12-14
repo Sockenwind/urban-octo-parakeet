@@ -47,6 +47,13 @@ export function bindUniqueFx(on: On, P: Particles, fx: Fx): void {
       P.emit({ x: e.x + Math.sin(a) * r, y: 0.3, z: e.y + Math.cos(a) * r, vx: -Math.sin(a) * r * 2.2, vz: -Math.cos(a) * r * 2.2, up: 0.4, life: 0.5, size: 0.45, sizeEnd: 0.9, color: PAL.charcoal, add: false, alpha: 0.5, count: 1, drag: 2 });
     }
   });
+  // Herz des Erloschenen: violet motes stream from the fallen to the knight
+  on('devour', (e) => {
+    const dx = e.tx - e.x;
+    const dy = e.ty - e.y;
+    P.emit({ x: e.x, y: 0.9, z: e.y, vx: dx * 1.6, vz: dy * 1.6, up: 0.6, spread: 0.4, life: 0.6, size: 0.16, sizeEnd: 0.05, color: PAL.shadowMagic, intensity: 2.2, count: 14, jitter: 0.5, drag: 1 });
+    P.emit({ x: e.tx, y: 1.0, z: e.ty, up: 1.2, spread: 0.5, life: 0.4, size: 0.12, color: PAL.emberLight, intensity: 1.8, count: 8, jitter: 0.3 });
+  });
   // Kopfgeldring: gold rises round the knight
   on('bounty', (e) => {
     P.emit({ x: e.x, y: 0.3, z: e.y, up: 3.5, spread: 1.0, grav: -1, life: 0.9, size: 0.14, color: PAL.gilt, intensity: 2.6, count: 22, jitter: 0.6 });

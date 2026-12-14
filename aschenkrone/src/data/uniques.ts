@@ -24,13 +24,18 @@ export const UNIQUES: UniqueDef[] = [
   { id: 'mittagssonne', base: 'sonnenlaterne', slot: 'lantern' },
   { id: 'kopfgeld', base: 'silberring', slot: 'ring' },
   { id: 'schattensprung', base: 'pilgerstiefel', slot: 'boots' },
+  { id: 'erloschenesHerz', base: 'obsidianpanzer', slot: 'chest' },
 ];
 
 /** Uniques that only drop from specific sources. */
-export const BOSS_ONLY: readonly UniqueEffect[] = ['vogtslaterne', 'heiligenschein'];
+export const BOSS_ONLY: readonly UniqueEffect[] = ['vogtslaterne', 'heiligenschein', 'erloschenesHerz'];
 
 /** The unique each act boss always drops. */
-export const BOSS_UNIQUE: Record<'grubenvogt' | 'wachsheilige', UniqueEffect> = { grubenvogt: 'vogtslaterne', wachsheilige: 'heiligenschein' };
+export const BOSS_UNIQUE: Record<'grubenvogt' | 'wachsheilige' | 'erloschener', UniqueEffect> = {
+  grubenvogt: 'vogtslaterne',
+  wachsheilige: 'heiligenschein',
+  erloschener: 'erloschenesHerz',
+};
 
 /** Numbers of the V10 uniques (the texts in i18n/deItems.ts say the same). */
 export const UNIQUE_PARAMS = {
@@ -73,4 +78,8 @@ export const UNIQUE_PARAMS = {
   leapRadius: 3,
   leapMult: 0.8,
   leapCooldown: 2,
+  /** erloschenesHerz: an enemy falling outside the light gives its light to the knight */
+  devourGlut: 12,
+  devourHeal: 0.04,
+  devourLight: -1,
 } as const;

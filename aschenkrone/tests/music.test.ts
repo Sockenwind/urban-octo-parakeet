@@ -89,4 +89,15 @@ describe('tension', () => {
     expect(musicPlace(g)).toBe('boss');
     expect(tension(g)).toBe(1);
   });
+  it('the core has its own music, and the Extinguished his own when he wakes', () => {
+    const g = new Game(7);
+    g.startFloor(14);
+    for (const e of g.enemies) e.alive = false;
+    expect(musicPlace(g)).toBe('core');
+    const b = g.spawnEnemy('erloschener', g.hero.x + 30, g.hero.y, 21);
+    b.boss = { phase: 1, move: 'sweep', awake: true, summonT: 0, summonsLeft: 0, chargeDirX: 0, chargeDirY: 0, chargeLeft: 0, caged: true, waxT: 0, waxSpread: 0 };
+    expect(musicPlace(g)).toBe('king');
+    expect(MUSIC.king.boss).toBe(true);
+    expect(MUSIC.core.boss).toBeFalsy();
+  });
 });

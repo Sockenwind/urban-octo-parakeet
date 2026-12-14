@@ -103,6 +103,7 @@ export function computeStats(level: number, equipment: Record<Slot, Item | null>
   if (uniques.has('vogtslaterne')) lightBonus += 2;
   if (uniques.has('stillerMond')) lightBonus -= 2;
   if (uniques.has('schattenmantel')) lightBonus += UNIQUE_PARAMS.cloakLight;
+  if (uniques.has('erloschenesHerz')) lightBonus += UNIQUE_PARAMS.devourLight;
   // Glockenschlag: the basic attack strikes all round, slower
   const bell = uniques.has('glockenschlag');
   return {

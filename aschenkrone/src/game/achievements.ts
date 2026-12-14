@@ -1,6 +1,6 @@
 import { ACHIEVEMENTS, STAT_IDS, SWIFT_BOSS_MINUTES, type AchievementDef, type AchievementId, type StatId } from '../data/achievements';
 import { pageAct } from '../data/pages';
-import { ACT1_QUESTS } from '../data/quests';
+import { ACT1_QUESTS, ACT2_QUESTS } from '../data/quests';
 import { TALENTS } from '../data/talents';
 import type { Game } from './game';
 
@@ -96,6 +96,8 @@ export class Achievements {
         this.add('kills');
         if (e.type === 'glasengel') this.add('angelKills');
         else if (e.type === 'glockentraeger') this.add('bellKills');
+        else if (e.type === 'leerenwandler') this.add('voidKills');
+        else if (e.type === 'gefallener') this.add('knightKills');
         if (e.elite) this.add('elites');
         if (g.glutState === 'finsternis') this.add('darkKills');
       }),
@@ -114,9 +116,15 @@ export class Achievements {
       on('trade', (e) => e.kind !== 'sell' && this.add('purchases')),
       on('pickup', (e) => (e.item.rarity === 'rare' ? this.add('rares') : e.item.rarity === 'unique' ? this.add('uniques') : undefined)),
       on('bastion', () => this.add('bastion')),
+      on('brazierBlast', () => this.add('blasts')),
+      on('crownChoice', (e) => this.add(e.ending === 'worn' ? 'crownWorn' : 'crownBroken')),
       on('victory', (e) => {
         // the pit warden's achievements (ids stay as they are); acts 2 and 3 have their own
-        if (e.act === 3) return;
+        if (e.act === 3) {
+          this.add('kingKills');
+          if (g.stats.deaths === 0) this.add('kingFlawless');
+          return;
+        }
         if (e.act === 2) {
           this.add('saintKills');
           if (g.stats.deaths === 0) this.add('saintFlawless');
@@ -141,6 +149,8 @@ export class Achievements {
     this.reach('keystones', keystones(g));
     if (g.progress.bossKilled) this.reach('bossKills', 1);
     if (g.progress.saintKilled) this.reach('saintKills', 1);
+    if (g.progress.kingKilled) this.reach('kingKills', 1);
+    if (g.progress.ending) this.reach(g.progress.ending === 'worn' ? 'crownWorn' : 'crownBroken', 1);
     this.quiet = false;
   }
 
@@ -149,13 +159,15 @@ export class Achievements {
     const ps = g.progress.pages;
     this.reach('pages', ps.filter((id) => pageAct(id) === 1).length);
     this.reach('pages2', ps.filter((id) => pageAct(id) === 2).length);
+    this.reach('pages3', ps.filter((id) => pageAct(id) === 3).length);
   }
 
   /** The Chronicler's tasks done in this game, per act. */
   private quests(g: Game): void {
     const done = g.progress.quest.index;
     this.reach('quests', Math.min(done, ACT1_QUESTS));
-    this.reach('quests2', Math.max(0, done - ACT1_QUESTS));
+    this.reach('quests2', Math.min(ACT2_QUESTS, Math.max(0, done - ACT1_QUESTS)));
+    this.reach('quests3', Math.max(0, done - ACT1_QUESTS - ACT2_QUESTS));
   }
 }
 
