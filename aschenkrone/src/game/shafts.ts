@@ -2,7 +2,6 @@ import { LOOT } from '../data/balance';
 import { SHAFT, isShaft, shaftDef, shaftDepth, shaftFloor, shaftMods, type ShaftModId } from '../data/shafts';
 import { floorDef, type FloorDef } from '../data/floors';
 import type { Rarity } from '../items/types';
-import type { Enemy } from './entities';
 import type { Game } from './game';
 
 // The Glutschächte in play (V12, KONZEPT 9.3): runs, their depth and time, the boss every fifth floor.
@@ -103,14 +102,6 @@ export function enterShaftFloor(g: Game, n: number): void {
   s.time = s.clock;
   s.best = Math.max(s.best, depth);
   g.bus.emit('shaftDepth', { run: s.run, depth, time: s.time, mods: g.mods.length });
-}
-
-/** The bosses keep their own mechanics but are evened out in life and damage (SHAFT.bossScale). */
-export function scaleShaftBoss(b: Enemy): void {
-  const k = SHAFT.bossScale[b.def.id];
-  if (!k) return;
-  b.hp = b.maxHp = Math.round(b.maxHp * k.hp);
-  b.dmg *= k.dmg;
 }
 
 /** The boss of a shaft floor fell (a few seconds ago): no act ends, the lift down rises where he stood. */

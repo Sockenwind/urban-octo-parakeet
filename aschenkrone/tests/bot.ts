@@ -2,6 +2,9 @@ import { Game } from '../src/game/game';
 import { actOf, actStart, nextAct, type Act } from '../src/data/floors';
 import { canInteract, type Enemy, type WorldObject } from '../src/game/entities';
 import { chooseEnding } from '../src/game/places';
+import { startShaftRun } from '../src/game/shafts';
+import { isShaft, shaftDepth } from '../src/data/shafts';
+import { applySave, type SaveData } from '../src/game/save';
 import { circleFree } from '../src/world/collision';
 import { equipFromInventory, isTwoHanded } from '../src/items/inventory';
 import { deliverPages } from '../src/game/journal';
@@ -134,7 +137,24 @@ function visitTown(g: Game, visit: number, econ: BotEconomy, craft: boolean): vo
 export function botRun(
   seed: number,
   maxMinutes = 40,
-  opts: { skills?: boolean; potionAt?: number; quests?: boolean; talents?: boolean; shop?: boolean; craft?: boolean; acts?: Act; onGame?: (g: Game) => void } = {},
+  opts: {
+    skills?: boolean;
+    potionAt?: number;
+    quests?: boolean;
+    talents?: boolean;
+    shop?: boolean;
+    craft?: boolean;
+    acts?: Act;
+    onGame?: (g: Game) => void;
+    /** after the Extinguished: break the crown and spend this many sim minutes in the Glutschächte */
+    shafts?: number;
+    /** a shaft run ends (home, new run) after this many deaths on one of its floors */
+    giveUp?: number;
+    /** start from this save (e.g. a hero at the end of act 3) straight into the shafts */
+    save?: SaveData;
+    /** called once the last act is won (before the shafts) */
+    onActsDone?: (g: Game) => void;
+  } = {},
 ) {
   /** how many acts to play: on into the cathedral after the pit warden (2), into the core after the saint (3) */
   const acts = opts.acts ?? 1;
@@ -161,7 +181,8 @@ export function botRun(
     g.bus.on('pageFound', () => deliverPages(g));
   }
   if (talents) g.bus.on('levelUp', () => spendPoints(g));
-  g.startFloor(1);
+  if (opts.save) applySave(g, opts.save);
+  else g.startFloor(1);
   let exits = 0;
   let deeper = false;
   g.bus.on('liftUse', () => {
@@ -180,11 +201,48 @@ export function botRun(
   g.bus.on('heroHurt', (e) => (dmgTaken += e.amount));
   /** sim seconds when each act ended */
   const actTimes: number[] = [];
-  while (steps < maxMinutes * 3600) {
+  let limit = maxMinutes * 3600;
+  // the shafts: every run with its depth, time on the clock and deaths; a run ends after `giveUp` deaths on a floor
+  const shaftRuns: { depth: number; time: number; deaths: number; level: number }[] = [];
+  const shaftDeaths: number[] = [];
+  const giveUp = opts.giveUp ?? 6;
+  let floorDeaths = 0;
+  g.bus.on('floorStart', () => (floorDeaths = 0));
+  g.bus.on('heroDeath', () => {
+    floorDeaths++;
+    if (!isShaft(g.floor)) return;
+    const d = shaftDepth(g.floor);
+    shaftDeaths[d] = (shaftDeaths[d] ?? 0) + 1;
+    shaftRuns[shaftRuns.length - 1].deaths++;
+  });
+  const newShaftRun = () => {
+    if (shop) visitTown(g, ++exits, econ, craft);
+    // the entry first: the run's first floor already reports its depth
+    shaftRuns.push({ depth: 1, time: 0, deaths: 0, level: g.hero.level });
+    startShaftRun(g);
+  };
+  g.bus.on('shaftDepth', (e) => {
+    const r = shaftRuns[shaftRuns.length - 1];
+    if (!r) return;
+    r.depth = e.depth;
+    r.time = e.time;
+    r.level = g.hero.level;
+  });
+  if (opts.save && opts.shafts) {
+    limit = opts.shafts * 3600;
+    newShaftRun();
+  }
+  while (steps < limit) {
     const h = g.hero;
     if (g.mode === 'victory') {
       actTimes.push(steps / 60);
-      if (actOf(g.floor) === 3 && !g.progress.ending) chooseEnding(g, seed % 2 ? 'worn' : 'broken');
+      if (actOf(g.floor) === 3 && !g.progress.ending) chooseEnding(g, opts.shafts || seed % 2 === 0 ? 'broken' : 'worn');
+      if (actOf(g.floor) >= acts) opts.onActsDone?.(g);
+      if (actOf(g.floor) >= acts && opts.shafts && !shaftRuns.length) {
+        limit = steps + opts.shafts * 3600;
+        newShaftRun();
+        continue;
+      }
       if (actOf(g.floor) >= acts) break;
       // on down: the settlement first, then the first waypoint of the next act
       floorTimes.push((steps - floorStart) / 60);
@@ -196,6 +254,12 @@ export function botRun(
       continue;
     }
     if (g.mode === 'dead') {
+      if (g.inShaft && floorDeaths >= giveUp) {
+        // like a player who gives up on this run: home, and down again from the top
+        g.respawn();
+        newShaftRun();
+        continue;
+      }
       g.respawn();
       continue;
     }
@@ -288,6 +352,6 @@ export function botRun(
     steps++;
     minHp = Math.min(minHp, g.hero.hp / g.hero.stats.maxHp);
   }
-  return { g, minutes: steps / 3600, floorTimes, levels, exits, minHp, potions, dmgTaken, econ, actTimes, won: g.mode === 'victory' && actOf(g.floor) >= acts };
+  return { g, minutes: steps / 3600, floorTimes, levels, exits, minHp, potions, dmgTaken, econ, actTimes, shaftRuns, shaftDeaths, won: actTimes.length >= acts };
 }
 

@@ -18,9 +18,9 @@ export type ShaftModId = 'glutDecay' | 'swift' | 'elitesOnly' | 'tough' | 'fierc
 export const SHAFT_MODS: readonly ShaftModId[] = ['glutDecay', 'swift', 'elitesOnly', 'tough', 'fierce', 'dim', 'cold', 'brood'];
 
 export const SHAFT = {
-  /** enemy level of the first shaft floor (two above the throne) and per floor further down */
-  levelStart: 25,
-  levelStep: 2,
+  /** enemy level of the first shaft floor (that of the core's first floor) and per floor further down */
+  levelStart: 20,
+  levelStep: 1,
   bossEvery: 5,
   size: [58, 66] as const,
   packEvery: 74,
@@ -49,14 +49,17 @@ export const SHAFT = {
   rarePerDepth: 0.06,
   rareMax: 3,
   /**
-   * The bosses' life is set for their own act (`hpLevel`), their damage for the hero of that act: at the same
-   * level the pit warden would last 2.7 times and hit 2.2 times as hard as the Extinguished. In the shafts they
-   * are evened out to him.
+   * Life and damage of some foes in the shafts. The bosses' life is set for their own act (`hpLevel`), their
+   * damage for the hero of that act: at the same level the pit warden would last 2.7 times and hit 2.2 times as
+   * hard as the Extinguished, so they are evened out to him. The cathedral's glass angels (bouncing shards) and
+   * bell carriers (stun) cost the bot two lives per floor there against half a life on the core's floors.
    */
-  bossScale: {
+  foeScale: {
     grubenvogt: { hp: 0.38, dmg: 0.45 },
     wachsheilige: { hp: 0.6, dmg: 0.75 },
     erloschener: { hp: 1, dmg: 1 },
+    glasengel: { hp: 1, dmg: 0.75 },
+    glockentraeger: { hp: 1, dmg: 0.8 },
   } as Partial<Record<EnemyTypeId, { hp: number; dmg: number }>>,
 };
 

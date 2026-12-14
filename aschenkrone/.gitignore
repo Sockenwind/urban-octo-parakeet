@@ -3,5 +3,6 @@ dist/
 shots/
 *.log
 .sim/
+.sim-heroes/
 dist-single/
 media/

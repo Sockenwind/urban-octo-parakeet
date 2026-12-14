@@ -222,7 +222,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   // the Glutschächte: depth of one run, bosses below, a fast run
   a('schachtgaenger', 'shaftDepth', 5),
   a('tiefeSchaechte', 'shaftDepth', 10),
-  a('bodenlos', 'shaftDepth', 20),
+  a('bodenlos', 'shaftDepth', 15),
   a('schachtjaeger', 'shaftBosses', 3),
   a('rasenderAbstieg', 'swiftShaft', 1),
 ];

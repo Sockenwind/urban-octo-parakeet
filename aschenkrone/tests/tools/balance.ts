@@ -17,11 +17,14 @@ const shop = !process.argv.includes('--noshop');
 const craft = !process.argv.includes('--nocraft');
 // default: all three acts, down to the Extinguished; --act1: stop at the pit warden, --act2: at the wax saint
 const acts = process.argv.includes('--act1') ? 1 : process.argv.includes('--act2') ? 2 : 3;
+// --shafts[=minutes]: after the Extinguished break the crown and go down the Glutschächte (default 60 sim minutes)
+const shaftArg = process.argv.find((a) => a.startsWith('--shafts'));
+const shafts = shaftArg ? Number(shaftArg.split('=')[1] ?? 60) || 60 : 0;
 for (const s of seeds) {
   // achievements as one fresh profile per seed: what a single playthrough unlocks
   const ach = new Achievements();
   const deathFloors: number[] = [];
-  const r = botRun(s, [40, 90, 150][acts - 1], { ...(sloppy ? { skills: false, potionAt: 0.2 } : {}), quests, talents, shop, craft, acts, onGame: (g) => {
+  const r = botRun(s, [40, 90, 150][acts - 1], { ...(sloppy ? { skills: false, potionAt: 0.2 } : {}), quests, talents, shop, craft, acts, shafts, onGame: (g) => {
     ach.attach(g);
     g.bus.on('heroDeath', () => deathFloors.push(g.floor));
   } });
@@ -33,6 +36,12 @@ for (const s of seeds) {
   const st = g.hero.stats;
   const ehp = st.maxHp / (1 - armorReduction(st.armor, 11));
   console.log(`   forge: ${e.reforges} reforges (${e.reforgeShards} shards) · ${e.salvaged} salvaged · end: dps ${estimateDps(st).toFixed(1)} · ehp ${ehp.toFixed(0)} · materials ${g.hero.materials.asche}/${g.hero.materials.kerne}`);
+  if (shafts) {
+    const runs = r.shaftRuns.map((x) => `${x.depth} (${(x.time / 60).toFixed(0)} min, ${x.deaths} deaths, level ${x.level})`);
+    const deepest = Math.max(0, ...r.shaftRuns.map((x) => x.depth));
+    console.log(`   shafts: deepest ${deepest} · runs ${runs.join(' / ')}`);
+    console.log(`   shaft deaths per depth: ${[...Array(deepest).keys()].map((i) => r.shaftDeaths[i + 1] ?? 0).join(' ')} · bosses ${g.progress.shaft.bosses}`);
+  }
   const missing = ACHIEVEMENTS.filter((d) => !ach.unlocked.has(d.id)).map((d) => `${d.id} ${ach.stats[d.stat]}/${d.goal}`);
   console.log(`   achievements ${ach.count}/${ACHIEVEMENTS.length} · missing: ${missing.join(', ')}`);
 }

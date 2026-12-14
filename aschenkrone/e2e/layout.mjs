@@ -1,5 +1,6 @@
 // Small windows (guardrail L3 and the artifact panel / phones): the headlines of the title screen and of the
-// intro, the title buttons and the crown's choice at the end of act 3 lie fully inside the window – nothing is cut off.
+// intro, the title buttons, the crown's choice at the end of act 3 and the windows of the Glutschächte lie fully inside
+// the window – nothing is cut off.
 import { chromium } from 'playwright';
 import { startServer } from './server.mjs';
 
@@ -49,6 +50,21 @@ try {
       check(`${w}×${h}: crown ${sel} fits`, r === true, r === true ? '' : String(r));
     }
     await end.close();
+    // the Glutschächte: the lift's answers, the leaderboard and the tracker with clock and modifiers
+    for (const [shot, sels] of [
+      ['shaft-lift', ['.dialog .dlg-opt:last-child', '.dialog .dlg-text']],
+      ['shaft-board', ['.board-list .board tr:last-child', '.board-list .ach-back', '.pause-screen h1']],
+      ['shaft', ['.shaft-track', '.floor-label']],
+    ]) {
+      const p = await browser.newPage({ viewport: { width: w, height: h } });
+      await p.goto(url + '?shot=' + shot);
+      await p.waitForFunction(() => window.__shotReady === true, null, { timeout: 180000 });
+      for (const sel of sels) {
+        const r = await inside(p, sel);
+        check(`${w}×${h}: ${shot} ${sel} fits`, r === true, r === true ? '' : String(r));
+      }
+      await p.close();
+    }
   }
 } catch (e) {
   check('layout test ran through', false, String(e));

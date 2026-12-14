@@ -360,7 +360,7 @@ Jeder glutgeschmiedete Gegenstand verändert, *wie* etwas spielt: eine Fertigkei
 
 ### 9.3 Endgame: Glutschächte
 
-Endlose Ebenen mit steigender Stufe und stapelbaren Modifikatoren („Glut verfällt doppelt so schnell“, „Gegner +30 % Tempo“, „Nur Elites“). Die Beute skaliert mit der Tiefe. Eine lokale Bestenliste hält die tiefste Ebene und die schnellste Zeit fest.
+Endlose Ebenen mit steigender Stufe und stapelbaren Modifikatoren („Glut verfällt doppelt so schnell“, „Gegner +30 % Tempo“, „Nur Elites“). Die Beute skaliert mit der Tiefe. Eine lokale Bestenliste hält die tiefste Ebene und die schnellste Zeit fest. Umgesetzt in V12: Zahlen und Abweichungen in ENTSCHEIDUNGEN 76–77.
 
 ---
 

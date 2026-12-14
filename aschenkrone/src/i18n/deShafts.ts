@@ -41,10 +41,10 @@ export const SHAFT_TEXTS = {
     brood: { name: 'Brutnest', text: 'Schattenbrut kommt doppelt so oft' },
   } as Record<ShaftModId, { name: string; text: string }>,
   leaderboard: {
-    title: 'Bestenliste der Glutschächte',
-    /** title screen and pause menu */
+    /** heading of the window, and the button on the title screen and in the pause menu */
+    title: 'Bestenliste',
     button: 'Bestenliste',
-    intro: 'Die tiefsten Abstiege, bei gleicher Tiefe die schnellsten.',
+    intro: 'Die tiefsten Abstiege in die Glutschächte, bei gleicher Tiefe die schnellsten.',
     rank: 'Platz',
     depth: 'Tiefe',
     time: 'Zeit',

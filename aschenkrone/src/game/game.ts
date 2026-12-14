@@ -4,7 +4,7 @@ import { dist } from '../core/math';
 import { HERO, SCALING, enemyLevelForFloor, type GlutState } from '../data/balance';
 import { ELITE, ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
 import { FLOORS, ZONES, waypointsUpTo, type Act, type FloorDef, type ZoneId } from '../data/floors';
-import { isShaft, type ShaftModId } from '../data/shafts';
+import { SHAFT, isShaft, type ShaftModId } from '../data/shafts';
 import type { SkillId } from '../data/skills';
 import { generateItem, itemScore, startLantern, startShield, startWeapon } from '../items/itemGen';
 import type { TradeResult, VendorId } from '../items/shop';
@@ -255,10 +255,11 @@ export class Game {
       e.summonT = 4;
       e.bindT = 3;
     }
-    // the shaft floor's modifiers (all ones above the shafts)
+    // the shaft floor's modifiers (all ones above the shafts) and the foes evened out down there (bosses keep their mechanics)
     const fx = this.shaftFx;
-    e.maxHp = Math.round(e.maxHp * fx.hp);
-    e.dmg *= fx.dmg;
+    const k = this.inShaft ? SHAFT.foeScale[type] : undefined;
+    e.maxHp = Math.round(e.maxHp * fx.hp * (k?.hp ?? 1));
+    e.dmg *= fx.dmg * (k?.dmg ?? 1);
     e.speed *= fx.speed;
     e.hp = e.maxHp;
     e.wanderT = this.rng.ai.range(1, 5);

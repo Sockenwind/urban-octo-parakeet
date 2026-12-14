@@ -12,7 +12,7 @@ import { generateHub, hubToWorld } from '../world/hubMap';
 import { FlowField, nearestWalkable } from '../world/pathfinding';
 import type { WorldObject } from './entities';
 import { nextPage } from './journal';
-import { NO_SHAFT_FX, enterShaftFloor, planOf, scaleShaftBoss } from './shafts';
+import { NO_SHAFT_FX, enterShaftFloor, planOf } from './shafts';
 import type { Ending, Game, HubArrival } from './game';
 
 // Setting up a place: a floor of the mine or the settlement "Letzte Flamme".
@@ -88,7 +88,6 @@ export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?
     };
     b.facing = Math.PI;
     g.bossId = b.id;
-    if (isShaft(n)) scaleShaftBoss(b);
   }
   const back = opts.portal !== undefined ? g.layout.braziers[opts.portal] : undefined;
   if (back) {

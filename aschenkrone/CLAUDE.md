@@ -10,7 +10,7 @@ Das Spiel wird erst fertig gebaut und soll danach auf Steam erscheinen. Für **j
 - Persistentes nur über `src/platform/storage.ts`, nie direkt über `localStorage`.
 - Eingaben als Aktionen; nichts darf nur per Hover erreichbar sein (Gamepad kommt später).
 - UI muss bei 1280×800 (Steam Deck) lesbar sein.
-- Alle Texte in `i18n/de.ts` (lange Geschichtstexte in `i18n/deStory.ts`, Talente und Runen in `i18n/deHero.ts`, Schmiede und Fassungen in `i18n/deCraft.ts`, Erfolge in `i18n/deAchievements.ts`, glutgeschmiedete Gegenstände und Grundtypen in `i18n/deItems.ts`, Gespräche der Siedlung in `i18n/deNpcs.ts`, eingebunden in `T`).
+- Alle Texte in `i18n/de.ts` (lange Geschichtstexte in `i18n/deStory.ts`, Talente und Runen in `i18n/deHero.ts`, Schmiede und Fassungen in `i18n/deCraft.ts`, Erfolge in `i18n/deAchievements.ts`, glutgeschmiedete Gegenstände und Grundtypen in `i18n/deItems.ts`, Gespräche der Siedlung in `i18n/deNpcs.ts`, Glutschächte in `i18n/deShafts.ts`, eingebunden in `T`).
 - Erfolge als Daten (`data/achievements.ts`), ausgelöst über Ereignisse; IDs nie umbenennen.
 - Neue Texte und Fenster auch bei kleinen Fenstern prüfen (`node e2e/layout.mjs`).
 
@@ -23,8 +23,9 @@ npm run dev            # Entwicklungsserver
 npm run check          # typecheck + test + build + check:assets  → vor jedem Commit grün
 npm run shots          # alle Screenshot-Szenen nach shots/ (oder: npm run shots -- combat boss)
 npm run smoke          # Headless-Smoke-Test (Start, Eingaben, Audio, Förderkorb)
-npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank, Akt 2, Schild)
+npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank, Akt 2, Schild, Glutschächte)
 npm run sim            # Balancing-Bot über mehrere Seeds durch alle drei Akte (-- --sloppy = schwacher Spieler, --act1 / --act2, --nocraft / --noshop), meldet Tode je Ebene und Erfolge
+npm run sim:shafts     # Bot in den Glutschächten: Helden vom Ende von Akt 3 (einmal gespielt, in .sim-heroes/), -- --minutes=60 --giveup=6 --why --fresh --seed=7
 npm run tune           # Schwierigkeit: normaler + nachlässiger Bot unter mehreren Einstellungen (-- --cfg='[{"name":"x","dmg":1.1}]')
 npm run judder         # Laufen mit gehaltener Maus: Gleichlauf von Kamera und Held (-- --hz 144 --jitter 2 --floor 2 --trace)
 ```
@@ -72,6 +73,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Thema | Datei(en) |
 |---|---|
 | Spielablauf, Reisen, Spawns, Debug-Befehle · Ebenen-/Hubaufbau · Handel | `game/game.ts` · `game/places.ts` · `game/trading.ts` |
+| Glutschächte (Endgame nach der zerbrochenen Krone): Ebenen, Stufen, Modifikatoren, Zufallsboss (Daten `SHAFT`) · Abstiege, Wirkung, Boss-Ausgang · Bestenliste (Logik · Profilspeicher · Fenster) · Texte | `data/shafts.ts` · `game/shafts.ts` · `game/leaderboard.ts` · `app/leaderboardStore.ts` · `ui/leaderboard.ts` · `i18n/deShafts.ts` |
 | Siedlung: Plan (Häuser, Figuren, Requisiten) · Karte · Darstellung · Modelle | `data/hub.ts` · `world/hubMap.ts` · `render/hubView.ts` · `art/models/npcs.ts` |
 | Gespräche, Förderkorb- und Heimkehr-Auswahl, Reise-Überblendung | `app/hubFlow.ts`, `app/gameApp.ts` (`travel`) |
 | Händler: Preise, Sortiment · Fenster | `items/shop.ts`, `data/balance.ts` (`ECONOMY`, `potionPrice`) · `ui/shop.ts`, `ui/dialog.ts`, `ui/nameLabels.ts` |
@@ -94,7 +96,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Level-Darstellung, Wand-Ausblendung · Deko-Mesh und Raumlichter · Zonen-Farben | `render/levelView.ts` · `render/decorMesh.ts` · `render/zoneLook.ts` |
 | Deko-Modelle (Stollen) · (Raum-Themen) · (Kathedrale) · (Kern) · Marmor/Quader-Texturen · Obsidian/Glut-Texturen | `art/models/props.ts` · `art/models/roomProps.ts` · `art/models/cathedralProps.ts` · `art/models/coreProps.ts` · `art/cathedralTextures.ts` · `art/coreTextures.ts` |
 | Figuren: Register · Modelle (Held, Akt 1, Grubenvogt, Akt 2, Wachsheilige, Akt 3 `coreSculpt.ts`, Erloschener `extinctSculpt.ts`, Siedlung …) · Bauen in Workern · Modellierer (Felder, Vernetzung, Schattierung) · Bewegungen (allgemein · Akt 3) | `art/figureSpecs.ts` · `art/models/*Sculpt.ts` · `art/figures.ts`, `art/figureWorker.ts` · `art/sculpt.ts`, `art/sdf.ts`, `art/mesher.ts`, `art/shading.ts` · `render/anim.ts` · `render/coreAnim.ts` |
-| Screenshot-Szenen (Räume: `room-*`, Heldenaufstieg, Handwerk, Kathedrale: `room-nave` …, `cathedral`, `saint`) · Galerie (`?scene=gallery`, Akt 2: `&act=2`, Shot `gallery2`) | `app/scenarios.ts`, `app/roomScenarios.ts`, `app/heroScenarios.ts`, `app/craftScenarios.ts`, `app/cathedralScenarios.ts`, `app/eliteScenarios.ts` (`elite-armor`, `elite-burst`, `unique-wave`), `app/coreScenarios.ts` (Kern: `core`, `extinct`, `extinct-eclipse`, `crown`, `crown-end` …) · `app/gallery.ts` |
+| Screenshot-Szenen (Räume: `room-*`, Heldenaufstieg, Handwerk, Kathedrale: `room-nave` …, `cathedral`, `saint`) · Galerie (`?scene=gallery`, Akt 2: `&act=2`, Shot `gallery2`) | `app/scenarios.ts`, `app/roomScenarios.ts`, `app/heroScenarios.ts`, `app/craftScenarios.ts`, `app/cathedralScenarios.ts`, `app/eliteScenarios.ts` (`elite-armor`, `elite-burst`, `unique-wave`), `app/coreScenarios.ts` (Kern: `core`, `extinct`, `extinct-eclipse`, `crown`, `crown-end` …), `app/shaftScenarios.ts` (`shaft`, `shaft-lift`, `shaft-board`) · `app/gallery.ts` |
 | Effekte aus Ereignissen | `render/fx.ts` (dazu `render/eliteFx.ts`, `render/uniqueFx.ts`, `render/coreFx.ts`) |
 | Frame-Orchestrierung, Lichter · Kamera (fest auf dem Helden) | `render/gameView.ts` · `render/cameraRig.ts` |
 | Eingabe → Absichten | `app/controller.ts` |

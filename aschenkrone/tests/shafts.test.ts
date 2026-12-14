@@ -9,6 +9,7 @@ import { NO_SHAFT_FX, moreLoot, shaftFx, shaftsOpen, startShaftRun } from '../sr
 import type { ShaftModId } from '../src/data/shafts';
 import { GLUT, LOOT } from '../src/data/balance';
 import { generateFloor } from '../src/world/dungeonGen';
+import { ENEMIES } from '../src/data/enemies';
 
 // V12: the Glutschächte below the throne – runs of endless floors that mix the acts, a boss every fifth floor,
 // their own depth and time.
@@ -63,9 +64,9 @@ describe('the Glutschächte (V12)', () => {
     }
   });
 
-  it('enemies start two levels above the throne and climb two a floor', () => {
-    expect(enemyLevelForFloor(16)).toBe(23);
-    expect([1, 2, 5, 10].map((d) => enemyLevelForFloor(shaftFloor(d)))).toEqual([25, 27, 33, 43]);
+  it('enemies start at the level of the core’s first floor and climb one a floor', () => {
+    expect(enemyLevelForFloor(13)).toBe(20);
+    expect([1, 2, 5, 10].map((d) => enemyLevelForFloor(shaftFloor(d)))).toEqual([20, 21, 24, 29]);
   });
 
   it('every shaft floor can be built: a lift down on ordinary floors, an arena and a boss on every fifth', () => {
@@ -91,7 +92,7 @@ describe('the Glutschächte (V12)', () => {
     expect(g.progress.shaft).toMatchObject({ run: 1, depth: 1, best: 1 });
     expect(g.objects.some((o) => o.kind === 'page')).toBe(false);
     expect(g.mods.length).toBe(1);
-    expect(g.enemies.every((e) => e.level === 25)).toBe(true);
+    expect(g.enemies.every((e) => e.level === 20)).toBe(true);
     for (const e of g.enemies) e.alive = false;
     step(g, 2);
     g.startFloor(g.floor + 1);
@@ -140,6 +141,15 @@ describe('the Glutschächte (V12)', () => {
     expect(lives.grubenvogt / ref).toBeLessThan(1.2);
     expect(lives.wachsheilige / ref).toBeGreaterThan(0.8);
     expect(lives.wachsheilige / ref).toBeLessThan(1.2);
+  });
+
+  it('glass angels and bell carriers hit softer in the shafts than on the cathedral’s floors', () => {
+    const g = broken();
+    const above = g.spawnEnemy('glasengel', 0, 0, 20).dmg;
+    startShaftRun(g);
+    const below = g.spawnEnemy('glasengel', 0, 0, 20).dmg / g.shaftFx.dmg;
+    expect(below / above).toBeCloseTo(SHAFT.foeScale.glasengel!.dmg);
+    expect(g.spawnEnemy('aschling', 0, 0, 20).dmg / g.shaftFx.dmg).toBeCloseTo(ENEMIES.aschling.dmg * Math.pow(1.15, 19));
   });
 
   it('the save keeps the shafts and a way back into the current run', () => {
