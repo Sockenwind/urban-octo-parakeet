@@ -8,6 +8,7 @@ import { currentQuest, questComplete, questProgress } from '../game/quests';
 import { hex } from '../art/palette';
 import { skillCooldown } from '../items/stats';
 import { freePoints } from '../game/talents';
+import { clockText } from '../i18n/deShafts';
 
 const VIAL = `
 <svg viewBox="0 0 100 120" class="vial-svg">
@@ -78,6 +79,9 @@ export class Hud {
   private shardsShown = -1;
   private questEl!: HTMLDivElement;
   private questShown = '';
+  /** in the shafts: the run's clock and the floor's modifiers (rewritten once a second) */
+  private shaftEl!: HTMLDivElement;
+  private shaftKey = -1;
   private enemyBar!: HTMLDivElement;
   /** what the enemy bar shows (rewritten only when it changes) */
   private barKey = '';
@@ -139,11 +143,22 @@ export class Hud {
     }
     this.top = document.createElement('div');
     this.top.className = 'hud-top';
-    this.top.innerHTML = `<div class="floor-label"></div><div class="shard-count"></div><div class="quest-track"></div><div class="enemy-bar"><div class="name"></div><div class="bar"><div class="fill"></div><div class="marks"></div></div><div class="affixes"></div></div>`;
+    this.top.innerHTML = `<div class="floor-label"></div><div class="shard-count"></div><div class="tracks"><div class="shaft-track"></div><div class="quest-track"></div></div><div class="enemy-bar"><div class="name"></div><div class="bar"><div class="fill"></div><div class="marks"></div></div><div class="affixes"></div></div>`;
     this.floorEl = this.top.querySelector('.floor-label')!;
     this.shardEl = this.top.querySelector('.shard-count')!;
     this.questEl = this.top.querySelector('.quest-track')!;
+    this.shaftEl = this.top.querySelector('.shaft-track')!;
     this.enemyBar = this.top.querySelector('.enemy-bar')!;
+  }
+
+  private shaftTrack(g: Game): void {
+    const key = g.inShaft ? g.floor * 1e7 + Math.floor(g.progress.shaft.clock) : 0;
+    if (key === this.shaftKey) return;
+    this.shaftKey = key;
+    this.shaftEl.style.display = key ? 'block' : 'none';
+    if (!key) return;
+    const S = T.shafts;
+    this.shaftEl.innerHTML = `<b>${S.clock(clockText(g.progress.shaft.clock))}</b>${g.mods.map((m) => `<span>${S.mods[m].name}</span>`).join('')}`;
   }
 
   /** Let a skill slot glow for a moment (just learned). */
@@ -221,6 +236,7 @@ export class Hud {
       this.shardsShown = h.shards;
       this.shardEl.innerHTML = `<span class="shard-icon"></span>${T.shardsAmount(h.shards)}`;
     }
+    this.shaftTrack(g);
     const quest = questLine(g);
     if (quest !== this.questShown) {
       this.questShown = quest;

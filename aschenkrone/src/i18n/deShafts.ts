@@ -20,8 +20,13 @@ export const SHAFT_TEXTS = {
   start: 'Hinab in die Glutschächte (neuer Abstieg)',
   hubText: 'Unter dem Thron gähnen die Glutschächte. Wie tief trägt dich das Seil?',
   board: 'Bestenliste der Glutschächte',
-  /** on arrival on a shaft floor, under its title */
-  arrive: (mods: string) => `Es lastet auf dieser Ebene: ${mods}`,
+  /** the acts' floors, one step further in */
+  acts: 'Zu einer Ebene der drei Akte',
+  back: 'Zurück',
+  /** on arrival on a shaft floor, one line per modifier under its title */
+  modLine: (name: string, text: string) => `${name}: ${text}`,
+  /** the lift at the end of a shaft floor tells what weighs on the next one */
+  below: (mods: string) => `Der Korb ächzt am Seil. Darunter lastet: ${mods}.`,
   bossDown: 'Der Weg hinab ist frei.',
   /** HUD under the floor's name */
   clock: (t: string) => `Abstieg ${t}`,
@@ -37,13 +42,16 @@ export const SHAFT_TEXTS = {
   } as Record<ShaftModId, { name: string; text: string }>,
   leaderboard: {
     title: 'Bestenliste der Glutschächte',
+    /** title screen and pause menu */
+    button: 'Bestenliste',
     intro: 'Die tiefsten Abstiege, bei gleicher Tiefe die schnellsten.',
+    rank: 'Platz',
     depth: 'Tiefe',
     time: 'Zeit',
     level: 'Stufe',
     date: 'Datum',
     empty: 'Noch kein Abstieg in die Glutschächte.',
-    close: 'Schließen',
+    close: 'Zurück',
     current: 'dieser Abstieg',
   },
 };

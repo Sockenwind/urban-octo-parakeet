@@ -1,4 +1,4 @@
-import { SWIFT_BOSS_MINUTES, type AchievementId } from '../data/achievements';
+import { SWIFT_BOSS_MINUTES, SWIFT_SHAFT, type AchievementId } from '../data/achievements';
 
 // Achievement texts. `desc` gets the goal from data/achievements.ts, so numbers never drift apart.
 
@@ -49,6 +49,11 @@ export const ACHIEVEMENT_TEXTS: Record<AchievementId, { name: string; desc: (goa
   ungebrochen: { name: 'Ungebrochen', desc: () => 'Besiege den Erloschenen, ohne in diesem Spiel ein einziges Mal zu fallen.' },
   neueSonne: { name: 'Die neue Sonne', desc: () => 'Setze dir die Aschenkrone auf.' },
   kronenbrecher: { name: 'Kronenbrecher', desc: () => 'Zerbrich die Aschenkrone.' },
+  schachtgaenger: { name: 'Schachtgänger', desc: (n) => `Erreiche in einem Abstieg Glutschacht ${n}.` },
+  tiefeSchaechte: { name: 'Tiefe Schächte', desc: (n) => `Erreiche in einem Abstieg Glutschacht ${n}.` },
+  bodenlos: { name: 'Bodenlos', desc: (n) => `Erreiche in einem Abstieg Glutschacht ${n}.` },
+  schachtjaeger: { name: 'Schachtjäger', desc: (n) => `Besiege ${n} Bosse in den Glutschächten.` },
+  rasenderAbstieg: { name: 'Rasender Abstieg', desc: () => `Erreiche Glutschacht ${SWIFT_SHAFT.depth} in höchstens ${SWIFT_SHAFT.minutes} Minuten.` },
 };
 
 export const ACHIEVEMENT_UI = {

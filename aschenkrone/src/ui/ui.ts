@@ -196,7 +196,9 @@ export class Ui {
         this.closeShop();
         if (e.floor === 0) this.messages.show(T.hub.arrive, 'big');
         else this.messages.show(g.layout.arena ? T.bossFloor[g.act] : T.floorTitle(T.zones[g.layout.zone], e.floor), 'big');
+        for (const m of g.mods) this.messages.show(T.shafts.modLine(T.shafts.mods[m].name, T.shafts.mods[m].text), 'warn');
       }),
+      on('shaftBoss', () => this.messages.show(T.shafts.bossDown, 'big')),
       on('brazierLit', (e) => {
         if (!e.arena) this.messages.show(T.brazierLit);
       }),

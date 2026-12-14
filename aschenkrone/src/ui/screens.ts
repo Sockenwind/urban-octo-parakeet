@@ -9,6 +9,12 @@ function fmtTime(s: number): string {
   return `${m}:${String(r).padStart(2, '0')}`;
 }
 
+/** A button on the title screen that opens a list over it. */
+export interface TitleList {
+  label: string;
+  list: (onBack: () => void) => HTMLElement;
+}
+
 /** Full-screen overlays: title, death, victory, pause, floor transition. */
 export class Screens {
   readonly el: HTMLDivElement;
@@ -51,7 +57,7 @@ export class Screens {
    * "continue" (also a click anywhere) and "new game" (asks once for confirmation).
    */
   title(
-    opts: { summary?: string; achievements?: { label: string; list: (onBack: () => void) => HTMLElement } },
+    opts: { summary?: string; achievements?: TitleList; board?: TitleList },
     onStart: (choice: 'start' | 'continue' | 'new' | 'intro') => void,
   ): void {
     const hasSave = !!opts.summary;
@@ -72,6 +78,7 @@ export class Screens {
        <div class="title-extra">
          <button class="btn intro-btn">${T.intro.replay}</button>
          ${opts.achievements ? `<button class="btn ach-btn">${opts.achievements.label}</button>` : ''}
+         ${opts.board ? `<button class="btn board-btn">${opts.board.label}</button>` : ''}
        </div>`,
     );
     let done = false;
@@ -89,11 +96,14 @@ export class Screens {
       });
     };
     btn('.intro-btn', () => go('intro'));
-    btn('.ach-btn', () => {
-      if (!opts.achievements || d.querySelector('.ach-list')) return;
-      const list = opts.achievements.list(() => list.remove());
+    // achievements and leaderboard open over the title (both are an `.ach-list`)
+    const open = (o?: TitleList) => {
+      if (!o || d.querySelector('.ach-list')) return;
+      const list = o.list(() => list.remove());
       d.appendChild(list);
-    });
+    };
+    btn('.ach-btn', () => open(opts.achievements));
+    btn('.board-btn', () => open(opts.board));
     btn('.continue-btn', () => go('continue'));
     let confirm = false;
     btn('.new-btn', (b) => {

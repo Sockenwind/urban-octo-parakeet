@@ -6,6 +6,7 @@ import { deliverPages, undelivered } from '../game/journal';
 import { acceptQuest, currentQuest, questComplete, turnInQuest } from '../game/quests';
 import { resetTalents } from '../game/talents';
 import { shaftsOpen, startShaftRun } from '../game/shafts';
+import { shaftDepth, shaftMods } from '../data/shafts';
 import { respecCost, spentPoints } from '../data/talents';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
@@ -15,6 +16,8 @@ import type { Ui } from '../ui/ui';
 export interface Traveler {
   /** Fade out, run `go` in the dark, fade in (plays the lift sound). */
   travel(text: string, go: () => void): void;
+  /** The leaderboard of the Glutschächte over the game; `back` when it closes. */
+  showBoard(back: () => void): void;
 }
 
 /** Conversations in the settlement and the travel choices at the lift and at lit braziers. */
@@ -41,8 +44,16 @@ export class HubFlow {
     if (p) opts.push({ label: T.lift.portal(p.floor), action: () => this.host.travel(T.descend, () => g.useWaypoint(p.floor, true)) });
     // after the broken crown the shafts below the throne: every trip a new run from their first floor
     const shafts = shaftsOpen(g);
-    if (shafts) opts.push({ label: T.shafts.start, action: () => this.host.travel(T.descend, () => startShaftRun(g)) });
-    for (const n of waypointsUpTo(g.progress.maxFloor).reverse()) opts.push({ label: T.lift.floor(n, T.zones[floorDef(n).zone]), action: () => this.host.travel(T.descend, () => g.useWaypoint(n)) });
+    const floors = waypointsUpTo(g.progress.maxFloor)
+      .reverse()
+      .map((n): DialogOption => ({ label: T.lift.floor(n, T.zones[floorDef(n).zone]), action: () => this.host.travel(T.descend, () => g.useWaypoint(n)) }));
+    if (shafts) {
+      // the acts' floors move one step back, so that every answer keeps its number key
+      opts.push({ label: T.shafts.start, action: () => this.host.travel(T.descend, () => startShaftRun(g)) });
+      opts.push({ label: T.shafts.board, action: () => this.host.showBoard(() => this.hubLift(g)) });
+      const back = { label: T.shafts.back, keep: true, action: () => this.hubLift(g) };
+      opts.push({ label: T.shafts.acts, keep: true, action: () => this.ui.dialog.show({ name: T.lift.name, text: T.lift.hubText, options: [...floors, back] }) });
+    } else opts.push(...floors);
     opts.push(this.stay());
     this.ui.dialog.show({ name: T.lift.name, text: shafts ? T.shafts.hubText : T.lift.hubText, options: opts });
   }
@@ -54,7 +65,8 @@ export class HubFlow {
     if (next <= g.lastFloor || g.inShaft) opts.push({ label: T.lift.deeper(next), action: () => this.host.travel(T.descend, () => g.startFloor(next)) });
     opts.push({ label: T.lift.up, action: () => this.host.travel(T.ascend, () => g.startHub('lift')) });
     opts.push(this.stay());
-    this.ui.dialog.show({ name: T.lift.name, text: T.lift.mineText, options: opts });
+    const below = g.inShaft ? shaftMods(g.seed, g.progress.shaft.run, shaftDepth(next)).map((m) => `${T.shafts.mods[m].name} (${T.shafts.mods[m].text})`) : [];
+    this.ui.dialog.show({ name: T.lift.name, text: below.length ? T.shafts.below(below.join(', ')) : T.lift.mineText, options: opts });
   }
 
   private brazier(g: Game, id: number): void {

@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, STAT_IDS, SWIFT_BOSS_MINUTES, type AchievementDef, type AchievementId, type StatId } from '../data/achievements';
+import { ACHIEVEMENTS, STAT_IDS, SWIFT_BOSS_MINUTES, SWIFT_SHAFT, type AchievementDef, type AchievementId, type StatId } from '../data/achievements';
 import { pageAct } from '../data/pages';
 import { ACT1_QUESTS, ACT2_QUESTS } from '../data/quests';
 import { TALENTS } from '../data/talents';
@@ -118,6 +118,11 @@ export class Achievements {
       on('bastion', () => this.add('bastion')),
       on('brazierBlast', () => this.add('blasts')),
       on('crownChoice', (e) => this.add(e.ending === 'worn' ? 'crownWorn' : 'crownBroken')),
+      on('shaftDepth', (e) => {
+        this.reach('shaftDepth', e.depth);
+        if (e.depth === SWIFT_SHAFT.depth && e.time <= SWIFT_SHAFT.minutes * 60) this.add('swiftShaft');
+      }),
+      on('shaftBoss', () => this.add('shaftBosses')),
       on('victory', (e) => {
         // the pit warden's achievements (ids stay as they are); acts 2 and 3 have their own
         if (e.act === 3) {
@@ -151,6 +156,8 @@ export class Achievements {
     if (g.progress.saintKilled) this.reach('saintKills', 1);
     if (g.progress.kingKilled) this.reach('kingKills', 1);
     if (g.progress.ending) this.reach(g.progress.ending === 'worn' ? 'crownWorn' : 'crownBroken', 1);
+    this.reach('shaftDepth', g.progress.shaft.best);
+    this.reach('shaftBosses', g.progress.shaft.bosses);
     this.quiet = false;
   }
 

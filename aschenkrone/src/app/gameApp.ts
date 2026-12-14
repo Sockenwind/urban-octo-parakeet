@@ -19,6 +19,8 @@ import { KEYS, storage } from '../platform/storage';
 import { fmtTime } from '../ui/screens';
 import { AchievementStore } from './achievementStore';
 import { buildAchievementList } from '../ui/achievements';
+import { buildLeaderboard } from '../ui/leaderboard';
+import { LeaderboardStore } from './leaderboardStore';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { actStart, nextAct } from '../data/floors';
 import { releaseFigures } from '../art/figures';
@@ -39,6 +41,8 @@ export class GameApp {
   readonly slot: SaveSlot;
   /** profile-wide achievements (persisted like the save game, i.e. not for debug/test starts) */
   readonly achievements: AchievementStore;
+  /** profile-wide leaderboard of the Glutschächte */
+  readonly board: LeaderboardStore;
   private loaded: SaveData | null = null;
   private brokenSave = false;
   private readonly hubFlow: HubFlow;
@@ -71,6 +75,7 @@ export class GameApp {
     // debug/test starts (?seed, ?floor, ?debug) neither load nor overwrite the save game
     this.slot = new SaveSlot(cfg.seed === null && cfg.floor === null && !cfg.debug);
     this.achievements = new AchievementStore(this.slot.enabled);
+    this.board = new LeaderboardStore(this.slot.enabled);
     const loaded = this.slot.load();
     this.loaded = loaded.data;
     this.brokenSave = loaded.broken;
@@ -100,6 +105,7 @@ export class GameApp {
     if (save) applyPortal(g, save);
     // first, so that the victory screen already counts the achievements the pit warden unlocks
     this.achievements.ach.attach(g);
+    this.board.attach(g);
     this.view.attach(g);
     this.ui.attach(g);
     this.gameAudio.attach(g);
@@ -150,7 +156,8 @@ export class GameApp {
     const s = this.loaded;
     const summary = s ? T.titleMenu.summary(s.hero.level, T.titleMenu.depth(s.progress.maxFloor), fmtTime(s.stats.time)) : undefined;
     const achievements = { label: this.achLabel(), list: (back: () => void) => buildAchievementList(this.achievements.ach, back) };
-    this.ui.screens.title({ summary, achievements }, async (choice) => {
+    const board = this.board.entries.length ? { label: T.shafts.leaderboard.button, list: (back: () => void) => this.boardList(back) } : undefined;
+    this.ui.screens.title({ summary, achievements, board }, async (choice) => {
       // audio needs the click as user gesture; wait briefly so the intro starts with sound. Meanwhile the figures
       // built behind the title get their bodies.
       await Promise.all([Promise.race([this.audio.start().catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]), releaseFigures()]);
@@ -226,6 +233,7 @@ export class GameApp {
           label: this.achLabel(),
           open: () => this.ui.screens.pause(buildAchievementList(this.achievements.ach, () => this.reopenPause()), T.achievements.title),
         },
+        board: this.board.entries.length ? { label: T.shafts.leaderboard.button, open: () => this.ui.screens.pause(this.boardList(() => this.reopenPause()), T.shafts.leaderboard.title) } : undefined,
         restart: () => {
           this.paused = false;
           this.ui.screens.hide();
@@ -233,6 +241,22 @@ export class GameApp {
         },
       }),
     );
+  }
+
+  private boardList(back: () => void): HTMLElement {
+    return buildLeaderboard(this.board.entries, this.board.current(this.game), back);
+  }
+
+  /** The leaderboard from the lift in the settlement: the game waits behind it, `back` returns to the lift. */
+  showBoard(back: () => void): void {
+    if (this.paused || this.ui.screens.kind !== 'none') return;
+    this.paused = true;
+    const close = () => {
+      this.paused = false;
+      this.ui.screens.hide();
+      back();
+    };
+    this.ui.screens.pause(this.boardList(close), T.shafts.leaderboard.title);
   }
 
   private achLabel(): string {

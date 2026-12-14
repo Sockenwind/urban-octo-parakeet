@@ -43,7 +43,11 @@ export type StatId =
   | 'kingKills'
   | 'kingFlawless'
   | 'crownWorn'
-  | 'crownBroken';
+  | 'crownBroken'
+  // the Glutschächte (V12)
+  | 'shaftDepth'
+  | 'shaftBosses'
+  | 'swiftShaft';
 
 /** `count`: events add up across all games. `max`: the highest value seen in any one game. */
 export const STATS: Record<StatId, 'count' | 'max'> = {
@@ -84,12 +88,18 @@ export const STATS: Record<StatId, 'count' | 'max'> = {
   kingFlawless: 'count',
   crownWorn: 'count',
   crownBroken: 'count',
+  shaftDepth: 'max',
+  shaftBosses: 'count',
+  swiftShaft: 'count',
 };
 
 export const STAT_IDS = Object.keys(STATS) as StatId[];
 
 /** "Eilige Schicht": the pit warden within this much play time (minutes, the save game's clock). */
 export const SWIFT_BOSS_MINUTES = 45;
+
+/** "Rasender Abstieg": this shaft floor within this many minutes on the run's clock. */
+export const SWIFT_SHAFT = { depth: 5, minutes: 15 };
 
 export type AchievementId =
   | 'ersteAsche'
@@ -137,7 +147,12 @@ export type AchievementId =
   | 'erloschen'
   | 'ungebrochen'
   | 'neueSonne'
-  | 'kronenbrecher';
+  | 'kronenbrecher'
+  | 'schachtgaenger'
+  | 'tiefeSchaechte'
+  | 'bodenlos'
+  | 'schachtjaeger'
+  | 'rasenderAbstieg';
 
 export interface AchievementDef {
   id: AchievementId;
@@ -204,6 +219,12 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   a('ungebrochen', 'kingFlawless', 1),
   a('neueSonne', 'crownWorn', 1, true),
   a('kronenbrecher', 'crownBroken', 1, true),
+  // the Glutschächte: depth of one run, bosses below, a fast run
+  a('schachtgaenger', 'shaftDepth', 5),
+  a('tiefeSchaechte', 'shaftDepth', 10),
+  a('bodenlos', 'shaftDepth', 20),
+  a('schachtjaeger', 'shaftBosses', 3),
+  a('rasenderAbstieg', 'swiftShaft', 1),
 ];
 
 export const ACHIEVEMENT_BY_ID = Object.fromEntries(ACHIEVEMENTS.map((d) => [d.id, d])) as Record<AchievementId, AchievementDef>;
