@@ -14,17 +14,17 @@ interface Diff {
   label: string;
   v: number;
   digits: number;
-  unit: string;
+  pct?: boolean;
   invert?: boolean;
 }
 
 /** The comparison sums up what changes, in the few values that matter most – the affixes are listed above it. */
 function statDiffs(a: HeroStats, b: HeroStats): Diff[] {
   const out: Diff[] = [
-    { label: T.charStats.dps, v: estimateDps(b) - estimateDps(a), digits: 1, unit: '' },
-    { label: T.charStats.life, v: b.maxHp - a.maxHp, digits: 0, unit: '' },
-    { label: T.charStats.armor, v: b.armor - a.armor, digits: 0, unit: '' },
-    { label: T.charStats.block, v: (b.block - a.block) * 100, digits: 0, unit: ' %' },
+    { label: T.charStats.dps, v: estimateDps(b) - estimateDps(a), digits: 1 },
+    { label: T.charStats.life, v: b.maxHp - a.maxHp, digits: 0 },
+    { label: T.charStats.armor, v: b.armor - a.armor, digits: 0 },
+    { label: T.charStats.block, v: (b.block - a.block) * 100, digits: 0, pct: true },
   ];
   return out.filter((d) => Math.abs(d.v) >= (d.digits ? 0.05 : 0.5));
 }
@@ -64,7 +64,7 @@ export function itemHtml(item: Item, hero: Hero | null, equipped = false, extra 
         lines.push(`<div class="tt-sep"></div><div class="tt-cmp-title">${T.compare}${cur ? ` (${cur.name})` : ''}</div>`);
         for (const d of diffs) {
           const good = d.invert ? d.v < 0 : d.v > 0;
-          lines.push(`<div class="tt-cmp ${good ? 'up' : 'down'}">${d.v > 0 ? '+' : '−'}${fmt(Math.abs(d.v), d.digits)}${d.unit} ${d.label}</div>`);
+          lines.push(`<div class="tt-cmp ${good ? 'up' : 'down'}">${d.v > 0 ? '+' : '−'}${(d.pct ? T.pct : fmt)(Math.abs(d.v), d.digits)} ${d.label}</div>`);
         }
       }
     }

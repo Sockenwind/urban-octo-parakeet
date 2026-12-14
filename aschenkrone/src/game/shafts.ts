@@ -69,7 +69,7 @@ export function moreLoot(g: Game, n: number): number {
   return Math.floor(x) + (g.rng.loot.chance(x - Math.floor(x)) ? 1 : 0);
 }
 
-/** The shafts are open once the crown lies broken (KONZEPT 3: wearing it leads to New Game+ instead). */
+/** The shafts are open once the crown lies broken (KONZEPT 3). Whoever wore it can beat the king again and choose anew. */
 export function shaftsOpen(g: Game): boolean {
   return g.progress.ending === 'broken';
 }

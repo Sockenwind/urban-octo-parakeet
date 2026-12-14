@@ -4,6 +4,8 @@ Spielbarer Prototyp eines düsteren Action-RPGs für den Browser. **Code, 3D-Mod
 
 Das Spiel beginnt in der Bergsiedlung **Letzte Flamme**: Händlerin, Schmiedin, Lampenmacher und Chronistin, in der Mitte die große Feuerschale. Der Förderkorb führt hinab in sechs prozedural erzeugte Ebenen der Salzminen (obere Stollen, Salzkavernen, tiefe Sohle) und zum Bosskampf gegen den Grubenvogt. Hinter seiner Halle beginnt **Akt 2**: sechs Ebenen der versunkenen Sonnenkathedrale (Vorhalle, versunkenes Schiff, Wachschor) mit Marmor, Buntglas und Wachs, bis zur Wachsheiligen am Altar. Unter dem Altar führt **Akt 3** in den Kern: vier Ebenen aus Obsidian und erstarrter Glut (Obsidianschlote, Sonnenherz) bis zum Thron des Erloschenen. Wer ihn besiegt, entscheidet über die Aschenkrone: tragen oder zerbrechen. Unterwegs liegen die Tagebuchseiten des verschollenen Hauers Jost, der Novizin Agnes und der Laternenträgerin Mareike, und die Chronistin vergibt Aufträge. Der Aschenritter lernt seine Fertigkeiten Stufe um Stufe, verteilt Talentpunkte in drei Zweigen und findet Glutrunen, die seine Fertigkeiten verändern. Die Schmiedin Brann zerlegt Beute und schmiedet einzelne Eigenschaften neu, der Lampenmacher Oswin setzt Fassungen in die Laterne. Die Kernmechanik heißt **Glut = Mana = Licht**: Jede Fertigkeit verbraucht Glut und lässt die Laterne dunkler brennen. Im Dunkeln sieht man von den Gegnern nur noch die Augen, und es kommt Schattenbrut.
 
+**Sprachen:** Deutsch und Englisch. Das Spiel startet in der Sprache des Systems (sonst Englisch) und lässt sich auf dem Titel oben rechts oder im Pausenmenü umschalten; die Wahl wird gemerkt.
+
 Konzept: [`docs/KONZEPT.md`](docs/KONZEPT.md) · Auftrag: [`docs/PROTOTYP-PROMPT.md`](docs/PROTOTYP-PROMPT.md) · Abweichungen: [`docs/ENTSCHEIDUNGEN.md`](docs/ENTSCHEIDUNGEN.md)
 
 | Kampf | Dämmer | Flammenwirbel |
@@ -134,6 +136,7 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `?debug=1` | Overlay mit FPS, Draw Calls, Glut, Seed. Tasten: **G** Gottmodus · **L** Beute aller Seltenheiten · **K** alle Gegner töten · **N** nächste Ebene · **H** zur Siedlung · **F** Flussfeld anzeigen · **+/−** Glut ändern |
 | `?scene=intro` | nur das Intro ansehen (`&capture=1`: Modus für das Video-Rendering) |
 | `?intro=0` / `?intro=1` | Intro nie / immer zeigen (Standard: nur beim ersten Start) |
+| `?lang=de` / `?lang=en` | Sprache für diesen Aufruf (Standard: die gespeicherte Wahl, sonst die Systemsprache) |
 | `?scene=gallery` | Galerie: alle Modelle und alle Item-Icons nebeneinander |
 | `?scene=gallery&weapons=1` | Waffenhaltung: jede Waffe im Stand, beim Ausholen und im Treffer (`&side=1` Seitenansicht, `&col=0…3` Nahaufnahme einer Waffe) |
 | `?shot=<name>` | deterministische Screenshot-Szene: `dungeon`, `combat`, `dark`, `skills`, `nova`, `loot`, `boss`, `hub`, `hub-forge`, `hub-shop`, `hub-talk`, `hub-lift`, Raumarten `room-storage`, `room-camp`, `room-carts`, `room-chapel`, `room-grotto`, `room-pillars`, `room-ossuary`, `room-collapsed`, Kathedrale `room-nave`, `room-pews`, `room-tombs`, `room-glass`, `room-wax`, `cathedral`, `saint`, Tagebuch `page`, `page-read`, `journal`, Heldenaufstieg `herobook`, `herobook-runes`, `rune`, `unlock`, Handwerk `forge`, `forge-offer`, `lamp`, `bench` (Entwicklung: `telegraph`, `cutaway`, `hub-hedda`, `hub-chronistin`) |
@@ -146,7 +149,7 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `npm run build` | statischer Build nach `dist/` |
 | `npm run typecheck` | TypeScript-Prüfung (strict) |
 | `npm test` | Unit-Tests (Vitest), inkl. Bot, der einen kompletten Lauf spielt |
-| `npm run shots [-- name …]` | Screenshot-Szenen per Playwright nach `shots/` (`-- --docs` schreibt zusätzlich JPEGs nach `docs/bilder/`) |
+| `npm run shots [-- name …]` | Screenshot-Szenen per Playwright nach `shots/` (`-- --docs` schreibt zusätzlich JPEGs nach `docs/bilder/`, `-- --lang=en` nimmt die Szenen auf Englisch als `<name>-en.png` auf) |
 | `npm run smoke` | Smoke-Test im Headless-Browser: Start, 10 s Eingaben, Audio-Pegel, Förderkorb |
 | `node e2e/potion.mjs` | Regressionstest: Q trinkt einen Trank, egal wo die Maus steht (nach `npm run build`) |
 | `npm run check:assets` | prüft: keine Asset-Dateien, keine externen URLs |
@@ -163,10 +166,11 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `node e2e/forge.mjs` | Test: Branns Esse (Amboss per Rechtsklick, Umschmieden mit Auswahl, Zerlegen) und Oswins Fassungen |
 | `node e2e/music.mjs [--samples]` | Test: Pegel jeder Stimmung, Siedlung → Mine, Trommeln bei jagenden Gegnern und danach aus, Musikregler. `--samples` schreibt Hörproben (MP3, mit ffmpeg) nach `shots/` |
 | `node e2e/achievements.mjs` | Test: Erfolge auf dem Titel und im Pausenmenü, Einblendung beim ersten Kill, Speicherung im Profil über ein Neuladen hinweg |
-| `node e2e/layout.mjs` | Test: Titel, Intro-Titel und Knöpfe passen ins Fenster (Telefon hoch und quer, Steam Deck) |
+| `node e2e/layout.mjs` | Test: Titel, Intro-Titel, Knöpfe, Kronenwahl und Glutschacht-Fenster passen ins Fenster (Telefon hoch und quer, Steam Deck), auf Deutsch und Englisch |
+| `node e2e/language.mjs` | Test: Start in der Browsersprache, Wechsel auf dem Titel (neu laden, gemerkt), Wechsel im Pausenmenü mitten im Spiel (Spielstand bleibt, Namen in der neuen Sprache) |
 | `node e2e/act2.mjs` | Test: Sieg über den Grubenvogt führt hinab zur Sonnenkathedrale (Ebene 7), Sieg über die Wachsheilige beendet Akt 2, Tagebuch mit beiden Akten |
 | `node e2e/shield.mjs` | Test: Startschild blockt, ein Zweihandhammer legt den Schild ins Inventar, ein Schild daneben wird abgelehnt, Tooltips und Charakterbogen zeigen es |
-| `npm run e2e` | Build und alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank, Akt 2, Schild) |
+| `npm run e2e` | Build und alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Sprache, Trank, Akt 2, Schild, Glutschächte) |
 | `npm run check` | Typprüfung + Tests + Build + Asset-Prüfung |
 
 Für `shots` und `smoke` braucht Playwright einen Chromium (`npx playwright install chromium`, falls noch keiner installiert ist).
@@ -187,7 +191,7 @@ src/
 ├─ audio/         Klangrezepte (WebAudio), Mixer, generative Musik, Atmosphäre je Ort, Ereignis-Bindung
 ├─ cutscene/      Intro: Sets (Himmel, Berge, Dorf, Mine), Regie, Untertitel, Soundtrack
 ├─ ui/            HUD, Inventar, Tooltips, Charakter, Minikarte, Bildschirme, Schadenszahlen, Gespräche, Händler, Esse, Werkbank
-└─ i18n/          alle sichtbaren Texte (de.ts; Geschichte in deStory.ts, Talente/Runen in deHero.ts, Schmiede/Fassungen in deCraft.ts, Erfolge in deAchievements.ts, Glutgeschmiedete in deItems.ts)
+└─ i18n/          alle sichtbaren Texte: `T` aus index.ts; Deutsch in de.ts (Geschichte in deStory.ts, Talente/Runen in deHero.ts, Schmiede/Fassungen in deCraft.ts, Erfolge in deAchievements.ts, Glutgeschmiedete in deItems.ts, Siedlung in deNpcs.ts, Glutschächte in deShafts.ts), Englisch ebenso in en*.ts
 ```
 
 **Prinzipien**
@@ -199,6 +203,8 @@ src/
 - **Grafik aus Code:** Figuren sind modelliert: Je Gelenk verschmelzen facettierte Formen (Signed Distance Fields) zu einem geschlossenen Teil, werden vernetzt, vereinfacht und je Fläche schattiert; alle Teile bilden ein `SkinnedMesh` (ein Draw Call pro Figur). Vernetzt wird beim Laden in Workern. Requisiten bestehen aus Grundkörpern, pro Gelenk zu einer Geometrie mit Vertexfarben zusammengeführt. Ein gemeinsames Figurenmaterial liefert Flat Shading, Leuchten pro Vertex, Treffer-Blitz, Dunkelheit und Dissolve. Es gibt genau 8 Punktlichter, die verliehen statt erzeugt werden.
 
 ## Inhalte hinzufügen
+
+Jeder neue Text gehört in die deutsche **und** die englische Datei (`de*.ts` und `en*.ts` mit gleichem Namen); fehlt ein Schlüssel, meldet `npm run typecheck` ihn.
 
 **Gegner**
 1. `src/data/enemies.ts`: Eintrag in `ENEMIES` (Werte, Verhalten `melee`/`ranged`/`shadow`, Angriff mit optionalem Telegraph oder Projektil). Typ in `EnemyTypeId` ergänzen.

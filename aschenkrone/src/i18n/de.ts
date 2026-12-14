@@ -19,6 +19,8 @@ export const DE = {
   language: { label: 'Sprache', de: 'Deutsch', en: 'English' },
   /** a number with a decimal comma */
   num: (v: number, digits = 0): string => v.toFixed(digits).replace('.', ','),
+  /** a percentage: German puts a space before the sign */
+  pct: (v: number, digits = 0): string => `${v.toFixed(digits).replace('.', ',')} %`,
   /** a day: 14.12.2026 */
   date: (d: Date): string => `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`,
   clickToStart: 'Klicke, um zu beginnen',

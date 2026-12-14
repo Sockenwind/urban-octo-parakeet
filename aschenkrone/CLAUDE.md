@@ -10,7 +10,8 @@ Das Spiel wird erst fertig gebaut und soll danach auf Steam erscheinen. Für **j
 - Persistentes nur über `src/platform/storage.ts`, nie direkt über `localStorage`.
 - Eingaben als Aktionen; nichts darf nur per Hover erreichbar sein (Gamepad kommt später).
 - UI muss bei 1280×800 (Steam Deck) lesbar sein.
-- Alle Texte in `i18n/de.ts` (lange Geschichtstexte in `i18n/deStory.ts`, Talente und Runen in `i18n/deHero.ts`, Schmiede und Fassungen in `i18n/deCraft.ts`, Erfolge in `i18n/deAchievements.ts`, glutgeschmiedete Gegenstände und Grundtypen in `i18n/deItems.ts`, Gespräche der Siedlung in `i18n/deNpcs.ts`, Glutschächte in `i18n/deShafts.ts`, eingebunden in `T`).
+- Alle Texte in `i18n/de.ts` (lange Geschichtstexte in `i18n/deStory.ts`, Talente und Runen in `i18n/deHero.ts`, Schmiede und Fassungen in `i18n/deCraft.ts`, Erfolge in `i18n/deAchievements.ts`, glutgeschmiedete Gegenstände und Grundtypen in `i18n/deItems.ts`, Gespräche der Siedlung in `i18n/deNpcs.ts`, Glutschächte in `i18n/deShafts.ts`), **jeder auch auf Englisch** in der gleichnamigen `i18n/en*.ts` (der Typ `Texts` meldet fehlende Schlüssel). Importiert wird `T` aus `i18n` (`i18n/index.ts`), nie aus `de.ts`. `T` nie beim Laden eines Moduls auswerten (der Test sucht danach), Zahlen und Prozente über `T.num`/`T.pct`, Gegenstandsnamen nur über `itemName` (ENTSCHEIDUNGEN 79–80).
+- Neue Fenster und längere Texte auch auf Englisch ansehen: `npm run shots -- <Szenen> --lang=en` schreibt `shots/<name>-en.png`.
 - Erfolge als Daten (`data/achievements.ts`), ausgelöst über Ereignisse; IDs nie umbenennen.
 - Neue Texte und Fenster auch bei kleinen Fenstern prüfen (`node e2e/layout.mjs`).
 
@@ -21,9 +22,9 @@ Der nächste offene Meilenstein steht in `docs/FAHRPLAN.md`.
 ```bash
 npm run dev            # Entwicklungsserver
 npm run check          # typecheck + test + build + check:assets  → vor jedem Commit grün
-npm run shots          # alle Screenshot-Szenen nach shots/ (oder: npm run shots -- combat boss)
+npm run shots          # alle Screenshot-Szenen nach shots/ (oder: npm run shots -- combat boss; auf Englisch: -- --lang=en)
 npm run smoke          # Headless-Smoke-Test (Start, Eingaben, Audio, Förderkorb)
-npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank, Akt 2, Schild, Glutschächte)
+npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Sprache, Trank, Akt 2, Schild, Glutschächte)
 npm run sim            # Balancing-Bot über mehrere Seeds durch alle drei Akte (-- --sloppy = schwacher Spieler, --act1 / --act2, --nocraft / --noshop), meldet Tode je Ebene und Erfolge
 npm run sim:shafts     # Bot in den Glutschächten: Helden vom Ende von Akt 3 (einmal gespielt, in .sim-heroes/), -- --minutes=60 --giveup=6 --why --fresh --seed=7
 npm run tune           # Schwierigkeit: normaler + nachlässiger Bot unter mehreren Einstellungen (-- --cfg='[{"name":"x","dmg":1.1}]')
@@ -39,7 +40,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 3. **Laufzeit-Abhängigkeit nur `three`.** Kein UI-Framework: HUD und Menüs sind HTML/CSS (`src/ui/styles.css`).
 4. **`src/world`, `src/game`, `src/combat`, `src/items` importieren kein three.js.** Die Darstellung reagiert auf Ereignisse von `game.bus`.
 5. **Zufall, der die Welt oder Beute bestimmt, kommt aus `Rng`** (`game.rng.*`). `Math.random` nur für Kosmetik (Partikel, Tonhöhe).
-6. **Bezeichner und Kommentare auf Englisch, sichtbare Texte auf Deutsch** in `src/i18n/de.ts`.
+6. **Bezeichner und Kommentare auf Englisch, sichtbare Texte auf Deutsch und Englisch** in `src/i18n/de*.ts` und `src/i18n/en*.ts`.
 7. **Inhalte datengetrieben** in `src/data/`. Module unter ~400 Zeilen halten.
 8. **Keine Allokationen pro Frame in heißen Pfaden:** Pools nutzen (Partikel, Sprites, Decals, Schadenszahlen, Gegner-Rigs).
 9. **Tastenkürzel nie an die Mausposition koppeln:** `inp.overUi` sperrt nur Maustasten, `ui.blocking` (Vollbild-Overlays) sperrt alles.
@@ -79,6 +80,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Händler: Preise, Sortiment · Fenster | `items/shop.ts`, `data/balance.ts` (`ECONOMY`, `potionPrice`) · `ui/shop.ts`, `ui/dialog.ts`, `ui/nameLabels.ts` |
 | Schmiede (Brann) und Fassungen (Oswin): Daten · Regeln · Spiellogik · Fenster · Texte | `data/crafting.ts`, `data/fittings.ts` · `items/forge.ts` · `game/crafting.ts` · `ui/forge.ts`, `ui/lamp.ts` · `i18n/deCraft.ts` |
 | Spielstand (Format, Migration) | `game/save.ts`, `app/saveSlot.ts` |
+| Sprachen: `T` und `setLang` · Startsprache, gespeicherte Wahl · Knöpfe (Titel, Pausenmenü) · Wechsel (speichern, neu laden) · Gegenstandsnamen aus Teilen · Tests | `i18n/index.ts`, `i18n/types.ts` · `platform/language.ts` · `ui/screens.ts` (`langButtons`), `ui/pauseMenu.ts` · `app/gameApp.ts` (`changeLang`) · `items/itemGen.ts` (`itemName`) · `tests/i18n.test.ts`, `e2e/language.mjs` |
 | Tagebuchseiten: Daten · Fundort · Aufheben/Abgabe · Fenster (J) · Texte | `data/pages.ts` · `world/pageSpot.ts` · `game/journal.ts` · `ui/journal.ts` · `i18n/deStory.ts` |
 | Aufträge der Chronistin: Kette · Fortschritt/Belohnung · Dialog · Tracker | `data/quests.ts` · `game/quests.ts` · `app/hubFlow.ts` (`chronicler`) · `ui/hud.ts`, `ui/journal.ts` |
 | Finale: Krone tragen oder zerbrechen (`chooseEnding`) · Fenster · Texte (Krone, Gespräche der Siedlung) | `game/places.ts` · `ui/screens.ts` (`crown`), `ui/ui.ts` · `i18n/deStory.ts` (`CROWN_TEXTS`), `i18n/deNpcs.ts` |

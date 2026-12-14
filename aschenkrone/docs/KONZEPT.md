@@ -69,7 +69,7 @@ Du bist ein **Laternenträger**. Deine Seelenlaterne ist Lichtquelle, Schutz und
 **Der Spieler.** Ein Laternenträger des Ordens der Letzten Flamme. Die Seelenlaterne bindet Glut an den Willen ihres Trägers. Der Auftrag: hinabsteigen, die **Aschenkrone** des Sonnenkönigs bergen und die Sonne neu entzünden.
 
 **Das Ende (Wendung).** Die Krone entzündet die Sonne nur, wenn jemand sie trägt – und wer sie trägt, wird der nächste Sonnenkönig und irgendwann der nächste Erloschene. Der Spieler entscheidet:
-- **Krone tragen:** Die Sonne kehrt zurück, Abspann; *Neues Spiel+* als „Zyklus der Erloschenen“ mit stärkeren Gegnern.
+- **Krone tragen:** Die Sonne kehrt zurück, Abspann. *(Ein Neues Spiel+ als „Zyklus der Erloschenen“ ist gestrichen, die Glutschächte sind der Modus zum Weiterspielen: ENTSCHEIDUNGEN 78.)*
 - **Krone zerbrechen:** Die Welt bleibt dunkel, die Laternenträger bleiben die einzige Hoffnung; Übergang in den Endgame-Modus *Glutschächte*.
 
 **Erzählweise.** Wortkarg. Kurze Dialoge, Tagebuchseiten verschollener Bergleute als seltene Funde, Umgebungserzählung (verlassene Förderkörbe, Gebetsnischen mit erloschenen Kerzen, Kreidezeichen an den Wänden). Keine Zwischensequenzen.
@@ -707,7 +707,7 @@ Zielzeit für einen vollständigen Lauf: **12–20 Minuten**.
 | **0 – Prototyp** | Macht der Kern Spaß? | Aschenritter, 3 Ebenen Salzminen, 4 Gegnertypen + Grubenvogt, Laternen-Mechanik, Beute, Inventar, Stufen 1–10, Audio | spielbarer 15-Minuten-Lauf → [`PROTOTYP-PROMPT.md`](PROTOTYP-PROMPT.md) |
 | **1 – Vertical Slice** | Hält es einen Akt lang? | Hub „Letzte Flamme“ mit 4 Figuren, Händlerin, Speichern, Akt 1 mit 6 Ebenen, Glutrunen, Talentbaum Ritter, Tagebuchseiten, Musik | Akt 1 in ~1,5 Stunden |
 | **2 – Breite** | Trägt die Mechanik einen zweiten Akt? | Akt 2, alle Elite-Affixe, 20 Glutgeschmiedete, Schmiede-Crafting | 2 Akte |
-| **3 – Tiefe** | Gibt es einen Grund weiterzuspielen? | Akt 3, Finale mit Wendung, Glutschächte, Neues Spiel+ | inhaltlich vollständig |
+| **3 – Tiefe** | Gibt es einen Grund weiterzuspielen? | Akt 3, Finale mit Wendung, Glutschächte, Englisch (Neues Spiel+ gestrichen) | inhaltlich vollständig |
 | **4 – Feinschliff** | Ist es veröffentlichungsreif? | Optionen, Gamepad, Qualitätsstufen, instanzierte Rigs, Balancing-Simulationen, Barrierefreiheit (Farbenblind-Modus für Seltenheiten), Auslieferung | öffentliche Version |
 
 **Erfolgskriterien des Prototyps:**

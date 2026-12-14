@@ -8,6 +8,8 @@ const ALL = ['gallery', 'gallery2', 'gallery3', 'weapons', 'dungeon', 'combat', 
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 // --docs additionally writes compact JPEGs for the README into docs/bilder
 const docs = process.argv.includes('--docs');
+// --lang=en renders the scenes in English, as shots/<name>-en.png
+const lang = process.argv.find((a) => a.startsWith('--lang='))?.slice(7) ?? 'de';
 if (docs) mkdirSync('docs/bilder', { recursive: true });
 const names = wanted.length ? wanted : ALL;
 const GALLERY = {
@@ -33,8 +35,8 @@ for (const name of names) {
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(String(e)));
-  const q = (GALLERY[name] ?? (name.startsWith('model-') ? `?scene=gallery&still=1&model=${name.slice(6)}` : `?shot=${name}`));
-  const file = name;
+  const q = (GALLERY[name] ?? (name.startsWith('model-') ? `?scene=gallery&still=1&model=${name.slice(6)}` : `?shot=${name}`)) + `&lang=${lang}`;
+  const file = lang === 'de' ? name : `${name}-${lang}`;
   const t0 = Date.now();
   try {
     await page.goto(url + q);

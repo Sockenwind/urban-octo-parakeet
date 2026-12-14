@@ -25,6 +25,28 @@ describe('languages', () => {
     for (const l of LANGS) expect(shape(textsOf(l))).toEqual(de);
   });
 
+  it('leave no German in the English texts', () => {
+    const texts: string[] = [];
+    const collect = (v: unknown): void => {
+      if (typeof v === 'string') texts.push(v);
+      else if (typeof v === 'function') {
+        // functions get numbers (amounts, levels) or words; whichever they take, the result shows their wording
+        for (const arg of [3, 'Asche']) {
+          try {
+            const r = (v as (...a: unknown[]) => unknown)(arg, arg, arg, arg);
+            if (typeof r === 'string') texts.push(r);
+          } catch {
+            /* needs another kind of argument */
+          }
+        }
+      } else if (v && typeof v === 'object') Object.values(v).forEach(collect);
+    };
+    collect(textsOf('en'));
+    const names = /Deutsch|Matthäus|Asche/g;
+    const german = texts.filter((t) => /[äöüÄÖÜß]|\b(und|der|das|nicht|ist|mit|ein|eine|zu|auf|von|Ebene|Stufe|Splitter|Glut)\b/.test(t.replace(names, '')));
+    expect(german).toEqual([]);
+  });
+
   it('switch the live texts', () => {
     setLang('en');
     expect(T).toBe(textsOf('en'));
