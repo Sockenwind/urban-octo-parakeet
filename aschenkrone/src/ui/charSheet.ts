@@ -1,9 +1,9 @@
 import { HERO, armorReduction, lightRadius, xpToNext } from '../data/balance';
 import type { Game } from '../game/game';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { estimateDps } from '../items/stats';
 
-const n = (v: number, d = 0) => v.toFixed(d).replace('.', ',');
+const n = (v: number, d = 0) => T.num(v, d);
 
 /** Character window (C): derived hero values. */
 export class CharSheet {

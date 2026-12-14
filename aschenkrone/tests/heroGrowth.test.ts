@@ -10,7 +10,7 @@ import { applySave, makeSave, parseSave } from '../src/game/save';
 import { freePoints, learnTalent, resetTalents } from '../src/game/talents';
 import { acceptQuest, turnInQuest } from '../src/game/quests';
 import { xpToNext } from '../src/data/balance';
-import { T } from '../src/i18n/de';
+import { T } from '../src/i18n';
 import { talentText } from '../src/ui/heroBook';
 
 function heroAt(level: number, seed = 5): Game {

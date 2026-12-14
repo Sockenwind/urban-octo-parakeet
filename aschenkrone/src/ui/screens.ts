@@ -1,4 +1,4 @@
-import { T } from '../i18n/de';
+import { LANGS, T, lang, type Lang } from '../i18n';
 import type { Ending, Game } from '../game/game';
 import { nextAct, type Act } from '../data/floors';
 import { RARITY_COLOR, hex } from '../art/palette';
@@ -7,6 +7,11 @@ function fmtTime(s: number): string {
   const m = Math.floor(s / 60);
   const r = Math.floor(s % 60);
   return `${m}:${String(r).padStart(2, '0')}`;
+}
+
+/** One button per language, each named in its own language; the current one is lit. */
+export function langButtons(): string {
+  return LANGS.map((l) => `<button data-lang="${l}" class="${l === lang ? 'on' : ''}">${T.language[l]}</button>`).join('');
 }
 
 /** A button on the title screen that opens a list over it. */
@@ -57,7 +62,7 @@ export class Screens {
    * "continue" (also a click anywhere) and "new game" (asks once for confirmation).
    */
   title(
-    opts: { summary?: string; achievements?: TitleList; board?: TitleList },
+    opts: { summary?: string; achievements?: TitleList; board?: TitleList; setLang?: (l: Lang) => void },
     onStart: (choice: 'start' | 'continue' | 'new' | 'intro') => void,
   ): void {
     const hasSave = !!opts.summary;
@@ -79,7 +84,8 @@ export class Screens {
          <button class="btn intro-btn">${T.intro.replay}</button>
          ${opts.achievements ? `<button class="btn ach-btn">${opts.achievements.label}</button>` : ''}
          ${opts.board ? `<button class="btn board-btn">${opts.board.label}</button>` : ''}
-       </div>`,
+       </div>
+       ${opts.setLang ? `<div class="title-lang seg" aria-label="${T.language.label}">${langButtons()}</div>` : ''}`,
     );
     let done = false;
     const go = (choice: 'start' | 'continue' | 'new' | 'intro') => {
@@ -104,6 +110,12 @@ export class Screens {
     };
     btn('.ach-btn', () => open(opts.achievements));
     btn('.board-btn', () => open(opts.board));
+    d.querySelectorAll<HTMLButtonElement>('.title-lang button').forEach((b) =>
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (b.dataset.lang !== lang) opts.setLang?.(b.dataset.lang as Lang);
+      }),
+    );
     btn('.continue-btn', () => go('continue'));
     let confirm = false;
     btn('.new-btn', (b) => {

@@ -3,8 +3,8 @@ import { AFFIXES, affixRange, tierForLevel } from '../data/affixes';
 import { armorScale, weaponScale } from '../data/balance';
 import { BASES, BASE_BY_ID } from '../data/bases';
 import { BOSS_ONLY, UNIQUES } from '../data/uniques';
-import { T } from '../i18n/de';
-import type { AffixDef, BaseDef, Gender, Item, ItemAffix, Rarity, Slot, UniqueEffect } from './types';
+import { T } from '../i18n';
+import type { AffixDef, BaseDef, Item, ItemAffix, Rarity, Slot, UniqueEffect } from './types';
 import { RARITIES, SLOTS } from './types';
 
 let uidCounter = 1;
@@ -69,21 +69,26 @@ function rollAffixes(rng: Rng, slot: Slot, ilvl: number, count: number, rarity: 
   return out;
 }
 
-const ENDING: Record<Gender, string> = { m: 'er', f: 'e', n: 'es', pl: 'e' };
-
 export function magicName(base: BaseDef, affixes: ItemAffix[]): string {
   const pre = affixes.find((a) => AFFIXES.find((d) => d.id === a.id)?.kind === 'prefix');
   const suf = affixes.find((a) => AFFIXES.find((d) => d.id === a.id)?.kind === 'suffix');
-  const baseName = T.bases[base.id as keyof typeof T.bases];
-  const parts: string[] = [];
-  if (pre) parts.push(T.affixes[pre.id as keyof typeof T.affixes].stem + ENDING[base.gender]);
-  parts.push(baseName);
-  if (suf) parts.push(T.affixes[suf.id as keyof typeof T.affixes].stem);
-  return parts.join(' ');
+  const stem = (a: ItemAffix | undefined) => (a ? T.affixes[a.id as keyof typeof T.affixes].stem : null);
+  return T.magicName(stem(pre), base.gender, T.bases[base.id as keyof typeof T.bases], stem(suf));
 }
 
-export function rareName(rng: Rng): string {
-  return rng.pick(T.rareFirst) + rng.pick(T.rareSecond);
+/** The two words of a rare name (every language has lists of the same length). */
+export function rareParts(rng: Rng): [number, number] {
+  return [rng.int(0, T.rareFirst.length - 1), rng.int(0, T.rareSecond.length - 1)];
+}
+
+/** An item's name in the current language, from its parts. */
+export function itemName(it: Item): string {
+  if (it.named) return T[it.named];
+  if (it.unique) return T.uniques[it.unique].name;
+  const base = BASE_BY_ID[it.base];
+  if (it.rarity === 'rare' && it.rare) return T.rareFirst[it.rare[0]] + T.rareSecond[it.rare[1]];
+  if (it.rarity === 'magic' && base) return magicName(base, it.affixes);
+  return T.bases[it.base as keyof typeof T.bases] ?? it.name;
 }
 
 export function generateItem(rng: Rng, ilvl: number, opts: GenOpts = {}): Item {
@@ -125,14 +130,8 @@ export function generateItem(rng: Rng, ilvl: number, opts: GenOpts = {}): Item {
   if (base.armor) item.armor = Math.round(base.armor * armorScale(ilvl));
   if (base.shield) item.block = base.shield.block;
   if (base.glutMax !== undefined) item.glutMax = base.glutMax;
-  item.name =
-    rarity === 'unique'
-      ? T.uniques[unique!].name
-      : rarity === 'rare'
-        ? rareName(rng)
-        : rarity === 'magic'
-          ? magicName(base, affixes)
-          : T.bases[base.id as keyof typeof T.bases];
+  if (rarity === 'rare') item.rare = rareParts(rng);
+  item.name = itemName(item);
   return item;
 }
 
@@ -144,6 +143,7 @@ export function startWeapon(): Item {
     rarity: 'common',
     ilvl: 1,
     name: T.startWeapon,
+    named: 'startWeapon',
     affixes: [],
     dmgMin: 5,
     dmgMax: 9,
@@ -152,11 +152,11 @@ export function startWeapon(): Item {
 }
 
 export function startShield(): Item {
-  return { uid: nextUid(), base: 'holzschild', slot: 'shield', rarity: 'common', ilvl: 1, name: T.startShield, affixes: [], armor: 3, block: 12, seed: 29 };
+  return { uid: nextUid(), base: 'holzschild', slot: 'shield', rarity: 'common', ilvl: 1, name: T.startShield, named: 'startShield', affixes: [], armor: 3, block: 12, seed: 29 };
 }
 
 export function startLantern(): Item {
-  return { uid: nextUid(), base: 'grubenlampe', slot: 'lantern', rarity: 'common', ilvl: 1, name: T.startLantern, affixes: [], glutMax: 0, seed: 23 };
+  return { uid: nextUid(), base: 'grubenlampe', slot: 'lantern', rarity: 'common', ilvl: 1, name: T.startLantern, named: 'startLantern', affixes: [], glutMax: 0, seed: 23 };
 }
 
 /** Rough score used for "best loot" in the victory statistics. */

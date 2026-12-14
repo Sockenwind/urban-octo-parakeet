@@ -1,6 +1,6 @@
 import { skillIcon } from '../art/icons';
 import type { SkillId } from '../data/skills';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 
 const SHOW_TIME = 7;
 

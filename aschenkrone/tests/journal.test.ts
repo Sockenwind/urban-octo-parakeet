@@ -3,7 +3,7 @@ import { FLOORS, floorDef } from '../src/data/floors';
 import { PAGE_COUNT, pageFloor, pagesOfFloor } from '../src/data/pages';
 import { Game } from '../src/game/game';
 import { deliverPages, nextPage, takePage, undelivered } from '../src/game/journal';
-import { T } from '../src/i18n/de';
+import { T } from '../src/i18n';
 import { generateFloor } from '../src/world/dungeonGen';
 import { FLOOR } from '../src/world/tilemap';
 

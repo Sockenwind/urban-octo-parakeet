@@ -1,6 +1,6 @@
 import type { BoardEntry } from '../game/leaderboard';
-import { T } from '../i18n/de';
-import { clockText } from '../i18n/deShafts';
+import { T } from '../i18n';
+import { clockText } from '../i18n/format';
 
 /**
  * The leaderboard of the Glutschächte (title screen, pause menu, lift in the settlement): rank, depth, time,
@@ -13,7 +13,7 @@ export function buildLeaderboard(entries: readonly BoardEntry[], current: string
   const rows = entries.map((e, i) => {
     const day = new Date(e.date);
     const mine = e.id === current;
-    return `<tr class="${mine ? 'mine' : ''}"><td>${i + 1}.</td><td><b>${e.depth}</b></td><td>${clockText(e.time)}</td><td>${e.level}</td><td>${day.getDate()}.${day.getMonth() + 1}.${day.getFullYear()}${mine ? ` <small>${L.current}</small>` : ''}</td></tr>`;
+    return `<tr class="${mine ? 'mine' : ''}"><td>${i + 1}.</td><td><b>${e.depth}</b></td><td>${clockText(e.time)}</td><td>${e.level}</td><td>${T.date(day)}${mine ? ` <small>${L.current}</small>` : ''}</td></tr>`;
   });
   const table = entries.length
     ? `<table class="board"><tr><th>${L.rank}</th><th>${L.depth}</th><th>${L.time}</th><th>${L.level}</th><th>${L.date}</th></tr>${rows.join('')}</table>`

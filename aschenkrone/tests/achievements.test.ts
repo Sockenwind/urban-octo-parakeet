@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS, STATS, STAT_IDS, SWIFT_BOSS_MINUTES, type AchievementId } from '../src/data/achievements';
 import { Achievements, parseAchievements } from '../src/game/achievements';
 import { Game } from '../src/game/game';
-import { T } from '../src/i18n/de';
+import { T } from '../src/i18n';
 import { TALENTS } from '../src/data/talents';
 
 const kill = (g: Game, elite = false) => g.bus.emit('death', { enemyId: 1, type: 'aschling', x: 0, y: 0, elite, fx: 'ash' });

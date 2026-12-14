@@ -6,10 +6,21 @@ import { ACHIEVEMENT_TEXTS, ACHIEVEMENT_UI } from './deAchievements';
 import { BASE_NAMES, UNIQUE_TEXTS } from './deItems';
 import { NPC_TEXTS } from './deNpcs';
 import { SHAFT_TEXTS, placeName } from './deShafts';
+import type { Gender } from '../items/types';
+import type { Widen } from './types';
 
-/** All player-facing texts. */
-export const T = {
+/** German adjective endings of a magic item's prefix, by the base's gender. */
+const ENDING: Record<Gender, string> = { m: 'er', f: 'e', n: 'es', pl: 'e' };
+
+/** All player-facing texts in German (the reference: every other language fills the same shape). */
+export const DE = {
   title: 'Aschenkrone',
+  /** the language picker on the title screen and in the pause menu */
+  language: { label: 'Sprache', de: 'Deutsch', en: 'English' },
+  /** a number with a decimal comma */
+  num: (v: number, digits = 0): string => v.toFixed(digits).replace('.', ','),
+  /** a day: 14.12.2026 */
+  date: (d: Date): string => `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`,
   clickToStart: 'Klicke, um zu beginnen',
   titleMenu: {
     continue: 'Fortsetzen',
@@ -363,6 +374,9 @@ export const T = {
     bollwerk: { stem: 'des Bollwerks', text: (v: number) => `+${v} % Blockchance` },
   },
   uniques: UNIQUE_TEXTS,
+  /** a magic item: "Geschärftes Kurzschwert des Bären" (prefix stem with the base's ending, base, suffix) */
+  magicName: (pre: string | null, gender: Gender, base: string, suf: string | null): string =>
+    [pre === null ? '' : pre + ENDING[gender], base, suf ?? ''].filter(Boolean).join(' '),
   rareFirst: ['Kohlen', 'Grabes', 'Aschen', 'Salz', 'Schatten', 'Glut', 'Knochen', 'Gruben', 'Wachs', 'Ruß', 'Eisen', 'Toten', 'Stollen', 'Funken'],
   rareSecond: ['zahn', 'ruf', 'biss', 'wacht', 'schwur', 'faust', 'kralle', 'mal', 'bann', 'sang', 'hauch', 'last', 'dorn', 'atem'],
   stats: {
@@ -375,4 +389,4 @@ export const T = {
   shotLabels: {},
 } as const;
 
-export type Texts = typeof T;
+export type Texts = Widen<typeof DE>;

@@ -1,7 +1,7 @@
 import { ACTS, actStart, type Act } from '../data/floors';
 import { actPages, pageAct, pageFloor } from '../data/pages';
 import type { Game } from '../game/game';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { QUESTS } from '../data/quests';
 import { currentQuest, questComplete, questProgress } from '../game/quests';
 

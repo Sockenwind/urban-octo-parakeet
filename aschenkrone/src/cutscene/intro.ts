@@ -4,7 +4,7 @@ import { buildHero } from '../art/figures';
 import { buildWeaponGeometry } from '../art/models/weapons';
 import { PAL } from '../art/palette';
 import { BASE_BY_ID } from '../data/bases';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { poseEnemy, poseHero } from '../render/anim';
 import { LightPool } from '../render/lightPool';
 import { Particles } from '../render/particles';
@@ -285,7 +285,8 @@ export class Intro {
     u.uDark.value = t >= K.mine && t < K.hero ? 0.12 : 0;
     const line = SUBTITLES.find(([a, b]) => t >= a - 0.1 && t <= b + 0.6);
     if (line) {
-      const [a, b, text] = line;
+      const [a, b, i] = line;
+      const text = T.intro.lines[i];
       if (this.sub.textContent !== text) this.sub.textContent = text;
       this.sub.style.opacity = String(Math.min(sstep(a, a + 0.5, t), 1 - sstep(b, b + 0.55, t)));
     } else this.sub.style.opacity = '0';

@@ -1,7 +1,7 @@
 import { RenderCore } from '../render/renderer';
 import { Intro } from '../cutscene/intro';
 import { renderIntroWav, scheduleIntroAudio } from '../cutscene/introAudio';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 
 declare global {
   interface Window {

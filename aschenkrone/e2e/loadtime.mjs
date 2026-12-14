@@ -6,7 +6,7 @@ const { url, close } = await startServer();
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const times = [];
 for (let i = 0; i < 3; i++) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ locale: 'de-DE', viewport: { width: 1280, height: 720 } });
   const t0 = Date.now();
   await page.goto(url + `?seed=${i + 1}`);
   await page.waitForSelector('.title-screen');

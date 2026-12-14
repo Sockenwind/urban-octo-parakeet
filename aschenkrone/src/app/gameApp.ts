@@ -4,7 +4,7 @@ import { FixedLoop } from '../core/loop';
 import { Game } from '../game/game';
 import { GameView } from '../render/gameView';
 import { Ui } from '../ui/ui';
-import { T } from '../i18n/de';
+import { T, type Lang } from '../i18n';
 import { AudioEngine } from '../audio/engine';
 import { GameAudio } from '../audio/gameAudio';
 import { buildPauseMenu } from '../ui/pauseMenu';
@@ -16,6 +16,7 @@ import { SaveSlot } from './saveSlot';
 import { applyPortal, applySave, type SaveData } from '../game/save';
 import { HubFlow } from './hubFlow';
 import { KEYS, storage } from '../platform/storage';
+import { saveLang } from '../platform/language';
 import { fmtTime } from '../ui/screens';
 import { AchievementStore } from './achievementStore';
 import { buildAchievementList } from '../ui/achievements';
@@ -157,7 +158,7 @@ export class GameApp {
     const summary = s ? T.titleMenu.summary(s.hero.level, T.titleMenu.depth(s.progress.maxFloor), fmtTime(s.stats.time)) : undefined;
     const achievements = { label: this.achLabel(), list: (back: () => void) => buildAchievementList(this.achievements.ach, back) };
     const board = this.board.entries.length ? { label: T.shafts.leaderboard.button, list: (back: () => void) => this.boardList(back) } : undefined;
-    this.ui.screens.title({ summary, achievements, board }, async (choice) => {
+    this.ui.screens.title({ summary, achievements, board, setLang: (l) => this.changeLang(l) }, async (choice) => {
       // audio needs the click as user gesture; wait briefly so the intro starts with sound. Meanwhile the figures
       // built behind the title get their bodies.
       await Promise.all([Promise.race([this.audio.start().catch(() => undefined), new Promise((r) => setTimeout(r, 2500))]), releaseFigures()]);
@@ -228,6 +229,7 @@ export class GameApp {
           this.view.core.setQuality(q);
           storage().set(KEYS.quality, q);
         },
+        setLang: (l) => this.changeLang(l),
         resume: () => this.togglePause(),
         achievements: {
           label: this.achLabel(),
@@ -241,6 +243,16 @@ export class GameApp {
         },
       }),
     );
+  }
+
+  /** Another language: every window is built anew, so the game saves and the page loads again (in that language). */
+  private changeLang(l: Lang): void {
+    saveLang(l);
+    if (this.started) this.slot.write(this.game);
+    if (this.achievements.ach.dirty) this.achievements.write();
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    location.replace(url.toString());
   }
 
   private boardList(back: () => void): HTMLElement {

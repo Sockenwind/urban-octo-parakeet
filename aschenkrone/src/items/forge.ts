@@ -1,8 +1,7 @@
 import type { Rng } from '../core/rng';
 import { AFFIXES, AFFIX_BY_ID, affixRange, tierForLevel } from '../data/affixes';
-import { BASE_BY_ID } from '../data/bases';
 import { SALVAGE, type Materials } from '../data/crafting';
-import { magicName } from './itemGen';
+import { itemName } from './itemGen';
 import type { AffixDef, Item, ItemAffix } from './types';
 
 // Item rules of Brann's forge (no events, no game state): what salvaging gives, what a reforge may offer.
@@ -41,5 +40,5 @@ export function rollOffers(rng: Rng, it: Item, index: number, n: number): ItemAf
 /** Put a new affix in place of affix `index`; magic items take the name of their affixes. */
 export function applyAffix(it: Item, index: number, a: ItemAffix): void {
   it.affixes[index] = { ...a };
-  if (it.rarity === 'magic') it.name = magicName(BASE_BY_ID[it.base], it.affixes);
+  it.name = itemName(it);
 }

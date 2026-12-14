@@ -1,7 +1,7 @@
 import { angleTo, approachAngle, dist, distToSegment, inCone } from '../core/math';
 import { COMBAT } from '../data/balance';
 import { BOSS, ENEMIES, type EnemyTypeId } from '../data/enemies';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { moveCircle } from '../world/collision';
 import type { BossMove, Enemy } from './entities';
 import type { Game } from './game';

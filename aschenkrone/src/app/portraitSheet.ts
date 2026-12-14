@@ -6,7 +6,7 @@ import { floorTextures } from '../art/textures';
 import { BASE_BY_ID } from '../data/bases';
 import { ENEMIES, type EnemyTypeId } from '../data/enemies';
 import type { NpcId } from '../data/hub';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { buildEnemyRig } from '../render/actorViews';
 import { poseEnemy, poseHero } from '../render/anim';
 import { CameraRig } from '../render/cameraRig';

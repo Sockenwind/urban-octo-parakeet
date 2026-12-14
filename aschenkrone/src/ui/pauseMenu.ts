@@ -1,5 +1,6 @@
 import type { Quality } from '../core/config';
-import { T } from '../i18n/de';
+import { T, lang, type Lang } from '../i18n';
+import { langButtons } from './screens';
 import type { Volumes } from '../audio/engine';
 
 export interface PauseActions {
@@ -7,6 +8,8 @@ export interface PauseActions {
   quality: Quality;
   setVolume: (k: keyof Volumes, v: number) => void;
   setQuality: (q: Quality) => void;
+  /** a new language reloads the game (after saving) */
+  setLang: (l: Lang) => void;
   resume: () => void;
   restart: () => void;
   /** "Erfolge (n/m)" */
@@ -34,6 +37,7 @@ export function buildPauseMenu(a: PauseActions): HTMLElement {
             <button data-q="high" class="${a.quality === 'high' ? 'on' : ''}">${T.pause.qualityHigh}</button>
           </span>
         </div>
+        <div class="row"><span>${T.language.label}</span><span class="seg lang-seg">${langButtons()}</span></div>
       </div>
       <div class="col">
         <div class="ctl-title">${T.pause.controls}</div>
@@ -50,6 +54,9 @@ export function buildPauseMenu(a: PauseActions): HTMLElement {
       b.classList.add('on');
       a.setQuality(b.dataset.q as Quality);
     }),
+  );
+  d.querySelectorAll<HTMLButtonElement>('button[data-lang]').forEach((b) =>
+    b.addEventListener('click', () => b.dataset.lang !== lang && a.setLang(b.dataset.lang as Lang)),
   );
   d.querySelector('.resume')!.addEventListener('click', () => a.resume());
   d.querySelector('.restart')!.addEventListener('click', () => a.restart());

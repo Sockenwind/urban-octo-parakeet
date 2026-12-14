@@ -3,12 +3,12 @@ import { ELITE, ELITE_COLORS } from '../data/enemies';
 import { HERO, xpToNext } from '../data/balance';
 import { SKILLS, SKILL_BAR, SKILL_PARAMS, SKILL_UNLOCK, skillUnlocked, type SkillId } from '../data/skills';
 import type { Game } from '../game/game';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { currentQuest, questComplete, questProgress } from '../game/quests';
 import { hex } from '../art/palette';
 import { skillCooldown } from '../items/stats';
 import { freePoints } from '../game/talents';
-import { clockText } from '../i18n/deShafts';
+import { clockText } from '../i18n/format';
 
 const VIAL = `
 <svg viewBox="0 0 100 120" class="vial-svg">

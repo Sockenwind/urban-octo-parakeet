@@ -3,7 +3,7 @@ import type { Game } from '../game/game';
 import { recordRun, runId, type BoardEntry } from '../game/leaderboard';
 import { startShaftRun } from '../game/shafts';
 import { buildLeaderboard } from '../ui/leaderboard';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { HubFlow } from './hubFlow';
 import { hubSpot, ring, type Scenario } from './scenarios';
 

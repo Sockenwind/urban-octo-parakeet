@@ -110,13 +110,21 @@ export interface ItemAffix {
   tier: number;
 }
 
+export type StartItem = 'startWeapon' | 'startShield' | 'startLantern';
+export const START_ITEMS: readonly StartItem[] = ['startWeapon', 'startShield', 'startLantern'];
+
 export interface Item {
   uid: number;
   base: string;
   slot: Slot;
   rarity: Rarity;
   ilvl: number;
+  /** shown name in the current language, made from the parts below by `itemName` (also when a save is loaded) */
   name: string;
+  /** a rare item's name: one word from each of the two name lists */
+  rare?: [number, number];
+  /** the hero's starting gear has its own names */
+  named?: StartItem;
   affixes: ItemAffix[];
   unique?: UniqueEffect;
   dmgMin?: number;

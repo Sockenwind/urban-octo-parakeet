@@ -9,7 +9,7 @@ import { shaftsOpen, startShaftRun } from '../game/shafts';
 import { shaftDepth, shaftMods } from '../data/shafts';
 import { respecCost, spentPoints } from '../data/talents';
 import type { Game } from '../game/game';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import type { DialogOption } from '../ui/dialog';
 import type { Ui } from '../ui/ui';
 

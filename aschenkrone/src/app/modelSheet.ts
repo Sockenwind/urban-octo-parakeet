@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { floorTextures } from '../art/textures';
 import type { EnemyTypeId } from '../data/enemies';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { buildEnemyRig } from '../render/actorViews';
 import { poseEnemy } from '../render/anim';
 import { CameraRig } from '../render/cameraRig';

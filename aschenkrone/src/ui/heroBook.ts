@@ -6,7 +6,7 @@ import { TALENTS, TALENT_BRANCHES, TALENT_BY_ID, TIER_GATE, canLearn, spentInBra
 import type { Game } from '../game/game';
 import { setRune } from '../game/runes';
 import { freePoints, learnTalent } from '../game/talents';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 
 type Tab = 'talents' | 'runes';
 

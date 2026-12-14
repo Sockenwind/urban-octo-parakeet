@@ -5,15 +5,6 @@ import { isShaft, shaftDepth, type ShaftModId } from '../data/shafts';
 /** "Ebene 7" above the shafts, "Glutschacht 3" in them. */
 export const placeName = (n: number): string => (isShaft(n) ? `Glutschacht ${shaftDepth(n)}` : `Ebene ${n}`);
 
-/** Minutes and seconds (hours once a run gets that long). */
-export function clockText(seconds: number): string {
-  const s = Math.floor(seconds);
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const ss = String(s % 60).padStart(2, '0');
-  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
-}
-
 export const SHAFT_TEXTS = {
   name: 'Die Glutschächte',
   /** the lift in the settlement, once the crown is broken */

@@ -14,9 +14,10 @@ import { UNIQUES } from '../data/uniques';
 import { FITTING_BY_ID, type FittingId } from '../data/fittings';
 import { noMaterials, type Materials } from '../data/crafting';
 import { isTwoHanded } from '../items/inventory';
-import { reserveUids, startShield } from '../items/itemGen';
+import { itemName, reserveUids, startShield } from '../items/itemGen';
+import { LANGS, textsOf } from '../i18n';
 import type { Item, ItemAffix, Rarity, Slot } from '../items/types';
-import { RARITIES, SLOTS } from '../items/types';
+import { RARITIES, SLOTS, START_ITEMS } from '../items/types';
 import type { Game, Portal, Progress } from './game';
 
 /** Bump when the format changes and add a migration in `parseSave`. */
@@ -120,7 +121,34 @@ export function validateItem(x: unknown): Item | null {
     item.reforges = Math.floor(num(o.reforges, 1, 1e6) ?? 1);
   }
   if (base.slot === 'lantern' && typeof o.fitting === 'string' && o.fitting in FITTING_BY_ID) item.fitting = o.fitting as FittingId;
+  nameParts(item, o);
+  item.name = itemName(item);
   return item;
+}
+
+/** The parts of an item's name; saves from before V13 only had the German name, so it is looked up in each language. */
+function nameParts(item: Item, o: Record<string, unknown>): void {
+  const texts = LANGS.map(textsOf);
+  const named = START_ITEMS.find((k) => k === o.named) ?? START_ITEMS.find((k) => texts.some((t) => t[k] === o.name));
+  if (named) item.named = named;
+  if (item.rarity !== 'rare') return;
+  const n1 = texts[0].rareFirst.length;
+  const n2 = texts[0].rareSecond.length;
+  const r = o.rare;
+  if (Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && r[0] >= 0 && r[0] < n1 && r[1] >= 0 && r[1] < n2) {
+    item.rare = [r[0], r[1]];
+    return;
+  }
+  for (const t of texts)
+    for (let i = 0; i < n1; i++)
+      if (item.name.startsWith(t.rareFirst[i])) {
+        const j = t.rareSecond.indexOf(item.name.slice(t.rareFirst[i].length));
+        if (j >= 0) {
+          item.rare = [i, j];
+          return;
+        }
+      }
+  item.rare = [item.seed % n1, Math.floor(item.seed / n1) % n2];
 }
 
 /** A list of distinct journal page ids from untrusted JSON. */

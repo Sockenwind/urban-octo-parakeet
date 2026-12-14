@@ -1,5 +1,5 @@
 import type { Game } from '../game/game';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { chroniclerHasNews } from '../game/quests';
 import type { CameraRig } from '../render/cameraRig';
 

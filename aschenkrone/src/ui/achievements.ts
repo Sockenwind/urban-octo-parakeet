@@ -1,6 +1,6 @@
 import { ACHIEVEMENTS, ACHIEVEMENT_BY_ID, type AchievementId } from '../data/achievements';
 import type { Achievements } from '../game/achievements';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 
 const SHOW_TIME = 6;
 
@@ -52,7 +52,7 @@ export function buildAchievementList(ach: Achievements, onBack: () => void): HTM
     const name = secret ? A.hidden : tx.name;
     const desc = secret ? A.hiddenDesc : tx.desc(def.goal);
     const t = ach.unlocked.get(def.id);
-    const right = done && t ? `<small>${A.on(new Date(t))}</small>` : !secret && def.goal > 1 ? `<div class="ach-bar"><i style="width:${((n / def.goal) * 100).toFixed(1)}%"></i></div><small>${A.progress(n, def.goal)}</small>` : '';
+    const right = done && t ? `<small>${A.on(T.date(new Date(t)))}</small>` : !secret && def.goal > 1 ? `<div class="ach-bar"><i style="width:${((n / def.goal) * 100).toFixed(1)}%"></i></div><small>${A.progress(n, def.goal)}</small>` : '';
     return `<div class="ach-row${done ? ' done' : ''}" data-id="${def.id}"><div class="ach-emblem${done ? ' on' : ''}"></div><div class="ach-text"><b>${name}</b><span>${desc}</span></div><div class="ach-right">${right}</div></div>`;
   });
   d.innerHTML = `<div class="ach-count">${A.count(ach.count, ACHIEVEMENTS.length)}</div><div class="ach-rows">${rows.join('')}</div><div class="buttons"><button class="btn ach-back">${A.back}</button></div>`;

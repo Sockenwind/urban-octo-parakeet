@@ -1,7 +1,7 @@
 import { angleTo, approachAngle, dist, inCone } from '../core/math';
 import { COMBAT } from '../data/balance';
 import { SAINT } from '../data/enemies';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import type { Enemy } from './entities';
 import type { Game } from './game';
 import { hurtHero } from './combat';

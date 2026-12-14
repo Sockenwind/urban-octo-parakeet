@@ -4,7 +4,7 @@ import { Game } from '../src/game/game';
 import { deliverPages } from '../src/game/journal';
 import { acceptQuest, chroniclerHasNews, currentQuest, questComplete, questProgress, turnInQuest } from '../src/game/quests';
 import { makeSave, parseSave } from '../src/game/save';
-import { T } from '../src/i18n/de';
+import { T } from '../src/i18n';
 
 const death = (g: Game, type: 'aschling' | 'kerzenmoench', elite = false) =>
   g.bus.emit('death', { enemyId: 1, type, x: 0, y: 0, elite, fx: 'ash' });

@@ -1,6 +1,6 @@
 import { itemIcon } from '../art/icons';
 import type { Game } from '../game/game';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { equipFromInventory, equipProblem, moveInInventory, unequip } from '../items/inventory';
 import type { Item, Slot } from '../items/types';
 import { SLOTS } from '../items/types';

@@ -1,7 +1,7 @@
 import { itemIcon } from '../art/icons';
 import { HERO, potionPrice } from '../data/balance';
 import type { Game } from '../game/game';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { buyPrice, type VendorId } from '../items/shop';
 import { itemHtml, type Tooltip } from './tooltip';
 

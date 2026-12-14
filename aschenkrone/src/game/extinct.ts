@@ -1,7 +1,7 @@
 import { angleTo, approachAngle, dist, distToSegment, inCone } from '../core/math';
 import { COMBAT } from '../data/balance';
 import { EXTINCT as X } from '../data/coreEnemies';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import type { Enemy, WorldObject } from './entities';
 import type { Game } from './game';
 import { damageEnemy, hurtHero } from './combat';

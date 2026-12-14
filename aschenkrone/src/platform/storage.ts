@@ -58,6 +58,8 @@ export const KEYS = {
   volumes: 'aschenkrone.volumes.v1',
   quality: 'aschenkrone.quality',
   introSeen: 'aschenkrone.introSeen',
+  /** the language the player picked (otherwise the system's) */
+  lang: 'aschenkrone.lang',
   /** profile-wide, survives a new game (Steam: achievements and stats of the account) */
   achievements: 'aschenkrone.achievements.v1',
   /** profile-wide too: the leaderboard of the Glutschächte */

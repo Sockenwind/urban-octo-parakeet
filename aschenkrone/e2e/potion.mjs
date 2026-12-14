@@ -4,7 +4,7 @@ import { startServer } from './server.mjs';
 
 const { url, close } = await startServer();
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const page = await browser.newPage({ locale: 'de-DE', viewport: { width: 1280, height: 720 } });
 await page.goto(url + '?seed=3&floor=1&intro=0');
 await page.waitForFunction(() => !!window.__app);
 await page.click('.title-screen');

@@ -3,7 +3,7 @@ import { BASE_BY_ID } from '../data/bases';
 import { canPay, reforgeCost } from '../data/crafting';
 import { bulkCount, findItem, finishReforge, salvage, salvageBulk, startReforge } from '../game/crafting';
 import type { Game } from '../game/game';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { reforgeable, salvageYield } from '../items/forge';
 import type { Item, ItemAffix } from '../items/types';
 

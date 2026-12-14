@@ -1,10 +1,13 @@
 import './ui/styles.css';
 import { readConfig } from './core/config';
-import { T } from './i18n/de';
+import { T, setLang } from './i18n';
+import { startLang } from './platform/language';
 import { hasWebGL2 } from './render/renderer';
 
 async function main(): Promise<void> {
   const cfg = readConfig();
+  // before anything shows a text
+  setLang(startLang(cfg.lang));
   const canvas = document.getElementById('view') as HTMLCanvasElement;
   if (!hasWebGL2()) {
     const ui = document.getElementById('ui')!;

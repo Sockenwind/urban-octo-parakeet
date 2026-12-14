@@ -3,12 +3,12 @@ import { FITTING_BY_ID } from '../data/fittings';
 import { fittingFxHtml } from './lamp';
 import { BASE_BY_ID } from '../data/bases';
 import type { Hero } from '../game/entities';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { isTwoHanded } from '../items/inventory';
 import { computeStats, estimateDps, type HeroStats } from '../items/stats';
 import type { Item } from '../items/types';
 
-const fmt = (v: number, digits = 0) => v.toFixed(digits).replace('.', ',');
+const fmt = (v: number, digits = 0) => T.num(v, digits);
 
 interface Diff {
   label: string;

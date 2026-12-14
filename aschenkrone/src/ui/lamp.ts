@@ -2,7 +2,7 @@ import { canPay } from '../data/crafting';
 import { FITTINGS, FIT_GOOD, type FitStat, type FittingDef, type FittingId } from '../data/fittings';
 import { fittingOffered, setFitting } from '../game/crafting';
 import type { Game } from '../game/game';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { itemHead, purseHtml } from './forge';
 
 /** The effects of a fitting as coloured lines (green helps, red hurts). */

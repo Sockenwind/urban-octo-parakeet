@@ -1,7 +1,7 @@
 import type { Ending, Game } from '../game/game';
 import { chooseEnding } from '../game/places';
 import type { GameView } from '../render/gameView';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { DamageNumbers } from './damageNumbers';
 import { Messages } from './messages';
 import { Screens } from './screens';

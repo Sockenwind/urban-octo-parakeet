@@ -1,5 +1,5 @@
 import { GLUT, glutState, lightRadius, shadowLevelForFloor } from '../data/balance';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { circleFree } from '../world/collision';
 import type { Game } from './game';
 import { noonBurn } from './uniqueEffects';

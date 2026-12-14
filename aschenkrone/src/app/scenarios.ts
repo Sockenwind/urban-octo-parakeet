@@ -8,7 +8,7 @@ import { itemHtml } from '../ui/tooltip';
 import { Rng } from '../core/rng';
 import type { Rarity } from '../items/types';
 import { hubToWorld } from '../world/hubMap';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { ROOM_SCENARIOS } from './roomScenarios';
 import { HERO_SCENARIOS } from './heroScenarios';
 import { CRAFT_SCENARIOS } from './craftScenarios';

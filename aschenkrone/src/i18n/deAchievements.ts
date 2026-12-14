@@ -64,6 +64,6 @@ export const ACHIEVEMENT_UI = {
   hidden: 'Verborgener Erfolg',
   hiddenDesc: 'Zeigt sich, sobald du ihn erreichst.',
   progress: (n: number, goal: number) => `${n} / ${goal}`,
-  on: (d: Date) => `am ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`,
+  on: (day: string) => `am ${day}`,
   back: 'Zurück',
 };

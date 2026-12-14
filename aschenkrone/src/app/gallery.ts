@@ -27,7 +27,7 @@ import { candelabrumGeometry, columnGeometry, pewGeometry, sarcophagusGeometry, 
 import { poseEnemy, poseHero } from '../render/anim';
 import { CameraRig } from '../render/cameraRig';
 import { RenderCore } from '../render/renderer';
-import { T } from '../i18n/de';
+import { T } from '../i18n';
 import { buildIconSheet } from '../ui/iconSheet';
 import { runModelSheet } from './modelSheet';
 import { runPortraitSheet } from './portraitSheet';

@@ -26,7 +26,7 @@ const inside = (page, sel) =>
 
 try {
   for (const [w, h] of [[390, 844], [844, 390], [1280, 800]]) {
-    const page = await browser.newPage({ viewport: { width: w, height: h } });
+    const page = await browser.newPage({ locale: 'de-DE', viewport: { width: w, height: h } });
     await page.goto(url + '?intro=1');
     await page.waitForSelector('.title-screen');
     await page.waitForTimeout(900);
@@ -42,7 +42,7 @@ try {
     }
     await page.close();
     // the end of act 3: the crown's headline and both choices (the scene kills the Extinguished and waits)
-    const end = await browser.newPage({ viewport: { width: w, height: h } });
+    const end = await browser.newPage({ locale: 'de-DE', viewport: { width: w, height: h } });
     await end.goto(url + '?shot=crown');
     await end.waitForFunction(() => window.__shotReady === true, null, { timeout: 180000 });
     for (const sel of ['.victory-screen h1', '.crown-choice .wear', '.crown-choice .break']) {
@@ -56,7 +56,7 @@ try {
       ['shaft-board', ['.board-list .board tr:last-child', '.board-list .ach-back', '.pause-screen h1']],
       ['shaft', ['.shaft-track', '.floor-label']],
     ]) {
-      const p = await browser.newPage({ viewport: { width: w, height: h } });
+      const p = await browser.newPage({ locale: 'de-DE', viewport: { width: w, height: h } });
       await p.goto(url + '?shot=' + shot);
       await p.waitForFunction(() => window.__shotReady === true, null, { timeout: 180000 });
       for (const sel of sels) {
