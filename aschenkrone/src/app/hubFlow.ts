@@ -5,6 +5,7 @@ import type { Act } from '../data/floors';
 import { deliverPages, undelivered } from '../game/journal';
 import { acceptQuest, currentQuest, questComplete, turnInQuest } from '../game/quests';
 import { resetTalents } from '../game/talents';
+import { shaftsOpen, startShaftRun } from '../game/shafts';
 import { respecCost, spentPoints } from '../data/talents';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
@@ -38,16 +39,19 @@ export class HubFlow {
     const opts: DialogOption[] = [];
     const p = g.portal;
     if (p) opts.push({ label: T.lift.portal(p.floor), action: () => this.host.travel(T.descend, () => g.useWaypoint(p.floor, true)) });
+    // after the broken crown the shafts below the throne: every trip a new run from their first floor
+    const shafts = shaftsOpen(g);
+    if (shafts) opts.push({ label: T.shafts.start, action: () => this.host.travel(T.descend, () => startShaftRun(g)) });
     for (const n of waypointsUpTo(g.progress.maxFloor).reverse()) opts.push({ label: T.lift.floor(n, T.zones[floorDef(n).zone]), action: () => this.host.travel(T.descend, () => g.useWaypoint(n)) });
     opts.push(this.stay());
-    this.ui.dialog.show({ name: T.lift.name, text: T.lift.hubText, options: opts });
+    this.ui.dialog.show({ name: T.lift.name, text: shafts ? T.shafts.hubText : T.lift.hubText, options: opts });
   }
 
   /** Lift at the end of a floor: deeper, or up to the settlement. */
   private mineLift(g: Game): void {
     const opts: DialogOption[] = [];
     const next = g.floor + 1;
-    if (next <= g.lastFloor) opts.push({ label: T.lift.deeper(next), action: () => this.host.travel(T.descend, () => g.startFloor(next)) });
+    if (next <= g.lastFloor || g.inShaft) opts.push({ label: T.lift.deeper(next), action: () => this.host.travel(T.descend, () => g.startFloor(next)) });
     opts.push({ label: T.lift.up, action: () => this.host.travel(T.ascend, () => g.startHub('lift')) });
     opts.push(this.stay());
     this.ui.dialog.show({ name: T.lift.name, text: T.lift.mineText, options: opts });

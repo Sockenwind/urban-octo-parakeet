@@ -322,6 +322,7 @@ export function generateFloor(seed: number, def: FloorDef): FloorLayout {
   return {
     seed,
     index: def.index,
+    zone: def.zone,
     map,
     rooms,
     start,

@@ -1,5 +1,4 @@
 import { RUNES, RUNE_BY_ID, RUNE_DROPS, type RuneId, type RuneSkill } from '../data/runes';
-import { floorDef } from '../data/floors';
 import { skillUnlocked } from '../data/skills';
 import type { Enemy, Hero, WorldObject } from './entities';
 import type { Game } from './game';
@@ -55,7 +54,7 @@ export function runeOnKill(g: Game, e: Enemy): void {
   if (g.inHub || (!e.elite && !e.boss)) return;
   // the victory screen follows right away: the warden's rune goes straight into the book
   if (e.boss) return void grantRune(g);
-  const zone = floorDef(g.floor).zone;
+  const zone = g.layout.zone;
   const p = g.progress;
   if (!p.runeZones.includes(zone)) {
     p.runeZones.push(zone);

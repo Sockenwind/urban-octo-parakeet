@@ -7,7 +7,7 @@ import { ashlarTextures, marbleTextures } from '../art/cathedralTextures';
 import { obsidianTextures, slagTextures } from '../art/coreTextures';
 import { buildBrazier, buildChest, buildLift, buildPage, buildRune } from '../art/models/props';
 import { buildDecorMesh } from './decorMesh';
-import { ZONES, floorDef } from '../data/floors';
+import { ZONES } from '../data/floors';
 import type { FloorLayout } from '../world/dungeonGen';
 import { ZONE_LOOK, type ZoneLook } from './zoneLook';
 import type { LightRequest } from './lightPool';
@@ -101,7 +101,7 @@ export class LevelView implements LevelLike {
     readonly layout: FloorLayout,
     objects: WorldObject[],
   ) {
-    const zone = floorDef(Math.max(1, layout.index)).zone;
+    const zone = layout.zone;
     const style = ZONES[zone].style;
     this.cathedral = style === 'cathedral';
     this.core = style === 'core';

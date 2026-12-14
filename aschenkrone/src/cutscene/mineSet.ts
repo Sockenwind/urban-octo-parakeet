@@ -40,6 +40,7 @@ export function buildMine(): MineSet {
   const layout: FloorLayout = {
     seed: 0,
     index: 0,
+    zone: 'stollen',
     map,
     rooms: [],
     start: { x: 5.5, y: 40 },

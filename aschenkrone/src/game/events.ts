@@ -94,6 +94,12 @@ export interface GameEvents {
   eclipse: { x: number; y: number };
   /** the Aschenkrone after the Extinguished fell: worn or broken */
   crownChoice: { ending: Ending };
+  /** the knight set off into the Glutschächte (a new run) */
+  shaftRun: { run: number };
+  /** a run reached a new shaft depth, `time` seconds on shaft floors after it set off */
+  shaftDepth: { run: number; depth: number; time: number; mods: number };
+  /** the boss of a shaft floor fell: the lift down appeared where he stood */
+  shaftBoss: { depth: number; boss: EnemyTypeId; x: number; y: number };
   /** glutgeschmiedete (V10): Glockenschlag struck all round, Sonnenweg sent a wave, a mirror shield struck back,
    * Lockruf pulled enemies in, Kopfgeld paid out */
   ringSwing: { x: number; y: number; radius: number };

@@ -54,7 +54,7 @@ import {
   slagRockGeometry,
   sunShardGeometry,
 } from '../art/models/coreProps';
-import { ZONES, floorDef } from '../data/floors';
+import { ZONES } from '../data/floors';
 import type { FloorLayout } from '../world/dungeonGen';
 import type { LightRequest } from './lightPool';
 
@@ -216,7 +216,7 @@ export function buildDecorMesh(L: FloorLayout): DecorMesh {
     parts.push(placed(g, d.x, 0, d.y, d.rot, d.s));
   }
   // the cathedral's nave columns are drawn whole here; the mine's pillars are wall blocks with a foot
-  const cathedral = L.index > 0 && ZONES[floorDef(L.index).zone].style === 'cathedral';
+  const cathedral = L.index > 0 && ZONES[L.zone].style === 'cathedral';
   for (const p of L.pillars) parts.push(placed(cathedral ? columnGeometry() : pillarFootGeometry(), p.x, 0, p.y, 0, 1));
   if (!parts.length) return { mesh: null, flames, lights, vents };
   const merged = mergeGeometries(parts, false);

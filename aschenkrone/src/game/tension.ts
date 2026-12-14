@@ -1,12 +1,11 @@
 import { TENSION } from '../data/music';
-import { actOf } from '../data/floors';
 import type { MusicPlace } from '../data/music';
 import type { Game } from './game';
 
 /** Where the music is: the settlement, an act's floors, or the awake boss (the Extinguished has his own). */
 export function musicPlace(g: Game): MusicPlace {
   if (g.inHub) return 'hub';
-  const act = actOf(g.floor);
+  const act = g.act;
   if (g.enemies.some((e) => e.alive && e.boss?.awake)) return act === 3 ? 'king' : 'boss';
   return act === 3 ? 'core' : act === 2 ? 'cathedral' : 'mine';
 }

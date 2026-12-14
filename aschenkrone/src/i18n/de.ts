@@ -5,6 +5,7 @@ import { FITTING_NAMES, FIT_FX, FORGE, LAMP, MATERIAL_NAMES, costText, gainText 
 import { ACHIEVEMENT_TEXTS, ACHIEVEMENT_UI } from './deAchievements';
 import { BASE_NAMES, UNIQUE_TEXTS } from './deItems';
 import { NPC_TEXTS } from './deNpcs';
+import { SHAFT_TEXTS, placeName } from './deShafts';
 
 /** All player-facing texts. */
 export const T = {
@@ -33,8 +34,8 @@ export const T = {
   },
   loading: 'Die Glut wird entfacht …',
   noWebgl: 'Dein Browser unterstützt kein WebGL2. Aschenkrone benötigt einen aktuellen Chrome, Edge, Firefox oder Safari mit aktivierter Hardwarebeschleunigung.',
-  floor: (n: number) => `Ebene ${n}`,
-  floorTitle: (zone: string, n: number) => `${zone} – Ebene ${n}`,
+  floor: placeName,
+  floorTitle: (zone: string, n: number) => `${zone} – ${placeName(n)}`,
   zones: {
     stollen: 'Die oberen Stollen',
     kavernen: 'Die Salzkavernen',
@@ -114,8 +115,8 @@ export const T = {
     hubText: 'Wohin soll der Korb fahren?',
     mineText: 'Der Korb wartet. Das Seil knarrt.',
     floor: (n: number, zone: string) => `Hinab zu Ebene ${n} · ${zone}`,
-    deeper: (n: number) => `Tiefer: Ebene ${n}`,
-    portal: (n: number) => `Zurück zur Glutschale (Ebene ${n})`,
+    deeper: (n: number) => `Tiefer: ${placeName(n)}`,
+    portal: (n: number) => `Zurück zur Glutschale (${placeName(n)})`,
     up: 'Hinauf nach Letzte Flamme',
     stay: 'Bleiben',
   },
@@ -323,6 +324,7 @@ export const T = {
   talents: TALENT_TEXTS,
   heroBook: HERO_BOOK,
   achievements: { ...ACHIEVEMENT_UI, list: ACHIEVEMENT_TEXTS },
+  shafts: SHAFT_TEXTS,
   craft: { forge: FORGE, lamp: LAMP, materials: MATERIAL_NAMES, fittings: FITTING_NAMES, fitFx: FIT_FX, cost: costText, gain: gainText },
   skillLocked: (n: number) => `Noch nicht erlernt – ab Stufe ${n}.`,
   skillLockShort: (n: number) => `Stufe ${n}`,

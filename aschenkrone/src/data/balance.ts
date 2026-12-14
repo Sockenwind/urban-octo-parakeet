@@ -1,4 +1,5 @@
 import type { Rarity } from '../items/types';
+import { isShaft, SHAFT, shaftDepth } from './shafts';
 
 export const HERO = {
   hp: 120,
@@ -147,8 +148,10 @@ export function armorScale(ilvl: number): number {
 /**
  * Act 1 climbs two levels a floor (1…11); the cathedral one a floor (12…17), so its drops stay in reach; the core
  * one a floor from 20 (20…23): the knight leaves the cathedral about eight levels above it and would walk through.
+ * The shafts start two above the throne and climb two a floor, faster than the knight can follow (V12).
  */
 export function enemyLevelForFloor(floor: number): number {
+  if (isShaft(floor)) return SHAFT.levelStart + SHAFT.levelStep * (shaftDepth(floor) - 1);
   return floor <= 6 ? 1 + 2 * (floor - 1) : floor <= 12 ? 11 + (floor - 6) : 20 + (floor - 13);
 }
 

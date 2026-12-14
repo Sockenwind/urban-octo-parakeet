@@ -3,11 +3,13 @@ import { Rng } from '../core/rng';
 import { dist } from '../core/math';
 import { HERO, LOOT, SCALING, enemyLevelForFloor, type GlutState } from '../data/balance';
 import { ELITE, ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
-import { FLOORS, waypointsUpTo, type ZoneId } from '../data/floors';
+import { FLOORS, ZONES, waypointsUpTo, type Act, type FloorDef, type ZoneId } from '../data/floors';
+import { isShaft, type ShaftModId } from '../data/shafts';
 import type { SkillId } from '../data/skills';
 import { generateItem, itemScore, startLantern, startShield, startWeapon } from '../items/itemGen';
 import type { TradeResult, VendorId } from '../items/shop';
-import { endAct, enterFloor, enterHub } from './places';
+import { endAct, enterFloor, enterHub, respawnHero } from './places';
+import { NEW_SHAFT, shaftBossDown, type ShaftProgress } from './shafts';
 import { buyPotionFrom, buyWare, sellFromInventory } from './trading';
 import type { ForgeOffer } from './crafting';
 import { computeStats } from '../items/stats';
@@ -69,6 +71,8 @@ export interface Progress {
   quest: QuestState;
   /** zones whose first elite already left a Glutrune */
   runeZones: ZoneId[];
+  /** the Glutschächte below the throne (V12) */
+  shaft: ShaftProgress;
 }
 
 /** A lit brazier the hero returned to the settlement from (the lift can bring them back there). */
@@ -88,6 +92,10 @@ export class Game {
   readonly bus = new EventBus<GameEvents>();
   readonly seed: number;
   floor = 1;
+  /** what the current floor was built from (an act's floor, or one of the run in the shafts) */
+  plan!: FloorDef;
+  /** the modifiers of the current shaft floor (none above the shafts) */
+  mods: ShaftModId[] = [];
   layout!: FloorLayout;
   map!: TileMap;
   fog!: Fog;
@@ -114,7 +122,7 @@ export class Game {
   bossId = 0;
   victoryT = -1;
   stats = { kills: 0, deaths: 0, time: 0, best: null as Item | null };
-  progress: Progress = { maxFloor: 1, bossKilled: false, saintKilled: false, kingKilled: false, ending: null, descent: 0, hubVisits: 0, pages: [], delivered: [], quest: { ...NEW_QUEST_STATE }, runeZones: [] };
+  progress: Progress = { maxFloor: 1, bossKilled: false, saintKilled: false, kingKilled: false, ending: null, descent: 0, hubVisits: 0, pages: [], delivered: [], quest: { ...NEW_QUEST_STATE }, runeZones: [], shaft: { ...NEW_SHAFT } };
   portal: Portal | null = null;
   /** wares of the traders, rolled anew on every visit to the settlement */
   shop: Record<VendorId, (Item | null)[]> = { hedda: [], oswin: [] };
@@ -149,6 +157,15 @@ export class Game {
   /** Floor 0 is the settlement "Letzte Flamme". */
   get inHub(): boolean {
     return this.floor === 0;
+  }
+
+  /** The act whose look, music and boss the current place has (the shafts borrow them; the settlement counts as 1). */
+  get act(): Act {
+    return ZONES[this.layout.zone].act;
+  }
+
+  get inShaft(): boolean {
+    return isShaft(this.floor);
   }
 
   recomputeStats(): void {
@@ -333,6 +350,7 @@ export class Game {
     }
     this.time += dt;
     if (this.mode === 'play') this.stats.time += dt;
+    if (this.mode === 'play' && isShaft(this.floor)) this.progress.shaft.clock += dt;
     const h = this.hero;
     // the enemies' flow field: not needed in the settlement
     const tile = Math.floor(h.y) * this.map.w + Math.floor(h.x);
@@ -351,59 +369,13 @@ export class Game {
     if (this.enemies.length > 40 && this.time % 2 < dt) this.enemies = this.enemies.filter((e) => e.alive || e.deadT < 4);
     if (this.victoryT > 0) {
       this.victoryT -= dt;
-      if (this.victoryT <= 0) endAct(this);
+      if (this.victoryT <= 0) (isShaft(this.floor) ? shaftBossDown(this) : endAct(this));
     }
   }
 
   /** Continue after death at the last lit brazier. */
   respawn(): void {
-    const h = this.hero;
-    const cp = h.checkpoint ?? this.layout.start;
-    h.x = h.px = cp.x;
-    h.y = h.py = cp.y;
-    h.dead = false;
-    h.deadT = 0;
-    h.hp = h.stats.maxHp;
-    h.glut = Math.max(h.glut, HERO.respawnGlut);
-    // the brazier tops the potions up like when it was lit – otherwise a death at the boss (who heals) with empty
-    // flasks only leads to the next one (ENTSCHEIDUNGEN 53)
-    h.potions = Math.max(h.potions, HERO.potionsBrazier);
-    h.action = null;
-    h.path = [];
-    h.invulnT = 2;
-    this.intent = { kind: 'none' };
-    this.queued = null;
-    this.telegraphs = [];
-    this.projectiles = [];
-    this.hazards = this.hazards.filter((z) => z.faction === 'hero');
-    for (const e of this.enemies) {
-      if (!e.alive) continue;
-      // the brood and a boss's summons go: the fight starts afresh like the boss himself (ENTSCHEIDUNGEN 75)
-      if (e.def.behavior === 'shadow' || (e.packId === -1 && !e.boss)) {
-        e.alive = false;
-        e.deadT = 10;
-        continue;
-      }
-      e.state = 'idle';
-      e.phase = 'none';
-      if (dist(e.x, e.y, cp.x, cp.y) < 12) {
-        e.x = e.px = e.homeX;
-        e.y = e.py = e.homeY;
-      }
-      if (e.boss) {
-        e.hp = e.maxHp;
-        e.boss.awake = false;
-        e.boss.phase = 1;
-        e.boss.caged = true;
-        e.boss.waxSpread = 0;
-        e.speed = e.def.speed;
-        e.x = e.px = e.homeX;
-        e.y = e.py = e.homeY;
-        for (const o of this.objects) if (o.arena) Object.assign(o, { active: false, primed: false, coldT: 0, snuffed: false });
-      }
-    }
-    this.mode = 'play';
-    this.flowTile = -1;
+    respawnHero(this);
   }
 
   lootWeights(): Record<Rarity, number> {

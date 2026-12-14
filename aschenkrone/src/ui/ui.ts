@@ -24,7 +24,6 @@ import { HeroBook } from './heroBook';
 import { RUNE_BY_ID } from '../data/runes';
 import { SKILL_UNLOCK } from '../data/skills';
 import type { VendorId } from '../items/shop';
-import { actOf, floorDef } from '../data/floors';
 import { actPages, pageAct } from '../data/pages';
 
 export interface UiCallbacks {
@@ -196,7 +195,7 @@ export class Ui {
         this.dialog.hide();
         this.closeShop();
         if (e.floor === 0) this.messages.show(T.hub.arrive, 'big');
-        else this.messages.show(g.layout.arena ? T.bossFloor[actOf(e.floor)] : T.floorTitle(T.zones[floorDef(e.floor).zone], e.floor), 'big');
+        else this.messages.show(g.layout.arena ? T.bossFloor[g.act] : T.floorTitle(T.zones[g.layout.zone], e.floor), 'big');
       }),
       on('brazierLit', (e) => {
         if (!e.arena) this.messages.show(T.brazierLit);

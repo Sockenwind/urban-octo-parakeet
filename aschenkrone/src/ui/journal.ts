@@ -1,4 +1,4 @@
-import { ACTS, actOf, actStart, type Act } from '../data/floors';
+import { ACTS, actStart, type Act } from '../data/floors';
 import { actPages, pageAct, pageFloor } from '../data/pages';
 import type { Game } from '../game/game';
 import { T } from '../i18n/de';
@@ -79,7 +79,7 @@ export class JournalPanel {
     // an act's pages appear once its way is open (and it has pages)
     const open = ACTS.filter((a) => actPages(a).length && (a === 1 || p.maxFloor >= actStart(a) || p.pages.some((id) => pageAct(id) === a)));
     const deepest = open[open.length - 1];
-    const want = this.act ?? (g.inHub ? deepest : actOf(g.floor));
+    const want = this.act ?? (g.inHub ? deepest : g.act);
     const act: Act = open.includes(want) ? want : deepest;
     if (this.sel >= 0 && pageAct(this.sel) !== act) this.sel = -1;
     const ids = actPages(act);

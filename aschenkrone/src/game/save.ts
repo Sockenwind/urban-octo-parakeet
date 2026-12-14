@@ -8,6 +8,8 @@ import { RUNES, RUNE_BY_ID, RUNE_SKILLS, type RuneId, type RuneSkill } from '../
 import { TALENTS, ranksValid, type TalentRanks } from '../data/talents';
 import { ZONES, type ZoneId } from '../data/floors';
 import { NEW_QUEST_STATE, type QuestState } from './quests';
+import type { ShaftProgress } from './shafts';
+import { isShaft, shaftDepth } from '../data/shafts';
 import { UNIQUES } from '../data/uniques';
 import { FITTING_BY_ID, type FittingId } from '../data/fittings';
 import { noMaterials, type Materials } from '../data/crafting';
@@ -72,7 +74,7 @@ export function makeSave(g: Game): SaveData {
 }
 
 function copyProgress(p: Progress): Progress {
-  return { ...p, pages: [...p.pages], delivered: [...p.delivered], quest: { ...p.quest }, runeZones: [...p.runeZones] };
+  return { ...p, pages: [...p.pages], delivered: [...p.delivered], quest: { ...p.quest }, runeZones: [...p.runeZones], shaft: { ...p.shaft } };
 }
 
 const num = (v: unknown, lo: number, hi: number): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
@@ -176,6 +178,14 @@ function materials(v: unknown): Materials {
   return m;
 }
 
+/** The shafts' state (V12): missing in older saves. */
+function shaftProgress(v: unknown): ShaftProgress {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const int = (x: unknown) => Math.floor(num(x, 0, 1e9) ?? 0);
+  const depth = int(o.depth);
+  return { run: int(o.run), depth, time: num(o.time, 0, 1e9) ?? 0, clock: num(o.clock, 0, 1e9) ?? 0, best: Math.max(depth, int(o.best)), bosses: int(o.bosses) };
+}
+
 function zoneIds(v: unknown): ZoneId[] {
   if (!Array.isArray(v)) return [];
   return v.filter((z, i): z is ZoneId => typeof z === 'string' && z in ZONES && v.indexOf(z) === i);
@@ -224,7 +234,11 @@ export function parseSave(x: unknown): SaveData | null {
   const maxFloor = Math.max(floorDef(Math.max(1, num(pr.maxFloor, 1, 99) ?? place)).index, opened);
   const po = o.portal as Record<string, unknown> | null | undefined;
   const runesFound = runeIds(h.runesFound);
-  const pf = po ? num(po.floor, 1, 99) : null;
+  const pf = po ? num(po.floor, 1, 1e6) : null;
+  const shaft = shaftProgress(pr.shaft);
+  const ending = pr.ending === 'worn' || pr.ending === 'broken' ? pr.ending : null;
+  // a way back into the shafts leads to a floor of the current run it had reached
+  const portalOk = pf !== null && (pf <= maxFloor || (isShaft(pf) && ending === 'broken' && shaftDepth(pf) <= shaft.depth));
   const pb = po ? num(po.brazier, 0, 99) : null;
   const pd = po ? num(po.descent, 0, 1e9) : null;
   return {
@@ -250,15 +264,16 @@ export function parseSave(x: unknown): SaveData | null {
       bossKilled,
       saintKilled,
       kingKilled: pr.kingKilled === true,
-      ending: pr.ending === 'worn' || pr.ending === 'broken' ? pr.ending : null,
+      ending,
       descent: Math.floor(num(pr.descent, 0, 1e9) ?? 0),
       hubVisits: Math.floor(num(pr.hubVisits, 0, 1e9) ?? 0),
       pages,
       delivered: pageIds(pr.delivered).filter((id) => pages.includes(id)),
       quest: questState(pr.quest),
       runeZones: zoneIds(pr.runeZones),
+      shaft,
     },
-    portal: pf !== null && pb !== null && pd !== null && pf <= maxFloor ? { floor: floorDef(pf).index, brazier: Math.floor(pb), descent: Math.floor(pd) } : null,
+    portal: portalOk && pf !== null && pb !== null && pd !== null ? { floor: isShaft(pf) ? Math.floor(pf) : floorDef(pf).index, brazier: Math.floor(pb), descent: Math.floor(pd) } : null,
     stats: {
       kills: num(st.kills, 0, 1e9) ?? 0,
       deaths: num(st.deaths, 0, 1e9) ?? 0,

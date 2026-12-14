@@ -1,7 +1,7 @@
 import type { Vec2 } from '../core/math';
 import type { EnemyTypeId } from '../data/enemies';
 import type { PackTemplateId } from '../data/packs';
-import type { RoomTheme } from '../data/floors';
+import type { RoomTheme, ZoneId } from '../data/floors';
 import type { HubPlan } from '../data/hub';
 import type { TileMap } from './tilemap';
 
@@ -83,6 +83,8 @@ export interface PackSpawn {
 export interface FloorLayout {
   seed: number;
   index: number;
+  /** The zone it was built as (the settlement counts as the first one); the shafts mix them. */
+  zone: ZoneId;
   map: TileMap;
   rooms: Room[];
   start: Vec2;

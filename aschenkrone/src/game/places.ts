@@ -1,7 +1,9 @@
 import { mixSeed, Rng } from '../core/rng';
+import { dist } from '../core/math';
 import { HERO, enemyLevelForFloor } from '../data/balance';
 import { ELITE, ELITE_AFFIXES, ENEMIES, type EliteAffixId, type EnemyTypeId } from '../data/enemies';
-import { actOf, actStart, floorDef, nextAct, type Act } from '../data/floors';
+import { actStart, nextAct, type Act } from '../data/floors';
+import { isShaft } from '../data/shafts';
 import { HUB } from '../data/hub';
 import { rollStock } from '../items/shop';
 import { generateFloor } from '../world/dungeonGen';
@@ -10,6 +12,7 @@ import { generateHub, hubToWorld } from '../world/hubMap';
 import { FlowField, nearestWalkable } from '../world/pathfinding';
 import type { WorldObject } from './entities';
 import { nextPage } from './journal';
+import { enterShaftFloor, planOf, scaleShaftBoss } from './shafts';
 import type { Ending, Game, HubArrival } from './game';
 
 // Setting up a place: a floor of the mine or the settlement "Letzte Flamme".
@@ -25,11 +28,17 @@ export function floorSeed(g: Game, descent: number): number {
  */
 export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?: number } = {}): void {
   g.floor = n;
-  const def = floorDef(n);
+  const def = planOf(g, n);
+  g.plan = def;
   g.layout = generateFloor(floorSeed(g, opts.descent ?? g.progress.descent), def);
-  g.progress.maxFloor = Math.max(g.progress.maxFloor, n);
   g.portal = null;
   resetLevel(g);
+  // the shafts are not part of the way down: no waypoints, their own depth (game/shafts.ts)
+  if (isShaft(n)) enterShaftFloor(g, n);
+  else {
+    g.progress.maxFloor = Math.max(g.progress.maxFloor, n);
+    g.mods = [];
+  }
   const h = g.hero;
   placeHero(g, g.layout.start.x, g.layout.start.y, Math.PI * 1.25);
 
@@ -60,7 +69,7 @@ export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?
     }
   });
   if (g.layout.bossSpawn) {
-    const b = g.spawnEnemy(ACT_BOSS[actOf(n)], g.layout.bossSpawn.x, g.layout.bossSpawn.y, lvl);
+    const b = g.spawnEnemy(ACT_BOSS[g.act], g.layout.bossSpawn.x, g.layout.bossSpawn.y, lvl);
     b.boss = {
       phase: 1,
       move: 'hammer',
@@ -76,6 +85,7 @@ export function enterFloor(g: Game, n: number, opts: { portal?: number; descent?
     };
     b.facing = Math.PI;
     g.bossId = b.id;
+    if (isShaft(n)) scaleShaftBoss(b);
   }
   const back = opts.portal !== undefined ? g.layout.braziers[opts.portal] : undefined;
   if (back) {
@@ -97,7 +107,7 @@ const ACT_BOSS: Record<Act, EnemyTypeId> = { 1: 'grubenvogt', 2: 'wachsheilige',
  * settlement from now on.
  */
 export function endAct(g: Game): void {
-  const act = actOf(g.floor);
+  const act = g.act;
   g.mode = 'victory';
   if (act === 1) g.progress.bossKilled = true;
   else if (act === 2) g.progress.saintKilled = true;
@@ -138,6 +148,57 @@ export function enterHub(g: Game, arrival: HubArrival = 'start'): void {
   g.fog.explored.fill(1);
   g.fog.version++;
   g.bus.emit('floorStart', { floor: 0 });
+}
+
+/** Continue after death at the last lit brazier. */
+export function respawnHero(g: Game): void {
+  const h = g.hero;
+  const cp = h.checkpoint ?? g.layout.start;
+  h.x = h.px = cp.x;
+  h.y = h.py = cp.y;
+  h.dead = false;
+  h.deadT = 0;
+  h.hp = h.stats.maxHp;
+  h.glut = Math.max(h.glut, HERO.respawnGlut);
+  // the brazier tops the potions up like when it was lit – otherwise a death at the boss (who heals) with empty
+  // flasks only leads to the next one (ENTSCHEIDUNGEN 53)
+  h.potions = Math.max(h.potions, HERO.potionsBrazier);
+  h.action = null;
+  h.path = [];
+  h.invulnT = 2;
+  g.intent = { kind: 'none' };
+  g.queued = null;
+  g.telegraphs = [];
+  g.projectiles = [];
+  g.hazards = g.hazards.filter((z) => z.faction === 'hero');
+  for (const e of g.enemies) {
+    if (!e.alive) continue;
+    // the brood and a boss's summons go: the fight starts afresh like the boss himself (ENTSCHEIDUNGEN 75)
+    if (e.def.behavior === 'shadow' || (e.packId === -1 && !e.boss)) {
+      e.alive = false;
+      e.deadT = 10;
+      continue;
+    }
+    e.state = 'idle';
+    e.phase = 'none';
+    if (dist(e.x, e.y, cp.x, cp.y) < 12) {
+      e.x = e.px = e.homeX;
+      e.y = e.py = e.homeY;
+    }
+    if (e.boss) {
+      e.hp = e.maxHp;
+      e.boss.awake = false;
+      e.boss.phase = 1;
+      e.boss.caged = true;
+      e.boss.waxSpread = 0;
+      e.speed = e.def.speed;
+      e.x = e.px = e.homeX;
+      e.y = e.py = e.homeY;
+      for (const o of g.objects) if (o.arena) Object.assign(o, { active: false, primed: false, coldT: 0, snuffed: false });
+    }
+  }
+  g.mode = 'play';
+  g.flowTile = -1;
 }
 
 function resetLevel(g: Game): void {

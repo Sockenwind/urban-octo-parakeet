@@ -49,6 +49,7 @@ export function generateHub(): FloorLayout {
   return {
     seed: 0,
     index: 0,
+    zone: 'stollen',
     map,
     rooms: [],
     start,

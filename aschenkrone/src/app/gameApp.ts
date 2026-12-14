@@ -20,7 +20,7 @@ import { fmtTime } from '../ui/screens';
 import { AchievementStore } from './achievementStore';
 import { buildAchievementList } from '../ui/achievements';
 import { ACHIEVEMENTS } from '../data/achievements';
-import { actOf, actStart, nextAct } from '../data/floors';
+import { actStart, nextAct } from '../data/floors';
 import { releaseFigures } from '../art/figures';
 
 export class GameApp {
@@ -61,7 +61,7 @@ export class GameApp {
       onHome: () => this.travel(T.ascend, () => this.game.startHub('lift')),
       onDescend: () => {
         // from the boss floor that just fell down to the next act's first floor
-        const next = nextAct(actOf(this.game.floor));
+        const next = nextAct(this.game.act);
         if (next) this.travel(T.descend, () => this.game.startFloor(actStart(next)));
       },
       achievements: () => `${this.achievements.ach.count} / ${ACHIEVEMENTS.length}`,
