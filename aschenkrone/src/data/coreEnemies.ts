@@ -75,8 +75,8 @@ export const CORE_ENEMIES: Record<CoreEnemyId, EnemyDef> = {
   erloschener: {
     id: 'erloschener',
     hp: 7400,
-    hpLevel: 21,
-    dmg: 22,
+    hpLevel: 23,
+    dmg: 17,
     speed: 2.3,
     radius: 1.15,
     xp: 1400,
@@ -131,8 +131,10 @@ export const CORE_FOES = {
 export const EXTINCT = {
   /** the share of damage he takes outside the light of a lit brazier; inside it he lies open (×2, as the other bosses) */
   darkTaken: 0.4,
+  /** "in the light": his edge within this much of a lit brazier – the arena's middle stays dark, he has to be lured */
+  lightReach: 4,
   /** a lit arena brazier this close to his edge can be set off by the knight: a share of his life, a stun */
-  primeReach: 2.6,
+  primeReach: 3.2,
   blastShare: 0.07,
   blastStun: 1.6,
   blastRadius: 3.4,
@@ -159,9 +161,12 @@ export const EXTINCT = {
   snuffWindup: 1.4,
   snuffWidth: 1.6,
   snuffMult: 0.8,
+  /** from phase 2 he raises bearers, at most summonMax at once; half-burnt, they are weaker than the floor's knights */
   summonCount: 2,
   summonEvery: 18,
   summonMax: 3,
+  summonHp: 0.5,
+  summonDmg: 0.7,
   /** phase 3, the eclipse: all braziers go out at once (cold for this long), he moves and strikes faster */
   eclipseCold: 3,
   enrageSpeed: 1.3,

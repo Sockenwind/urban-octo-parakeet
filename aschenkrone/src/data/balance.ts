@@ -144,9 +144,12 @@ export function armorScale(ilvl: number): number {
   return 1 + 0.15 * (ilvl - 1);
 }
 
-/** Act 1 climbs two levels a floor (1…11); the cathedral one a floor (12…17), so its drops stay in reach. */
+/**
+ * Act 1 climbs two levels a floor (1…11); the cathedral one a floor (12…17), so its drops stay in reach; the core
+ * one a floor from 20 (20…23): the knight leaves the cathedral about eight levels above it and would walk through.
+ */
 export function enemyLevelForFloor(floor: number): number {
-  return floor <= 6 ? 1 + 2 * (floor - 1) : 11 + (floor - 6);
+  return floor <= 6 ? 1 + 2 * (floor - 1) : floor <= 12 ? 11 + (floor - 6) : 20 + (floor - 13);
 }
 
 /** Shadow brood (the lantern gone dark): three levels a floor in act 1 (1…16), then five above the floor's enemies. */

@@ -1,5 +1,5 @@
 // Small windows (guardrail L3 and the artifact panel / phones): the headlines of the title screen and of the
-// intro, and the title buttons, lie fully inside the window – nothing is cut off.
+// intro, the title buttons and the crown's choice at the end of act 3 lie fully inside the window – nothing is cut off.
 import { chromium } from 'playwright';
 import { startServer } from './server.mjs';
 
@@ -40,6 +40,15 @@ try {
       check(`${w}×${h}: ${sel} fits`, r === true, r === true ? '' : String(r));
     }
     await page.close();
+    // the end of act 3: the crown's headline and both choices (the scene kills the Extinguished and waits)
+    const end = await browser.newPage({ viewport: { width: w, height: h } });
+    await end.goto(url + '?shot=crown');
+    await end.waitForFunction(() => window.__shotReady === true, null, { timeout: 180000 });
+    for (const sel of ['.victory-screen h1', '.crown-choice .wear', '.crown-choice .break']) {
+      const r = await inside(end, sel);
+      check(`${w}×${h}: crown ${sel} fits`, r === true, r === true ? '' : String(r));
+    }
+    await end.close();
   }
 } catch (e) {
   check('layout test ran through', false, String(e));

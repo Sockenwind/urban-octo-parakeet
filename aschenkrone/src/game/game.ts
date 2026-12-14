@@ -378,7 +378,8 @@ export class Game {
     this.hazards = this.hazards.filter((z) => z.faction === 'hero');
     for (const e of this.enemies) {
       if (!e.alive) continue;
-      if (e.def.behavior === 'shadow') {
+      // the brood and a boss's summons go: the fight starts afresh like the boss himself (ENTSCHEIDUNGEN 75)
+      if (e.def.behavior === 'shadow' || (e.packId === -1 && !e.boss)) {
         e.alive = false;
         e.deadT = 10;
         continue;

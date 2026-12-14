@@ -15,20 +15,20 @@ const talents = !process.argv.includes('--notalents');
 const shop = !process.argv.includes('--noshop');
 // default: the greedy smith-bot reforges whatever it can afford (the worst case for the forge); --nocraft: never
 const craft = !process.argv.includes('--nocraft');
-// default: both acts, down to the wax saint; --act1: stop at the pit warden
-const acts = process.argv.includes('--act1') ? 1 : 2;
+// default: all three acts, down to the Extinguished; --act1: stop at the pit warden, --act2: at the wax saint
+const acts = process.argv.includes('--act1') ? 1 : process.argv.includes('--act2') ? 2 : 3;
 for (const s of seeds) {
   // achievements as one fresh profile per seed: what a single playthrough unlocks
   const ach = new Achievements();
   const deathFloors: number[] = [];
-  const r = botRun(s, acts === 2 ? 90 : 40, { ...(sloppy ? { skills: false, potionAt: 0.2 } : {}), quests, talents, shop, craft, acts, onGame: (g) => {
+  const r = botRun(s, [40, 90, 150][acts - 1], { ...(sloppy ? { skills: false, potionAt: 0.2 } : {}), quests, talents, shop, craft, acts, onGame: (g) => {
     ach.attach(g);
     g.bus.on('heroDeath', () => deathFloors.push(g.floor));
   } });
   const e = r.econ;
   const g = r.g;
   console.log(`seed ${s}: ${r.won ? 'won' : g.mode} in ${r.minutes.toFixed(1)} min (sim, acts end ${r.actTimes.map((t) => (t / 60).toFixed(0)).join('/')} min) · floor ${g.floor} · level ${g.hero.level} · deaths ${g.stats.deaths} · kills ${g.stats.kills} · floors ${r.floorTimes.map((t) => t.toFixed(0)).join('/')} s · minHP ${(r.minHp*100).toFixed(0)} % · potions ${r.potions} · dmg ${r.dmgTaken} · levels at exits ${r.levels.join('/')} · best ${g.stats.best?.name ?? '-'} (${g.stats.best?.rarity})${quests ? ` · tasks ${g.progress.quest.index}/${QUESTS.length} · pages ${g.progress.pages.length}` : ''} · runes ${g.hero.runesFound.length} (${Object.values(g.hero.runes).join(',')})`);
-  console.log(`   deaths per floor: ${[...Array(12).keys()].map((i) => deathFloors.filter((f) => f === i + 1).length).join(' ')}`);
+  console.log(`   deaths per floor: ${[...Array(16).keys()].map((i) => deathFloors.filter((f) => f === i + 1).length).join(' ')}`);
   console.log(`   shards: earned ${e.earned} + sold ${e.sold} · potions bought ${e.potionsBought} (${e.potionShards}) · gear bought ${e.gearBought} (${e.gearShards}) · left ${g.hero.shards} · drops rare ${e.rares} / glutgeschmiedet ${e.uniques}`);
   const st = g.hero.stats;
   const ehp = st.maxHp / (1 - armorReduction(st.armor, 11));

@@ -94,8 +94,8 @@ describe('the core (act 3)', () => {
     for (const k of ['obsidian', 'basalt', 'emberPool', 'slagRock', 'ashHeap', 'ashFigure', 'fallenBearer', 'sunShard', 'vein']) expect(kinds).toContain(k);
   });
 
-  it('enemies climb on one level a floor: 18 on floor 13, 21 at the throne', () => {
-    expect([12, 13, 16].map(enemyLevelForFloor)).toEqual([17, 18, 21]);
+  it('enemies start two levels above the choir and climb one a floor: 20 on floor 13, 23 at the throne', () => {
+    expect([12, 13, 14, 16].map(enemyLevelForFloor)).toEqual([17, 20, 21, 23]);
   });
 
   it('the wax saint’s fall opens the way down to the core', () => {

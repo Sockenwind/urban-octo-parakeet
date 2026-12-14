@@ -44,7 +44,7 @@ function extinctBase(): Scenario {
   return {
     seed: 1,
     floor: 16,
-    level: 21,
+    level: 32,
     steps: 20,
     setup: ({ g }) => {
       g.god = true;
@@ -75,7 +75,7 @@ export const CORE_SCENARIOS: Record<string, Scenario> = {
   core: {
     seed: 3,
     floor: 13,
-    level: 18,
+    level: 28,
     steps: 70,
     setup: ({ g }) => {
       g.god = true;
@@ -90,7 +90,7 @@ export const CORE_SCENARIOS: Record<string, Scenario> = {
   'core-foes': {
     seed: 3,
     floor: 13,
-    level: 18,
+    level: 28,
     steps: 6,
     setup: ({ g }) => {
       g.god = true;

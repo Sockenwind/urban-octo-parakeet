@@ -295,7 +295,7 @@ Werte skalieren in Stufen (Tiers) mit der Gegenstandsstufe (iLvl): T1 für iLvl 
 
 ### 8.4 Glutgeschmiedete Gegenstände
 
-Jeder glutgeschmiedete Gegenstand verändert, *wie* etwas spielt: eine Fertigkeit, den Umgang mit Licht oder einen Kampf, nicht nur eine Zahl. Zwanzig gibt es (ENTSCHEIDUNGEN 71); einer fällt erst, wenn sein Grundtyp fallen könnte, die aus Akt 2 also erst dort. Die Texte stehen in `i18n/deItems.ts`, die Zahlen in `UNIQUE_PARAMS`.
+Jeder glutgeschmiedete Gegenstand verändert, *wie* etwas spielt: eine Fertigkeit, den Umgang mit Licht oder einen Kampf, nicht nur eine Zahl. Einundzwanzig gibt es (ENTSCHEIDUNGEN 71 und 75); einer fällt erst, wenn sein Grundtyp fallen könnte, die aus Akt 2 also erst dort. Die Texte stehen in `i18n/deItems.ts`, die Zahlen in `UNIQUE_PARAMS`.
 
 | Name | Slot | Effekt |
 |---|---|---|
@@ -319,6 +319,7 @@ Jeder glutgeschmiedete Gegenstand verändert, *wie* etwas spielt: eine Fertigkei
 | **Mittagssonne** | Sonnenlaterne | Bei Lodern brennt jeder Gegner im Licht der Laterne (25 % Waffenschaden/s); Glut verfällt 50 % schneller |
 | **Kopfgeldring** | Ring | Elites und Bosse erleiden +30 % Schaden; fällt ein Elite, füllt sich die Glut und der Held heilt 20 % |
 | **Schattensprung** | Pilgerstiefel | Die Ausweichrolle reicht doppelt so weit, wo sie landet bricht eine kleine Glutnova los (3 m, 80 %); Abklingzeit +2 s |
+| **Herz des Erloschenen** *(Boss-Beute Akt 3)* | Obsidianpanzer | Fällt ein Gegner außerhalb des Lichts, bekommt der Held 12 Glut und 4 % Leben; Lichtradius −1 m |
 
 ### 8.5 Präsentation & Inventar
 

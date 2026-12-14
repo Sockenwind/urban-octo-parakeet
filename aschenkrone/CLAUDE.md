@@ -10,7 +10,7 @@ Das Spiel wird erst fertig gebaut und soll danach auf Steam erscheinen. Für **j
 - Persistentes nur über `src/platform/storage.ts`, nie direkt über `localStorage`.
 - Eingaben als Aktionen; nichts darf nur per Hover erreichbar sein (Gamepad kommt später).
 - UI muss bei 1280×800 (Steam Deck) lesbar sein.
-- Alle Texte in `i18n/de.ts` (lange Geschichtstexte in `i18n/deStory.ts`, Talente und Runen in `i18n/deHero.ts`, Schmiede und Fassungen in `i18n/deCraft.ts`, Erfolge in `i18n/deAchievements.ts`, glutgeschmiedete Gegenstände in `i18n/deItems.ts`, eingebunden in `T`).
+- Alle Texte in `i18n/de.ts` (lange Geschichtstexte in `i18n/deStory.ts`, Talente und Runen in `i18n/deHero.ts`, Schmiede und Fassungen in `i18n/deCraft.ts`, Erfolge in `i18n/deAchievements.ts`, glutgeschmiedete Gegenstände und Grundtypen in `i18n/deItems.ts`, Gespräche der Siedlung in `i18n/deNpcs.ts`, eingebunden in `T`).
 - Erfolge als Daten (`data/achievements.ts`), ausgelöst über Ereignisse; IDs nie umbenennen.
 - Neue Texte und Fenster auch bei kleinen Fenstern prüfen (`node e2e/layout.mjs`).
 
@@ -24,7 +24,7 @@ npm run check          # typecheck + test + build + check:assets  → vor jedem 
 npm run shots          # alle Screenshot-Szenen nach shots/ (oder: npm run shots -- combat boss)
 npm run smoke          # Headless-Smoke-Test (Start, Eingaben, Audio, Förderkorb)
 npm run e2e            # alle Browser-Tests (Smoke, Spielstand, Siedlung, Tagebuch, Heldenbuch, Schmiede, Musik, Erfolge, Layout, Trank, Akt 2, Schild)
-npm run sim            # Balancing-Bot über mehrere Seeds durch beide Akte (-- --sloppy = schwacher Spieler, --act1, --nocraft / --noshop), meldet Tode je Ebene und Erfolge
+npm run sim            # Balancing-Bot über mehrere Seeds durch alle drei Akte (-- --sloppy = schwacher Spieler, --act1 / --act2, --nocraft / --noshop), meldet Tode je Ebene und Erfolge
 npm run tune           # Schwierigkeit: normaler + nachlässiger Bot unter mehreren Einstellungen (-- --cfg='[{"name":"x","dmg":1.1}]')
 npm run judder         # Laufen mit gehaltener Maus: Gleichlauf von Kamera und Held (-- --hz 144 --jitter 2 --floor 2 --trace)
 ```
@@ -79,22 +79,23 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Spielstand (Format, Migration) | `game/save.ts`, `app/saveSlot.ts` |
 | Tagebuchseiten: Daten · Fundort · Aufheben/Abgabe · Fenster (J) · Texte | `data/pages.ts` · `world/pageSpot.ts` · `game/journal.ts` · `ui/journal.ts` · `i18n/deStory.ts` |
 | Aufträge der Chronistin: Kette · Fortschritt/Belohnung · Dialog · Tracker | `data/quests.ts` · `game/quests.ts` · `app/hubFlow.ts` (`chronicler`) · `ui/hud.ts`, `ui/journal.ts` |
+| Finale: Krone tragen oder zerbrechen (`chooseEnding`) · Fenster · Texte (Krone, Gespräche der Siedlung) | `game/places.ts` · `ui/screens.ts` (`crown`), `ui/ui.ts` · `i18n/deStory.ts` (`CROWN_TEXTS`), `i18n/deNpcs.ts` |
 | Held: Bewegung/Absichten · Aktionen/Fertigkeiten | `game/heroSystem.ts` · `game/heroActions.ts` |
 | Heldenaufstieg: Freischaltstufen · Talente (Daten · Lernen) · Glutrunen (Daten · Finden · Wirkung) · Heldenbuch (T) · Talent-Zeichen und Zweig-Fenster · Texte | `data/skills.ts` (`SKILL_UNLOCK`) · `data/talents.ts` · `game/talents.ts` · `data/runes.ts` · `game/runes.ts` · `game/runeEffects.ts` · `ui/heroBook.ts` · `art/talentIcons.ts`, `art/talentGlyphs.ts` · `i18n/deHero.ts` |
-| Gegner-KI · Boss Akt 1 (Grubenvogt) · Boss Akt 2 (Wachsheilige) · Geschosse, Gefahrenzonen, Wachs | `game/enemySystem.ts` · `game/boss.ts` · `game/saint.ts` · `game/projectiles.ts` |
+| Gegner-KI · Boss Akt 1 (Grubenvogt) · Boss Akt 2 (Wachsheilige) · Gegner Akt 3 (Leerenwandler, Sonnenreste, Gefallene) · Boss Akt 3 (Der Erloschene, Glutschalen als Waffe) · Geschosse, Gefahrenzonen, Wachs | `game/enemySystem.ts` · `game/boss.ts` · `game/saint.ts` · `game/coreFoes.ts` · `game/extinct.ts` · `game/projectiles.ts` |
 | Elite-Affixe: Zahlen und ab welcher Ebene (`ELITE`) · Wirkung (Ruf, Fesseln, Bersten, Spalten, Schirm, Panzer) · Ankündigung in der Gegnerleiste · Ringe am Boden · Effekte | `data/enemies.ts` · `game/eliteSystem.ts` · `ui/hud.ts` · `render/gameView.ts` · `render/eliteFx.ts` |
 | Glut, Licht, Schattenbrut | `game/glutSystem.ts` |
 | Beute, Funken, Tränke | `game/lootSystem.ts` |
 | Glutgeschmiedete: Daten und Zahlen (`UNIQUE_PARAMS`) · Wirkungen in Schlag, Wirbel, Schildsturm, Schrei, Nova, Rolle, Trank · Effekte · Texte | `data/uniques.ts` · `game/uniqueEffects.ts` (Werte in `items/stats.ts`) · `render/uniqueFx.ts` · `i18n/deItems.ts` |
 | Gegenstände: Grundtypen (auch Schilde) · Affixe (blau schwächer: `affixRange`) · Erzeugung · Anlegen (Zweihand sperrt den Schild) · Werte (Block, `skillMult`) · Schild-Modelle · Tooltip-Vergleich | `data/bases.ts` · `data/affixes.ts` · `items/itemGen.ts` · `items/inventory.ts` · `items/stats.ts` · `art/models/shields.ts` · `ui/tooltip.ts` |
-| Formeln & Startwerte, Beutemengen (`LOOT`, `ECONOMY`, ENTSCHEIDUNGEN 66) · Gegner- und Bosswerte (Schwierigkeit, ENTSCHEIDUNGEN 53) | `data/balance.ts`, `combat/damage.ts` · `data/enemies.ts` |
+| Formeln & Startwerte, Beutemengen (`LOOT`, `ECONOMY`, ENTSCHEIDUNGEN 66) · Gegner- und Bosswerte (Schwierigkeit, ENTSCHEIDUNGEN 53; Akt 3 mit `EXTINCT` in `data/coreEnemies.ts`) · Rudel je Ebene | `data/balance.ts`, `combat/damage.ts` · `data/enemies.ts`, `data/coreEnemies.ts` · `data/packs.ts` |
 | Ebenen: Zonen, Akte (`actOf`, `actStart`), Größen, Wegpunkte, Raum-Themen-Gewichte | `data/floors.ts` |
-| Dungeon-Erzeugung · Raum-Themen (Säulen, Mittelstücke) · Kleindeko · Kathedrale (Räume, Säulen, Bänke, Fenster) · Layout-Typen | `world/dungeonGen.ts` · `world/rooms.ts` · `world/decor.ts` · `world/cathedral.ts` · `world/layout.ts` |
+| Dungeon-Erzeugung · Raum-Themen (Säulen, Mittelstücke) · Kleindeko · Kathedrale (Räume, Säulen, Bänke, Fenster) · Kern (Höhlen, Schlote, Deko) · Layout-Typen | `world/dungeonGen.ts` · `world/rooms.ts` · `world/decor.ts` · `world/cathedral.ts` · `world/core.ts`, `world/coreDecor.ts` · `world/layout.ts` |
 | Level-Darstellung, Wand-Ausblendung · Deko-Mesh und Raumlichter · Zonen-Farben | `render/levelView.ts` · `render/decorMesh.ts` · `render/zoneLook.ts` |
-| Deko-Modelle (Stollen) · (Raum-Themen) · (Kathedrale) · Marmor/Quader-Texturen | `art/models/props.ts` · `art/models/roomProps.ts` · `art/models/cathedralProps.ts` · `art/cathedralTextures.ts` |
-| Figuren: Register · Modelle (Held, Akt 1, Grubenvogt, Akt 2, Wachsheilige, Siedlung …) · Bauen in Workern · Modellierer (Felder, Vernetzung, Schattierung) | `art/figureSpecs.ts` · `art/models/*Sculpt.ts` · `art/figures.ts`, `art/figureWorker.ts` · `art/sculpt.ts`, `art/sdf.ts`, `art/mesher.ts`, `art/shading.ts` |
-| Screenshot-Szenen (Räume: `room-*`, Heldenaufstieg, Handwerk, Kathedrale: `room-nave` …, `cathedral`, `saint`) · Galerie (`?scene=gallery`, Akt 2: `&act=2`, Shot `gallery2`) | `app/scenarios.ts`, `app/roomScenarios.ts`, `app/heroScenarios.ts`, `app/craftScenarios.ts`, `app/cathedralScenarios.ts`, `app/eliteScenarios.ts` (`elite-armor`, `elite-burst`, `unique-wave`) · `app/gallery.ts` |
-| Effekte aus Ereignissen | `render/fx.ts` (dazu `render/eliteFx.ts`, `render/uniqueFx.ts`) |
+| Deko-Modelle (Stollen) · (Raum-Themen) · (Kathedrale) · (Kern) · Marmor/Quader-Texturen · Obsidian/Glut-Texturen | `art/models/props.ts` · `art/models/roomProps.ts` · `art/models/cathedralProps.ts` · `art/models/coreProps.ts` · `art/cathedralTextures.ts` · `art/coreTextures.ts` |
+| Figuren: Register · Modelle (Held, Akt 1, Grubenvogt, Akt 2, Wachsheilige, Akt 3 `coreSculpt.ts`, Erloschener `extinctSculpt.ts`, Siedlung …) · Bauen in Workern · Modellierer (Felder, Vernetzung, Schattierung) · Bewegungen (allgemein · Akt 3) | `art/figureSpecs.ts` · `art/models/*Sculpt.ts` · `art/figures.ts`, `art/figureWorker.ts` · `art/sculpt.ts`, `art/sdf.ts`, `art/mesher.ts`, `art/shading.ts` · `render/anim.ts` · `render/coreAnim.ts` |
+| Screenshot-Szenen (Räume: `room-*`, Heldenaufstieg, Handwerk, Kathedrale: `room-nave` …, `cathedral`, `saint`) · Galerie (`?scene=gallery`, Akt 2: `&act=2`, Shot `gallery2`) | `app/scenarios.ts`, `app/roomScenarios.ts`, `app/heroScenarios.ts`, `app/craftScenarios.ts`, `app/cathedralScenarios.ts`, `app/eliteScenarios.ts` (`elite-armor`, `elite-burst`, `unique-wave`), `app/coreScenarios.ts` (Kern: `core`, `extinct`, `extinct-eclipse`, `crown`, `crown-end` …) · `app/gallery.ts` |
+| Effekte aus Ereignissen | `render/fx.ts` (dazu `render/eliteFx.ts`, `render/uniqueFx.ts`, `render/coreFx.ts`) |
 | Frame-Orchestrierung, Lichter · Kamera (fest auf dem Helden) | `render/gameView.ts` · `render/cameraRig.ts` |
 | Eingabe → Absichten | `app/controller.ts` |
 | Klänge · Mixer · Ereignis-Bindung | `audio/recipes.ts` · `audio/engine.ts` · `audio/gameAudio.ts` |

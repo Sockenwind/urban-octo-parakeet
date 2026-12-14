@@ -14,11 +14,14 @@ export function insideArena(g: Game, x: number, y: number): boolean {
   return x >= a.x + 0.5 && x <= a.x + a.w - 0.5 && y >= a.y + 1.5 && y <= a.y + a.h;
 }
 
-export function summon(g: Game, e: Enemy, type: EnemyTypeId = 'aschling', count: number = BOSS.summonCount): void {
+/** Raise `count` helpers around the boss at his level; `hp` and `dmg` scale them (the core's bearers are weaker). */
+export function summon(g: Game, e: Enemy, type: EnemyTypeId = 'aschling', count: number = BOSS.summonCount, hp = 1, dmg = 1): void {
   for (let i = 0; i < count; i++) {
     const p = g.findSpawnPos(e.x, e.y, 2.5, 6, ENEMIES[type].radius);
     if (!p) continue;
     const s = g.spawnEnemy(type, p.x, p.y, e.level);
+    s.hp = s.maxHp = Math.round(s.maxHp * hp);
+    s.dmg *= dmg;
     s.state = 'spawn';
     s.spawnT = 0.7;
     s.packId = -1;

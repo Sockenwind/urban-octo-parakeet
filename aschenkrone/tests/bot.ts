@@ -1,6 +1,8 @@
 import { Game } from '../src/game/game';
 import { actOf, actStart, nextAct, type Act } from '../src/data/floors';
-import type { Enemy } from '../src/game/entities';
+import { canInteract, type Enemy, type WorldObject } from '../src/game/entities';
+import { chooseEnding } from '../src/game/places';
+import { circleFree } from '../src/world/collision';
 import { equipFromInventory, isTwoHanded } from '../src/items/inventory';
 import { deliverPages } from '../src/game/journal';
 import { acceptQuest, turnInQuest } from '../src/game/quests';
@@ -134,7 +136,7 @@ export function botRun(
   maxMinutes = 40,
   opts: { skills?: boolean; potionAt?: number; quests?: boolean; talents?: boolean; shop?: boolean; craft?: boolean; acts?: Act; onGame?: (g: Game) => void } = {},
 ) {
-  /** play on into the cathedral after the pit warden (act 2) */
+  /** how many acts to play: on into the cathedral after the pit warden (2), into the core after the saint (3) */
   const acts = opts.acts ?? 1;
   const skills = opts.skills ?? true;
   const shop = opts.shop ?? false;
@@ -182,6 +184,7 @@ export function botRun(
     const h = g.hero;
     if (g.mode === 'victory') {
       actTimes.push(steps / 60);
+      if (actOf(g.floor) === 3 && !g.progress.ending) chooseEnding(g, seed % 2 ? 'worn' : 'broken');
       if (actOf(g.floor) >= acts) break;
       // on down: the settlement first, then the first waypoint of the next act
       floorTimes.push((steps - floorStart) / 60);
@@ -242,13 +245,29 @@ export function botRun(
       const drop = g.drops.find((d) => dist(d.x, d.y) < 12 && h.inventory.includes(null));
       const brazier = g.objects.find((o) => o.kind === 'brazier' && !o.active && !o.arena && objDist(o.x, o.y) < 14);
       const chest = g.objects.find((o) => (o.kind === 'chest' || (quests && o.kind === 'page')) && !o.active && objDist(o.x, o.y) < 14);
-      // the wax saint: when the arena braziers are out and wax creeps in, a player relights the nearest one
       const boss = g.bossId ? g.enemyById(g.bossId) : null;
-      const relight =
-        boss?.alive && boss.boss?.awake && boss.def.id === 'wachsheilige' && boss.boss.phase > 1
-          ? g.objects.filter((o) => o.kind === 'brazier' && o.arena && !o.active).sort((a, b) => objDist(a.x, a.y) - objDist(b.x, b.y))[0]
-          : undefined;
-      if (relight && (g.hazards.some((z) => z.kind === 'wax') || !target || bd > 3)) g.setIntent({ kind: 'interact', objId: relight.id });
+      const awake = boss?.alive && boss.boss?.awake ? boss : null;
+      const nearest = (os: WorldObject[]) => os.sort((a, b) => objDist(a.x, a.y) - objDist(b.x, b.y))[0];
+      const arenaOut = () => g.objects.filter((o) => o.kind === 'brazier' && o.arena && canInteract(o) && !o.active);
+      // the wax saint: when the arena braziers are out and wax creeps in, a player relights the nearest one
+      const relight = awake?.def.id === 'wachsheilige' && awake.boss!.phase > 1 ? nearest(arenaOut()) : undefined;
+      // the Extinguished: set off a brazier he stands by; while no light falls on him, lure him to a lit one
+      // (stand by its fire, he follows) or relight a dark one
+      const extinct = awake?.def.id === 'erloschener' ? awake : null;
+      const blast = extinct ? g.objects.find((o) => o.kind === 'brazier' && o.primed && objDist(o.x, o.y) < 8) : undefined;
+      const fire = extinct?.boss!.caged ? nearest(g.objects.filter((o) => o.kind === 'brazier' && o.arena && o.active)) : undefined;
+      const rekindle = extinct?.boss!.caged && !fire ? nearest(arenaOut()) : undefined;
+      if (blast) g.setIntent({ kind: 'interact', objId: blast.id });
+      else if (fire && extinct && Math.hypot(fire.x - h.x, fire.y - h.y) > 1.8) {
+        // behind the fire, seen from him: coming for the knight he walks into its light
+        const away = Math.hypot(fire.x - extinct.x, fire.y - extinct.y) || 1;
+        const bx = fire.x + ((fire.x - extinct.x) / away) * 1.4;
+        const by = fire.y + ((fire.y - extinct.y) / away) * 1.4;
+        const behind = circleFree(g.map, bx, by, h.radius);
+        g.setIntent({ kind: 'move', x: behind ? bx : fire.x + Math.sign(h.x - fire.x) * 1.2, y: behind ? by : fire.y + Math.sign(h.y - fire.y) * 1.2 });
+      }
+      else if (rekindle) g.setIntent({ kind: 'interact', objId: rekindle.id });
+      else if (relight && (g.hazards.some((z) => z.kind === 'wax') || !target || bd > 3)) g.setIntent({ kind: 'interact', objId: relight.id });
       else if (target && bd < 14) g.setIntent({ kind: 'attack', targetId: target.id, held: true });
       else if (drop) g.setIntent({ kind: 'pickup', dropId: drop.id });
       else if (brazier) g.setIntent({ kind: 'interact', objId: brazier.id });

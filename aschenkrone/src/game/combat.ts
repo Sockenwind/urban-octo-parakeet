@@ -43,7 +43,7 @@ export function damageEnemy(g: Game, e: Enemy, amount: number, crit: boolean, o:
   if (!e.alive) return;
   if (e.elite || e.warded) amount *= eliteTaken(g, e, o.direct !== false);
   if (e.def.behavior === 'knight') amount *= knightTaken(g, e, o.direct !== false);
-  if (e.def.id === 'erloschener') amount *= extinctTaken(g, e);
+  if (e.def.id === 'erloschener') amount *= extinctTaken(e);
   e.hp -= amount;
   e.hitFlash = 0.09;
   if (o.direct !== false) e.hitT = 0.14;

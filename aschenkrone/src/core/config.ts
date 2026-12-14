@@ -1,8 +1,9 @@
+import { FLOORS } from '../data/floors';
 export type Quality = 'low' | 'high';
 
 export interface AppConfig {
   seed: number | null;
-  /** null: normal start in the settlement (with save game); 0: settlement; 1–6: straight into the mine (tests). */
+  /** null: normal start in the settlement (with save game); 0: settlement; 1–16: straight onto a floor (tests). */
   floor: number | null;
   debug: boolean;
   scene: 'game' | 'gallery' | 'intro';
@@ -17,7 +18,7 @@ export function readConfig(search: string = typeof location !== 'undefined' ? lo
   const seedRaw = p.get('seed');
   const seed = seedRaw !== null && seedRaw !== '' && Number.isFinite(Number(seedRaw)) ? Number(seedRaw) >>> 0 : null;
   const floorRaw = p.get('floor');
-  const floor = floorRaw === null || floorRaw === '' ? null : Math.min(12, Math.max(0, Math.floor(Number(floorRaw)) || 0));
+  const floor = floorRaw === null || floorRaw === '' ? null : Math.min(FLOORS.length, Math.max(0, Math.floor(Number(floorRaw)) || 0));
   const q = p.get('quality');
   return {
     seed,

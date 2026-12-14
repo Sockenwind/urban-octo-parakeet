@@ -52,6 +52,12 @@ Grundlage: [`KONZEPT.md`](KONZEPT.md), Abschnitt 16. Stand: Phase 0 (Prototyp) i
 
 **Akt 3** (Der Kern, Boss Der Erloschene), Finale mit Wendung, **Glutschächte** (Endgame), Neues Spiel+.
 
+| Meilenstein | Inhalt | Fertig, wenn … |
+|---|---|---|
+| ✅ **V11 Akt 3 „Der Kern“** | Ebenen 13–16 als Höhlen aus Obsidian und erstarrter Glut, drei neue Gegner, Bosskampf gegen den Erloschenen, Finale mit der Wahl über die Krone, Seiten, Aufträge, Musik, Erfolge, Beute ab Stufe 18 | Akt 3 ist von der Siedlung aus spielbar und endet mit der Wahl; Bot gewinnt alle drei Akte — *Höhlen-Generator (zellulärer Automat) mit Schloten, Glutbecken, Asche und eigenen Raum-Themen; Leerenwandler, Sonnenreste, Gefallene Aschenritter; der Erloschene saugt die Laterne aus, liegt nur am Feuer offen, Schalen lassen sich gegen ihn zünden, er löscht sie, in der dritten Phase alle zugleich; Krone tragen oder zerbrechen mit eigenem Epilog, Spielstand mit `ending`; acht Seiten, fünf Aufträge, Musik und Atmosphäre des Kerns, elf Erfolge, acht Grundtypen und das Herz des Erloschenen. Bot durch alle drei Akte: 6/6 Siege in 52–68 min, 1–16 Tode; nachlässig 6/6 mit 14–48, am Thron 3–13; seine beschworenen Gefallenen sind halb verbrannt und verschwinden, wenn der Held fällt (ENTSCHEIDUNGEN 72–75). **Offen: Spieltest durch Menschen.*** |
+| **V12 Glutschächte** | Endgame nach dem Zerbrechen der Krone (KONZEPT 9.3) | |
+| **V13 Neues Spiel+** | „Zyklus der Erloschenen“ nach dem Tragen der Krone | |
+
 ## Phase 4 – Steam
 
 | Schritt | Inhalt |

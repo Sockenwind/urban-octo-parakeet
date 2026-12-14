@@ -13,9 +13,12 @@ import { addTelegraph, clearTelegraph, summon, wakeBoss } from './boss';
 // arena brazier he stands by can be set off against him. From the second phase he reaches for the braziers and puts
 // them out and calls fallen bearers; in the third, the eclipse, all fires go out at once and he grows faster.
 
+/** In the near light of a lit brazier (the arena's middle stays dark: he has to be lured to a fire). */
+const inNearLight = (g: Game, e: Enemy) => g.inBrazierLight(e.x, e.y, X.lightReach + e.def.radius);
+
 /** The share of a blow he takes: little in the dark; inside a brazier's light he is exposed (see `hitContext`). */
-export function extinctTaken(g: Game, e: Enemy): number {
-  return g.inBrazierLight(e.x, e.y) ? 1 : X.darkTaken;
+export function extinctTaken(e: Enemy): number {
+  return e.boss && !e.boss.caged ? 1 : X.darkTaken;
 }
 
 const arena = (g: Game) => g.objects.filter((o) => o.kind === 'brazier' && o.arena);
@@ -95,6 +98,8 @@ export function setOff(g: Game, o: WorldObject): void {
   }
   if (boss && boss.alive) {
     boss.status.stunT = Math.max(boss.status.stunT, X.blastStun);
+    // the fire tore him open: exposed while he reels, whatever light falls on him
+    boss.boss!.caged = false;
     clearTelegraph(g, boss);
     boss.phase = 'none';
     boss.phaseT = 0;
@@ -106,14 +111,23 @@ export function setOff(g: Game, o: WorldObject): void {
 /** Every frame while he lives: braziers he stands by can be set off, cold ones warm up again, the lantern drains. */
 function tend(g: Game, e: Enemy, dt: number): void {
   const b = e.boss!;
-  for (const o of arena(g)) {
+  // every frame: walk the objects instead of filtering (no allocation)
+  for (const o of g.objects) {
+    if (o.kind !== 'brazier' || !o.arena) continue;
     if (o.coldT && o.coldT > 0) o.coldT = Math.max(0, o.coldT - dt);
     o.primed = o.active && dist(o.x, o.y, e.x, e.y) <= X.primeReach + e.def.radius;
   }
   // exposed (for the hero's hits and the crown's glow) while a brazier's light falls on him
-  b.caged = !g.inBrazierLight(e.x, e.y);
+  b.caged = !inNearLight(g, e);
   const h = g.hero;
   if (!h.stats.uniques.has('vogtslaterne') && dist(e.x, e.y, h.x, h.y) < X.drainRadius) h.glut = Math.max(0, h.glut - (b.phase === 3 ? X.enrageDrain : X.drain) * dt);
+}
+
+/** His summoned bearers still standing (the pack knights have a pack). */
+function bearers(g: Game): number {
+  let n = 0;
+  for (const o of g.enemies) if (o.alive && o.packId === -1 && o.def.id === 'gefallener') n++;
+  return n;
 }
 
 /** He fell: no brazier is primed any more, the cold ones can be lit at once. */
@@ -148,7 +162,8 @@ export function updateExtinct(g: Game, e: Enemy, dt: number): void {
     clearTelegraph(g, e);
     e.phase = 'none';
     g.hitstop = COMBAT.hitstopPhase;
-    summon(g, e, 'gefallener', X.summonCount);
+    // never more than summonMax bearers at once, the phase change included
+    summon(g, e, 'gefallener', Math.min(X.summonCount, X.summonMax - bearers(g)), X.summonHp, X.summonDmg);
     b.summonT = X.summonEvery;
     b.waxT = b.phase === 3 ? X.snuffEnrage : X.snuffEvery * 0.5;
     if (b.phase === 3) {
@@ -164,8 +179,7 @@ export function updateExtinct(g: Game, e: Enemy, dt: number): void {
     b.summonT -= dt;
     if (b.summonT <= 0) {
       b.summonT = X.summonEvery;
-      const alive = g.enemies.filter((o) => o.alive && o.packId === -1 && o.def.id === 'gefallener').length;
-      if (alive < X.summonMax) summon(g, e, 'gefallener', 1);
+      if (bearers(g) < X.summonMax) summon(g, e, 'gefallener', 1, X.summonHp, X.summonDmg);
     }
     // waxT counts down to his next reach for a brazier
     b.waxT -= dt;

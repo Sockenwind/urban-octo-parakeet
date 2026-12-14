@@ -45,16 +45,24 @@ describe('Der Erloschene (act 3 boss)', () => {
     expect(braziers.every((o) => o.active)).toBe(true);
   });
 
-  it('in the dark blows hardly touch him; in a brazier’s light they hit in full', () => {
+  it('in the dark blows hardly touch him; in a brazier’s near light they hit in full; the middle stays dark', () => {
     const { g, boss, braziers } = fight();
     step(g, 0.5);
-    for (const o of braziers) o.active = false;
+    boss.cooldown = 99;
+    // all fires burn, but the arena's middle is beyond their near light: he has to be lured
+    const a = g.layout.arena!;
+    boss.x = boss.px = a.cx + 0.5;
+    boss.y = boss.py = a.cy + 0.5;
+    g.step(1 / 60);
+    expect(braziers.every((o) => o.active)).toBe(true);
+    expect(boss.boss!.caged).toBe(true);
     let hp = boss.hp;
     damageEnemy(g, boss, 100, false);
     expect(hp - boss.hp).toBeCloseTo(100 * X.darkTaken, 5);
-    braziers[0].active = true;
-    boss.x = braziers[0].x + 2;
-    boss.y = braziers[0].y;
+    byBrazier(g, boss, braziers[0]);
+    // (the hit's hitstop holds the next frames)
+    step(g, 0.2);
+    expect(boss.boss!.caged).toBe(false);
     hp = boss.hp;
     damageEnemy(g, boss, 100, false);
     expect(hp - boss.hp).toBeCloseTo(100, 5);
@@ -121,6 +129,26 @@ describe('Der Erloschene (act 3 boss)', () => {
     expect(eclipse).toBe(1);
     expect(braziers.every((o) => !o.active)).toBe(true);
     expect(boss.speed).toBeCloseTo(boss.def.speed * X.enrageSpeed, 5);
+  });
+
+  it('his half-burnt bearers: never more than summonMax, weaker than the floor’s, gone when the knight falls', () => {
+    const { g, boss } = fight();
+    step(g, 0.5);
+    const bearers = () => g.enemies.filter((o) => o.alive && o.packId === -1 && o.def.id === 'gefallener');
+    boss.hp = boss.maxHp * (X.phase2 - 0.02);
+    step(g, 0.2);
+    expect(bearers().length).toBe(X.summonCount);
+    const full = g.spawnEnemy('gefallener', 0, 0, boss.level);
+    full.alive = false;
+    expect(bearers()[0].maxHp).toBe(Math.round(full.maxHp * X.summonHp));
+    expect(bearers()[0].dmg).toBeCloseTo(full.dmg * X.summonDmg, 5);
+    boss.hp = boss.maxHp * (X.phase3 - 0.02);
+    step(g, 0.2);
+    expect(bearers().length).toBe(X.summonMax);
+    g.hero.dead = true;
+    g.respawn();
+    expect(bearers().length).toBe(0);
+    expect(boss.hp).toBe(boss.maxHp);
   });
 
   it('his fall ends act 3, leaves a glutgeschmiedete and frees the cold braziers', () => {
