@@ -250,6 +250,7 @@ export function parseSave(x: unknown): SaveData | null {
       bossKilled,
       saintKilled,
       kingKilled: pr.kingKilled === true,
+      ending: pr.ending === 'worn' || pr.ending === 'broken' ? pr.ending : null,
       descent: Math.floor(num(pr.descent, 0, 1e9) ?? 0),
       hubVisits: Math.floor(num(pr.hubVisits, 0, 1e9) ?? 0),
       pages,

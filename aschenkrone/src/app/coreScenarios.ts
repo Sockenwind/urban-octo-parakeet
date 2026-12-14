@@ -1,5 +1,5 @@
 import type { EnemyTypeId } from '../data/enemies';
-import { damageEnemy } from '../game/combat';
+import { damageEnemy, killEnemy } from '../game/combat';
 import type { Game } from '../game/game';
 import { roomShot } from './roomScenarios';
 import { farRoom, type Scenario } from './scenarios';
@@ -145,4 +145,25 @@ export const CORE_SCENARIOS: Record<string, Scenario> = {
     },
     until: ({ g }) => g.telegraphs.some((t) => t.ownerId === g.bossId && t.t / t.dur > 0.6),
   },
+  // the end of act 3: the crown over the empty throne, and what came of breaking it
+  crown: crownShot(false),
+  'crown-end': crownShot(true),
 };
+
+function crownShot(choose: boolean): Scenario {
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  return {
+    ...extinctBase(),
+    setup: (c) => {
+      extinctBase().setup!(c);
+      killEnemy(c.g, c.g.enemyById(c.g.bossId)!);
+    },
+    until: ({ g }) => g.mode === 'victory',
+    after: async () => {
+      await wait(900);
+      if (!choose) return;
+      document.querySelector<HTMLButtonElement>('.crown-choice .break')!.click();
+      await wait(900);
+    },
+  };
+}

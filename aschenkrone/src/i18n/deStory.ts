@@ -10,7 +10,8 @@ export interface PageText {
 /**
  * Journal pages, two per floor (see data/pages.ts). Act 1 (ids 0–11): the miner Jost and the pit warden's
  * shift book. Act 2 (ids 12–23): Agnes, a novice of the sun cathedral before it sank, Jost's last notes, the
- * bell ringer's book and the choir's litany.
+ * bell ringer's book and the choir's litany. Act 3 (ids 24–31): Jost in the core, the order book of Mareike, a
+ * lantern bearer sent down twenty years ago, and the law cut into the obsidian.
  */
 export const PAGE_TEXTS: readonly PageText[] = [
   {
@@ -110,6 +111,39 @@ export const PAGE_TEXTS: readonly PageText[] = [
     head: 'Jost · Wirklich die letzte Seite',
     text: 'Mutter, ich habe gelogen, die letzte Seite war nicht die letzte. Die Kerze der Mönche ist Agnes\' Kerze. Sie brennt noch und zeigt nach unten, auf die Tür unter dem Altar. Ich gehe hindurch. Wenn die Kerze dort unten noch brennt, komme ich zurück. Wenn nicht, hat sie wenigstens jemandem den Weg gezeigt. – J.',
   },
+  // act 3: the core
+  {
+    head: 'Jost · Schwarzes Glas',
+    text: 'Unter dem Altar ist kein Fels mehr, Mutter, nur noch Glas. Schwarz und glatt und warm, als wäre die Sonne hier durchgebrochen und hätte den Berg geschmolzen. Agnes\' Kerze brennt jetzt fast waagerecht. Sie zeigt nach unten, immer nach unten.',
+  },
+  {
+    head: 'Mareike · Ordensbuch, erster Abstieg',
+    text: 'Wir sind sieben Laternenträger, ausgesandt von der Chronistin, die Aschenkrone zu bergen. Die Schlote fressen Glut wie ein Ofen. Bruder Henne sagt, die Laternen brennen schneller, je näher wir ihm kommen. Ich habe gelacht. Ich lache nicht mehr.',
+  },
+  {
+    head: 'Mareike · Die Wandler',
+    text: 'Hier unten gibt es Gestalten, die durch das Dunkel gehen wie durch eine Tür. Wo kein Licht ist, sind sie zu Hause. Henne hat seine Laterne herunterbrennen lassen, um Glut zu sparen. Als der Wandler neben ihm aufstieg, war es zu spät. Haltet eure Laternen hell. Bitte.',
+  },
+  {
+    head: 'Jost · Die Reste',
+    text: 'Brocken der Sonne treiben durch die Schlote, Mutter. Sie glühen unter ihrer Schlacke, und sie sind wütend. Wenn man einen erschlägt, platzt er, und alles neben ihm brennt mit. Ich habe gesehen, wie einer seine eigenen Brüder zerrissen hat. Ich gehe ihnen nach. Wo sie herkommen, ist er.',
+  },
+  {
+    head: 'Mareike · Wir sind drei',
+    text: 'Wir sind drei. Die anderen sind nicht tot, sie gehen nur nicht mehr mit uns. Gestern stand Bruder Henne vor mir, in seiner Rüstung, mit seinem Schild. Seine Laterne brannte violett. Er griff mich an wie früher beim Üben, nur ohne zu lachen. Wenn ihr mich so findet: Zögert nicht.',
+  },
+  {
+    head: 'Inschrift im Obsidian',
+    text: 'WER DIE KRONE TRÄGT, TRÄGT DIE SONNE. / WER DIE SONNE TRÄGT, VERBRENNT. / WER VERBRENNT, ERLISCHT. / WER ERLISCHT, TRINKT DAS LICHT, BIS EIN ANDERER DIE KRONE NIMMT. / SO GEHT DIE SONNE UM, VON HAUPT ZU HAUPT.',
+  },
+  {
+    head: 'Mareike · Vor dem Thron',
+    text: 'Er sitzt auf dem Thron und trinkt. Meine Laterne wird leer, wenn ich nur in seine Richtung sehe. Aber die Schalen meidet er. Steht er neben einer, die brennt, zuckt er zurück. Ich habe eine entzündet, als er ganz nah war, und er hat geschrien. Er blutet Licht. Ich gehe noch einmal hin.',
+  },
+  {
+    head: 'Jost · Die Kerze',
+    text: 'Mutter, Agnes\' Kerze ist erloschen. Hier, vor dem Thron. Die Krone hängt über seinem Kopf und dreht sich, als wollte sie weg von ihm. Jetzt verstehe ich, was er ist: kein Dieb, der die Sonne gestohlen hat. Er hat sie getragen, bis sie ihn aufgefressen hat. Wer sie ihm abnimmt, muss wählen. Ich komme nicht zurück. Aber ich habe aufgeschrieben, was ich sah.',
+  },
 ];
 
 export interface QuestText {
@@ -122,7 +156,7 @@ export interface QuestText {
   done: string;
 }
 
-/** The Chronicler's tasks in acts 1 and 2 (ids: data/quests.ts). */
+/** The Chronicler's tasks in acts 1 to 3 (ids: data/quests.ts). */
 export const QUEST_TEXTS = {
   ersteSchicht: {
     name: 'Die erste Schicht',
@@ -190,4 +224,57 @@ export const QUEST_TEXTS = {
     goal: 'Besiege die Wachsheilige auf Ebene 12.',
     done: 'Sie ist verstummt. Ich schreibe Agnes\' Namen neben deinen, und den von Jost daneben. Aber unter dem Altar ist noch eine Tür, und dahinter atmet etwas. Ich höre es von hier oben.',
   },
+  schwarzesGlas: {
+    name: 'Schwarzes Glas',
+    offer: 'Unter dem Altar hat sich das Herz der Sonne durch den Fels gebrannt. Josts Kerze zeigt hinab. Steig durch die Schlote, bis die erste Ebene hinter dir liegt.',
+    goal: 'Erreiche Ebene 14.',
+    done: 'Du hast Glas in den Haaren, schwarzes Glas. Vor zwanzig Jahren habe ich sieben Laternenträger dort hinuntergeschickt. Keiner hat mir Glas gebracht.',
+  },
+  schattenschritte: {
+    name: 'Schattenschritte',
+    offer: 'In den Schloten gibt es Gestalten, die durch das Dunkel gehen wie durch eine Tür. Halte deine Laterne hell und erschlage zwölf Leerenwandler.',
+    goal: 'Besiege zwölf Leerenwandler.',
+    done: 'Zwölf Türen weniger in der Dunkelheit. Nimm das – es lag dort, wo einer von ihnen aufgestiegen ist.',
+  },
+  gefalleneBrueder: {
+    name: 'Gefallene Brüder',
+    offer: 'Die Laternenträger, die vor dir gingen, kommen zurück: mit violettem Licht und ohne Namen. Gib ihnen Ruhe. Sechs von ihnen.',
+    goal: 'Besiege sechs Gefallene Aschenritter.',
+    done: 'Sechs. Ich weiß nicht, welche es waren, und ich will es nicht wissen. Ich schreibe „Ruhe“ auf ihre Steine. Das muss reichen.',
+  },
+  dasHerz: {
+    name: 'Das Herz',
+    offer: 'Hinter den Schloten liegt das Herz, wo die Sonne aufschlug. Dort wird es heller, nicht dunkler, schrieb Mareike. Ich weiß nicht, ob das gut ist. Erreiche die fünfzehnte Ebene.',
+    goal: 'Erreiche Ebene 15.',
+    done: 'Das Herz. Du riechst nach Mittag. So hat es früher gerochen, als es noch einen gab.',
+  },
+  erloschener: {
+    name: 'Der Erloschene',
+    offer: 'Im Herzen sitzt er auf seinem Thron: der Sonnenkönig, der Erloschene. Er trinkt jedes Licht. Die Schalen sind deine Waffe, schrieb Mareike. Nimm ihm die Krone.',
+    goal: 'Besiege den Erloschenen auf Ebene 16.',
+    done: 'Es ist vorbei. Ich trage deinen Namen ein, ganz oben, über allen anderen. Was du mit der Krone getan hast, schreibe ich daneben.',
+  },
 } satisfies Record<QuestId, QuestText>;
+
+/** The end of act 3: the Aschenkrone hangs over the empty throne; wear it (the sun returns) or break it. */
+export const CROWN_TEXTS = {
+  title: 'Die Aschenkrone',
+  text: 'Über dem leeren Thron hängt die Krone des Sonnenkönigs. Sie ist kalt. Als du die Hand nach ihr ausstreckst, wird sie warm. Sie würde die Sonne neu entzünden, aber nur auf einem Haupt. Und wer sie trägt, erlischt eines Tages wie er.',
+  wear: 'Krone tragen',
+  wearHint: 'Die Sonne kehrt zurück. Du wirst der nächste Sonnenkönig.',
+  break: 'Krone zerbrechen',
+  breakHint: 'Die Welt bleibt dunkel. Die Laternenträger bleiben ihre einzige Hoffnung.',
+  /** the victory screen after the choice */
+  ending: {
+    worn: {
+      title: 'Die Sonne geht auf',
+      text: 'Du setzt die Krone auf. Glut fließt durch deine Adern, und über Kaltmark wird es zum ersten Mal seit vierzig Jahren hell. In Letzte Flamme treten sie aus den Häusern und halten die Hände vor die Augen. Die Krone ist warm. Noch.',
+      next: 'Eines Tages wird die Glut in dir zu viel. Dann steigt ein anderer Laternenträger hinab.',
+    },
+    broken: {
+      title: 'Die Krone ist zerbrochen',
+      text: 'Du schlägst die Krone auf den Thron. Sie zerspringt in Splitter, die kurz aufglimmen und verlöschen. Die Dämmerung bleibt über Kaltmark. Aber niemand wird je wieder so erlöschen wie er.',
+      next: 'Die Splitter der Krone fielen in die Glutschächte unter dem Thron. Die Laternenträger werden gebraucht.',
+    },
+  },
+} as const;

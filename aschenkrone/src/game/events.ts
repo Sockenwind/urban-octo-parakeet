@@ -9,6 +9,7 @@ import type { RuneId, RuneSkill } from '../data/runes';
 import type { TalentId } from '../data/talents';
 import type { FittingId } from '../data/fittings';
 import type { AchievementId } from '../data/achievements';
+import type { Ending } from './game';
 
 export type FailReason = 'glut' | 'life' | 'cooldown' | 'potions' | 'potionsFull' | 'hpFull' | 'inventory' | 'shards' | 'locked' | 'materials';
 
@@ -91,6 +92,8 @@ export interface GameEvents {
   brazierSnuff: { id: number; x: number; y: number };
   brazierBlast: { x: number; y: number; radius: number };
   eclipse: { x: number; y: number };
+  /** the Aschenkrone after the Extinguished fell: worn or broken */
+  crownChoice: { ending: Ending };
   /** glutgeschmiedete (V10): Glockenschlag struck all round, Sonnenweg sent a wave, a mirror shield struck back,
    * Lockruf pulled enemies in, Kopfgeld paid out */
   ringSwing: { x: number; y: number; radius: number };

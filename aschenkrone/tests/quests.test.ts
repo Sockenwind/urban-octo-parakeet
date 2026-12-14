@@ -107,6 +107,31 @@ describe('the Chronicler’s tasks', () => {
     g.progress.saintKilled = true;
     g.bus.emit('victory', { act: 2 });
     expect(events.at(-1)).toBe('ready:wachsheilige');
+    next(g);
+
+    // act 3 – 12: floor 14 (floor 13 opens with the saint's death)
+    expect(currentQuest(g.progress)?.id).toBe('schwarzesGlas');
+    g.progress.maxFloor = 13;
+    expect(questComplete(g.progress)).toBe(false);
+    g.startFloor(14);
+    next(g);
+
+    // 13, 14: void walkers and fallen bearers
+    for (let i = 0; i < 12; i++) g.bus.emit('death', { enemyId: 1, type: 'leerenwandler', x: 0, y: 0, elite: false, fx: 'shadow' });
+    next(g);
+    for (let i = 0; i < 6; i++) g.bus.emit('death', { enemyId: 1, type: 'gefallener', x: 0, y: 0, elite: false, fx: 'ash' });
+    next(g);
+
+    // 15: the heart
+    g.startFloor(15);
+    next(g);
+
+    // 16: the Extinguished – the saint's victory does not count
+    expect(currentQuest(g.progress)?.id).toBe('erloschener');
+    expect(questComplete(g.progress)).toBe(false);
+    g.progress.kingKilled = true;
+    g.bus.emit('victory', { act: 3 });
+    expect(events.at(-1)).toBe('ready:erloschener');
     expect(turnInQuest(g)).not.toBeNull();
     expect(currentQuest(g.progress)).toBeNull();
     expect(chroniclerHasNews(g.progress)).toBe(false);

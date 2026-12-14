@@ -64,8 +64,8 @@ export class HubFlow {
   private talk(g: Game, id: NpcId): void {
     const k = this.talks[id]++;
     // every other talk after an act's boss fell, the settlers speak of it (the latest boss)
-    const boss = g.progress.bossKilled && k % 2 === 0;
-    const saint = g.progress.saintKilled;
+    const p = g.progress;
+    const last = !p.bossKilled || k % 2 ? null : p.kingKilled ? 'king' : p.saintKilled ? 'saint' : 'boss';
     const obj = g.objects.find((o) => o.npc === id);
     const at = obj ? { x: obj.x, y: obj.y } : { x: g.hero.x, y: g.hero.y };
     const bye: DialogOption = { label: T.farewell, action: () => {} };
@@ -73,7 +73,7 @@ export class HubFlow {
       case 'hedda':
       case 'oswin': {
         const n = T.npcs[id];
-        let text: string = boss ? (saint ? n.saint : n.boss) : n.lines[k % n.lines.length];
+        let text: string = last ? n[last] : n.lines[k % n.lines.length];
         if (id === 'hedda' && !this.heddaReadLetter && g.progress.delivered.some((p) => LETTER_PAGES.includes(p))) {
           this.heddaReadLetter = true;
           text = T.npcs.hedda.letter;
@@ -86,11 +86,12 @@ export class HubFlow {
       case 'brann': {
         const n = T.npcs.brann;
         const forge: DialogOption = { label: T.craft.forge.open, action: () => this.ui.openForge(at) };
-        this.ui.dialog.show({ name: n.name, title: n.title, text: boss ? (saint ? n.saint : n.boss) : n.lines[k % n.lines.length], options: [forge, bye] });
+        this.ui.dialog.show({ name: n.name, title: n.title, text: last ? n[last] : n.lines[k % n.lines.length], options: [forge, bye] });
         break;
       }
       case 'chronistin':
-        this.chronicler(g, boss ? (saint ? T.npcs.chronistin.saint : T.npcs.chronistin.boss) : undefined);
+        // after the king she speaks of what became of his crown
+        this.chronicler(g, last === 'king' && p.ending ? T.npcs.chronistin[p.ending] : last ? T.npcs.chronistin[last] : undefined);
         break;
     }
   }
@@ -177,7 +178,8 @@ function thanksFor(delivered: number[], batch: number[]): string {
   const n = T.npcs.chronistin;
   const complete = (act: Act) => delivered.filter((id) => pageAct(id) === act).length >= actPages(act).length;
   const has = (act: Act) => batch.some((id) => pageAct(id) === act);
+  if (has(3) && complete(3)) return n.thanksAll3;
   if (has(2) && complete(2)) return n.thanksAll2;
   if (has(1) && complete(1)) return n.thanksAll;
-  return has(2) ? n.thanks2 : n.thanks;
+  return has(3) ? n.thanks3 : has(2) ? n.thanks2 : n.thanks;
 }

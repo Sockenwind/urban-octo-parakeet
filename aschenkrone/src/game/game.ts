@@ -45,6 +45,8 @@ export type GameMode = 'play' | 'dead' | 'victory';
 /** How the hero arrives in the settlement. */
 export type HubArrival = 'start' | 'lift' | 'portal';
 
+export type Ending = 'worn' | 'broken';
+
 export interface Progress {
   /** deepest floor reached (waypoints) */
   maxFloor: number;
@@ -54,6 +56,8 @@ export interface Progress {
   saintKilled: boolean;
   /** the Extinguished, once the sun king (end of act 3) */
   kingKilled: boolean;
+  /** what the knight did with the Aschenkrone after him: wore it (the sun returns) or broke it */
+  ending: Ending | null;
   /** counts trips back to the settlement; every trip down gets freshly generated floors */
   descent: number;
   hubVisits: number;
@@ -110,7 +114,7 @@ export class Game {
   bossId = 0;
   victoryT = -1;
   stats = { kills: 0, deaths: 0, time: 0, best: null as Item | null };
-  progress: Progress = { maxFloor: 1, bossKilled: false, saintKilled: false, kingKilled: false, descent: 0, hubVisits: 0, pages: [], delivered: [], quest: { ...NEW_QUEST_STATE }, runeZones: [] };
+  progress: Progress = { maxFloor: 1, bossKilled: false, saintKilled: false, kingKilled: false, ending: null, descent: 0, hubVisits: 0, pages: [], delivered: [], quest: { ...NEW_QUEST_STATE }, runeZones: [] };
   portal: Portal | null = null;
   /** wares of the traders, rolled anew on every visit to the settlement */
   shop: Record<VendorId, (Item | null)[]> = { hedda: [], oswin: [] };

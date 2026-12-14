@@ -1,4 +1,5 @@
-import type { Game } from '../game/game';
+import type { Ending, Game } from '../game/game';
+import { chooseEnding } from '../game/places';
 import type { GameView } from '../render/gameView';
 import { T } from '../i18n/de';
 import { DamageNumbers } from './damageNumbers';
@@ -179,9 +180,17 @@ export class Ui {
           if (g.mode === 'dead') this.screens.death(() => this.cb.onRespawn?.());
         }, 1400);
       }),
-      on('victory', (e) =>
-        this.screens.victory(g, e.act, { home: () => this.cb.onHome?.(), descend: () => this.cb.onDescend?.() }, this.cb.achievements?.()),
-      ),
+      on('victory', (e) => {
+        const show = (ending?: Ending) =>
+          this.screens.victory(g, e.act, { home: () => this.cb.onHome?.(), descend: () => this.cb.onDescend?.() }, this.cb.achievements?.(), ending);
+        // the last act ends over the empty throne: first the crown, then what came of it
+        if (e.act === 3)
+          this.screens.crown((ending) => {
+            chooseEnding(g, ending);
+            show(ending);
+          });
+        else show();
+      }),
       on('shards', (e) => this.numbers.spawn(e.x, e.y, 1.4, T.shardsGain(e.amount), 'shards')),
       on('floorStart', (e) => {
         this.dialog.hide();
@@ -277,6 +286,8 @@ export class Ui {
     if (g) {
       this.labels.update(g, v.cam, v.core.width, v.core.height, this.showAllLabels, v.hover.drop);
       this.hoverDropLabel = this.labels.hover;
+      // loot names would shine through the dimmed backdrop of the end and pause screens
+      this.labels.el.style.visibility = this.screens.blocking ? 'hidden' : '';
       this.hud.update(g, v.hover.enemy, this.time);
       if (this.station && (!this.inventory.open || !this.shopAt || Math.hypot(g.hero.x - this.shopAt.x, g.hero.y - this.shopAt.y) > 4.5)) this.closeShop();
       this.names.update(g, v.cam, v.core.width, v.core.height, v.hover.obj);

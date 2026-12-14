@@ -1,9 +1,10 @@
 import { actOf, type Act } from './floors';
 
 // Journal pages: two per floor, at most one lies on a floor per visit. Act 1 (ids 0–11): the lost miner Jost
-// and the pit warden's shift book. Act 2 (ids 12–23): the sunken cathedral. Texts: `T.pages`.
+// and the pit warden's shift book. Act 2 (ids 12–23): the sunken cathedral. Act 3 (ids 24–31): the core.
+// Texts: `T.pages`.
 
-export const PAGE_COUNT = 24;
+export const PAGE_COUNT = 32;
 export const PAGES_PER_FLOOR = 2;
 
 /** The act a page belongs to (the act of the floor it lies on). */

@@ -1,5 +1,5 @@
 import { T } from '../i18n/de';
-import type { Game } from '../game/game';
+import type { Ending, Game } from '../game/game';
 import { nextAct, type Act } from '../data/floors';
 import { RARITY_COLOR, hex } from '../art/palette';
 
@@ -116,14 +116,33 @@ export class Screens {
     });
   }
 
-  /** End of an act: the run's numbers; before the last act the way on down. */
-  victory(g: Game, act: Act, go: { home: () => void; descend: () => void }, achievements?: string): void {
+  /** After the Extinguished: the Aschenkrone over the empty throne, to wear or to break. */
+  crown(onChoose: (ending: Ending) => void): void {
+    const C = T.crown;
+    const d = this.show(
+      'victory',
+      `<div class="title-crown"></div><h1>${C.title}</h1><p>${C.text}</p>
+       <div class="crown-choice">
+         <div><button class="btn wear">${C.wear}</button><span>${C.wearHint}</span></div>
+         <div><button class="btn break">${C.break}</button><span>${C.breakHint}</span></div>
+       </div>`,
+    );
+    for (const [sel, ending] of [['.wear', 'worn'], ['.break', 'broken']] as const)
+      d.querySelector(sel)!.addEventListener('click', () => {
+        this.hide();
+        onChoose(ending);
+      });
+  }
+
+  /** End of an act: the run's numbers; before the last act the way on down, after it what the crown choice brought. */
+  victory(g: Game, act: Act, go: { home: () => void; descend: () => void }, achievements?: string, ending?: Ending): void {
     const V = T.victory;
+    const E = ending ? T.crown.ending[ending] : null;
     const best = g.stats.best;
     const bestHtml = best ? `<span style="color:${hex(RARITY_COLOR[best.rarity])}">${best.name}</span>` : '–';
     const d = this.show(
       'victory',
-      `<h1>${V.title[act]}</h1><p>${V.text[act]}</p>
+      `<h1>${E?.title ?? V.title[act]}</h1><p>${E?.text ?? V.text[act]}</p>
        <table class="stats">
          <tr><td>${T.victory.time}</td><td>${fmtTime(g.stats.time)}</td></tr>
          <tr><td>${T.victory.kills}</td><td>${g.stats.kills}</td></tr>
@@ -132,7 +151,7 @@ export class Screens {
          <tr><td>${T.victory.best}</td><td>${bestHtml}</td></tr>
          ${achievements ? `<tr><td>${T.victory.achievements}</td><td>${achievements}</td></tr>` : ''}
        </table>
-       <div class="act-end"><b>${V.actEnd[act]}</b><span>${V.actNext[act]}</span></div>
+       <div class="act-end"><b>${V.actEnd[act]}</b><span>${E?.next ?? V.actNext[act]}</span></div>
        <div class="victory-buttons">${nextAct(act) ? `<button class="btn descend">${V.descend}</button>` : ''}<button class="btn home">${V.button}</button></div>`,
     );
     const bind = (sel: string, f: () => void) =>

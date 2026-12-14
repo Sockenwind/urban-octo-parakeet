@@ -10,7 +10,7 @@ import { generateHub, hubToWorld } from '../world/hubMap';
 import { FlowField, nearestWalkable } from '../world/pathfinding';
 import type { WorldObject } from './entities';
 import { nextPage } from './journal';
-import type { Game, HubArrival } from './game';
+import type { Ending, Game, HubArrival } from './game';
 
 // Setting up a place: a floor of the mine or the settlement "Letzte Flamme".
 
@@ -105,6 +105,12 @@ export function endAct(g: Game): void {
   const next = nextAct(act);
   if (next) g.progress.maxFloor = Math.max(g.progress.maxFloor, actStart(next));
   g.bus.emit('victory', { act });
+}
+
+/** The knight's choice over the empty throne (after act 3); a later fall of the king lets him choose again. */
+export function chooseEnding(g: Game, ending: Ending): void {
+  g.progress.ending = ending;
+  g.bus.emit('crownChoice', { ending });
 }
 
 /** Enter the settlement: no enemies, full health and light, fresh wares. */

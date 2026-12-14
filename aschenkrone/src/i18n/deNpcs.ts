@@ -1,0 +1,78 @@
+// What the settlers of Letzte Flamme say (German), included in `T.npcs` (i18n/de.ts).
+
+export const NPC_TEXTS = {
+  hedda: {
+    name: 'Mutter Hedda',
+    title: 'Händlerin',
+    lines: [
+      'Tränke, Riemen, Klingen. Alles ehrlich bezahlt – mit Splittern, nicht mit Versprechen.',
+      'Was du da unten findest, kauf ich dir ab. Was du da unten brauchst, verkauf ich dir.',
+      'Die Splitter, die du bringst, wärmen hier oben drei Herde. Denk daran, wenn du feilschst.',
+    ],
+    boss: 'Der Vogt ist tot, sagen sie. Meine Preise leben noch.',
+    saint: 'Die Wachsheilige, ja? Wachs verkauft sich schlecht hier oben. Kerzen dagegen … nein. Lass gut sein.',
+    king: 'Der Sonnenkönig. Als Mädchen hab ich ihm Brot vor den Tempel gelegt, jeden Mittag. Gedankt hat er nie. Jetzt sind wir quitt.',
+    letter: 'Die Chronistin hat mir Josts Brief vorgelesen. Er hat immer zu viel geschrieben und zu wenig gegessen. … Danke, dass du ihn hochgebracht hast.',
+    trade: 'Handeln',
+  },
+  brann: {
+    name: 'Brann',
+    title: 'Schmiedin',
+    lines: [
+      'Rostiges Ding, deine Waffe. Aber sie hat schon getötet, das sieht man.',
+      'Meine Esse frisst Asche und Glutkerne. Bring mir, was du unten nicht brauchst.',
+      'Vierzig Jahre schmiede ich im Dunkeln. Man gewöhnt sich an alles, nur nicht an die Kälte.',
+    ],
+    boss: 'Der Vogt war mal Schichtführer. Ich hab ihm seine erste Hacke geschmiedet.',
+    saint: 'Dein Stahl riecht nach Weihrauch und Kerzenrauch. Gib her, das brenn ich dir raus.',
+    king: 'Schwarzes Glas in der Scharte. Das Zeug schneidet besser als mein Stahl. Lass es drin, ich schleif drumherum.',
+  },
+  oswin: {
+    name: 'Oswin',
+    title: 'Lampenmacher',
+    lines: [
+      'Eine Laterne ist nur so gut wie das Glas um die Flamme. Schau dir meine an.',
+      'Unten frisst die Dunkelheit dein Licht. Eine bessere Laterne lässt sie länger hungern.',
+      'Die Glut darin gehört dir. Ich mach nur das Gehäuse.',
+    ],
+    boss: 'Die Vogtslaterne! Darf ich nur einmal das Gehäuse … nein? Schon gut.',
+    saint: 'Buntglas! Hast du mir Buntglas mitgebracht? … Scherben. Natürlich nur Scherben.',
+    king: 'Du standest vor dem, der alles Licht trinkt, und deine Laterne brennt noch? Dann taugt mein Glas doch etwas.',
+    trade: 'Laternen ansehen',
+  },
+  chronistin: {
+    name: 'Die Chronistin',
+    title: 'Chronistin',
+    byZone: {
+      stollen: 'Jeder, der hinabsteigt, bekommt einen Stein. Ich trage den Namen ein, wenn er nicht zurückkehrt. Deiner ist noch leer.',
+      kavernen: 'In den Salzkavernen beten die Kerzenmönche noch immer. Zu wem, weiß keiner mehr.',
+      sohle: 'Ganz unten, in der tiefen Sohle, wacht der Grubenvogt über seine Halle. Er hat die Schicht nie beendet.',
+      vorhalle: 'Unter der Mine liegt die Sonnenkathedrale. Sie ist mit der Sonne gefallen, sagen die Alten – und hat ihre Gläubigen mitgenommen.',
+      schiff: 'Die Wachsgeweihten haben sich mit Kerzenwachs übergossen, um das Licht zu bewahren. Es hat sie bewahrt. Nur nicht so, wie sie wollten.',
+      chor: 'Im Chor singt die Wachsheilige noch immer. Wer zuhört, schmilzt. Bring Feuer mit – Wachs fürchtet nur das.',
+      schlote: 'Unter der Kathedrale hat sich das Herz der Sonne durch den Fels gebrannt. Die Schlote sind aus schwarzem Glas. Dort unten liegen die Laternenträger, die vor dir gingen.',
+      herz: 'Im Herzen sitzt er, der Erloschene. Einst trug er die Sonne, jetzt trinkt er jedes Licht. Nimm ihm die Krone – aber frag dich vorher, wer sie danach trägt.',
+    },
+    boss: 'Der Grubenvogt ist gefallen. Ich schreibe es auf. Aber die Glut fließt weiter nach unten – etwas zieht sie.',
+    saint: 'Die Wachsheilige ist verstummt. Zum ersten Mal seit vierzig Jahren höre ich die Tiefe nicht singen. Sie atmet.',
+    king: 'Der Erloschene ist gefallen. Vierzig Jahre habe ich Namen auf Steine geschrieben. Heute schreibe ich zum ersten Mal einen ab.',
+    /** after the crown choice (progress.ending) */
+    worn: 'Es ist hell. Ich hatte vergessen, wie die Steine im Licht aussehen. Und du … du glühst, weißt du das? Ich schreibe deinen Namen nicht auf einen Stein. Noch nicht.',
+    broken: 'Du hast sie zerbrochen. Gut. Dann schreibe ich keinen neuen König in mein Buch, nur Laternenträger. Davon brauchen wir mehr als je zuvor.',
+    ask: 'Erzähl mir von der Mine',
+    give: (n: number) => (n === 1 ? 'Eine Tagebuchseite übergeben' : `${n} Tagebuchseiten übergeben`),
+    thanks: 'Josts Handschrift. Ich lege die Seiten zu seinem Stein. Er hat aufgeschrieben, was er sah – das tun nicht viele.',
+    thanksAll: 'Das ist die letzte Seite. Jost ist nicht zurückgekehrt, aber seine Worte sind es. Ich trage seinen Namen ein – und deinen daneben.',
+    thanks2: 'Neue Stimmen aus der Tiefe. Ich lege Agnes\' Seiten neben die von Jost. Die beiden hätten sich gemocht, glaube ich.',
+    thanksAll2: 'Alle Seiten aus der Kathedrale. Agnes hat ihre Kerze weitergegeben, Jost hat sie getragen. Jetzt trägst du sie – und ich schreibe alle drei Namen auf einen Stein.',
+    thanks3: 'Schwarzes Glas zwischen den Seiten. Mareike war eine von uns, ich habe sie hinabgeschickt. Ich lege ihre Seiten zu Josts.',
+    thanksAll3: 'Alle Seiten aus dem Kern. Jost, Agnes, Mareike – jeder hat das Licht ein Stück weiter getragen als der vor ihm. Du hast es bis ans Ende getragen.',
+    reward: (shards: number, xp: number) => `+${shards} Splitter · +${xp} Erfahrung`,
+    lore: [
+      'Vor vierzig Jahren fiel die Sonne. Seitdem graben wir ihr Herz aus dem Berg, Splitter um Splitter.',
+      'Die Glut wärmt, leuchtet und heilt. Und sie will zurück in die Tiefe. Das hat uns niemand gesagt.',
+      'Wer zu lange unten bleibt, verbrennt von innen. Die Asche läuft weiter, als hätte sie noch Arbeit.',
+      'Die Laternenträger sind die Letzten, die hinabgehen. Ihr Orden ist so alt wie die Dunkelheit.',
+    ],
+  },
+};

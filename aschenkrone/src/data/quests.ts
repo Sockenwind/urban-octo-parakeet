@@ -3,7 +3,7 @@ import type { Rarity } from '../items/types';
 import type { Act } from './floors';
 
 // The Chronicler's tasks: a simple chain, one task at a time, accepted and handed in at her lectern.
-// Act 1 ends with the pit warden, act 2 with the wax saint. Texts: `T.quests[id]`.
+// Act 1 ends with the pit warden, act 2 with the wax saint, act 3 with the Extinguished. Texts: `T.quests[id]`.
 
 export type QuestId =
   | 'ersteSchicht'
@@ -16,7 +16,12 @@ export type QuestId =
   | 'scherbenlese'
   | 'stilleGlocken'
   | 'derChor'
-  | 'wachsheilige';
+  | 'wachsheilige'
+  | 'schwarzesGlas'
+  | 'schattenschritte'
+  | 'gefalleneBrueder'
+  | 'dasHerz'
+  | 'erloschener';
 
 export type QuestGoal =
   /** reach a floor (counts floors reached before, too) */
@@ -61,6 +66,12 @@ export const QUESTS: readonly QuestDef[] = [
   { id: 'stilleGlocken', act: 2, goal: { kind: 'kill', enemy: 'glockentraeger', count: 6 }, reward: { shards: 180, xpShare: 0.35, rune: true } },
   { id: 'derChor', act: 2, goal: { kind: 'reachFloor', floor: 11 }, reward: { shards: 200, xpShare: 0.35, item: 'rare', rune: true } },
   { id: 'wachsheilige', act: 2, goal: { kind: 'boss', act: 2 }, reward: { shards: 260, xpShare: 0.35 } },
+  // act 3 (the floor 13 waypoint opens with the saint's death)
+  { id: 'schwarzesGlas', act: 3, goal: { kind: 'reachFloor', floor: 14 }, reward: { shards: 300, xpShare: 0.3, rune: true } },
+  { id: 'schattenschritte', act: 3, goal: { kind: 'kill', enemy: 'leerenwandler', count: 12 }, reward: { shards: 330, xpShare: 0.35, item: 'rare' } },
+  { id: 'gefalleneBrueder', act: 3, goal: { kind: 'kill', enemy: 'gefallener', count: 6 }, reward: { shards: 360, xpShare: 0.35, rune: true } },
+  { id: 'dasHerz', act: 3, goal: { kind: 'reachFloor', floor: 15 }, reward: { shards: 390, xpShare: 0.35, item: 'rare', rune: true } },
+  { id: 'erloschener', act: 3, goal: { kind: 'boss', act: 3 }, reward: { shards: 480, xpShare: 0.35 } },
 ];
 
 /** Tasks of act 1 (the first QUESTS entries): "Im Dienst der Chronistin" counts these. */
