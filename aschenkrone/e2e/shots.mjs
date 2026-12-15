@@ -10,6 +10,9 @@ const wanted = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 const docs = process.argv.includes('--docs');
 // --lang=en renders the scenes in English, as shots/<name>-en.png
 const lang = process.argv.find((a) => a.startsWith('--lang='))?.slice(7) ?? 'de';
+// --size=1920x1080 renders larger (store pages), as shots/<name>[-en]-1080.png
+const size = process.argv.find((a) => a.startsWith('--size='))?.slice(7).split('x').map(Number) ?? null;
+const [width, height] = size ?? [1280, 720];
 if (docs) mkdirSync('docs/bilder', { recursive: true });
 const names = wanted.length ? wanted : ALL;
 const GALLERY = {
@@ -31,12 +34,12 @@ const { url, close } = await startServer();
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let failed = 0;
 for (const name of names) {
-  const page = await browser.newPage({ locale: 'de-DE', viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ locale: 'de-DE', viewport: { width, height }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(String(e)));
   const q = (GALLERY[name] ?? (name.startsWith('model-') ? `?scene=gallery&still=1&model=${name.slice(6)}` : `?shot=${name}`)) + `&lang=${lang}`;
-  const file = lang === 'de' ? name : `${name}-${lang}`;
+  const file = (lang === 'de' ? name : `${name}-${lang}`) + (size ? `-${height}` : '');
   const t0 = Date.now();
   try {
     await page.goto(url + q);

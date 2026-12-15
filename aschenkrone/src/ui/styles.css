@@ -506,3 +506,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #07060a; col
 .crown-choice span { color: #a89a80; font-size: 14px; line-height: 1.45; }
 /* over full-screen overlays (victory, pause) the toast moves to the bottom so it covers no headline */
 .ach-toast.low { top: auto; bottom: 18px; }
+
+/* ---------- trailer (?film=trailer, e2e/render-trailer.mjs); sizes in vh so every resolution frames alike */
+.film { position: absolute; inset: 0; pointer-events: none; }
+.film-black { position: absolute; inset: 0; background: #000; }
+.film-caption { position: absolute; left: 0; right: 0; top: 72%; text-align: center; font-size: 4vh; letter-spacing: 0.1em; color: var(--parch); text-shadow: 0 0 2vh #000, 0 0 0.6vh #000, 0 0.2vh 0.3vh #000; }
+/* the title in the upper third, over the fire, the hero below it */
+.film-card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 21vh; background: radial-gradient(ellipse at 50% 40%, rgba(40,16,6,0.2) 0%, rgba(4,3,5,0.72) 75%); }
+.film-card h1 { font-size: 9vh; letter-spacing: 0.22em; padding-left: 0.22em; color: #e9c48a; text-transform: uppercase; margin: 0 0 2.4vh; font-weight: normal; text-shadow: 0 0 3.2vh rgba(255,120,30,0.5), 0 0.2vh 0.3vh #000; }
+.film-card p { font-size: 2.9vh; letter-spacing: 0.12em; color: var(--text); margin: 0; text-shadow: 0 0 1vh #000; }

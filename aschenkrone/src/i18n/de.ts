@@ -45,6 +45,12 @@ export const DE = {
       'Steig hinab.',
     ],
   },
+  /** captions of the gameplay trailer (src/app/trailer.ts) */
+  trailer: {
+    descend: 'Steig hinab.',
+    lantern: 'Jeder Zauber lässt deine Laterne dunkler brennen.',
+    tagline: 'Deine Laterne ist Licht, Schutz und Waffe.',
+  },
   loading: 'Die Glut wird entfacht …',
   noWebgl: 'Dein Browser unterstützt kein WebGL2. Aschenkrone benötigt einen aktuellen Chrome, Edge, Firefox oder Safari mit aktivierter Hardwarebeschleunigung.',
   floor: placeName,

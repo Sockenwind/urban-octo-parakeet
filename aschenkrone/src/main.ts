@@ -32,6 +32,12 @@ async function main(): Promise<void> {
     await runShot(cfg, canvas);
     return;
   }
+  if (cfg.film) {
+    await prepareFigures(FIGURE_ORDER);
+    const { runFilm } = await import('./app/film');
+    await runFilm(cfg, canvas);
+    return;
+  }
   // the figures are meshed in workers; behind the title they may still lack their bodies (the click waits for them)
   void prepareFigures(FIGURE_ORDER);
   holdFigures();

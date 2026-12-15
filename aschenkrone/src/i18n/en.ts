@@ -42,6 +42,12 @@ export const EN: Texts = {
       'Go down.',
     ],
   },
+  /** captions of the gameplay trailer (src/app/trailer.ts) */
+  trailer: {
+    descend: 'Descend.',
+    lantern: 'Every spell makes your lantern burn darker.',
+    tagline: 'Your lantern is light, shield and weapon.',
+  },
   loading: 'Kindling the ember …',
   noWebgl: 'Your browser does not support WebGL2. Aschenkrone needs a current Chrome, Edge, Firefox or Safari with hardware acceleration turned on.',
   floor: placeName,

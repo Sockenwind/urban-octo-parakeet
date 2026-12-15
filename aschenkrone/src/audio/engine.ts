@@ -16,6 +16,32 @@ export interface Volumes {
 const VARIANTS = 3;
 const MAX_VOICES = 24;
 
+/** Every recipe pre-rendered in a few variants (fixed seeds: the same sounds in the game and the trailer). */
+export async function renderSounds(): Promise<Map<string, AudioBuffer[]>> {
+  const buffers = new Map<string, AudioBuffer[]>();
+  const jobs: Promise<void>[] = [];
+  let seed = 1;
+  for (const [name, def] of Object.entries(SOUNDS)) {
+    const list: AudioBuffer[] = [];
+    buffers.set(name, list);
+    for (let v = 0; v < VARIANTS; v++) {
+      const rnd = seededRandom(seed++ * 7919);
+      const off = new OfflineAudioContext(1, Math.ceil(44100 * def.dur), 44100);
+      const out = off.createGain();
+      out.gain.value = def.gain;
+      out.connect(off.destination);
+      def.recipe(off, out, rnd);
+      jobs.push(
+        off.startRendering().then((buf) => {
+          list.push(buf);
+        }),
+      );
+    }
+  }
+  await Promise.all(jobs);
+  return buffers;
+}
+
 function loadVolumes(): Volumes {
   const d: Volumes = { master: 0.8, sfx: 0.9, ambience: 0.7, music: 0.7 };
   const v = readJson<Partial<Volumes>>(KEYS.volumes);
@@ -78,7 +104,7 @@ export class AudioEngine {
     this.musicBus.connect(this.musicVol).connect(this.master);
     this.master.connect(comp).connect(ctx.destination);
     this.applyVolumes();
-    await this.renderAll();
+    this.buffers = await renderSounds();
     this.ambience = new Ambience(ctx, this.amb, this.sendAmb, (n, o) => this.play(n, o));
     // the music's reverb share is faded together with its dry signal
     this.musicWet = ctx.createGain();
@@ -86,29 +112,6 @@ export class AudioEngine {
     this.musicWet.connect(this.sendMusic);
     this.music = new Music(ctx, this.musicBus, this.musicWet);
     this.ready = true;
-  }
-
-  private async renderAll(): Promise<void> {
-    const jobs: Promise<void>[] = [];
-    let seed = 1;
-    for (const [name, def] of Object.entries(SOUNDS)) {
-      const list: AudioBuffer[] = [];
-      this.buffers.set(name, list);
-      for (let v = 0; v < VARIANTS; v++) {
-        const rnd = seededRandom(seed++ * 7919);
-        const off = new OfflineAudioContext(1, Math.ceil(44100 * def.dur), 44100);
-        const out = off.createGain();
-        out.gain.value = def.gain;
-        out.connect(off.destination);
-        def.recipe(off, out, rnd);
-        jobs.push(
-          off.startRendering().then((buf) => {
-            list.push(buf);
-          }),
-        );
-      }
-    }
-    await Promise.all(jobs);
   }
 
   /** Peak amplitude per sound (used by the smoke test to verify that synthesis works). */

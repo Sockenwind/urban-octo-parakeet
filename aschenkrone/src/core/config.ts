@@ -8,6 +8,8 @@ export interface AppConfig {
   debug: boolean;
   scene: 'game' | 'gallery' | 'intro';
   shot: string | null;
+  /** ?film=trailer: the gameplay trailer, one cut per page (e2e/render-trailer.mjs) */
+  film: string | null;
   quality: Quality;
   /** auto: play once on first start; on: always; off: never (tests). */
   intro: 'auto' | 'on' | 'off';
@@ -28,6 +30,7 @@ export function readConfig(search: string = typeof location !== 'undefined' ? lo
     debug: p.get('debug') === '1',
     scene: p.get('scene') === 'gallery' ? 'gallery' : p.get('scene') === 'intro' ? 'intro' : 'game',
     shot: p.get('shot'),
+    film: p.get('film'),
     quality: q === 'low' ? 'low' : 'high',
     intro: p.get('intro') === '0' ? 'off' : p.get('intro') === '1' ? 'on' : 'auto',
     lang: p.get('lang'),

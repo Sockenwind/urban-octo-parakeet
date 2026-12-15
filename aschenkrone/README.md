@@ -106,6 +106,10 @@ Beim ersten Start läuft nach dem Titelbildschirm ein etwa 54 Sekunden langes In
 
 Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkrone-intro.mp4` (1280×720, 30 fps, H.264 + AAC). Dafür braucht es `ffmpeg` mit libx264. Einzelbilder zur Kontrolle: `node e2e/render-intro.mjs --stills 3,21,40` (nach `npm run build`).
 
+## Trailer
+
+`npm run render:trailer` rendert einen 15 Sekunden langen Gameplay-Trailer nach `media/aschenkrone-trailer.mp4` (1920×1080, 30 fps, Englisch; `-- --lang de` für Deutsch). Fünf Kämpfe – Flammenwirbel und Beute in den Stollen, die Glutnova, die die Laterne leert, die Kathedrale, die Wachsheilige, der Erloschene – und der Titel über dem Feuer der Siedlung. Jeder Schnitt startet aus einer Screenshot-Szene und spielt mit einem Autopiloten weiter (`src/app/trailer.ts`, Seite `?film=trailer&cut=<k>`). Die Geräusche des Spiels werden mitgeschrieben und offline mit der Bossmusik gemischt (`src/audio/filmMix.ts`). Einzelbilder zur Kontrolle: `node e2e/render-trailer.mjs --every 15 --cuts 0,2` schreibt `shots/trailer-<schnitt>-<bild>.jpg` (nach `npm run build`). Für andere Bildschirmgrößen `--width`/`--height`; die Schrift wächst mit.
+
 ## Steuerung
 
 | Eingabe | Aktion |
@@ -149,7 +153,7 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `npm run build` | statischer Build nach `dist/` |
 | `npm run typecheck` | TypeScript-Prüfung (strict) |
 | `npm test` | Unit-Tests (Vitest), inkl. Bot, der einen kompletten Lauf spielt |
-| `npm run shots [-- name …]` | Screenshot-Szenen per Playwright nach `shots/` (`-- --docs` schreibt zusätzlich JPEGs nach `docs/bilder/`, `-- --lang=en` nimmt die Szenen auf Englisch als `<name>-en.png` auf) |
+| `npm run shots [-- name …]` | Screenshot-Szenen per Playwright nach `shots/` (`-- --docs` schreibt zusätzlich JPEGs nach `docs/bilder/`, `-- --lang=en` nimmt die Szenen auf Englisch als `<name>-en.png` auf, `-- --size=1920x1080` größer für Shop-Seiten als `<name>[-en]-1080.png`) |
 | `npm run smoke` | Smoke-Test im Headless-Browser: Start, 10 s Eingaben, Audio-Pegel, Förderkorb |
 | `node e2e/potion.mjs` | Regressionstest: Q trinkt einen Trank, egal wo die Maus steht (nach `npm run build`) |
 | `npm run check:assets` | prüft: keine Asset-Dateien, keine externen URLs |
@@ -158,6 +162,7 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `npm run tune [-- --cfg='[…]']` | Schwierigkeit ausprobieren: normaler und nachlässiger Bot über sechs Seeds mit mehreren Einstellungen (Gegnerschaden, Leben, Skalierung, Boss, Auftrags-Erfahrung), Ausgabe: Siege, Tode je Ebene, Tränke, Bosskampfdauer |
 | `npm run judder [-- --hz 144]` | Läuft mit gehaltener Maus durch die Siedlung (oder `--floor N`) und misst, wie gleichmäßig Kamera und Held bei einer Bildwiederholrate laufen (`--jitter` ms Schwankung, `--trace` je Frame) |
 | `npm run render:intro` | Intro als MP4 rendern (`media/aschenkrone-intro.mp4`) |
+| `npm run render:trailer` | 15-s-Gameplay-Trailer als MP4 rendern (`media/aschenkrone-trailer.mp4`, 1920×1080, Englisch) |
 | `node e2e/intro.mjs` | Test: Intro erscheint beim ersten Start, lässt sich überspringen, wird gemerkt |
 | `node e2e/save.mjs` | Test: Speichern, Neuladen, Fortsetzen (in der Siedlung), Neues Spiel mit Rückfrage |
 | `node e2e/hub.mjs` | Test: Siedlung – Namen anklicken, Gespräch, Kaufen, Verkaufen, Trank, Förderkorb hinab und wieder hinauf |
