@@ -7,7 +7,11 @@ import { GameView } from '../render/gameView';
 import { Ui } from '../ui/ui';
 import { T } from '../i18n';
 import { SCENARIOS } from './scenarios';
+import { COVERS } from './cover';
 import { FPS, STEP, TRAILER, TRAILER_MOOD, cutFrames, type Cut } from './trailer';
+
+/** ?film=<name>: the trailer's cuts or the cover stills */
+const FILMS: Record<string, Cut[]> = { trailer: TRAILER, cover: COVERS };
 
 declare global {
   interface Window {
@@ -36,11 +40,13 @@ class SoundLog {
   tick(): void {}
 }
 
-/** Black fades, caption and title card over the game. */
+/** Black fades, caption, title card or cover title over the game. */
 function overlay(cut: Cut, frames: number): (f: number) => void {
   const el = document.createElement('div');
   el.className = 'film';
-  el.innerHTML = '<div class="film-caption"></div><div class="film-card"><h1></h1><p></p></div><div class="film-black"></div>';
+  el.innerHTML =
+    '<div class="film-caption"></div><div class="film-card"><h1></h1><p></p></div>' +
+    '<div class="film-cover"><div class="title-crown"></div><h1></h1></div><div class="film-black"></div>';
   document.getElementById('app')!.appendChild(el);
   const caption = el.querySelector<HTMLElement>('.film-caption')!;
   const card = el.querySelector<HTMLElement>('.film-card')!;
@@ -49,7 +55,10 @@ function overlay(cut: Cut, frames: number): (f: number) => void {
   card.style.display = cut.card ? '' : 'none';
   card.querySelector('h1')!.textContent = T.title;
   card.querySelector('p')!.textContent = T.trailer.tagline;
-  if (cut.card) document.getElementById('ui')!.style.visibility = 'hidden';
+  const cover = el.querySelector<HTMLElement>('.film-cover')!;
+  cover.style.display = cut.cover ? '' : 'none';
+  cover.querySelector('h1')!.textContent = T.title;
+  if (cut.card || cut.cover) document.getElementById('ui')!.style.visibility = 'hidden';
   const fadeIn = cut.fadeIn ?? 2;
   const fadeOut = cut.fadeOut ?? 2;
   const ramp = (x: number) => Math.max(0, Math.min(1, x));
@@ -66,10 +75,11 @@ function overlay(cut: Cut, frames: number): (f: number) => void {
   };
 }
 
-/** ?film=trailer&cut=<k> – one cut of the trailer, frame by frame, for e2e/render-trailer.mjs. */
+/** ?film=trailer&cut=<k> – one cut of the trailer, frame by frame, for e2e/render-trailer.mjs (?film=cover: e2e/render-cover.mjs). */
 export async function runFilm(cfg: AppConfig, canvas: HTMLCanvasElement): Promise<void> {
   const k = Number(new URLSearchParams(location.search).get('cut') ?? 0);
-  const cut = TRAILER[k];
+  const film = FILMS[cfg.film ?? ''] ?? TRAILER;
+  const cut = film[k];
   const sc = cut && SCENARIOS[cut.scene];
   if (!sc) {
     window.__shotError = `unknown cut ${k}`;
@@ -94,11 +104,14 @@ export async function runFilm(cfg: AppConfig, canvas: HTMLCanvasElement): Promis
   const ctx = { g, view, ui };
   sc.setup?.(ctx);
   cut.setup?.(ctx);
+  if (cut.zoom) view.cam.desired = view.cam.distance = cut.zoom;
   const frames = cutFrames(cut);
+  // a cover still plays the scene's own steps first, as its screenshot does
+  const pre = cut.sceneMoment ? Math.max(cut.pre, sc.steps ?? 30) : cut.pre;
   const show = overlay(cut, frames);
   let i = 0;
   const step = (draw: boolean) => {
-    log.t = (i - cut.pre) * STEP;
+    log.t = (i - pre) * STEP;
     sc.tick?.(ctx, i);
     cut.drive?.(ctx, log.t);
     g.step(STEP);
@@ -107,11 +120,12 @@ export async function runFilm(cfg: AppConfig, canvas: HTMLCanvasElement): Promis
     ui.update(STEP);
     i++;
   };
-  while (i < cut.pre) step(false);
+  while (i < pre) step(false);
+  if (cut.sceneMoment && sc.until) for (let n = 0; n < 400 && !sc.until(ctx); n++) step(false);
   for (const c of cut.cues ?? []) log.sounds.push({ ...c, pan: 0 });
   let f = 0;
   window.__film = {
-    cuts: TRAILER.map((c) => ({ name: c.name, frames: cutFrames(c) })),
+    cuts: film.map((c) => ({ name: c.name, frames: cutFrames(c) })),
     frame: () => {
       step(false);
       show(f++);

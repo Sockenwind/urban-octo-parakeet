@@ -110,6 +110,8 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 
 `npm run render:trailer` rendert einen 15 Sekunden langen Gameplay-Trailer nach `media/aschenkrone-trailer.mp4` (1920×1080, 30 fps, Englisch; `-- --lang de` für Deutsch). Fünf Kämpfe – Flammenwirbel und Beute in den Stollen, die Glutnova, die die Laterne leert, die Kathedrale, die Wachsheilige, der Erloschene – und der Titel über dem Feuer der Siedlung. Jeder Schnitt startet aus einer Screenshot-Szene und spielt mit einem Autopiloten weiter (`src/app/trailer.ts`, Seite `?film=trailer&cut=<k>`). Die Geräusche des Spiels werden mitgeschrieben und offline mit der Bossmusik gemischt (`src/audio/filmMix.ts`). Einzelbilder zur Kontrolle: `node e2e/render-trailer.mjs --every 15 --cuts 0,2` schreibt `shots/trailer-<schnitt>-<bild>.jpg` (nach `npm run build`). Für andere Bildschirmgrößen `--width`/`--height`; die Schrift wächst mit.
 
+Titelbilder für Shop-Seiten (z. B. das Cover auf itch.io): `npm run render:cover` schreibt `media/cover-<name>.png` in 630×500 und `media/cover-<name>@2x.png` in 1260×1000 – Flammenwirbel (`whirl`) und Glutnova (`nova`) ohne HUD, näher herangeholt, Krone und Titel darüber (`src/app/cover.ts`, Seite `?film=cover&cut=<k>`). Andere Größe: `-- --size 315x250`.
+
 ## Steuerung
 
 | Eingabe | Aktion |
@@ -163,6 +165,7 @@ Als Video: `npm run render:intro` rendert es Bild für Bild nach `media/aschenkr
 | `npm run judder [-- --hz 144]` | Läuft mit gehaltener Maus durch die Siedlung (oder `--floor N`) und misst, wie gleichmäßig Kamera und Held bei einer Bildwiederholrate laufen (`--jitter` ms Schwankung, `--trace` je Frame) |
 | `npm run render:intro` | Intro als MP4 rendern (`media/aschenkrone-intro.mp4`) |
 | `npm run render:trailer` | 15-s-Gameplay-Trailer als MP4 rendern (`media/aschenkrone-trailer.mp4`, 1920×1080, Englisch) |
+| `npm run render:cover` | Titelbilder für Shop-Seiten (`media/cover-<name>.png`, 630×500, dazu `@2x`) |
 | `node e2e/intro.mjs` | Test: Intro erscheint beim ersten Start, lässt sich überspringen, wird gemerkt |
 | `node e2e/save.mjs` | Test: Speichern, Neuladen, Fortsetzen (in der Siedlung), Neues Spiel mit Rückfrage |
 | `node e2e/hub.mjs` | Test: Siedlung – Namen anklicken, Gespräch, Kaufen, Verkaufen, Trank, Förderkorb hinab und wieder hinauf |

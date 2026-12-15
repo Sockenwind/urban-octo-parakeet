@@ -29,6 +29,7 @@ npm run sim            # Balancing-Bot über mehrere Seeds durch alle drei Akte 
 npm run sim:shafts     # Bot in den Glutschächten: Helden vom Ende von Akt 3 (einmal gespielt, in .sim-heroes/), -- --minutes=60 --giveup=6 --why --fresh --seed=7
 npm run tune           # Schwierigkeit: normaler + nachlässiger Bot unter mehreren Einstellungen (-- --cfg='[{"name":"x","dmg":1.1}]')
 npm run render:trailer # 15-s-Gameplay-Trailer (1920×1080, Englisch) → media/; Einzelbilder: node e2e/render-trailer.mjs --every 15 --cuts 0,2
+npm run render:cover   # Titelbilder für Shop-Seiten (630×500 und @2x) → media/cover-<name>.png
 npm run judder         # Laufen mit gehaltener Maus: Gleichlauf von Kamera und Held (-- --hz 144 --jitter 2 --floor 2 --trace)
 ```
 
@@ -99,7 +100,7 @@ Playwright läuft mit Software-WebGL (SwiftShader). FPS sind dort bedeutungslos:
 | Level-Darstellung, Wand-Ausblendung · Deko-Mesh und Raumlichter · Zonen-Farben | `render/levelView.ts` · `render/decorMesh.ts` · `render/zoneLook.ts` |
 | Deko-Modelle (Stollen) · (Raum-Themen) · (Kathedrale) · (Kern) · Marmor/Quader-Texturen · Obsidian/Glut-Texturen | `art/models/props.ts` · `art/models/roomProps.ts` · `art/models/cathedralProps.ts` · `art/models/coreProps.ts` · `art/cathedralTextures.ts` · `art/coreTextures.ts` |
 | Figuren: Register · Modelle (Held, Akt 1, Grubenvogt, Akt 2, Wachsheilige, Akt 3 `coreSculpt.ts`, Erloschener `extinctSculpt.ts`, Siedlung …) · Bauen in Workern · Modellierer (Felder, Vernetzung, Schattierung) · Bewegungen (allgemein · Akt 3) | `art/figureSpecs.ts` · `art/models/*Sculpt.ts` · `art/figures.ts`, `art/figureWorker.ts` · `art/sculpt.ts`, `art/sdf.ts`, `art/mesher.ts`, `art/shading.ts` · `render/anim.ts` · `render/coreAnim.ts` |
-| Gameplay-Trailer: Schnitte und Autopilot · Film-Seite (`?film=trailer&cut=<k>`) · Tonmischung · Rendern | `app/trailer.ts` · `app/film.ts` · `audio/filmMix.ts` · `e2e/render-trailer.mjs` |
+| Gameplay-Trailer: Schnitte und Autopilot · Film-Seite (`?film=trailer&cut=<k>`) · Tonmischung · Rendern · Titelbilder (`?film=cover`) | `app/trailer.ts` · `app/film.ts` · `audio/filmMix.ts` · `e2e/render-trailer.mjs` · `app/cover.ts`, `e2e/render-cover.mjs` |
 | Screenshot-Szenen (Räume: `room-*`, Heldenaufstieg, Handwerk, Kathedrale: `room-nave` …, `cathedral`, `saint`) · Galerie (`?scene=gallery`, Akt 2: `&act=2`, Shot `gallery2`) | `app/scenarios.ts`, `app/roomScenarios.ts`, `app/heroScenarios.ts`, `app/craftScenarios.ts`, `app/cathedralScenarios.ts`, `app/eliteScenarios.ts` (`elite-armor`, `elite-burst`, `unique-wave`), `app/coreScenarios.ts` (Kern: `core`, `extinct`, `extinct-eclipse`, `crown`, `crown-end`, `crown-worn` …), `app/shaftScenarios.ts` (`shaft`, `shaft-lift`, `shaft-board`) · `app/gallery.ts` |
 | Effekte aus Ereignissen | `render/fx.ts` (dazu `render/eliteFx.ts`, `render/uniqueFx.ts`, `render/coreFx.ts`) |
 | Frame-Orchestrierung, Lichter · Kamera (fest auf dem Helden) | `render/gameView.ts` · `render/cameraRig.ts` |

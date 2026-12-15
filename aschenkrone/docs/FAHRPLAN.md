@@ -16,7 +16,7 @@ Grundlage: [`KONZEPT.md`](KONZEPT.md), Abschnitt 16. Stand: Phase 0 (Prototyp) i
 | L6 | **Keine Web-only-Abhängigkeiten** | Electron bzw. der Desktop-Build soll ohne Umbau laufen. | Keine externen URLs, keine Service Worker, kein `window.open`. Vollbild, Beenden und Fenster laufen über ein späteres `platform`-Modul. |
 | L7 | **Leistungsbudget Steam Deck** | Das Deck hat eine schwache GPU. | Bench-Szene: ≤ 400 Draw Calls, ≤ 5 ms CPU pro Frame. Qualitätsstufe „Niedrig“ muss flüssig sein. |
 | L8 | **Herkunft dokumentieren** | Steam-Fragebogen zu KI-Inhalten, Rechteprüfung. | Neue Inhalte (Texte, Grafik, Klang) entstehen im Code durch Claude; Fremdmaterial gibt es nicht. In `ENTSCHEIDUNGEN.md` festhalten, falls sich das ändert. |
-| L9 | **Shop-Material aus dem Code** | Kapselbilder, Screenshots und Trailer müssen konsistent sein. | Render-Pipeline (`e2e/shots.mjs` mit `--size=1920x1080`, `e2e/render-intro.mjs`, `e2e/render-trailer.mjs`) pflegen statt Einzelbilder von Hand zu bauen. |
+| L9 | **Shop-Material aus dem Code** | Kapselbilder, Screenshots und Trailer müssen konsistent sein. | Render-Pipeline (`e2e/shots.mjs` mit `--size=1920x1080`, `e2e/render-intro.mjs`, `e2e/render-trailer.mjs`, `e2e/render-cover.mjs`) pflegen statt Einzelbilder von Hand zu bauen. |
 
 ## Offene Punkte (später)
 

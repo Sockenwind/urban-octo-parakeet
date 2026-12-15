@@ -21,7 +21,8 @@
     "check": "npm run typecheck && npm test && npm run build && npm run check:assets",
     "build:single": "node scripts/build-single.mjs",
     "render:intro": "vite build && node e2e/render-intro.mjs",
-    "render:trailer": "vite build && node e2e/render-trailer.mjs"
+    "render:trailer": "vite build && node e2e/render-trailer.mjs",
+    "render:cover": "vite build && node e2e/render-cover.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

@@ -28,6 +28,12 @@ export interface Cut {
   caption?: { text: () => string; from: number; to: number };
   /** the title card: no HUD, title and tagline over the scene */
   card?: boolean;
+  /** a cover still (src/app/cover.ts): no HUD, crown and title above the scene */
+  cover?: boolean;
+  /** after the pre-roll, play on until the scene's own `until` (the moment its screenshot shows) */
+  sceneMoment?: boolean;
+  /** camera distance (default 20, closest 15) */
+  zoom?: number;
   /** frames of the fade from and to black */
   fadeIn?: number;
   fadeOut?: number;
